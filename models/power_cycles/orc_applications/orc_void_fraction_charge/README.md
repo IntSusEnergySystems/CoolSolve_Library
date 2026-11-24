@@ -94,10 +94,11 @@ under-expanded (adapted pressure below exhaust pressure), as in the original.
 
 Reference: the EES stored solution shipped in the source file (298 of 299
 stored values valid; 5 stored values belong to equations that are commented
-out in the file version). `compare_solution.py`: 293 common variables;
-excluding the absolute-enthalpy/entropy variables (`h_*`, `s_*`, `H_dot[1..16]`,
-constant EES↔CoolProp reference-state offset, see below) and the three
-diagnostic qualities, the maximum relative difference is **8.0e-03**
+out in the file version). `compare_solution.py` (re-run with CoolSolve 0.5):
+294 common variables; excluding the absolute-enthalpy/entropy variables
+(`h_*`, `s_*`, `H_dot[1..16]`,
+constant EES↔CoolProp reference-state offset, see below), the maximum
+relative difference is **8.0e-03**
 (`omega_vapor_ev`, a zone share of the evaporator), then 7.5e-03 on
 `NTU_ev_twophase`, 7.3e-03 on `omega_liquid` and 7.2e-03 on
 `M_dot_sf_ev`/`C_dot_sf_ev` (glycol-water heat-capacity backend, which sets
@@ -114,14 +115,18 @@ outlet temperature `t_sf_ex_ev`; the pressures 6.0e-04).
   therefore stores CoolProp-scale values and the comparison of the shifted
   variables is meaningful through their differences only.
 - **`X_ex_ev` / `X_ex_exp` / `X_ex_cd`**: EES returns ±100 outside the dome,
-  CoolSolve returns 0 — registered deviation `CS-GAP-QUALITY-DOME` (the three
-  states are superheated, superheated, subcooled; the value feeds no equation).
+  and CoolSolve 0.5 returns the same values — the three states are
+  superheated, superheated, subcooled, and the sentinels now agree exactly
+  (`CS-GAP-QUALITY-DOME` closed; up to CoolSolve 0.4 CoolSolve returned 0,
+  which counted as a deviation of the first import; the value feeds no
+  equation).
 - **`rho_sf_cd`**: 1.19067 vs 1.1903 kg/m³ (+0.03 %): `Density(AirH2O,…)` is
   1/`Vda` (kg of dry air per m³), as in EES.
 - Only in the EES reference: `DELTAt_ln_ev_vapor`, `h_exs_pump`, `M_dot`,
   `s_su_pump`, `W_dot_exp` (commented-out equations of the original). Only in
-  CoolSolve: `c_p_sf_cd` (defined in the file but absent from the EES stored
-  table), `pi`, the string variables and the state-point arrays.
+  CoolSolve: `pi`, the string variables and the state-point arrays
+  (`c_p_sf_cd`, absent from the stored table at the first import, is in it
+  now and agrees at 3.1e-04).
 
 A solve from the raw stored values fails (`SingularJacobian` on the
 112-equation loop): the reference offset makes every property-call equation
@@ -172,8 +177,9 @@ Source file (EES 8.139), collection of S. Quoilin:
 
 ## Limitations and CoolSolve gaps
 
-- `CS-GAP-QUALITY-DOME` (not blocking): the diagnostic qualities return 0
-  instead of EES's ±100 outside the saturation dome.
+- The diagnostic qualities `X_ex_*` return EES's ±100 sentinels outside the
+  saturation dome since CoolSolve 0.5 (`CS-GAP-QUALITY-DOME` closed; up to
+  CoolSolve 0.4 they returned 0). They feed no equation.
 - The three `epsilon_*_ev`/`epsilon_*_cd` effectiveness equations are solved
   implicitly although they are explicit in form (as in the original).
 - The model is a data-adjustment run: `Q_dot_ev`, the U values and the

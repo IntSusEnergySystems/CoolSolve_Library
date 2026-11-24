@@ -1,0 +1,77 @@
+{
+  "id": "CSL-0387",
+  "name": "libr_single_effect_ua_exchangers",
+  "title": "Single-effect LiBr-H2O absorption cycle with UA heat exchangers (Herold ex 6.2)",
+  "summary": "Single-effect LiBr-water absorption chiller of Herold, Radermacher & Klein (2015) section 6.2 with the four corner states solved from the heat transfer: UA-LMTD external water loops on absorber, condenser, desorber and evaporator, an effectiveness solution HX, isenthalpic valves and an ideal pump; both pressure levels, the concentrations, the four heat rates and the COP are outputs.",
+  "kind": "steady",
+  "level": 3,
+  "status": "blocked",
+  "main_file": "libr_single_effect_ua_exchangers.eescode",
+  "fluids": [
+    "Water",
+    "LiBrH2O"
+  ],
+  "tags": [
+    "absorption",
+    "LiBr-water",
+    "single effect",
+    "chiller",
+    "COP",
+    "UA model",
+    "effectiveness",
+    "textbook"
+  ],
+  "language_features": [
+    "EES LiBrSSC library calls in the native file (h_LiBrSSC, Psat_LiBrSSC, TSat_LiBrSSC, v_LiBrSSC, CALL Flash_LIBRSSC)",
+    "EES built-in ASHRAE LiBr routines H_LIBR/T_LIBR/P_LIBR in the _coolsolve variant",
+    "CoolProp incompressible solution LiBr (density) in the _coolsolve variant",
+    "LMTD_F"
+  ],
+  "stats": {
+    "n_equations": 107,
+    "largest_block": 57
+  },
+  "origin": {
+    "type": "textbook",
+    "source": "ees_examples",
+    "source_path": "",
+    "candidate_id": "EEX-104",
+    "authors": [
+      "S. A. Klein / F-Chart Software",
+      "K. E. Herold, R. Radermacher, S. A. Klein (textbook Absorption Chillers and Heat Pumps, CRC 2015, section 6.2)"
+    ],
+    "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/ex6_2.ees",
+    "license": "MIT",
+    "ees_version": "X11.926",
+    "language": "en",
+    "course": ""
+  },
+  "verification": {
+    "summary": "The runnable _coolsolve variant (ASHRAE LiBr routines replacing the blocked LiBrSSC calls) against the EES stored solution of ex6_2.ees (.eez companion): 107 common variables, max rel diff 7.51e-02 (small flash quality Q[6]; solution enthalpies 1.9e-02 to 2.3e-02, reference-state offset). Main results: COP 5.1e-03, heat rates 3.2e-03 to 8.6e-03, pressures 5.3e-03 to 6.9e-03.",
+    "checks": [
+      "ees-stored-solution"
+    ],
+    "reference": "EES stored solution of Case_Study/ex6_2.ees (ees-examples commit 5c703d0, row EEX-104)",
+    "date": "2026-11-22",
+    "coolsolve_version": "0.5.0@b90fef3",
+    "max_rel_diff": 0.0751,
+    "notes": "107 common variables, 63 differ (rtol=0.001); only in EES: 1 (stale record SI); only in CoolSolve: 3 (variant flash auxiliaries x_liq_6, h_liq_6, h_vap_6). kPa/kW/J-per-g reference values hand-converted to SI (CS-BUG-COMPARE-JGK). All differences attributed to the property formulation (ASHRAE/McNeely + CoolProp water vs LiBrSSC + EES water), as for CSL-0368."
+  },
+  "missing_features": [
+    "CS-GAP-LIBR-PK"
+  ],
+  "related": [
+    "CSL-0043",
+    "CSL-0368"
+  ],
+  "related_external": [],
+  "supersedes": [],
+  "previous_paths": [],
+  "history": [
+    {
+      "date": "2026-11-22",
+      "action": "added (native file blocked by CS-GAP-LIBR-PK, LiBrSSC library; runnable _coolsolve variant on the ASHRAE routines verified against the EES stored solution of the .eez companion, max rel diff 7.51e-02 attributed to the property formulation)",
+      "by": "opencode worker for S. Quoilin"
+    }
+  ]
+}

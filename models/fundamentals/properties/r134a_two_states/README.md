@@ -16,7 +16,7 @@ no enthalpy call.
 | **Source** | thermo_models, KU Leuven exercises, file `03-31.EES` (Cengel 3-31) |
 | **Authors** | S. Quoilin |
 | **License** | MIT |
-| **CoolSolve** | 0.3.0@7d66c3b — verified against the EES stored solution (see *Verification*) |
+| **CoolSolve** | 0.5.0@b90fef3 — verified against the EES stored solution (see *Verification*) |
 
 ## Problem statement
 
@@ -64,7 +64,7 @@ are not in that file.
 | Variable | CoolSolve | EES stored | rel. diff. printed by the tool |
 |---|---:|---:|---:|
 | `v_1` [m³/kg] | 7.569328309920e-04 | 0.0007569329561 | 1.65e-07 |
-| `x_1` [-] | 0 | −100 | 1.00e+00 |
+| `x_1` [-] | −100 | −100 | 0.00e+00 |
 | `P_2` [Pa] | 770196.303077 | 770641.9152 | 5.78e-04 |
 | `x_2` [-] | 0.548766107515 | 0.5491822976 | 7.58e-04 |
 | `T_3` [°C] | −12.7124453496 | −12.72895832 | 1.30e-03 |
@@ -91,26 +91,27 @@ Reference: the solution stored in `03-31.EES` (EES X9.920, 13 stored names),
 compared with `compare_solution.py` without `--ees-units`. The tool's summary
 line is:
 
-`11 common variables, 2 differ (rtol=0.001); only in EES: 2; only in CoolSolve: 0`
+`11 common variables, 1 differ (rtol=0.001); only in EES: 2; only in CoolSolve: 0`
 
 The two names only in EES are `T` and `P`, both stored as 1. They are not in
 the equation window.
 
-Differences above rtol 0.001:
+The difference above rtol 0.001:
 
-- `x_1` prints 1.00e+00. The unrounded relative difference is 1. EES stores
-  −100. CoolSolve returns 0. That is `quality()` outside the dome. `x_1`
-  feeds no other equation.
 - `T_3` prints 1.30e-03 (unrounded 1.297e-03). CoolSolve gives −12.7124453496 °C
   and EES stores −12.72895832 °C. The absolute difference is 0.0165 °C, the
   saturation temperature of R134a at 180 kPa.
+
+`x_1` no longer appears above rtol: EES stores −100 (`quality()` outside the
+dome) and CoolSolve 0.5 returns the same −100; up to CoolSolve 0.4 it
+returned 0, which counted as a difference (1.00e+00) in the first import.
 
 Inside rtol: `P_2` prints 5.78e-04 (770196.303077 Pa against 770641.9152 Pa),
 `x_2` prints 7.58e-04 (0.548766107515 against 0.5491822976), and `v_1` prints
 1.65e-07 (7.569328309920×10⁻⁴ m³/kg against 0.0007569329561 m³/kg).
 
-The maximum relative difference over all 11 common variables is 1.00e+00, on
-`x_1`.
+The maximum relative difference over all 11 common variables is 1.30e-03, on
+`T_3`.
 
 The window has no enthalpy call, so the comparison has no R134a
 reference-state offset. All 11 equations are satisfied (max residual 0).
@@ -135,9 +136,9 @@ in the window, "properties of r134a", is English.
 
 ## Limitations and CoolSolve gaps
 
-`quality()` at state 1 returns 0. EES stores −100 for that call, the value
-it uses outside the dome. `x_1` feeds no equation. `missing_features` is
-empty; `CS-GAP-QUALITY-DOME` is not listed.
+`quality()` at state 1 returns −100, the value EES stores outside the dome
+(CoolSolve 0.5; up to CoolSolve 0.4 it returned 0). `x_1` feeds no equation.
+`missing_features` is empty.
 
 `T_3` differs from the stored saturation temperature by 0.0165 °C
 (printed relative difference 1.30e-03). `P_2` and `x_2` stay inside

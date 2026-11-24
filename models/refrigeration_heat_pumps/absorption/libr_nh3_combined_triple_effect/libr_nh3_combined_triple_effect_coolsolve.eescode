@@ -1,0 +1,310 @@
+{=============================================================================
+  Combined LiBr-H2O + NH3-H2O triple-effect absorption cycle (Herold ex 10.2b)
+  CoolSolve Library model CSL-0373 - runnable _coolsolve variant
+ -----------------------------------------------------------------------------
+  Same cycle and equations as the native file libr_nh3_combined_triple_effect
+  (blocked: the EES LiBrSSC library of Yuan & Herold 2005 and the EES fluid
+  Steam_NBS are not implemented in CoolSolve, registers CS-GAP-LIBR-PK and
+  CS-GAP-FLUIDS-STEAM-NBS). This variant changes only the property calls,
+  every change logged in README.md:
+  - h_LiBrSSC(T,X)         -> H_LIBR('SI',T,X)*1000  (ASHRAE/McNeely, J/kg)
+  - Psat_LiBrSSC(T,X)      -> P_LIBR('SI',T,X)*1000  (kPa -> Pa)
+  - TSat_LiBrSSC(P,x)      -> T_LIBR('SI',P/1000,x)
+  - v_LiBrSSC(T,X)         -> 1/density(LiBr,T=T,C=X) (CoolProp INCOMP::LiBr)
+  - CALL Flash_LIBRSSC(h,P,x:Q,T) -> mass and energy balances around the
+    flashed liquid (richer than the feed): Xl6b=x[6]/(1-q6b),
+    T6b=T_LIBR(P,Xl6b), h[6]=(1-q6b)*hl6b+q6b*hv6b with saturated water
+    vapour at Plow.
+  - Quality(Steam_NBS,...) -> Quality(Water,...) (same substance, CoolProp
+    IAPWS-95 formulation instead of the NBS/NRC tables).
+  The NH3H2O calls are kept unchanged. Results differ from the stored EES
+  solution by the property formulation (ASHRAE/McNeely vs LiBrSSC), see
+  README.md. Valid EES syntax.
+  Inputs : m_dot[1] [kg/s], Eff_Hx [-], temperatures T[10]/T[1]/T[8]/T[4],
+           T[33] [C], x[29] [-], DELTAx [-], eta_pump/epsilon_shx/epsilon_sc [-]
+  Outputs: Q_dot_d, Q_dot_e, Q_dot_evap [W], COP, COP_triple [-], state points
+  Units  : SI - temperatures in C, pressures in Pa, energies in J
+  Source : EES-Community/ees-examples Case_Study/ex10_2_mixed.ees (MIT),
+           textbook Herold, Radermacher & Klein (CRC 2015) ex. 10.2b
+ =============================================================================}
+
+{LiBr/H2O section - see Chap 7 examples for reference}
+
+{Input data}
+Eff_Hx=.64	"effectiveness of the solution heat exchanger [-]"
+m_dot[1]=1 [kg/s]	"mass flow rate at pump inlet"
+T[10]=4 [C]	"evaporator temperature"
+T[1]=35 [C]	"absorber outlet (weak solution)"
+T[8]=35  [C]	"condenser temperature"
+T[4]=80  [C]	"desorber outlet (strong solution)"
+
+Q[8]=0	"saturated liquid at condenser exit"
+Q[10]=1.0	"saturated vapour at evaporator exit"
+Phigh=P_LIBR('SI',T[4], x[4])*1000	"solution pressure at desorber outlet (Psat_LiBrSSC in the original; ASHRAE routine, kPa converted to Pa)"
+Plow=P_LIBR('SI',T[1], x[1])*1000	"solution pressure at absorber outlet (Psat_LiBrSSC in the original; ASHRAE routine, kPa converted to Pa)"
+T[7]=T_LIBR('SI',Phigh/1000,x[3])	"desorber outlet vapour temperature in equilibrium with the entering solution (TSat_LiBrSSC in the original)"
+
+{Set  pressures}
+Phigh=Pressure(Water,T=T[8],x=Q[8])	"condenser saturation pressure"
+Plow=Pressure(Water,T=T[10],x=Q[10])	"evaporator saturation pressure"
+
+{Heat Exchanger}
+Eff_Hx=(T[4]-T[5])/(T[4]-T[2])   	"heat exchanger effectiveness"
+Chot=m_dot[4]*(h[4]-h[5])/(T[4]-T[5])	"capacitance rate of the hot stream [W/K]"
+Ccold=m_dot[2]*(h[3]-h[2])/(T[3]-T[2])	"capacitance rate of the cold stream [W/K]"
+Q_dot_hx=m_dot[1]*(h[3]-h[2])                                                  "energy balance"
+Q_dot_hx=m_dot[4]*(h[4]-h[5])                                                  "energy balance"
+Lmtds=((T[4]-T[3])-(T[5]-T[2]))/Ln((T[4]-T[3])/(T[5]-T[2]))	"log mean temperature difference [K]"
+UAs=Q_dot_hx/Lmtds	"solution heat exchanger size [W/K]"
+
+{Desorber}
+m_dot[3]=m_dot[4]+m_dot[7]           	"overall mass balance"
+m_dot[3]*x[3]=m_dot[4]*x[4]                                       	"LiBr balance"
+h[3]*m_dot[3]-h[4]*m_dot[4]-h[7]*m_dot[7]+Q_dot_d=0      	"energy balance"
+
+{Condenser}
+Q_dot_c=m_dot[7]*(h[7]-h[8])                                   	"energy balance"
+
+{Refrigerant Valve}
+h[9]=h[8]                                                                         	"energy balance"
+
+{Evaporator}
+Q_dot_e=m_dot[9]*(h[10]-h[9])                                                 	"energy balance"
+
+{Absorber}
+m_dot[10]*h[10]+h[6]*m_dot[6]-Q_dot_a-m_dot[1]*h[1]=0 	"energy balance"
+
+{Solution expansion valve model}
+h[6]=h[5]                                                                         	"energy balance"
+
+{Pump calculation}
+h[2]=h[1]+P_dot_work/m_dot[1]                                 	"energy balance"
+P_dot_work=m_dot[1]*v1*(Phigh-Plow)     	"pump work model - isentropic [W] (the original divides by 1000 W/kW with pressures in kPa)"
+
+{Trivial mass balances}
+m_dot[2]=m_dot[1]
+m_dot[3]=m_dot[2]
+m_dot[5]=m_dot[4]
+m_dot[6]=m_dot[5]
+m_dot[8]=m_dot[7]
+m_dot[9]=m_dot[8]
+m_dot[10]=m_dot[9]
+
+x[2]=X[1]
+x[3]=x[2]
+x[5]=x[4]
+x[6]=x[5]
+x[7]=0	"pure water refrigerant, LiBr mass fraction"
+x[8]=x[7]
+x[9]=x[8]
+x[10]=x[9]
+
+{Compute thermodynamic properties}
+h[1]=H_LIBR('SI',T[1],x[1])*1000	"as in the original (h_LiBrSSC; ASHRAE routine, kJ/kg converted to J/kg)"
+h[2]=H_LIBR('SI',T[2],x[2])*1000
+h[3]=H_LIBR('SI',T[3],x[3])*1000
+h[4]=H_LIBR('SI',T[4],x[4])*1000
+h[5]=H_LIBR('SI',T[5],x[5])*1000
+
+{Flash of state 5 at Plow (CALL LiBrSSCflash(h[6],Plow,x[6]/100:q6b,T6b,Xl6b,hl6b,hv6b)
+ in the original, written as mass and energy balances; the flashed liquid is
+ richer than the feed, its equilibrium temperature is T6b; Xl6b is a mass
+ fraction, as the LiBrSSCflash output, while x[6] is a mass percentage)}
+Xl6b=x[6]/(1-q6b)/100	"liquid concentration after flashing, LiBr stays in the liquid [-]"
+T6b=T_LIBR('SI',Plow/1000,Xl6b*100)	"equilibrium solution temperature [C]"
+hl6b=H_LIBR('SI',T6b,Xl6b*100)*1000	"saturated solution enthalpy [J/kg]"
+hv6b=Enthalpy(Water,P=Plow,x=1)	"saturated water vapour enthalpy at Plow [J/kg]"
+h[6]=(1-q6b)*hl6b+q6b*hv6b	"flash energy balance"
+
+T[6]=T6b
+h[7]=Enthalpy(Water,T=T[7],P=Phigh)
+h7s=Enthalpy(Water,T=T[8],x=1)	"diagnostic: saturated vapour enthalpy at T[8]"
+h[8]=Enthalpy(Water,T=T[8],x=0)
+T[9]=Temperature(Water,h=h[9],P=Plow)
+h[10]=Enthalpy(Water,T=T[10],x=1)
+
+v1=1/density(LiBr,T=T[1],C=x[1])   "specific volume at pump inlet [m3/kg] (LiBrSSCv*1000 in the original, given in cc/g)"
+
+{Compute COP}
+COP=Q_dot_e/Q_dot_d
+
+{Set Pressures}
+P[1]=Plow
+P[2]=Phigh
+P[3]=Phigh
+P[4]=Phigh
+P[5]=Phigh
+P[6]=Plow
+P[7]=Phigh
+P[8]=Phigh
+P[9]=Plow
+P[10]=Plow
+
+{Set Vapor Quality}
+Q[1]=0
+Q[4]=0
+Q[6]=Q6b
+Q[9]=Quality(Water,h=h[9],P=Plow)	"Quality(Steam_NBS,...) in the original (EES fluid not implemented in CoolSolve); Water is the same substance on the CoolProp IAPWS-95 formulation"
+{End LiBrH2O}
+
+
+{Equations related to the combined triple effect cycle}
+"Overall COP"
+COP_triple=(Q_dot_e+Q_dot_evap)/Q_dot_des
+"Coupling conditions"
+Q_dot_d=Q_dot_cond+Q_dot_abs+Q_dot_rect	"the LiBr desorber heat drives the NH3-H2O stage"
+T[30]=T[4]	"NH3-H2O condenser outlet at the LiBr desorber temperature"
+T[21]=T[4]	"NH3-H2O absorber outlet at the LiBr desorber temperature"
+
+{H2O/NH3 Section - see Chap 9 examples for reference}
+
+"efficiencies"
+eta_pump=1.0 	"isentropic efficiency of pump [-]"
+epsilon_shx=0.8 	"solution heat exchanger effectiveness [-]"
+epsilon_sc=0.8	"effectiveness of condensate precooler; if epsilon_sc=0, no subcooler is used [-]"
+
+"temperatures (for state point, see diagram window)"
+T[33]=0  [C]	"temperature at exit of the evaporator"
+
+"mass fractions"
+x[29]=0.9996	"mass fraction at the exit of the rectifier [-]"
+DELTAx=0.1	"difference between the mass fraction to and from the generator [-]"
+
+"mass flow "
+{m_dot[21]=.534 [kg/s]}	"mass flow rate of solution through the pump (commented out in the original; solved by the model)"
+
+"quality"
+Q[21]=0	"quality of liquid exiting absorber entering the pump"
+Q[24]=0	"quality of liquid exiting the generator"
+Q[27]=1	"quality at vapor exit of generator"
+Q[28]=0	"quality of liquid returning from rectifier"
+Q[29]=1	"quality at exit of rectifier"
+Q[30]=0.00	"quality at exit of condenser"
+Q[33]=0.975	"quality at exit of evaporator"
+
+"pressures"
+P_high=Pressure(NH3H2O,T=T[30],x=x[30],Q=Q[30])	"pressure at condenser exit"
+P_low=Pressure(NH3H2O,T=T[33],x=x[33],Q=Q[33])	"pressure at evaporator exit"
+P[21]=P_low	"set all pressures assuming pressure changes occur only across valves"
+P[22]=P_high
+P[23]=P_high
+P[24]=P_high
+P[25]=P_high
+P[26]=P_low
+P[27]=P_high
+P[28]=P_high
+P[29]=P_high
+P[30]=P_high
+P[31]=P_high
+P[32]=P_low
+P[33]=P_low
+P[34]=P_low
+
+"Definitions"
+x[21]-x[24]=DELTAx	"definition of the difference between mass fractions [-]"
+f=(x[29]-x[24])/(x[23]-x[24]) 	"definition of solution circulation ratio [-]"
+
+"Governing Equations"
+
+"PUMP"
+m_dot[21]=m_dot[22]	"mass balance"
+x[21]=x[22]	"ammonia balance"
+swp=v[21]*(P[22]-P[21])/eta_pump	"specific work of the pump [J/kg]"
+h[22]=h[21]+swp	"energy balance on the pump"
+W_dot_pump=m_dot[21]*(h[22]-h[21])	"pump power [W]"
+
+"SOLUTION HEAT EXCHANGER"
+m_dot[22]=m_dot[23]	"mass balances"
+m_dot[24]=m_dot[25]
+x[22]=x[23]	"ammonia balances"
+x[24]=x[25]
+cp_23=(h[22]-h[23])/(T[22]-T[23])	"specific heat of stream 2-3 [J/kg-K]"
+cp_45=(h[24]-h[25])/(T[24]-T[25])	"specific heat of stream 4-5 [J/kg-K]"
+C_dot_23=m_dot[22]*cp_23	"capacitance rate of stream 2-3 [W/K]"
+C_dot_45=m_dot[24]*cp_45	"capacitance rate of stream 4-5 [W/K]"
+C_dot_min=Min(C_dot_23,C_dot_45)	"minimum capacitance rate in SHX [W/K]"
+Q_dot_shx=epsilon_shx*C_dot_min*(T[24]-T[22])	"solution heat exchanger heat transfer rate [W]"
+m_dot[22]*(h[23]-h[22])=Q_dot_shx	"energy balance for stream 2-3"
+m_dot[24]*(h[24]-h[25])=Q_dot_shx	"energy balance for stream 4-5"
+
+"DESORBER"
+m_dot[28]+m_dot[23]=(m_dot[27]+m_dot[24])	"mass balance"
+m_dot[28]*x[28]+m_dot[23]*x[23]=(m_dot[27]*x[27]+m_dot[24]*x[24])  "ammonia balance"
+m_dot[23]*h[23]+m_dot[28]*h[28]+Q_dot_des=m_dot[27]*h[27]+m_dot[24]*h[24]  "energy balance"
+
+"RECTIFIER"
+T[28]=T[27]	"see explanation in the example"
+x[28]=x[23]	"see explanation in the example"
+m_dot[27]=m_dot[29]+m_dot[28]	"mass balance"
+m_dot[27]*x[27]=m_dot[29]*x[29]+m_dot[28]*x[28]	"ammonia balance (labelled energy balance in the original)"
+m_dot[27]*h[27]=m_dot[29]*h[29]+m_dot[28]*h[28]+Q_dot_rect	"energy  balance"
+
+"EXPANSION VALVE"
+m_dot[25]=m_dot[26]	"mass balance"
+x[25]=x[26]	"ammonia balance"
+h[25]=h[26]	"energy balance on the valve"
+
+"CONDENSER"
+m_dot[29]=m_dot[30]	"mass balance"
+x[29]=x[30]	"ammonia balance"
+Q_dot_cond=m_dot[29]*(h[29]-h[30])	"energy balance to determine heat transfer rate"
+
+"EVAPORATOR"
+m_dot[32]=m_dot[33]	"mass balance"
+x[32]=x[33]	"ammonia balance"
+Q_dot_evap=m_dot[33]*(h[33]-h[32])	"energy balance to determine heat transfer rate"
+
+"EXPANSION VALVE"
+m_dot[31]=m_dot[32]	"mass balance"
+x[31]=x[32]	"ammonia balance"
+h[31]=h[32]	"energy balance on the valve"
+
+"ABSORBER"
+m_dot[34]+m_dot[26]=m_dot[21]+err_absmass	"mass balance"
+m_dot[34]*x[34]+m_dot[26]*x[26]=m_dot[21]*x[21]+err_absammonia   "ammonia balance"
+m_dot[34]*h[34]+m_dot[26]*h[26]=m_dot[21]*h[21]+Q_dot_abs	"energy balance"
+
+"C-E HX"
+Q_dot_precooler=m_dot[30]*(h[30]-h[31])	"condensate precooler heat transfer rate [W]"
+Q_dot_precooler=m_dot[33]*(h[34]-h[33])
+C_dot_10_11=m_dot[30]*(h[30]-h[31])/(T[30]-T[31])	"capacitance rate of stream 30-31 [W/K]"
+C_dot_13_14=m_dot[33]*(h[33]-h[34])/(T[33]-T[34])	"capacitance rate of stream 33-34 [W/K]"
+C_dot_min_pc=Min(C_dot_10_11,C_dot_13_14)	"minimum capacitance rate in the precooler [W/K]"
+Q_dot_precooler=epsilon_sc*C_dot_min_pc*(T[30]-T[33])
+m_dot[31]=m_dot[30]
+x[31]=x[30]
+m_dot[34]=m_dot[33]
+x[34]=x[33]
+
+"OVERALL"
+COP_1=Q_dot_evap/(W_dot_pump+Q_dot_des)	"definition of coefficient of performance including pump power [-]"
+COP_2=Q_dot_evap/Q_dot_des	"definition of coefficient of performance [-]"
+checkQ=Q_dot_des+Q_dot_evap+W_dot_pump-(Q_dot_rect+Q_dot_cond+Q_dot_abs)  "check the energy balance [W]"
+P_ratio=P_high/P_low	"pressure ratio [-]"
+DELTAt_glide=T[33]-T[32]	"definition of temperature glide [K]"
+
+"STATE POINTS:  The ammonia-water property relations fix all properties when three are specified"
+h[21]=Enthalpy(NH3H2O,T=T[21],P=P[21],Q=Q[21])	"Point 1 assumed saturated liquid at given temperature"
+v[21]=Volume(NH3H2O,T=T[21],P=P[21],Q=Q[21])	"Volume needed for pumping power calculation"
+x[21]=MassFraction(NH3H2O,T=T[21],P=P[21],Q=Q[21])	"Relate mass fraction to temperature and pressure"
+T[22]=Temperature(NH3H2O,P=P[22],h=h[22],x=x[22])	"Point 2 - relate temperature to enthalpy from pump model"
+T[23]=Temperature(NH3H2O,P=P[23],h=h[23],x=x[23])	"Point 3 - relate temperature to enthalpy from solution HX model"
+h[24]=Enthalpy(NH3H2O,P=P[24],x=x[24],Q=Q[24])	"Point 4 - assumed saturated liquid at high pressure and given delta X"
+T[24]=Temperature(NH3H2O,P=P[24],x=x[24],Q=Q[24])           	"Temperature is obtained as well"
+T[25]=Temperature(NH3H2O,P=P[25],h=h[25],x=x[25])	"Point 5 - relate temperature to enthalpy from solution HX model"
+Q[26]=Quality(NH3H2O,P=P[26],h=h[26],x=x[26])	"Point 6 - obtain vapor quality from energy balance on expansion valve"
+T[26]=Temperature(NH3H2O,P=P[26],h=h[26],x=x[26])	"Temperature is obtained as well"
+x[27]=MassFraction(NH3H2O,T=T[27],P=P[27],Q=Q[27])	"Point 7 - assumed to be saturated liquid in equilibrium with x[23] (Q[27]=1: saturated vapour)"
+h[27]=Enthalpy(NH3H2O,T=T[27],P=P[27],Q=Q[27])               	"Enthalpy obtained as well"
+T[28]=Temperature(NH3H2O,x=x[28],P=P[28],Q=Q[28])	"Point 8 - assumed to be liquid in equilibrium with point 7"
+h[28]=Enthalpy(NH3H2O,x=x[28],P=P[28],Q=Q[28])	"Enthalpy obtained as well"
+h[29]=Enthalpy(NH3H2O,P=P[27],x=x[29],Q=Q[29])	"Point 9 - assumed to be saturated vapor at given mass fraction"
+T[29]=Temperature(NH3H2O,P=P[27],x=x[29],Q=Q[29])	"Temperature is obtained as well"
+h[30]=Enthalpy(NH3H2O,T=T[30],x=x[30],Q=Q[30])	"Point 10 - assumed to be saturated liquid"
+T[31]=Temperature(NH3H2O,P=P[31],h=h[31],x=x[31])	"Point 11 - relate temperature to enthalpy from solution HX model"
+T[32]=Temperature(NH3H2O,P=P[32],h=h[32],x=x[32])	"Point 12 - obtain vapor quality from energy balance on valve"
+Q[32]=Quality(NH3H2O,P=P[32],h=h[32],x=x[32])	"Temperature obtained as well"
+h[33]=Enthalpy(NH3H2O,x=x[33],T=T[33],Q=Q[33])	"Point 13 - relate enthalpy to given temperature and vapor quality"
+T[34]=Temperature(NH3H2O,P=P[34],h=h[34],x=x[34])	"Point 14 - relate temperature to enthalpy from solution heat exchanger model"
+Q[34]=Quality(NH3H2O,P=P[34],h=h[34],x=x[34])	"State is superheated"
+{End NH3H2O}

@@ -72,7 +72,8 @@ are `CSL-0349` (1-D transient fin, discretised, `INTEGRAL`) and `CSL-0353`
 the closed-form counterpart: a lumped sensor with a coating resistance in a
 sinusoidally varying ambient, no integration needed. The sinusoidal-sensor
 chapter of the same book also contains the discretised mounting-rod sensor
-with self-heating (inventory row `EEX-383`, not yet imported).
+with self-heating (inventory row `EEX-383`, imported as `CSL-0381`
+*temperature_sensor_mounting_error*).
 
 ## Results
 
@@ -156,5 +157,9 @@ collection, inventory row `EEX-017`).
 
 ## Related models
 
-None (`related` is empty; the transient-response neighbours are named in the
-*Niche* section above).
+- `CSL-0381` *temperature_sensor_mounting_error* (linked 2026-11-22): the
+  discretised mounting-rod sensor of the same book chapter (steady fin on a
+  real rod, wall conduction, tip self-heating, position-dependent h) against
+  this model's lumped closed-form sensor in a sinusoidal ambient.
+
+(The transient-response neighbours are named in the *Niche* section above.)

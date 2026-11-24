@@ -1,0 +1,71 @@
+{
+  "id": "CSL-0386",
+  "name": "area_mach_isentropic_nozzle",
+  "title": "Area-Mach isentropic nozzle flow (converging-diverging nozzle)",
+  "summary": "Isentropic flow of ideal-gas air along a converging-diverging nozzle: the area-Mach relation gives the Mach number from the area ratio A/A* with the isentropic pressure and temperature ratios. The quadratic relation has a subsonic and a supersonic branch, selected by the guess value of M (Parametric-table sweep in the original; here one run point per branch plus a 14-run sweep figure).",
+  "kind": "steady",
+  "level": 1,
+  "status": "verified",
+  "main_file": "area_mach_isentropic_nozzle.eescode",
+  "fluids": [
+    "Air"
+  ],
+  "tags": [
+    "nozzle",
+    "isentropic flow",
+    "compressible flow",
+    "area-Mach relation",
+    "Mach number",
+    "converging-diverging nozzle",
+    "supersonic flow",
+    "guess control",
+    "parametric study",
+    "exercise"
+  ],
+  "language_features": [
+    "$VarInfo guess from a variable"
+  ],
+  "stats": {
+    "n_equations": 18,
+    "largest_block": 1
+  },
+  "origin": {
+    "type": "software_library",
+    "source": "ees_examples",
+    "source_path": "Parametric_Tables/nozzle.ees",
+    "candidate_id": "EEX-467",
+    "authors": [
+      "S. A. Klein / F-Chart Software"
+    ],
+    "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Parametric_Tables/nozzle.ees",
+    "license": "MIT",
+    "ees_version": "",
+    "language": "en",
+    "course": "",
+    "notes": "EES example 'Setting guess values in the Parametric table' of the F-Chart example set (download page https://fchartsoftware.com/ees/examples/nozzle.ees); plain-text mirror published under MIT by EES-Community/ees-examples (commit 5c703d0). The file ships the equations only: no stored solution, the three Parametric tables and plots are GUI objects of the original."
+  },
+  "verification": {
+    "summary": "Seven area ratios (1.2 to 4) solved on both branches with CoolSolve; M, P/P0 and T/T0 agree with an independent Python inversion of the closed-form area-Mach relation (brentq) to a maximum relative difference of 3.8e-10. The throat limit reaches the critical pressure ratio 0.52828 and the sweep values match the standard isentropic-flow tables.",
+    "checks": [
+      "analytical",
+      "order-of-magnitude"
+    ],
+    "reference": "closed-form ideal-gas area-Mach relation, independent brentq inversion (sweep script of the import work folder)",
+    "date": "2026-11-22",
+    "coolsolve_version": "0.5.0@b90fef3",
+    "max_rel_diff": 3.8e-10,
+    "notes": "14 runs (A/A* = 1.2 to 4, both branches): M to 3.8e-10, P/P0 and T/T0 to 2e-11 against the closed-form values; no stored solution exists in the source. Branch selection by the M guess (0.5 subsonic, 2 supersonic) reproduced in both shipped files."
+  },
+  "missing_features": [],
+  "related": ["CSL-0310"],
+  "related_external": [],
+  "supersedes": [],
+  "previous_paths": [],
+  "history": [
+    {
+      "date": "2026-11-22",
+      "action": "added (T-IMPORT card C-519, candidate EEX-467 of the ees_examples inventory); different closure than CSL-0310 (area-Mach relation with guess-controlled branches, no property calls), verified analytically against the closed-form relation (no stored solution in the source)",
+      "by": "glm-5.3-flash agent for S. Quoilin"
+    }
+  ]
+}

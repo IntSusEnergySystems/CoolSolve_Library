@@ -1,0 +1,55 @@
+{=============================================================================
+  Thermostatic expansion valve: bulb and diaphragm actuator
+  CoolSolve Library model CSL-0382
+ -----------------------------------------------------------------------------
+  Actuator model of a thermostatic expansion valve (TXV). A fixed charge of
+  R22 fills the bulb (10 cm3) and the head space (2 cm3) above the
+  diaphragm; the charge mass is set by the nominal state (bulb at the
+  nominal evaporator-outlet temperature, head space at the evaporating
+  temperature, both at the nominal bulb pressure). When the evaporator
+  outlet warms above its nominal value, the fixed charge raises the bulb
+  pressure; the diaphragm (1 cm2) then moves against the spring
+  (K = 7.2e4 N/m): (P_bulb - P_bulb_nom)*A = K*DELTAx. This is the
+  superheat-actuation principle of a TXV (Klein & Nellis, Thermodynamics,
+  2011, Example 2.4-1).
+
+  Inputs : Vol_bulb, Vol_head, T_evap, T_evap_out_nom, P_bulb_nom,
+           T_evap_out_C (operating), A, K
+  Outputs: P_bulb, DELTAx, DELTAx_mm (change in valve opening)
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : EES-Community/ees-examples (Case_Study/example_2.4-1.ees), MIT -
+           see README.md
+=============================================================================}
+
+"Inputs"
+Vol_bulb = 1e-5        "volume of the bulb [m^3] (10 cm^3 in the original)"
+Vol_head = 2e-6        "volume of the head space [m^3] (2 cm^3 in the original)"
+T_evap = -5            "temperature of the refrigerant in the head space [°C] (268.15 K in the original)"
+T_evap_out_nom = -2    "nominal evaporator outlet temperature [°C] (271.15 K in the original)"
+P_bulb_nom = 700e3     "nominal bulb pressure [Pa] (700 kPa in the original)"
+
+"!Refrigerant charge fixed at the nominal state"
+T_sat = T_sat(R22, P=P_bulb_nom)    "saturation temperature at the nominal bulb pressure [°C] (in K in the original)"
+v_bulb_nom = Volume(R22, T=T_evap_out_nom, P=P_bulb_nom)  "specific volume of refrigerant in the bulb [m^3/kg]"
+m_bulb_nom = Vol_bulb/v_bulb_nom    "mass of refrigerant in the bulb [kg]"
+v_head_nom = Volume(R22, T=T_evap, P=P_bulb_nom)          "specific volume of refrigerant in the head space [m^3/kg]"
+m_head_nom = Vol_head/v_head_nom    "mass of refrigerant in the head space [kg]"
+m = m_bulb_nom + m_head_nom         "total mass of the refrigerant charge [kg]"
+
+$ifnot ParametricTable
+  T_evap_out_C = -1     "evaporator outlet temperature, in °C (default of the original, outside a parametric-table run)"
+$endif
+T_evap_out = T_evap_out_C   "evaporator outlet temperature [°C] (ConvertTemp(C, K, T_evap_out_C) in the original)"
+
+"!Operating state: the charge warms up, the pressure rises"
+v_bulb = Volume(R22, T=T_evap_out, P=P_bulb)  "specific volume of refrigerant in the bulb [m^3/kg]"
+m_bulb = Vol_bulb/v_bulb    "mass of refrigerant in the bulb [kg]"
+v_head = Volume(R22, T=T_evap, P=P_bulb)      "specific volume of refrigerant in the head space [m^3/kg]"
+m_head = Vol_head/v_head    "mass of refrigerant in the head space [kg]"
+m = m_bulb + m_head         "mass balance: the charge mass is unchanged"
+
+"!Diaphragm and spring"
+A = 1e-4               "area of the diaphragm [m^2] (1 cm^2 in the original)"
+K = 7.2e4              "spring constant [N/m]"
+(P_bulb - P_bulb_nom)*A = K*DELTAx    "force balance on the diaphragm"
+DELTAx_mm = DELTAx*1000               "change in valve opening [mm] (Convert(m, mm) in the original)"

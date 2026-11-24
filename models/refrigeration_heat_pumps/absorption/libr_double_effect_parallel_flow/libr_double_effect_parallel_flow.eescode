@@ -1,0 +1,223 @@
+{=============================================================================
+  Double-effect parallel-flow LiBr-H2O absorption cycle (Herold ch. 7)
+  CoolSolve Library model CSL-0368 - native file
+ -----------------------------------------------------------------------------
+  Double-effect LiBr-water absorption chiller in the parallel-flow
+  configuration of Herold, Radermacher & Klein (2015), chapter 7: the weak
+  solution leaving the absorber is split, desorbed in parallel at the high
+  (P_h) and mid (P_m) pressure levels, and the high-pressure condenser is
+  internally coupled to the low-pressure desorber. The four external heat
+  exchangers (desorber, condenser, evaporator, absorber) are UA-LMTD models;
+  the two solution heat exchangers are effectiveness models. Solution
+  properties call the EES LiBrSSC library (Yuan & Herold 2005), which
+  CoolSolve does not implement: the native file is blocked (register
+  CS-GAP-LIBR-PK); the runnable _coolsolve variant substitutes the ASHRAE
+  LiBr routines - see README.md.
+  Inputs : m_dot[1] [kg/s], Eff_HX [-], external water flows [kg/s] and
+           inlet temperatures [C], UA_d/c/e/a/cd [W/K]
+  Outputs: Q_dot_des2, Q_dot_cond1, Q_dot_evap, Q_dot_abs [W], COP [-]
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : EES-Community/ees-examples Case_Study/dbl_effect_p.ees (MIT),
+           textbook Herold, Radermacher & Klein (CRC 2015) ch. 7
+=============================================================================}
+
+"Input Parameters"
+      m_dot[1]=1.0 [kg/s]	"mass flow rate at pump inlet"
+      cp=Cp(Water,T=60 [C],P=101300 [Pa])	"specific heat of pure water (101.3 kPa in the original)"
+      Eff_HX=.5	"solution heat exchanger effectiveness [-]"
+
+"Vapor quality inputs, fraction [-]"
+      Q[1]=0	"saturated liquid at pump inlet"
+      Q[4]=0	"saturated liquid exiting low pressure desorber at high salt conc."
+      Q[8]=0	"saturated liquid exiting low pressure condenser"
+      Q[10]=1.0	"saturated liquid exiting evaporator"
+      Q[14]=0	"saturated liquid exiting high pressure desorber"
+      Q[18]=0	"saturated liquid exiting high pressure condenser"
+
+"Flow rates of external (water) streams [kg/s]"
+      m_dot[21]=8.0	"flow rate of external fluid entering high pressure desorber"
+      m_dot[25]=14.0	"flow rate of external fluid entering high pressure condenser"
+      m_dot[27]=20.0	"flow rate of external fluid entering evaporator"
+      m_dot[23]=12.0	"flow rate of external fluid entering absorber"
+
+"Inlet  temperature of external streams [C]"
+     T[21]=150	"temperature of external fluid entering high pressure desorber"
+     T[23]=25	"temperature of external fluid entering absorber"
+	T[25]=25	"temperature of external fluid entering high pressure condenser"
+     T[27]=12	"temperature of external fluid entering evaporator"
+
+"Heat exchanger sizes (UA) [W/K]"
+      UA_d=25000 [W/K]	"heat transfer coefficient for the desorber (25 kW/K in the original)"
+      UA_c=65000 [W/K]	"heat transfer coefficient for the condenser (65 kW/K in the original)"
+      UA_e=85000 [W/K]	"heat transfer coefficient for the evaporator (85 kW/K in the original)"
+      UA_a=50000 [W/K]	"heat transfer coefficient for the absorber (50 kW/K in the original)"
+      UA_cd=10000 [W/K]	"heat transfer coefficient for the condenser/desorber (10 kW/K in the original)"
+
+{Start Model Equations}
+"Set Pressure Levels "
+P_h=Pressure(Water,T=T[18],x=Q[18])	"high pressure set by condensing temperature at state 18"
+P_m=Pressure(Water,T=T[8],x=Q[8])	"mid pressure set by condensing temperature at state 8"
+P_l=Pressure(Water,T=T[10],x=Q[10])	"low pressure set by evaporator temperature"
+P[1]=P_l	"pressures are set assuming no pressure losses"
+P[2]=P_m
+P[3]=P_m
+P[4]=P_m
+P[5]=P_m
+P[6]=P_l
+P[7]=P_m
+P[8]=P_m
+P[9]=P_l
+P[10]=P_l
+P[11]=P_m
+P[12]=P_h
+P[13]=P_h
+P[14]=P_h
+P[15]=P_h
+P[16]=P_m
+P[17]=P_h
+P[18]=P_h
+P[19]=P_m
+P[20]=P_m
+
+"Upper desorber"
+m_dot[13]=m_dot[14]+m_dot[17]	"mass balance"
+m_dot[13]*x[13]=m_dot[14]*x[14]	"LiBr balance"
+Q_dot_des2=m_dot[17]*h[17]+m_dot[14]*h[14]-m_dot[13]*h[13]	"energy balance on internal streams"
+Q_dot_des2=m_dot[21]*cp*(T[21]-T[22])	"energy balance on external streams"
+UA_d=Q_dot_des2/LMTD_d	"heat transfer rate equation"
+LMTD_d=LMTD_F(T[21]-T[14],T[22]-T[17])	"define LMTD"
+
+"Solution Heat Exchanger 1"
+m_dot[3]=m_dot[2] 	"mass balance on stream 2-3"
+x[3]=x[2]	"LiBr balance on stream 2-3"
+m_dot[5]=m_dot[4]	"mass balance on stream 4-5"
+x[5]=x[4] 	"LiBr balance on stream 4-5"
+Q_dot_hxl=m_dot[1]*(h[3]-h[2])	"energy balance on stream 2-3"
+Q_dot_hxl=m_dot[4]*(h[4]-h[5])	"energy balance on stream 4-5"
+C_dot_23=m_dot[2]*(h[3]-h[2])/(T[3]-T[2])	"capacitance rate of stream 2-3"
+C_dot_45=m_dot[4]*(h[4]-h[5])/(T[4]-T[5])	"capacitance rate of stream 4-5"
+C_dot_min1=Min(C_dot_23,C_dot_45)	"minimum capacitance rate for low temp hx"
+Q_dot_hxl=eff_hx*C_dot_min1*(T[4]-T[2])	"heat transfer rate equation"
+LMTD_s1=LMTD_F(T[4]-T[3],T[5]-T[2])	"define LMTD"
+UA_s1=Q_dot_hxl/LMTD_s1	"relate UA to LMTD"
+
+"Solution Heat Exchanger 2"
+m_dot[13]=m_dot[12] 	"mass balance on stream 12-13"
+x[13]=x[12]  	"LiBr balance on stream 12-13"
+m_dot[15]=m_dot[14]	"mass balance on stream 14-15"
+x[15]=x[14]	"LiBr balance on stream 14-15"
+Q_dot_hx2=m_dot[12]*(h[13]-h[12]) 	"energy balance on stream 12-13"
+Q_dot_hx2=m_dot[14]*(h[14]-h[15])	"energy balance on stream 14-15"
+C_dot_1213=m_dot[12]*(h[13]-h[12])/(T[13]-T[12])	"capacitance rate of stream 12-13"
+C_dot_1415=m_dot[14]*(h[14]-h[15])/(T[14]-T[15])	"capacitance rate of stream 14-15"
+C_dot_min2=Min(C_dot_1213,C_dot_1415)	"minimum capacitance rate for high temp hx"
+Q_dot_hx2=eff_hx*C_dot_min2*(T[14]-T[12])	"heat transfer rate equation"
+LMTD_s2=LMTD_F(T[14]-T[13],T[15]-T[12])	"define LMTD"
+UA_s2=Q_dot_hx2/LMTD_s2	"relate UA to LMTD"
+
+"Low desorber - High Condenser"
+x[20]=x[3]	"No concentration change in splitter"
+T[20]=T[3]	"No temperature change in splitter"
+h[20]=h[3]	"No enthalpy change in splitter"
+m_dot[3]=m_dot[20]+m_dot[11]	"Overall mass balance on splitter"
+m_dot[3]+m_dot[16]=m_dot[4]+m_dot[11]+m_dot[7]  	"overall mass balance on low desorber"
+m_dot[20]*x[20]+m_dot[16]*x[16]=m_dot[4]*x[4] 	"LiBr balance on low desorber"
+x[11]=x[3]	"No concentration change in splitter"
+x[4]=x[16]	"Assumption about parallel flow configuration"
+T[11]=T[3]	"No temperature change in splitter"
+m_dot[18]=m_dot[17]	"mass balance on stream 17-18"
+x[7]=0	"pure water from desorber, mass fraction"
+x[17]=0	"pure water from desorber, mass fraction"
+Q_dot_cond2=m_dot[17]*(h[17]-h[18])	"energy balance on upper condenser"
+Q_dot_des1=-m_dot[16]*h[16]-m_dot[20]*h[20]+m_dot[7]*h[7]+m_dot[4]*h[4]  "energy balance on lower desorber"
+Q_dot_cond2=Q_dot_des1	"equate energy rates for internal heat transfer"
+LMTD_cd=LMTD_F(T[18]-T[4],T[18]-T[7])	"define LMTD"
+UA_cd=Q_dot_cond2/LMTD_cd	"relate UA to LMTD"
+
+"Low Condenser"
+m_dot[8]=m_dot[7]+m_dot[19]	"mass balance"
+Q_dot_cond1=m_dot[7]*h[7]+m_dot[19]*h[19]-m_dot[8]*h[8]	"energy balance on internal streams"
+Q_dot_cond1=m_dot[25]*cp*(T[26]-T[25])	"energy balance on external stream"
+LMTD_c=LMTD_F(T[8]-T[25],T[8]-T[26])	"define LMTD"
+UA_c=Q_dot_cond1/LMTD_c	"relate UA to LMTD"
+
+"Refrigerant Valves"
+m_dot[9]=m_dot[8]	"mass balance on valve1"
+ x[8]=0; x[9]=x[8]	"LiBr balance, mass fraction"
+h[8]=h[9]	"energy balance on valve 1"
+m_dot[19]=m_dot[18]	"mass balance on valve 2"
+x[18]=0;  x[19]=x[18]	"LiBr balance, mass fraction"
+h[18]=h[19]	"energy balance on valve 2"
+
+"Evaporator"
+m_dot[10]=m_dot[9]	"mass balance"
+x[10]=x[9]	"LiBr balance"
+Q_dot_evap=m_dot[9]*(h[10]-h[9])	"energy balance on internal fluid"
+Q_dot_evap=m_dot[27]*cp*(T[27]-T[28])	"energy balance on external fluid"
+LMTD_e=LMTD_F(T[27]-T[10],T[28]-T[9])	"define LMTD"
+UA_e=Q_dot_evap/LMTD_e	"relate UA to LMTD"
+
+"Absorber"
+err_mass_overall=m_dot[6]+m_dot[10]-m_dot[1]	{mass and LiBr balances are redundant for this component}
+err_mass_LiBr=m_dot[1]*x[1]-m_dot[6]*x[6]
+m_dot[10]*h[10]+h[6]*m_dot[6]-Q_dot_abs-m_dot[1]*h[1]=0	"energy balance"
+Q_dot_abs=m_dot[23]*cp*(T[24]-T[23])	"rate of heat transfer to external stream"
+LMTD_a=LMTD_F(T[6]-T[24],T[1]-T[23])	"define LMTD"
+UA_a=Q_dot_abs/LMTD_a	"relate UA to LMTD"
+
+"Solution expansion valve models"
+m_dot[6]=m_dot[5]	"mass balance"
+x[6]=x[5]	"LiBr balance"
+h[6]=h[5]	"energy balance"
+m_dot[16]=m_dot[15]	"mass balance"
+x[16]=x[15]	"LiBr balance"
+h[15]=h[16]	"energy balance"
+
+"Pumps"
+m_dot[2]=m_dot[1]	"mass balance"
+x[2]=X[1]	"LiBr balance"
+v[1]=v_LiBrSSC(T[1],X[1])	"specific volume at pump inlet"
+W_dot_pump1=m_dot[1]*v[1]*(P_m-P_l)	"ideal pump power"
+h[2]=h[1]+W_dot_pump1/m_dot[1]	"energy balance"
+
+m_dot[12]=m_dot[11]	"mass balance"
+x[12]=x[11]	"LiBr balance"
+v[11]=v_LiBrSSC(T[11],X[11])	"specific volume at pump inlet"
+W_dot_pump2=m_dot[11]*v[11]*(P_h-P_m)	"ideal pump power"
+h[12]=h[11]+W_dot_pump2/m_dot[11]	"energy balance"
+
+"Compute COP"
+COP=Q_dot_evap/Q_dot_des2
+
+"Overall energy balance"
+err_energy=Q_dot_des2+Q_dot_evap-Q_dot_cond1-Q_dot_abs+W_dot_pump1+W_dot_pump2
+
+"Working fluid property relations"
+h[1]=h_LiBrSSC(T[1],X[1])
+P_l=Psat_LiBrSSC(T[1],X[1])
+h[2]=h_LiBrSSC(T[2],X[2])
+h[3]=h_LiBrSSC(T[3],X[3])
+h[4]=h_LiBrSSC(T[4],X[4])
+T[4]=TSat_LiBrSSC(P_m,x[4])
+h[5]=h_LiBrSSC(T[5],X[5])
+CALL Flash_LIBRSSC(h[5],P_l,x[5]: Q[6],T[6])
+T[7]=TSat_LiBrSSC(P_m,x[3])  	"Assumption that leaving vapor is in equil with entering liq conc"
+h[7]=Enthalpy(Water,T=T[7],P=P_m)
+h[8]=Enthalpy(Water,T=T[8],x=q[8])
+T[9]=Temperature(Water,h=h[9],P=P_l)
+q[9]=Quality(Water,P=P_l,h=h[9])	"(T,H) input pair of the original rewritten as (P,H) (decision D11)"
+h[10]=Enthalpy(Water,T=T[10],x=q[10])
+h[11]=h_LiBrSSC(T[11],X[11])
+h[12]=h_LiBrSSC(T[12],X[12])
+h[13]=h_LiBrSSC(T[13],X[13])
+h[14]=h_LiBrSSC(T[14],X[14])
+P_h=Psat_LiBrSSC(T[14],x[14])
+h[15]=h_LiBrSSC(T[15],X[15])
+T15f=TSat_LiBrSSC(P_h,x[15])
+T16f=TSat_LiBrSSC(P_m,x[16])
+CALL Flash_LIBRSSC(h[15], P_m, x[15]:Q[16], T[16])
+T[17]=TSat_LiBrSSC(P_h,x[13])	"Assumption that leaving vapor is in equil with entering liq conc"
+h[17]=Enthalpy(Water,T=T[17],P=P_h)
+h[18]=Enthalpy(Water,T=T[18],x=q[18])
+T[19]=Temperature(Water,h=h[19],P=P_m)
+Q[19]=Quality(Water,P=P_m,h=h[19])	"(T,H) input pair of the original rewritten as (P,H) (decision D11)"

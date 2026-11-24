@@ -1,0 +1,75 @@
+{=============================================================================
+  Temperature-sensor error from mounting and self-heating (runnable variant)
+  CoolSolve Library model CSL-0381 - variant of temperature_sensor_mounting_error.eescode
+ -----------------------------------------------------------------------------
+  Same model as temperature_sensor_mounting_error.eescode (the native file,
+  blocked): N-node discretisation of the mounting rod of a temperature
+  sensor with a position-dependent convection coefficient FUNCTION
+  h(x) = 2000*x^0.8 and the sensor self-heating power at the tip; the
+  measurement error deltaT = T[N] - T_infinity is compared with the
+  constant-h analytical fin solution (valid for q_dot_sh = 0).
+  Details in README.md.
+
+  Inputs : q_dot_sh, k, D, L, T_w, T_infinity, N
+  Outputs: nodal temperatures T[i] (K), T_C[i] (C), deltaT, Bi, m, T_an[i]
+  Units  : SI - temperatures computed in K (ConvertTemp for the °C outputs),
+           pressures Pa, energies J
+  Source : Nellis & Klein, Heat Transfer, Cambridge University Press, 2009,
+           example 1.9-1 - MIT licence via EES-Community/ees-examples
+  Variant: three changes forced by CoolSolve gaps, physics unchanged, valid
+           EES (tip equations written for N = 100): q_dot_sh=2.5e-3 [W]
+           instead of 2.5 [milliW]*Convert(milliW,W) (CS-BUG-CONVERT-MILLIW);
+           line continuations & joined (CS-GAP-LINE-CONTINUATION); variable
+           indices written as constants T[99], T[100], x[100]
+           (CS-GAP-INDEX-VAR).
+=============================================================================}
+
+"!EXAMPLE 1.9-1: Temperature Sensor Error due to Mounting and Self Heating"
+"Heat Transfer
+G.F. Nellis and S.A. Klein
+Cambridge University Press, 2009"
+
+"Function for heat transfer coefficient"
+FUNCTION h(x)
+	h=2000 [W/m^2.8-K]*x^0.8	"convection coefficient, annotation as in the original"
+END
+
+"Inputs"
+q_dot_sh=2.5e-3 [W]	"self-heating power (2.5 [milliW]*Convert(milliW,W) in the original)"
+$ifnot Parametrictable='Table 2'
+k=10 [W/m-K]	"conductivity of mounting rod"
+$endif
+D=0.5 [mm]*Convert(mm,m)	"diameter of mounting rod"
+L=5.0 [cm]*Convert(cm,m)	"length of mounting rod"
+T_w=ConvertTemp(C,K,20 [C])	"temperature of wall"
+T_infinity=ConvertTemp(C,K,5 [C])	"temperature of liquid"
+Bi=h(L)*D/(2*k)	"Biot number"
+
+$ifnot Parametrictable='Table 1'
+   N=100			"number of nodes"
+$endif
+DUPLICATE i=1,N
+	x[i]=(i-1)*L/(N-1)	"Position of each node"
+END
+DELTAx=L/(N-1)	"distance between adjacent nodes"
+
+"internal control volume energy balances"
+DUPLICATE i=2,(N-1)
+	k*pi*D^2*(T[i-1]-T[i])/(4*DELTAx)+k*pi*D^2*(T[i+1]-T[i])/(4*DELTAx)+pi*D*DELTAx*h(x[i])*(T_infinity-T[i])=0
+END
+
+T[1]=T_w		"boundary condition at wall"
+k*pi*D^2*(T[99]-T[100])/(4*DELTAx)+pi*D*DELTAx*h(x[100])*(T_infinity-T[100])/2+q_dot_sh=0
+	"boundary condition at tip (T[N-1]-T[N], h(x[N]) in the original; N = 100)"
+
+DUPLICATE i=1,N
+	T_C[i]=ConvertTemp(K,C,T[i])	"solution in Celsius"
+END
+deltaT=T[100]-T_infinity	"measurement error (T[N]-T_infinity in the original; N = 100)"
+
+"Analytical solution for verification in the limit q_dot_sh=0 and h=constant"
+m=Sqrt(4*h(L)/(k*D))	"fin parameter"
+DUPLICATE i=1,N
+	T_an[i]=T_infinity+(T_w-T_infinity)*Cosh(m*(L-x[i]))/cosh(m*L)  "analytical solution"
+	T_an_C[i]=ConvertTemp(K,C,T_an[i])	"in C"
+END

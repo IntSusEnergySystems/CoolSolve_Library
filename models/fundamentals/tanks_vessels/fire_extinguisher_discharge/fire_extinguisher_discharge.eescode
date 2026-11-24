@@ -1,0 +1,57 @@
+{=============================================================================
+  Fire extinguishing system discharge (air-cushion tank blowing water out)
+  CoolSolve Library model CSL-0379
+ -----------------------------------------------------------------------------
+  A 50-gal tank is 80 % full of water (the extinguishing agent) pressurised by
+  an air cushion at 100 psi; the water is pushed out through a valve of linear
+  resistance 10 psi/gpm. Two coupled zones: the liquid volume V_f and the gas
+  volume V_g (ideal gas, isothermal), with the tank (total) volume constant.
+  Dynamic problem: P, V_g and V_f are integrated over 120 s; at that time
+  10.17 gal have been expelled and the pressure has fallen to 49.6 psi.
+
+  Inputs : V, T, f, P_ini, R_v, P_atm, R, rho
+  Outputs: P, V_g, V_f (and P_psi, V_f_gal, V_expel_gal) at t_sim, trajectory
+           in the $IntegralTable
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : Klein & Nellis, "Thermodynamics", Cambridge University Press
+           2011, example 2.6-1 (F-Chart Software EES example) - see README.md
+  Status : verified (see README.md)
+ =============================================================================}
+
+$IntegralAutoStep  Vary=1  Min=5  Max=2000  Reduce=1e-3  Increase=1e-5
+
+"Inputs"
+V=0.1892705892 [m^3]	"tank volume (50 gal in the original)"
+T=20 [C]	"temperature"
+f=0.8 [-]	"fraction of tank initially filled with water"
+P_ini=689475.7293 [Pa]	"initial pressure (100 psi in the original)"
+R_v=1.0928413108E9 [Pa-s/m^3]	"valve resistance (10 psi/gpm in the original)"
+P_atm=101325 [Pa]	"atmospheric pressure (1 atm in the original)"
+
+R=287.0 [J/kg-K]	"ideal gas constant"
+rho=998.2 [kg/m^3]	"density of water"
+
+V_f_ini=f*V	"initial volume of water [m^3]"
+V_g_ini=(1-f)*V	"initial volume of air [m^3]"
+
+{"arbitrary values of variables"
+P=P_ini	"pressure"
+V_f=V_f_ini	"liquid volume"
+V_g=V_g_ini	"gas volume"
+time=0 [s]	"time"}
+
+0=(P-P_atm)/R_v+dVfdt	"mass balance on water"
+dVfdt+dVgdt=0	"total volume is constant"
+V_g*dPdt+P*dVgdt=0	"mass balance on air"
+
+t_sim=120 [s]	"simulation time"
+P=P_ini+Integral(dPdt,time,0,t_sim)	"pressure"
+V_g=V_g_ini+Integral(dVgdt,time,0,t_sim)	"gas volume"
+V_f=V_f_ini+Integral(dVfdt,time,0,t_sim)	"water volume"
+
+P_psi=P/6894.757293	"pressure, in psi (P*Convert(Pa,psi) in the original)"
+V_f_gal=V_f/0.003785411784	"water volume, in gal (V_f*Convert(m^3,gal) in the original)"
+
+V_expel_gal=(V_f_ini-Max(V_f,0 [m^3]))/0.003785411784	"volume of water expelled during t_sim, in gal"
+
+$IntegralTable time,P,V_g,V_f,P_psi,V_f_gal

@@ -1,5 +1,5 @@
-beta_A = 3.030000000001e-04
-beta_B = 3.030000000001e-04
+beta_A = 3.030000000000e-04
+beta_B = 3.030000000000e-04
 Cp_A = 4.178100000000e+03
 Cp_B = 4.178100000000e+03
 D2_A = 6.714495342882e+00
@@ -23,7 +23,7 @@ h_jacket_Lehrer_novisc_A = 2.608860269371e+03
 h_jacket_Lehrer_radial_A = 3.269438963267e+03
 h_jacket_Lehrer_radial_B = 1.114615311098e+03
 h_jacket_Stein_Schmidt_A = 5.695204169809e+03
-h_jacket_Stein_Schmidt_nograv_A = 5.685532991557e+03
+h_jacket_Stein_Schmidt_nograv_A = 5.685532991556e+03
 h_jacket_Stein_Schmidt_radial_B = 1.266661684548e+03
 k_A = 6.150000000000e-01
 k_B = 6.150000000000e-01

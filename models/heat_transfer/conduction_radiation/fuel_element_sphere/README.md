@@ -197,3 +197,11 @@ and shape-factor library (`CSL-0106` *conduction_resistances_and_shapes*), a
 *conduction_2d_square_plate*) and a transient plane wall (`CSL-0340`
 *transient_conduction_plane_wall*) — none models a sphere with heat
 generation. `CSL-0341` shares the discretised steady-conduction method.
+- `CSL-0369` *thermoseed_ablation_sphere* (linked 2026-11-21): the other
+  Nellis & Klein sphere-with-generation model of the category, but the
+  closed-form two-material solution (seed + tissue interface) with the
+  lethal-isotherm lesion radius, against this file's 50-node finite-volume
+  discretisation of one material with an exponential profile.
+- `CSL-0370` *lens_volumetric_absorption* (linked 2026-11-22): the exponential
+  (Beer-Lambert) generation on a plane wall solved analytically with convection
+  at both faces — the analytic plane counterpart of this discretised sphere.

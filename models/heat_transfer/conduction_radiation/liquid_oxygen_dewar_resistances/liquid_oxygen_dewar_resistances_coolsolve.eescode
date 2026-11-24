@@ -1,0 +1,65 @@
+{=============================================================================
+  Liquid-oxygen Dewar: spherical resistance network (runnable variant)
+  CoolSolve Library model CSL-0367 - variant of liquid_oxygen_dewar_resistances.eescode
+ -----------------------------------------------------------------------------
+  Same model as liquid_oxygen_dewar_resistances.eescode (the native file,
+  blocked): steady one-dimensional heat leak into a spherical liquid-oxygen
+  Dewar through inner convection, liner conduction, contact, insulation and
+  outer-liner resistances, with the outer convection in parallel with a
+  linearised radiation resistance. Outputs the heat leak and the boil-off
+  rate (oxygen latent heat at p_LOx).
+
+  Inputs : p_LOx, T_LOx, h_in, r_mli_in, th_m, th_ins_cm, e, T_infinity,
+           R_c, k_ins, k_m, h_out
+  Outputs: q_dot, T_s_out, the resistances, m_dot_boil
+  Units  : SI - temperatures in °C (absolute values +273.15 where needed),
+           pressures Pa, energies J
+  Source : Nellis & Klein, Heat Transfer with Software Tools, Cambridge
+           University Press, 2009, example 1.2-1 - MIT via EES-Community/
+           ees-examples
+  Variant: two changes forced by CoolSolve gaps, physics unchanged: the
+           contact-resistance name R``_c renamed R_c (CS-GAP-NAME-PRIME) and
+           the total-resistance equation written on one line instead of the
+           EES continuation & (CS-GAP-LINE-CONTINUATION). Valid EES, no
+           CoolSolve-only syntax.
+=============================================================================}
+
+"!EXAMPLE 1.2-1: Liquid Oxygen Dewar"
+
+"Inputs"
+p_LOx=172369 [Pa]	"pressure of liquid oxygen (25 psia in the original)"
+T_LOx=-177.55 [C]	"temperature of liquid oxygen (95.6 K in the original)"
+h_in=150 [W/m^2-K]	"heat transfer coefficient between the liquid oxygen and the inner wall"
+r_mli_in=0.1 [m]	"inner radius of the inner metal liner (10 cm in the original)"
+th_m=0.0025 [m]	"thickness of inner metal liner (2.5 mm in the original)"
+$ifnot ParametricTable
+th_ins_cm=1.0 [cm]	"thickness of insulation, in cm"
+$endif
+th_ins=th_ins_cm*0.01 [m]	"thickness of insulation (cm to m)"
+e=0.7			"emissivity of outside surface, dimensionless"
+T_infinity=20 [C]	"temperature of surroundings and surrounding air (20 C in the original)"
+R_c=3.0e-3 [K-m^2/W]	"area-specific contact resistance"
+k_ins=0.033 [W/m-K]	"mean conductivity of insulation (330 microW/(cm-K) in the original)"
+k_m=15 [W/m-K]		"conductivity of metal"
+h_out=6 [W/m^2-K]	"heat transfer coefficient between outer wall and surrounding air"
+
+R_conv_in=1/(4*pi*r_mli_in^2*h_in)	"convection resistance to liquid oxygen"
+r_ins_in=r_mli_in+th_m	"inner radius of insulation"
+R_cond_mli=(1/r_mli_in-1/r_ins_in)/(4*pi*k_m)	"conduction resistance of inner metal liner"
+R_c_ins_mli=R_c/(4*pi*r_ins_in^2)	"contact resistance between inner metal liner and insulation"
+r_ins_out=r_ins_in+th_ins	"outer radius of insulation"
+R_cond_ins=(1/r_ins_in-1/r_ins_out)/(4*pi*k_ins)	"conduction resistance of insulation"
+R_c_ins_mlo=R_c/(4*pi*r_ins_out^2)	"contact resistance between insulation and outer metal liner"
+r_mlo_out=r_ins_out+th_m	"outer radius of outer metal liner"
+R_cond_mlo=(1/r_ins_out-1/r_mlo_out)/(4*pi*k_m)	"conduction resistance of outer metal liner"
+R_conv_out=1/(4*pi*r_mlo_out^2*h_out)	"heat transfer coefficient between outer wall and surrounding air"
+
+{T_s_out=(T_LOx+T_infinity)/2}	"guess for the surface temperature"
+R_rad=1/(4*pi*r_mlo_out^2*sigma#*e*((T_s_out+273.15)^2+(T_infinity+273.15)^2)*((T_s_out+273.15)+(T_infinity+273.15)))  "radiation resistance [K/W], absolute temperatures in K"
+R_total=R_conv_in+R_cond_mli+R_c_ins_mli+R_cond_ins+R_c_ins_mlo+R_cond_mlo+(1/R_conv_out+1/R_rad)^(-1)	"total resistance"
+q_dot=(T_infinity-T_LOx)/R_total	"heat flow"
+T_s_out=T_LOx+q_dot*(R_conv_in+R_cond_mli+R_c_ins_mli+R_cond_ins+R_c_ins_mlo+R_cond_mlo)  "surface temperature"
+
+"!Boil-off rate (added in the library model; not in the original file)"
+h_fg=enthalpy(Oxygen,P=p_LOx,x=1)-enthalpy(Oxygen,P=p_LOx,x=0)	"latent heat of vaporisation at p_LOx [J/kg]"
+m_dot_boil=q_dot/h_fg	"liquid-oxygen boil-off rate [kg/s]"

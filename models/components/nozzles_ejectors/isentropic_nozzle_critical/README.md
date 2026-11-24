@@ -173,3 +173,6 @@ the choked/unchoked switch and throat sizing on air.
 - `CSL-0118` *air_nozzle_ejector*: air nozzle of an ejector, unchoked
   orifice equation.
 - `CSL-0190` *steam_nozzle_exit*: steam nozzle energy balance, no choking.
+- `CSL-0386` *area_mach_isentropic_nozzle*: the area–Mach form of the same
+  component — Mach number from the area ratio `A/A*` with a guess-controlled
+  subsonic/supersonic branch, no throat sizing and no critical-pressure test.

@@ -1,0 +1,73 @@
+{
+  "id": "CSL-0391",
+  "name": "conduction_2d_heating_strip_series",
+  "title": "Two-dimensional conduction with a heating strip (eigenvalue series)",
+  "summary": "Analytical separation-of-variables solution (31 eigenvalues) of steady 2-D conduction in a rectangle heated by a strip on the face y = H, cooled by convection on y = 0 and x = W, with an adiabatic symmetry edge x = 0; gives the eigenvalues, the series coefficients and the point temperature T(x, y).",
+  "kind": "steady",
+  "level": 2,
+  "status": "blocked",
+  "main_file": "conduction_2d_heating_strip_series.eescode",
+  "fluids": [],
+  "tags": [
+    "conduction",
+    "two-dimensional conduction",
+    "eigenvalue series",
+    "separation of variables",
+    "heating strip",
+    "convective boundary",
+    "adiabatic symmetry edge",
+    "arrays"
+  ],
+  "language_features": [
+    "DUPLICATE loops",
+    "arrays",
+    "Sum with array range"
+  ],
+  "stats": {
+    "n_equations": 200,
+    "largest_block": 1
+  },
+  "origin": {
+    "type": "software_library",
+    "source": "ees_examples",
+    "source_path": "Plots/contourplot.ees",
+    "candidate_id": "EEX-426",
+    "authors": [
+      "S. A. Klein",
+      "F-Chart Software"
+    ],
+    "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Plots/contourplot.ees",
+    "license": "MIT",
+    "ees_version": "",
+    "language": "en",
+    "course": "",
+    "notes": "Plain-text EES example (F-Chart contour-plot demo with alternate units) distributed by the EES-Community/ees-examples repository, commit 5c703d0. Credit: (c) F-Chart Software / S. A. Klein, MIT via EES-Community/ees-examples. No textbook is named in the file; the notation matches the Nellis & Klein Heat Transfer example family. No .eez companion: inventory row stored_solution = none."
+  },
+  "verification": {
+    "summary": "No stored solution exists. The CoolSolve series field was compared with an independent hand-coded finite-volume solution of the same problem (Python, 201x51 and 401x101 grids): max deviation 4.4e-3 C over 12 points spanning the domain (4.9e-5 relative). The in-model energy balance closes to 1.8e-3 W of 300 W (6e-6 relative); eigencondition residuals < 1.3e-10; Nterm 31 -> 61 moves T by 9.6e-8 C.",
+    "checks": ["other-tool", "energy-balance", "analytical", "order-of-magnitude"],
+    "reference": "Hand-coded node-centred finite-volume solution of the same boundary-value problem (work folder, 201x51 and 401x101 node grids, sparse direct solve); series-convergence check (Nterm = 61); eigencondition residual check; series energy balance",
+    "date": "2026-11-22",
+    "coolsolve_version": "0.5.0@b90fef3",
+    "max_rel_diff": 4.9e-05,
+    "notes": "The verified file is the runnable variant conduction_2d_heating_strip_series_coolsolve.eescode; the native file is blocked by CS-GAP-NAME-PRIME (backtick in the name q``_dot) and never runs. FD check: max |T_series - T_FD| = 4.416e-3 C (relative 4.9e-5), identical level on both grids; FD own balance closes to 6e-10 W. Series balance Q_out = 299.99982 vs Q_in = 300 W/m (1.8e-3 W truncation, 9.9e-6 W at Nterm = 61). max_rel_diff is the maximum over the FD comparison points, not a compare_solution.py output (no EES reference exists)."
+  },
+  "missing_features": [
+    "CS-GAP-NAME-PRIME"
+  ],
+  "related": [
+    "CSL-0341"
+  ],
+  "related_external": [
+    "CoolSolve examples: none; the source file is the F-Chart contour-plot example of the EES-Community/ees-examples repository (Plots/contourplot.ees, commit 5c703d0)"
+  ],
+  "supersedes": [],
+  "previous_paths": [],
+  "history": [
+    {
+      "date": "2026-11-22",
+      "action": "added (T-IMPORT card C-519, candidate EEX-426 of the ees_examples triage); native file blocked by CS-GAP-NAME-PRIME (backtick in q``_dot), runnable variant conduction_2d_heating_strip_series_coolsolve.eescode verified against an independent finite-volume solution and energy-balance/convergence checks",
+      "by": "opencode worker (t355) for S. Quoilin"
+    }
+  ]
+}

@@ -272,3 +272,7 @@ The model is published under the CoolSolve Library MIT licence.
   complements (a resistance cannot give a temperature field).
 - `CSL-0340` *transient_conduction_plane_wall*: the transient 1-D
   counterpart of this steady 2-D conduction model.
+- `CSL-0391` *conduction_2d_heating_strip_series*: the eigenvalue-series
+  counterpart of this model — the same steady 2-D conduction equation solved
+  by separation of variables on a rectangle with a strip heat flux and
+  convective boundaries instead of finite differences on a square plate.

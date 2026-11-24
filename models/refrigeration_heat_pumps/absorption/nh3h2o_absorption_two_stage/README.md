@@ -213,3 +213,6 @@ Candidate row EEX-077 of `sources/ees_examples/inventory.csv`.
   two-stage (double-effect) topology — Desorber 1 heated internally by Absorber 2
   and Rectifier 2, three rectifiers, condensate precooler — and the coupled
   solution of the two concentration loops.
+- `CSL-0372` nh3h2o_two_stage_triple_effect: the triple-effect Example 10.2 of
+  the same book chapter — Desorber 1 driven by Absorber 2 *and Condenser 2*,
+  no condensate precooler, two rectifiers, x[19] solved (back-link).

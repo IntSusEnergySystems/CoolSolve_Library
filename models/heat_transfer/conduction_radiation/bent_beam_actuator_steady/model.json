@@ -1,0 +1,69 @@
+{
+  "id": "CSL-0380",
+  "name": "bent_beam_actuator_steady",
+  "title": "Bent-beam electrothermal actuator, steady (analytic fin solution)",
+  "summary": "Joule-heated bent-beam actuator: steady closed-form fin solution with uniform Joule generation (boundary conditions pillar temperature and insulated apex), driving the thermal-expansion elongation and apex displacement; base case I = 0.010 A at the pillar (s_bar = 0). Steady analytic counterpart of the transient discretised CSL-0353.",
+  "kind": "steady",
+  "level": 1,
+  "status": "blocked",
+  "main_file": "bent_beam_actuator_steady.eescode",
+  "fluids": [],
+  "tags": [
+    "conduction",
+    "fin",
+    "analytic solution",
+    "Joule heating",
+    "electrothermal actuator",
+    "thermal expansion",
+    "exercise"
+  ],
+  "language_features": [
+    "CONVERT",
+    "ConvertTemp",
+    "Exp",
+    "$ifnot ParametricTable guards (base case shipped)",
+    "backtick in a variable name (not supported by CoolSolve)"
+  ],
+  "stats": {"n_equations": 28, "largest_block": 2},
+  "origin": {
+    "type": "textbook",
+    "source": "ees_examples",
+    "source_path": "",
+    "candidate_id": "EEX-381",
+    "authors": [
+      "G. F. Nellis",
+      "S. A. Klein"
+    ],
+    "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/example_1.7-1_bent-beam_actuator.ees",
+    "license": "MIT",
+    "ees_version": "X11.908",
+    "language": "en",
+    "course": "",
+    "notes": "Example 1.7-1 of Nellis & Klein, Heat Transfer, Cambridge University Press, 2009, from the EES example set of F-Chart Software (raw example: https://fchartsoftware.com/ees/examples/examples_heat_transfer_2009/chapter%201/example%201.7-1%20bent-beam%20actuator.eez, saved by EES X11.908). Plain-text mirror published under MIT by EES-Community/ees-examples (commit 5c703d0); the stored solution was extracted from ees-examples-raw/Case_Study/example_1.7-1_bent-beam_actuator.eez of the same repository."
+  },
+  "verification": {
+    "summary": "Runnable variant vs the stored solution of the .eez (--ees-units): 27 common variables, 7 differ - exactly the seven unknowns with stale records (stored as 1, saved before solving); the 20 valid records agree (max 2e-11). The seven verified by hand calculation, energy balance (closes to 4e-14) and cross-model vs CSL-0353 (apex 756.6 C).",
+    "checks": ["ees-stored-solution", "analytical", "energy-balance", "cross-model"],
+    "reference": "Stored solution of ees-examples-raw/Case_Study/example_1.7-1_bent-beam_actuator.eez (EES-Community/ees-examples), extracted with tools/ees_extract.py",
+    "date": "2026-11-22",
+    "coolsolve_version": "0.5.0@b90fef3",
+    "max_rel_diff": 1.07,
+    "notes": "compare_solution.py vs the stored CSV: 27 common variables, 7 differ (rtol=0.001) - C_1, C_2, DELTAL, DELTAy, DELTAy_micron at 1.00e+00 and T at 1.07e+00, all stale records (stored as 1); only in EES: Biot (dead record without equation); only in CoolSolve: g_dot (renamed g```_dot) and pi. The 20 valid stored values agree within 2e-11. Hand check: C_1 = -1810.3 K, C_2 = -4856.4 K, DELTAy = 2.04 micron; energy balance 2.27898785e-02 W generation = 2.11044e-02 W pillar conduction + 1.68551e-03 W convection (3.8e-14); T_an nodes 288.6/640.8/756.6 C as in CSL-0353."
+  },
+  "missing_features": [
+    "CS-GAP-NAME-PRIME"
+  ],
+  "related": [
+    "CSL-0353"
+  ],
+  "related_external": [],
+  "supersedes": [],
+  "previous_paths": [],
+  "history": [
+    {
+      "date": "2026-11-22",
+      "action": "added (T-IMPORT card C-519, candidate EEX-381 of the ees_examples inventory); native file blocked by CS-GAP-NAME-PRIME (backticked name g```_dot; Convert(micron,...) also fails, unregistered omission), runnable variant bent_beam_actuator_steady_coolsolve.eescode verified against the EES stored solution (stale unknowns re-verified by hand, energy balance and cross-model vs CSL-0353)",
+      "by": "opencode worker (t344) for S. Quoilin"
+    }
+  ]
+}

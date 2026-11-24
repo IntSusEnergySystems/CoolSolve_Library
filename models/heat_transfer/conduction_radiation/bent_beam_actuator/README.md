@@ -205,9 +205,15 @@ licence holder, not authorship).
 
 ## Related models
 
-None: the category holds a resistance/shape-factor library (`CSL-0106`
+- `CSL-0380` *bent_beam_actuator_steady*: the steady analytic counterpart
+  (example 1.7-1 of the same book): the closed-form fin solution that this
+  model ships as its analytical block `T_an[i]`, with the steady apex
+  displacement (2.045 micron) that the transient response approaches.
+
+The category also holds a resistance/shape-factor library (`CSL-0106`
 *conduction_resistances_and_shapes*), a 2-D steady plate (`CSL-0341`
 *conduction_2d_square_plate*), a transient plane wall (`CSL-0340`
 *transient_conduction_plane_wall*) and the 50-node steady fuel sphere
 (`CSL-0348` *fuel_element_sphere*, imported from the same book with the same
-line-continuation and index gaps). None models an electrothermal actuator.
+line-continuation and index gaps). None of these other models is an
+electrothermal actuator.

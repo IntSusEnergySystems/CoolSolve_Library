@@ -133,7 +133,11 @@ mass and no time are modelled.
 
 ## Related models
 
-None listed (`related` is empty). Nearest neighbour in the library: `CSL-0351`
+- `CSL-0378` *hydrogen_vehicle_tank_filling*: tank **filling** with real-gas
+  hydrogen at high pressure (integrated balances), the real-gas fill-side
+  counterpart of this ideal-gas blowdown model.
+
+None listed in `related` besides it. Nearest neighbour in the library: `CSL-0351`
 (butane_tank_blowdown), the unsteady uniform-state blowdown of a two-phase
 real-fluid tank — same system, other level of detail (integrated balances on
 n-butane instead of the ideal-gas closed-form relation).

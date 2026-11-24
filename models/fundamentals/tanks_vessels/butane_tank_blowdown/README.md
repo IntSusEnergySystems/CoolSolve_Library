@@ -153,7 +153,11 @@ is logged above). `missing_features` is empty.
 
 ## Related models
 
-None listed (`related` is empty). Nearest neighbours in the library are the
+- `CSL-0378` *hydrogen_vehicle_tank_filling*: the inverse transient — a tank
+  being **filled** (not emptied) with real-gas hydrogen at high pressure,
+  same unsteady uniform-state balances.
+
+None listed in `related` besides it. Nearest neighbours in the library are the
 steady rigid-tank exercises of this category, e.g. `CSL-0003`
 (methane_tank_evaporation) and `CSL-0048` (two_tanks_connected_valve_r12);
 this model is the unsteady (integrated) blowdown variant.

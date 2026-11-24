@@ -1,0 +1,54 @@
+{=============================================================================
+  Area-Mach isentropic nozzle flow (converging-diverging contour)
+  CoolSolve Library model CSL-0386
+ -----------------------------------------------------------------------------
+  Isentropic flow of ideal-gas air along a converging-diverging nozzle: the
+  area-Mach relation gives the Mach number M from the area ratio A/A_star,
+  together with the isentropic pressure and temperature ratios. The relation
+  has two branches (subsonic and supersonic); the branch selected depends on
+  the guess value of M, set from the variable Mach_guess in the original
+  ($VarInfo M Guess=Mach_guess) and by the Parametric table. In CoolSolve the
+  guess of M comes from the .initials file.
+  Variant of the base model with the supersonic branch selected (guess of
+  M above one, as the EES example does for the diverging section): the
+  equations are identical, only Mach_guess (and the M guess in .initials)
+  differ. Base case: A/A_star = 3 on the supersonic branch (diverging
+  section of the original contour).
+  Inputs : A_ratio (A/A_star), k, R, A_star, T_o, P_o, P_atm, Mach_guess
+  Outputs: A, M, P, T, P_ratio, T_ratio, C_ideal, Velocity
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : EES example "nozzle.ees" (Parametric Tables), S. A. Klein /
+           F-Chart Software, MIT - see README.md
+  Status : verified analytically against the closed-form area-Mach relation
+           (no stored solution in the source) - see README.md
+=============================================================================}
+
+$VarInfo M Guess=Mach_guess
+
+"!Data"
+P_atm = 99974              "atmospheric pressure [Pa] (14.5 psia in the original; unused in the equations, as in the original)"
+T_o = 22.222               "stagnation temperature [°C] (72 F in the original)"
+P_o = 516439               "stagnation pressure [Pa] (74.9 psia in the original)"
+k = 1.4                    "isentropic index for air"
+R = 287.04                 "gas constant for air [J/kg-K] (53.35 ft-lbf/lbm-R in the original)"
+A|star = 29.528E-6         "nozzle throat area [m^2] (29.528 mm^2 in the original)"
+A_ratio = 3                "area ratio A/A_star at the run point (Parametric-table input in the original)"
+Mach_guess = 2             "guess value for M (>1 gives the supersonic branch; 0.5 the subsonic one)"
+
+"!Area from the ratio"
+A = A_ratio*A|star         "cross-sectional area at the run point [m^2] (from the Parametric table in the original)"
+
+"!Isentropic flow equations"
+A/A|star = (1/M)*((2+(k-1)*M^2)/(k+1))^((k+1)/(2*(k-1)))   "area-Mach relation (two branches; the guess of M selects the branch)"
+P/P_o = (1+((k-1)*M^2/2))^((-k)/(k-1))                     "isentropic pressure ratio"
+T_abs/T_o_abs = (1+((k-1)*M^2/2))^(-1)                     "isentropic temperature ratio (absolute temperatures)"
+T_abs = T+273.15                                           "static temperature [K]"
+T_o_abs = T_o+273.15                                       "stagnation temperature [K]"
+
+"!Definition of pressure and temperature ratios"
+P_ratio = P/P_o             "pressure ratio [-]"
+T_ratio = T_abs/T_o_abs     "temperature ratio [-]"
+
+"!Definition of Mach number"
+C_ideal = (k*R*T_abs)^0.5   "speed of sound for ideal gas [m/s] (T in R with a gc factor in the original)"
+Velocity = M*C_ideal        "actual air velocity [m/s]"

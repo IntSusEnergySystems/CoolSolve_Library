@@ -1,10 +1,10 @@
 {
  "snapshot": {
-  "content_hash": "sha256:f962b4e17af07ac5",
-  "files": 1726,
-  "bytes": 12728881,
-  "models": 336,
-  "functions": 631,
+  "content_hash": "sha256:2931859783c2a75c",
+  "files": 1900,
+  "bytes": 15201764,
+  "models": 362,
+  "functions": 639,
   "taxonomy_version": "0.3"
  },
  "models": [
@@ -941,7 +941,8 @@
     "CSL-0190",
     "CSL-0199",
     "CSL-0207",
-    "CSL-0234"
+    "CSL-0234",
+    "CSL-0386"
    ],
    "coolsolve_version": "0.4.0@9768373",
    "verified_on": "2026-10-31",
@@ -1003,6 +1004,58 @@
    "path": "models/components/nozzles_ejectors/ejector_two_phase_co2",
    "main_file": "ejector_two_phase_co2.eescode",
    "figures": 0
+  },
+  {
+   "id": "CSL-0386",
+   "name": "area_mach_isentropic_nozzle",
+   "title": "Area-Mach isentropic nozzle flow (converging-diverging nozzle)",
+   "category": "components/nozzles_ejectors",
+   "kind": "steady",
+   "level": 1,
+   "status": "verified",
+   "summary": "Isentropic flow of ideal-gas air along a converging-diverging nozzle: the area-Mach relation gives the Mach number from the area ratio A/A* with the isentropic pressure and temperature ratios. The quadratic relation has a subsonic and a supersonic branch, selected by the guess value of M (Parametric-table sweep in the original; here one run point per branch plus a 14-run sweep figure).",
+   "fluids": [
+    "Air"
+   ],
+   "tags": [
+    "nozzle",
+    "isentropic flow",
+    "compressible flow",
+    "area-Mach relation",
+    "Mach number",
+    "converging-diverging nozzle",
+    "supersonic flow",
+    "guess control",
+    "parametric study",
+    "exercise"
+   ],
+   "n_equations": 18,
+   "largest_block": 1,
+   "origin_type": "software_library",
+   "source": "ees_examples",
+   "source_path": "Parametric_Tables/nozzle.ees",
+   "authors": [
+    "S. A. Klein / F-Chart Software"
+   ],
+   "license": "MIT",
+   "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Parametric_Tables/nozzle.ees",
+   "missing_features": [],
+   "related": [
+    "CSL-0310"
+   ],
+   "coolsolve_version": "0.5.0@b90fef3",
+   "verified_on": "2026-11-22",
+   "verification_summary": "Seven area ratios (1.2 to 4) solved on both branches with CoolSolve; M, P/P0 and T/T0 agree with an independent Python inversion of the closed-form area-Mach relation (brentq) to a maximum relative difference of 3.8e-10. The throat limit reaches the critical pressure ratio 0.52828 and the sweep values match the standard isentropic-flow tables.",
+   "verification_checks": [
+    "analytical",
+    "order-of-magnitude"
+   ],
+   "path": "models/components/nozzles_ejectors/area_mach_isentropic_nozzle",
+   "main_file": "area_mach_isentropic_nozzle.eescode",
+   "figures": 1,
+   "variants": [
+    "area_mach_isentropic_nozzle_supersonic.eescode"
+   ]
   },
   {
    "id": "CSL-0075",
@@ -1361,7 +1414,9 @@
    "license": "MIT",
    "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Diagram_Window/throttle.ees",
    "missing_features": [],
-   "related": [],
+   "related": [
+    "CSL-0382"
+   ],
    "coolsolve_version": "0.4.0@cc582a6",
    "verified_on": "2026-11-14",
    "verification_summary": "The R1234yf variant of the same equations reproduces the stored solution of the source EES file: 12 common variables, 8 differ (rtol=0.001), max rel. diff 6.9e-2 on T[2], 4.6e-3 on the enthalpies (EES property tables vs CoolProp HEOS). The shipped R134a file satisfies the energy and mass balances.",
@@ -3245,7 +3300,8 @@
     "CSL-0005",
     "CSL-0058",
     "CSL-0150",
-    "CSL-0139"
+    "CSL-0139",
+    "CSL-0376"
    ],
    "coolsolve_version": "0.3.0@4798e2b",
    "verified_on": "2026-10-18",
@@ -3427,7 +3483,8 @@
     "CSL-0046",
     "CSL-0152",
     "CSL-0139",
-    "CSL-0264"
+    "CSL-0264",
+    "CSL-0366"
    ],
    "coolsolve_version": "0.4.0@9990291",
    "verified_on": "2026-11-16",
@@ -3471,7 +3528,8 @@
    "url": "",
    "missing_features": [],
    "related": [
-    "CSL-0150"
+    "CSL-0150",
+    "CSL-0366"
    ],
    "coolsolve_version": "0.5.0@793f378",
    "verified_on": "2026-11-17",
@@ -3539,6 +3597,114 @@
    "variants": [
     "gasoline_engine_excess_air_exhaust_analysis_coolsolve.eescode"
    ]
+  },
+  {
+   "id": "CSL-0366",
+   "name": "chemical_equilibrium_octane_methods",
+   "title": "Chemical equilibrium of octane + 120 % theoretical air: law of mass action and Lagrange multipliers",
+   "category": "fundamentals/combustion",
+   "kind": "steady",
+   "level": 2,
+   "status": "verified",
+   "summary": "Equilibrium mole fractions of CO2, CO, H2O, N2, O2 and NO for octane burnt with 120 % of the theoretical air at 1850 K and 1 bar, solved twice: by the law of mass action with the standard-state Gibbs energies of the species, and by the Lagrange method of undetermined multipliers on the Gibbs function (variant).",
+   "fluids": [
+    "CO2",
+    "CO",
+    "H2O",
+    "N2",
+    "O2",
+    "NO"
+   ],
+   "tags": [
+    "combustion",
+    "chemical equilibrium",
+    "law of mass action",
+    "Lagrange multipliers",
+    "Gibbs function",
+    "dissociation",
+    "octane",
+    "exercise"
+   ],
+   "n_equations": 29,
+   "largest_block": 11,
+   "origin_type": "software_library",
+   "source": "ees-examples (EES-Community)",
+   "source_path": "~/Nextcloud/thermo_models/EES_library/ChemEq.EES",
+   "authors": [
+    "S. A. Klein / F-Chart Software"
+   ],
+   "license": "MIT",
+   "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/chemeq.ees",
+   "missing_features": [],
+   "related": [
+    "CSL-0264",
+    "CSL-0150"
+   ],
+   "coolsolve_version": "0.5.0@b90fef3",
+   "verified_on": "2026-11-21",
+   "verification_summary": "compare_solution.py --ees-units against the EES stored solutions: main vs ChemEq.EES 28 vars, 4 differ, max 2.16e-3; lagrange vs LaGrange.EES (crossed dG of the original); adiabatic vs janaf.EES 40 vars, 7 differ, max 7.1e-3 (EES JANAF vs NASA-Glenn data, ln(K) amplified). Methods agree 1.16e-7; CHEM_EQUIL cross-check: six species within 0.6 %.",
+   "verification_checks": [
+    "ees-stored-solution",
+    "cross-model",
+    "other-tool"
+   ],
+   "path": "models/fundamentals/combustion/chemical_equilibrium_octane_methods",
+   "main_file": "chemical_equilibrium_octane_methods.eescode",
+   "figures": 1,
+   "variants": [
+    "chemical_equilibrium_octane_methods_adiabatic.eescode",
+    "chemical_equilibrium_octane_methods_lagrange.eescode"
+   ]
+  },
+  {
+   "id": "CSL-0376",
+   "name": "octane_combustion_humid_excess_air",
+   "title": "Adiabatic flame temperature of octane with humid excess air",
+   "category": "fundamentals/combustion",
+   "kind": "steady",
+   "level": 1,
+   "status": "verified",
+   "summary": "Adiabatic, complete combustion of gaseous octane at 25 °C with 30 % excess air at 25 °C, 1 atm and 60 % relative humidity: the humidity ratio of the air (HumRat on AirH2O) enters the atom balances and the reactant enthalpy, and the first law gives the exit temperature of the products (1972.5 K).",
+   "fluids": [
+    "AirH2O",
+    "O2",
+    "N2",
+    "H2O",
+    "CO2"
+   ],
+   "tags": [
+    "combustion",
+    "adiabatic flame temperature",
+    "humid air",
+    "humidity ratio",
+    "relative humidity",
+    "octane",
+    "guess values",
+    "exercise"
+   ],
+   "n_equations": 14,
+   "largest_block": 3,
+   "origin_type": "software_library",
+   "source": "ees-examples (EES-Community)",
+   "source_path": "~/Nextcloud/thermo_models/EES_library/adiabatic_combustion.EES",
+   "authors": [
+    "S. A. Klein / F-Chart Software"
+   ],
+   "license": "MIT",
+   "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/adiabatic_combustion.ees",
+   "missing_features": [],
+   "related": [
+    "CSL-0046"
+   ],
+   "coolsolve_version": "0.5.0@e7e814d",
+   "verified_on": "2026-11-22",
+   "verification_summary": "compare_solution.py --ees-units against the EES stored solution of the binary copy (adiabatic_combustion.EES): 12 common variables; the 7 stoichiometric unknowns and the 2 data agree within 6.1e-4; w differs 4.16e-3 (EES vs CoolProp humid-air properties); the stored T = 1.44 K is the degenerate root documented in the file comment, CoolSolve gives the physical root 1972.5 K (+0.02 % of the 1972 K stated in the comment).",
+   "verification_checks": [
+    "ees-stored-solution"
+   ],
+   "path": "models/fundamentals/combustion/octane_combustion_humid_excess_air",
+   "main_file": "octane_combustion_humid_excess_air.eescode",
+   "figures": 0
   },
   {
    "id": "CSL-0047",
@@ -3660,9 +3826,9 @@
    "url": "",
    "missing_features": [],
    "related": [],
-   "coolsolve_version": "0.3.0@d1e1203",
-   "verified_on": "2026-10-15",
-   "verification_summary": "compare_solution.py --ees-units on R2_E2_borguet.EES: 39 common variables, 2 differ (rtol=0.001); only in EES: 1; only in CoolSolve: 0. Maximum relative difference 1.00e+00 on x_4 (EES quality 100 outside the dome; CoolSolve 0; unused). k_ressort is 9.99e-01 because kN/m is not scaled. Work is -258050 J on both sides. No enthalpy is computed.",
+   "coolsolve_version": "0.5.0@b90fef3",
+   "verified_on": "2026-11-22",
+   "verification_summary": "compare_solution.py --ees-units on R2_E2_borguet.EES (CoolSolve 0.5 re-run): 39 common variables, 1 differ (rtol=0.001); only in EES: 1; only in CoolSolve: 0. The one difference is k_ressort at 9.99e-01 (kN/m not scaled by --ees-units). x_4 now agrees (100 = 100, quality sentinel). Work is -258050 J on both sides.",
    "verification_checks": [
     "ees-stored-solution",
     "other-tool"
@@ -3935,9 +4101,9 @@
    "url": "",
    "missing_features": [],
    "related": [],
-   "coolsolve_version": "0.3.0@332d95a",
-   "verified_on": "2026-10-15",
-   "verification_summary": "Against the stored solution of R1_E2_2022.EES, compare_solution.py --ees-units reports: 13 common variables, 5 differ (rtol=0.001); only in EES: 0; only in CoolSolve: 0. The maximum it prints is 1.00e+00 on erreur and on x_CO2. T stays 308.15 K; the tool rewrites it to 35 °C. volume(CO2) follows the real equation of state, so m_gp equals m (7.591476 kg); EES ideal-gas m_gp is 6.871023 kg.",
+   "coolsolve_version": "0.5.0@b90fef3",
+   "verified_on": "2026-11-21",
+   "verification_summary": "Against the stored solution of R1_E2_2022.EES, compare_solution.py --ees-units reports 13 common variables, 1 differ (rtol=0.001): T only, stored in K and rewritten to °C by the tool. All others within 5.2e-05 (erreur -9.4926 % vs -9.4921 %); CoolSolve 0.5 treats CO2 as an ideal gas, as EES.",
    "verification_checks": [
     "ees-stored-solution",
     "other-tool"
@@ -4021,9 +4187,9 @@
    "url": "",
    "missing_features": [],
    "related": [],
-   "coolsolve_version": "0.3.0@7d66c3b",
-   "verified_on": "2026-10-16",
-   "verification_summary": "Compared with the solution stored in 03-31.EES. compare_solution.py without --ees-units reports: 11 common variables, 2 differ (rtol=0.001); only in EES: 2; only in CoolSolve: 0. The maximum relative difference over all common variables is 1.00e+00 on x_1 (EES stores -100, CoolSolve returns 0; it feeds no equation). T_3 prints 1.30e-03. v_1, P_2 and x_2 stay inside rtol.",
+   "coolsolve_version": "0.5.0@b90fef3",
+   "verified_on": "2026-11-22",
+   "verification_summary": "Compared with the solution stored in 03-31.EES (CoolSolve 0.5 re-run). compare_solution.py without --ees-units reports: 11 common variables, 1 differ (rtol=0.001); only in EES: 2; only in CoolSolve: 0. The maximum relative difference over all common variables is 1.30e-03 on T_3. x_1 now agrees (-100 = -100, quality sentinel). v_1 and P_2 stay inside rtol.",
    "verification_checks": [
     "ees-stored-solution"
    ],
@@ -4700,7 +4866,8 @@
    "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/uncategorized/maxpower1.ees",
    "missing_features": [],
    "related": [
-    "CSL-0359"
+    "CSL-0359",
+    "CSL-0388"
    ],
    "coolsolve_version": "0.4.0@00a4daa",
    "verified_on": "2026-11-15",
@@ -5013,7 +5180,8 @@
     "CSL-0045",
     "CSL-0048",
     "CSL-0057",
-    "CSL-0320"
+    "CSL-0320",
+    "CSL-0378"
    ],
    "coolsolve_version": "0.3.0@536d427",
    "verified_on": "2026-10-04",
@@ -5110,9 +5278,9 @@
    "url": "",
    "missing_features": [],
    "related": [],
-   "coolsolve_version": "0.3.0@b3c0d78",
-   "verified_on": "2026-10-15",
-   "verification_summary": "Against the stored solution of R04_E7_2022.EES using compare_solution.py --ees-units: 11 common variables, 1 differ (rtol=0.001); only in EES: 0; only in CoolSolve: 8. Maximum relative difference 1.00e+00 on x1 (EES compressed-liquid sentinel -100; CoolSolve returns 0; the value feeds no equation). DELTAS is 491.644 J/K against 491.640 J/K. Water entropies agree; no reference-state offset.",
+   "coolsolve_version": "0.5.0@b90fef3",
+   "verified_on": "2026-11-22",
+   "verification_summary": "Against the stored solution of R04_E7_2022.EES using compare_solution.py --ees-units (CoolSolve 0.5 re-run): 11 common variables, 0 differ (rtol=0.001); only in EES: 0; only in CoolSolve: 8. x1 now agrees (-100 = -100, quality sentinel). Maximum relative difference 7.40e-05 on x2. DELTAS is 491.644 J/K against 491.640 J/K; no reference-state offset.",
    "verification_checks": [
     "ees-stored-solution"
    ],
@@ -5238,9 +5406,9 @@
     "CSL-0241",
     "CSL-0176"
    ],
-   "coolsolve_version": "0.4.0@9768373",
-   "verified_on": "2026-10-23",
-   "verification_summary": "Against the EES stored solution of the 2017 file R2_E1_borguet.EES (TM-0359, identical equations; TM-0401 solved part a only): compare_solution.py --ees-units reports 17 common variables, 2 differ (rtol=0.001), max 6.30e-02 on v_he_i - CS-GAP-IDEAL-GAS-MODEL (EES ideal gas vs CoolSolve real-fluid He at 14 MPa). Part a (W=-p*dV, Vol_tank) agrees to 4.91e-11, v_he_f within 8.56e-04.",
+   "coolsolve_version": "0.5.0@b90fef3",
+   "verified_on": "2026-11-21",
+   "verification_summary": "Against the EES stored solution of the 2017 file R2_E1_borguet.EES (TM-0359, identical equations; TM-0401 solved part a only): compare_solution.py --ees-units reports 18 common variables, 0 differ (rtol=0.001), max 1.17e-04 on v_he_i, v_he_f and m_he (gas constant of He); volumes and work within 1e-10.",
    "verification_checks": [
     "ees-stored-solution",
     "other-tool"
@@ -5284,7 +5452,8 @@
    "missing_features": [],
    "related": [
     "CSL-0048",
-    "CSL-0003"
+    "CSL-0003",
+    "CSL-0379"
    ],
    "coolsolve_version": "0.4.0@9768373",
    "verified_on": "2026-10-31",
@@ -5379,7 +5548,10 @@
    "license": "MIT",
    "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/uncategorized/example_4.5-3.ees",
    "missing_features": [],
-   "related": [],
+   "related": [
+    "CSL-0378",
+    "CSL-0379"
+   ],
    "coolsolve_version": "0.4.0@00a4daa",
    "verified_on": "2026-11-15",
    "verification_summary": "Compared with the EES solution stored in the .eez companion of the source file (20 variables, --ees-units): 17 agree within rtol 0.001; P and P_1 differ by 1.7e-3 (EES vs CoolProp n-butane property models, within the 0.5 % different-EOS band) and P_kPa is a kPa-vs-Pa unit-scale difference. Mass and energy balances checked at 20 min.",
@@ -5423,7 +5595,10 @@
    "license": "MIT",
    "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/uncategorized/example_4.5-2.ees",
    "missing_features": [],
-   "related": [],
+   "related": [
+    "CSL-0378",
+    "CSL-0379"
+   ],
    "coolsolve_version": "0.4.0@00a4daa",
    "verified_on": "2026-11-15",
    "verification_summary": "Compared with the EES solution stored in the .eez companion of the source file (7 common variables with --ees-units, --all): 0 differ at rtol 0.001; largest printed relative deviation 1.51e-05 on R (molar mass of Air, EES vs CoolProp) and 9.66e-06 on T_2. Stored point recomputed by hand: 293.15*0.147^(287.043/1004.643) = 169.50351 K matches the stored T_2.",
@@ -5434,6 +5609,111 @@
    "path": "models/fundamentals/tanks_vessels/ideal_gas_tank_blowdown",
    "main_file": "ideal_gas_tank_blowdown.eescode",
    "figures": 0
+  },
+  {
+   "id": "CSL-0378",
+   "name": "hydrogen_vehicle_tank_filling",
+   "title": "Filling of a hydrogen vehicle storage tank (fast fill)",
+   "category": "fundamentals/tanks_vessels",
+   "kind": "dynamic",
+   "level": 2,
+   "status": "verified",
+   "summary": "Three rigid compressed-hydrogen vehicle tanks (40 l each) are filled in 180 s from a 300 bar supply through a choked-orifice valve with convection to the tank wall; the unsteady mass and energy balances are integrated in time and the hydrogen state is read from the (u, v) property input pair of the real fluid.",
+   "fluids": [
+    "Hydrogen"
+   ],
+   "tags": [
+    "rigid tank",
+    "tank filling",
+    "fast fill",
+    "hydrogen vehicle",
+    "unsteady",
+    "uniform-state",
+    "choked-orifice valve",
+    "(u,v) property pair",
+    "integral",
+    "textbook example"
+   ],
+   "n_equations": 33,
+   "largest_block": 6,
+   "origin_type": "textbook",
+   "source": "ees_examples",
+   "source_path": "",
+   "authors": [
+    "S. A. Klein",
+    "G. F. Nellis"
+   ],
+   "license": "MIT",
+   "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/example_4.5-1.ees",
+   "missing_features": [],
+   "related": [
+    "CSL-0351",
+    "CSL-0003",
+    "CSL-0356",
+    "CSL-0379"
+   ],
+   "coolsolve_version": "0.5.0@e7e814d",
+   "verified_on": "2026-11-22",
+   "verification_summary": "Compared with the EES solution stored in the .eez companion of the source file (34 variables, --ees-units): all agree within rtol 0.001 except P_bar, a tool artifact (both sides report it in bar, 286.4117 vs 286.4127, 3.3e-6). Largest same-unit deviation 3.5e-5 on m_dot; final T, P, mass and the trajectory table match the stored solution.",
+   "verification_checks": [
+    "ees-stored-solution"
+   ],
+   "path": "models/fundamentals/tanks_vessels/hydrogen_vehicle_tank_filling",
+   "main_file": "hydrogen_vehicle_tank_filling.eescode",
+   "figures": 1
+  },
+  {
+   "id": "CSL-0379",
+   "name": "fire_extinguisher_discharge",
+   "title": "Fire extinguishing system discharge (air-cushion water tank)",
+   "category": "fundamentals/tanks_vessels",
+   "kind": "dynamic",
+   "level": 2,
+   "status": "verified",
+   "summary": "A 50-gal tank 80 % full of water pressurised by an air cushion at 100 psi discharges through a linear-resistance valve. Two coupled zones (liquid, isothermal ideal-gas cushion) in a rigid tank; three ODEs integrated over 120 s: pressure falls to 49.6 psi and 10.17 gal of agent are expelled.",
+   "fluids": [
+    "Water",
+    "Air"
+   ],
+   "tags": [
+    "rigid tank",
+    "discharge",
+    "blowdown",
+    "fire extinguishing",
+    "air cushion",
+    "two-zone",
+    "linear valve resistance",
+    "integral",
+    "textbook example"
+   ],
+   "n_equations": 20,
+   "largest_block": 3,
+   "origin_type": "textbook",
+   "source": "ees_examples",
+   "source_path": "",
+   "authors": [
+    "S. A. Klein",
+    "G. F. Nellis"
+   ],
+   "license": "MIT",
+   "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/example_2.6-1.ees",
+   "missing_features": [],
+   "related": [
+    "CSL-0320",
+    "CSL-0351",
+    "CSL-0356",
+    "CSL-0378"
+   ],
+   "coolsolve_version": "0.5.0@e7e814d",
+   "verified_on": "2026-11-22",
+   "verification_summary": "Compared with the EES solution stored in the .eez companion of the source file: 21 common variables, 0 differ (rtol=0.001, --ees-units). Largest computed relative deviation 1.5e-4 on the final rate dPdt, states at 6.8e-5 (integration tolerance; no property call). Expelled volume and P*V_g balances checked.",
+   "verification_checks": [
+    "ees-stored-solution",
+    "energy-balance"
+   ],
+   "path": "models/fundamentals/tanks_vessels/fire_extinguisher_discharge",
+   "main_file": "fire_extinguisher_discharge.eescode",
+   "figures": 1
   },
   {
    "id": "CSL-0008",
@@ -5959,6 +6239,56 @@
    ]
   },
   {
+   "id": "CSL-0384",
+   "name": "giauque_hampson_heat_leak",
+   "title": "Giauque-Hampson cryogenic heat exchanger with an ambient heat leak",
+   "category": "heat_exchangers/effectiveness_lmtd",
+   "kind": "steady",
+   "level": 2,
+   "status": "verified",
+   "summary": "Rating of a Giauque-Hampson (coiled-tube) counterflow cryogenic exchanger whose cold stream also receives a heat leak from the ambient air: the coupled conductance equations are solved analytically as a sum of two exponentials, giving the effectiveness, both outlet temperatures and the heat-leak rate.",
+   "fluids": [],
+   "tags": [
+    "cryogenics",
+    "heat exchanger",
+    "effectiveness-NTU",
+    "heat leak",
+    "Giauque-Hampson",
+    "coiled-tube exchanger",
+    "rating",
+    "textbook",
+    "exercise"
+   ],
+   "n_equations": 33,
+   "largest_block": 1,
+   "origin_type": "textbook",
+   "source": "ees_examples",
+   "source_path": "Case_Study/example_10-6.ees",
+   "authors": [
+    "R. F. Barron",
+    "G. F. Nellis",
+    "S. A. Klein (F-Chart Software)"
+   ],
+   "license": "MIT",
+   "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/example_10-6.ees",
+   "missing_features": [],
+   "related": [
+    "CSL-0090",
+    "CSL-0332"
+   ],
+   "coolsolve_version": "0.5.0@b90fef3",
+   "verified_on": "2026-11-22",
+   "verification_summary": "No stored EES solution; checked three ways: the energy balance of the solution closes to -8.4e-11 W (2e-16 relative on 479 kW); U_ac = 0 reproduces the classic counterflow eps-NTU effectiveness 0.9714086064591 to 12 digits; an independent numpy finite-difference integration of the two coupled conductance ODEs (2000 nodes) agrees on eff within 1.4e-7 relative.",
+   "verification_checks": [
+    "energy-balance",
+    "analytical",
+    "other-tool"
+   ],
+   "path": "models/heat_exchangers/effectiveness_lmtd/giauque_hampson_heat_leak",
+   "main_file": "giauque_hampson_heat_leak.eescode",
+   "figures": 1
+  },
+  {
    "id": "CSL-0090",
    "name": "hx_effectiveness_ntu",
    "title": "Heat exchangers: effectiveness-NTU relations (function library)",
@@ -6013,7 +6343,8 @@
     "CSL-0126",
     "CSL-0128",
     "CSL-0127",
-    "CSL-0332"
+    "CSL-0332",
+    "CSL-0384"
    ],
    "coolsolve_version": "0.3.0@536d427",
    "verified_on": "2026-10-06",
@@ -6348,7 +6679,8 @@
     "CSL-0090",
     "CSL-0102",
     "CSL-0105",
-    "CSL-0286"
+    "CSL-0286",
+    "CSL-0384"
    ],
    "coolsolve_version": "0.4.0@2f4860b",
    "verified_on": "2026-11-04",
@@ -7023,7 +7355,9 @@
     "CSL-0042",
     "CSL-0012",
     "CSL-0340",
-    "CSL-0341"
+    "CSL-0341",
+    "CSL-0367",
+    "CSL-0369"
    ],
    "coolsolve_version": "0.3.0@7addbbc",
    "verified_on": "2026-10-08",
@@ -7214,7 +7548,8 @@
    ],
    "related": [
     "CSL-0106",
-    "CSL-0340"
+    "CSL-0340",
+    "CSL-0391"
    ],
    "coolsolve_version": "0.4.0@cc582a6",
    "verified_on": "2026-11-12",
@@ -7310,7 +7645,11 @@
     "CS-GAP-LINE-CONTINUATION",
     "CS-GAP-INDEX-VAR"
    ],
-   "related": [],
+   "related": [
+    "CSL-0369",
+    "CSL-0370",
+    "CSL-0381"
+   ],
    "coolsolve_version": "0.4.0@00a4daa",
    "verified_on": "2026-11-14",
    "verification_summary": "Runnable variant vs the EES stored solution (ees-examples-raw .eez): 60 common variables, 0 differ (rtol=0.001); the 203 stored temperature records are stale (value = guess = 1, provably inconsistent with the model's own ConvertTemp/analytics) and were excluded. Profile agrees with the exact continuous solution to 2.0e-4, with the stored N=1000 records to 1.4e-4; energy balance 2.2e-5.",
@@ -7359,7 +7698,9 @@
     "CS-GAP-INTEGRAL-DUPLICATE",
     "CS-GAP-INDEX-VAR"
    ],
-   "related": [],
+   "related": [
+    "CSL-0381"
+   ],
    "coolsolve_version": "0.4.0@00a4daa",
    "verified_on": "2026-11-15",
    "verification_summary": "No EES reference exists (plain-text source, no stored solution). The runnable variant was checked with the energy balance of the fin: 25 J supplied = 10.506 J stored + 14.494 J convected to the air, closure 3.4e-13 J; the convected heat recomputed by trapezoidal integration of the tabulated trajectory agrees to 2.9e-7, and doubling the integration step changes no temperature.",
@@ -7410,7 +7751,9 @@
     "CS-GAP-LINE-CONTINUATION",
     "CS-GAP-INDEX-VAR"
    ],
-   "related": [],
+   "related": [
+    "CSL-0380"
+   ],
    "coolsolve_version": "0.4.0@00a4daa",
    "verified_on": "2026-11-15",
    "verification_summary": "Runnable variant, temperatures in °C, compared with the EES stored solution (.eez, --ees-units): 64 common variables, 5 differ. Stored temperatures and the apex displacement agree (the temperature diffs are below 0.001). The five stored dTdt differ by 9.07e-03 relative: conduction and Joule terms of about 2.4e5 K/s nearly cancel.",
@@ -7499,7 +7842,9 @@
    "license": "MIT",
    "url": "https://fchartsoftware.com/ees/examples/examples_heat_transfer_2009/chapter%203/example%203.1-2%20temperature%20sensor.eez",
    "missing_features": [],
-   "related": [],
+   "related": [
+    "CSL-0381"
+   ],
    "coolsolve_version": "0.4.0@00a4daa",
    "verified_on": "2026-11-15",
    "verification_summary": "Compared with the EES stored solution of the original .eez (single solve at t = 10 s) using compare_solution.py --ees-units: 24 common variables, 0 differ (rtol=0.001); at rtol=1e-12 the largest relative difference is 3.35e-09 (on T_infinity). The stored time t = 10 s is the model evaluation time, so no closed-form hand check was needed.",
@@ -7509,6 +7854,323 @@
    "path": "models/heat_transfer/conduction_radiation/coated_sensor_oscillating",
    "main_file": "coated_sensor_oscillating.eescode",
    "figures": 0
+  },
+  {
+   "id": "CSL-0367",
+   "name": "liquid_oxygen_dewar_resistances",
+   "title": "Liquid-oxygen Dewar: spherical resistance network",
+   "category": "heat_transfer/conduction_radiation",
+   "kind": "steady",
+   "level": 1,
+   "status": "blocked",
+   "summary": "Steady one-dimensional heat-leak model of a spherical liquid-oxygen Dewar: inner convection, inner liner conduction, contact resistance, insulation, outer liner and outer convection in parallel with a linearised radiation resistance, closed on the outer surface temperature; outputs the heat leak and, from the oxygen latent heat at p_LOx, the LOx boil-off rate.",
+   "fluids": [
+    "Oxygen"
+   ],
+   "tags": [
+    "conduction",
+    "thermal resistance",
+    "spherical",
+    "insulation",
+    "radiation",
+    "contact resistance",
+    "cryogenic",
+    "boil-off"
+   ],
+   "n_equations": 29,
+   "largest_block": 4,
+   "origin_type": "textbook",
+   "source": "ees_examples",
+   "source_path": "",
+   "authors": [
+    "G. F. Nellis",
+    "S. A. Klein"
+   ],
+   "license": "MIT",
+   "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/example_1.2-1_liquid_oxygen_dewar.ees",
+   "missing_features": [
+    "CS-GAP-NAME-PRIME",
+    "CS-GAP-LINE-CONTINUATION"
+   ],
+   "related": [
+    "CSL-0106"
+   ],
+   "coolsolve_version": "0.5.0@b90fef3",
+   "verified_on": "2026-11-21",
+   "verification_summary": "Runnable variant vs the EES stored solution (.eez): 26 common variables, 4 differ (rtol=0.001), all four provably stale (q_dot and T_s_out flagged suspect by ees_extract; stored R_total 3.8871 vs 2.9686 built from its own stored terms); the 22 trusted records: 0 differ. Independent fixed-point solution of the same equations: 1.4e-13 on q_dot; convection + radiation = q_dot to 3.8e-13.",
+   "verification_checks": [
+    "ees-stored-solution",
+    "analytical",
+    "energy-balance"
+   ],
+   "path": "models/heat_transfer/conduction_radiation/liquid_oxygen_dewar_resistances",
+   "main_file": "liquid_oxygen_dewar_resistances.eescode",
+   "figures": 1,
+   "variants": [
+    "liquid_oxygen_dewar_resistances_coolsolve.eescode"
+   ]
+  },
+  {
+   "id": "CSL-0369",
+   "name": "thermoseed_ablation_sphere",
+   "title": "Magnetic-ablation thermoseed: spherical conduction with heat generation",
+   "category": "heat_transfer/conduction_radiation",
+   "kind": "steady",
+   "level": 1,
+   "status": "blocked",
+   "summary": "Analytical steady conduction around a spherical magnetic thermoseed that dissipates 1 W inside tissue: parabolic profile in the seed, 1/r profile in the tissue, continuity of temperature and heat flux at the interface, and the lesion radius where the tissue reaches the 50 °C lethal isotherm.",
+   "fluids": [],
+   "tags": [
+    "conduction",
+    "spherical coordinates",
+    "heat generation",
+    "analytical solution",
+    "bioheat",
+    "thermal ablation",
+    "lesion radius",
+    "exercise"
+   ],
+   "n_equations": 21,
+   "largest_block": 1,
+   "origin_type": "textbook",
+   "source": "ees_examples",
+   "source_path": "",
+   "authors": [
+    "G. F. Nellis",
+    "S. A. Klein"
+   ],
+   "license": "MIT",
+   "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/example_1.3-1_magnetic_ablation.ees",
+   "missing_features": [
+    "CS-GAP-NAME-PRIME",
+    "CS-BUG-UNARY-POW"
+   ],
+   "related": [
+    "CSL-0348",
+    "CSL-0106"
+   ],
+   "coolsolve_version": "0.5.0@b90fef3",
+   "verified_on": "2026-11-21",
+   "verification_summary": "Runnable variant vs the EES stored solution (ees-examples-raw example_1.3-1 .eez): 20 common variables, 0 differ (rtol=0.001), only in CoolSolve: 2 (g_dot_vol_ts, pi); max rel diff 1.5e-06 on r_lesion, a stale stored record, all other variables below 6.6e-11. Energy balance 4*pi*k_t*C_3 = g_dot_ts to 2.9e-14.",
+   "verification_checks": [
+    "ees-stored-solution",
+    "energy-balance",
+    "analytical"
+   ],
+   "path": "models/heat_transfer/conduction_radiation/thermoseed_ablation_sphere",
+   "main_file": "thermoseed_ablation_sphere.eescode",
+   "figures": 1,
+   "variants": [
+    "thermoseed_ablation_sphere_coolsolve.eescode"
+   ]
+  },
+  {
+   "id": "CSL-0370",
+   "name": "lens_volumetric_absorption",
+   "title": "Energy absorption in a lens (volumetric radiation absorption)",
+   "category": "heat_transfer/conduction_radiation",
+   "kind": "steady",
+   "level": 2,
+   "status": "verified",
+   "summary": "1-D plane-wall conduction with an exponentially decaying volumetric heat source (Beer-Lambert absorption of an incident flux, exp(-alpha*x)) and convection at both faces; the analytic solution T(x) = -qf_dot_rad*exp(-alpha*x)/(alpha*k) + C_1*x + C_2 is imposed and the two constants follow from the boundary conditions.",
+   "fluids": [],
+   "tags": [
+    "conduction",
+    "radiation absorption",
+    "Beer-Lambert",
+    "volumetric generation",
+    "analytic solution",
+    "convection boundary",
+    "exercise"
+   ],
+   "n_equations": 88,
+   "largest_block": 6,
+   "origin_type": "textbook",
+   "source": "ees_examples",
+   "source_path": "",
+   "authors": [
+    "S. A. Klein (F-Chart Software)",
+    "G. F. Nellis",
+    "S. A. Klein"
+   ],
+   "license": "MIT",
+   "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/example_1.3-2_absorption_in_a_lens.ees",
+   "missing_features": [],
+   "related": [
+    "CSL-0348"
+   ],
+   "coolsolve_version": "0.5.0@e7e814d",
+   "verified_on": "2026-11-22",
+   "verification_summary": "The 9 stored input records of the .eez (ees-examples-raw) agree exactly (9 common variables, 0 differ, rtol=0.001; --ees-units); the stored outputs are stale (value = guess = 1). Results match the hand-derived analytic solution of the same equations to 1e-12 (C_1, C_2, T0, TL, x_max, T_max) and the energy balance closes exactly (632.12 W/m2 absorbed = 319.30 + 312.82 W/m2 convected).",
+   "verification_checks": [
+    "ees-stored-solution",
+    "analytical",
+    "energy-balance"
+   ],
+   "path": "models/heat_transfer/conduction_radiation/lens_volumetric_absorption",
+   "main_file": "lens_volumetric_absorption.eescode",
+   "figures": 1
+  },
+  {
+   "id": "CSL-0380",
+   "name": "bent_beam_actuator_steady",
+   "title": "Bent-beam electrothermal actuator, steady (analytic fin solution)",
+   "category": "heat_transfer/conduction_radiation",
+   "kind": "steady",
+   "level": 1,
+   "status": "blocked",
+   "summary": "Joule-heated bent-beam actuator: steady closed-form fin solution with uniform Joule generation (boundary conditions pillar temperature and insulated apex), driving the thermal-expansion elongation and apex displacement; base case I = 0.010 A at the pillar (s_bar = 0). Steady analytic counterpart of the transient discretised CSL-0353.",
+   "fluids": [],
+   "tags": [
+    "conduction",
+    "fin",
+    "analytic solution",
+    "Joule heating",
+    "electrothermal actuator",
+    "thermal expansion",
+    "exercise"
+   ],
+   "n_equations": 28,
+   "largest_block": 2,
+   "origin_type": "textbook",
+   "source": "ees_examples",
+   "source_path": "",
+   "authors": [
+    "G. F. Nellis",
+    "S. A. Klein"
+   ],
+   "license": "MIT",
+   "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/example_1.7-1_bent-beam_actuator.ees",
+   "missing_features": [
+    "CS-GAP-NAME-PRIME"
+   ],
+   "related": [
+    "CSL-0353"
+   ],
+   "coolsolve_version": "0.5.0@b90fef3",
+   "verified_on": "2026-11-22",
+   "verification_summary": "Runnable variant vs the stored solution of the .eez (--ees-units): 27 common variables, 7 differ - exactly the seven unknowns with stale records (stored as 1, saved before solving); the 20 valid records agree (max 2e-11). The seven verified by hand calculation, energy balance (closes to 4e-14) and cross-model vs CSL-0353 (apex 756.6 C).",
+   "verification_checks": [
+    "ees-stored-solution",
+    "analytical",
+    "energy-balance",
+    "cross-model"
+   ],
+   "path": "models/heat_transfer/conduction_radiation/bent_beam_actuator_steady",
+   "main_file": "bent_beam_actuator_steady.eescode",
+   "figures": 1,
+   "variants": [
+    "bent_beam_actuator_steady_coolsolve.eescode"
+   ]
+  },
+  {
+   "id": "CSL-0381",
+   "name": "temperature_sensor_mounting_error",
+   "title": "Temperature-sensor error from mounting and self-heating",
+   "category": "heat_transfer/conduction_radiation",
+   "kind": "steady",
+   "level": 2,
+   "status": "blocked",
+   "summary": "N-node discretisation of the mounting rod of a temperature sensor: conduction from a 20 °C wall, convection to a 5 °C liquid with a position-dependent coefficient FUNCTION h(x)=2000*x^0.8, and 2.5 mW of sensor self-heating at the tip; output is the measurement error deltaT = T[N] - T_infinity, compared with the constant-h analytical fin.",
+   "fluids": [],
+   "tags": [
+    "conduction",
+    "fin",
+    "temperature sensor",
+    "measurement error",
+    "self-heating",
+    "discretised",
+    "exercise",
+    "textbook example"
+   ],
+   "n_equations": 511,
+   "largest_block": 99,
+   "origin_type": "textbook",
+   "source": "ees_examples",
+   "source_path": "",
+   "authors": [
+    "G. F. Nellis",
+    "S. A. Klein"
+   ],
+   "license": "MIT",
+   "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/example_1.9-1_temperature_sensor_error.ees",
+   "missing_features": [
+    "CS-GAP-LINE-CONTINUATION",
+    "CS-BUG-CONVERT-MILLIW",
+    "CS-GAP-INDEX-VAR"
+   ],
+   "related": [
+    "CSL-0358",
+    "CSL-0349",
+    "CSL-0348"
+   ],
+   "coolsolve_version": "0.5.0@b90fef3",
+   "verified_on": "2026-11-22",
+   "verification_summary": "Runnable variant vs the EES stored solution of the .eez (two runs mixed in the store): the N=100 default run matches the old-run records (111 common variables, 0 differ, rtol=0.001, max 3.7e-10); a N=1000 copy matches the stored arrays (2710 of 2712 records, max 4.4e-10, the 2 differences are the old-run scalars N and DELTAx). Energy balance 5.5e-11; analytical constant-h limit 3.0e-5.",
+   "verification_checks": [
+    "ees-stored-solution",
+    "energy-balance",
+    "analytical"
+   ],
+   "path": "models/heat_transfer/conduction_radiation/temperature_sensor_mounting_error",
+   "main_file": "temperature_sensor_mounting_error.eescode",
+   "figures": 1,
+   "variants": [
+    "temperature_sensor_mounting_error_coolsolve.eescode"
+   ]
+  },
+  {
+   "id": "CSL-0391",
+   "name": "conduction_2d_heating_strip_series",
+   "title": "Two-dimensional conduction with a heating strip (eigenvalue series)",
+   "category": "heat_transfer/conduction_radiation",
+   "kind": "steady",
+   "level": 2,
+   "status": "blocked",
+   "summary": "Analytical separation-of-variables solution (31 eigenvalues) of steady 2-D conduction in a rectangle heated by a strip on the face y = H, cooled by convection on y = 0 and x = W, with an adiabatic symmetry edge x = 0; gives the eigenvalues, the series coefficients and the point temperature T(x, y).",
+   "fluids": [],
+   "tags": [
+    "conduction",
+    "two-dimensional conduction",
+    "eigenvalue series",
+    "separation of variables",
+    "heating strip",
+    "convective boundary",
+    "adiabatic symmetry edge",
+    "arrays"
+   ],
+   "n_equations": 200,
+   "largest_block": 1,
+   "origin_type": "software_library",
+   "source": "ees_examples",
+   "source_path": "Plots/contourplot.ees",
+   "authors": [
+    "S. A. Klein",
+    "F-Chart Software"
+   ],
+   "license": "MIT",
+   "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Plots/contourplot.ees",
+   "missing_features": [
+    "CS-GAP-NAME-PRIME"
+   ],
+   "related": [
+    "CSL-0341"
+   ],
+   "coolsolve_version": "0.5.0@b90fef3",
+   "verified_on": "2026-11-22",
+   "verification_summary": "No stored solution exists. The CoolSolve series field was compared with an independent hand-coded finite-volume solution of the same problem (Python, 201x51 and 401x101 grids): max deviation 4.4e-3 C over 12 points spanning the domain (4.9e-5 relative). The in-model energy balance closes to 1.8e-3 W of 300 W (6e-6 relative); eigencondition residuals < 1.3e-10; Nterm 31 -> 61 moves T by 9.6e-8 C.",
+   "verification_checks": [
+    "other-tool",
+    "energy-balance",
+    "analytical",
+    "order-of-magnitude"
+   ],
+   "path": "models/heat_transfer/conduction_radiation/conduction_2d_heating_strip_series",
+   "main_file": "conduction_2d_heating_strip_series.eescode",
+   "figures": 1,
+   "variants": [
+    "conduction_2d_heating_strip_series_coolsolve.eescode"
+   ]
   },
   {
    "id": "CSL-0094",
@@ -10415,7 +11077,8 @@
     "CSL-0116",
     "CSL-0007",
     "CSL-0157",
-    "CSL-0136"
+    "CSL-0136",
+    "CSL-0389"
    ],
    "coolsolve_version": "0.3.0@4798e2b",
    "verified_on": "2026-10-18",
@@ -10467,7 +11130,8 @@
     "CSL-0001",
     "CSL-0007",
     "CSL-0123",
-    "CSL-0135"
+    "CSL-0135",
+    "CSL-0389"
    ],
    "coolsolve_version": "0.3.0@4c80b25",
    "verified_on": "2026-10-13",
@@ -10614,6 +11278,58 @@
    "path": "models/machines/compressor_maps/grasso_screw_catalogue_r717",
    "main_file": "grasso_screw_catalogue_r717.eescode",
    "figures": 0
+  },
+  {
+   "id": "CSL-0389",
+   "name": "ahri540_compressor_map",
+   "title": "ANSI/AHRI 540-2004 compressor map procedure",
+   "category": "machines/compressor_maps",
+   "kind": "function",
+   "level": 1,
+   "status": "blocked",
+   "summary": "PROCEDURE ansi540(Type$, Units$, T_S, T_D : COP, Capacity): cooling capacity and COP of a compressor at the suction and discharge saturation temperatures from the ten-coefficient ANSI/AHRI 540-2004 third-order polynomials; coefficient sets A/B/C selected with the EES CASE statement; fitted in degF and Btu/hr, the procedure converts internally and accepts SI (degC, kW) or English inputs.",
+   "fluids": [],
+   "tags": [
+    "compressor",
+    "compressor map",
+    "AHRI 540",
+    "catalogue polynomial",
+    "ARI 10-coefficient",
+    "refrigeration",
+    "function library",
+    "unit conversion"
+   ],
+   "n_equations": 14,
+   "largest_block": 2,
+   "origin_type": "software_library",
+   "source": "ees_examples",
+   "source_path": "",
+   "authors": [
+    "S. A. Klein / F-Chart Software"
+   ],
+   "license": "MIT",
+   "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/ansi540.ees",
+   "missing_features": [
+    "CS-GAP-CASE",
+    "CS-GAP-CONVERT-DASH",
+    "CS-GAP-ARRAY-RANGE-ASSIGN"
+   ],
+   "related": [
+    "CSL-0123",
+    "CSL-0136"
+   ],
+   "coolsolve_version": "0.5.0@b90fef3",
+   "verified_on": "2026-11-22",
+   "verification_summary": "The runnable variant was checked against a hand evaluation of the ANSI/AHRI 540-2004 polynomials in Python (same coefficients and conversion factors) at the shipped point and the English-unit point, for coefficient sets A, B and C: all 8 demonstration results agree with a maximum relative difference of 1.4e-13, i.e. exact at the 13-digit print precision of the .sol.",
+   "verification_checks": [
+    "analytical"
+   ],
+   "path": "models/machines/compressor_maps/ahri540_compressor_map",
+   "main_file": "ahri540_compressor_map.eescode",
+   "figures": 1,
+   "variants": [
+    "ahri540_compressor_map_coolsolve.eescode"
+   ]
   },
   {
    "id": "CSL-0037",
@@ -11650,6 +12366,51 @@
    "path": "models/machines/reciprocating_compressors/reciprocating_compressor_exponent_m",
    "main_file": "reciprocating_compressor_exponent_m.eescode",
    "figures": 0
+  },
+  {
+   "id": "CSL-0383",
+   "name": "thermally_driven_micro_compressor",
+   "title": "Thermally-driven micro compressor",
+   "category": "machines/reciprocating_compressors",
+   "kind": "steady",
+   "level": 1,
+   "status": "verified",
+   "summary": "Four-state ideal-gas cycle of a thermally-driven micro compressor: a 100 micron^3 cavity of air is heated in a closed volume until a check valve opens, discharges at constant pressure while heated to 700 C, cools back and refills; the exchanged masses and the average mass flow rate at 10 kHz are computed.",
+   "fluids": [
+    "Air"
+   ],
+   "tags": [
+    "micro compressor",
+    "thermally driven",
+    "check valves",
+    "ideal gas",
+    "textbook example",
+    "exercise"
+   ],
+   "n_equations": 31,
+   "largest_block": 1,
+   "origin_type": "textbook",
+   "source": "ees_examples",
+   "source_path": "Case_Study/example_2.5-1.ees",
+   "authors": [
+    "S. A. Klein",
+    "G. F. Nellis",
+    "F-Chart Software"
+   ],
+   "license": "MIT",
+   "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/example_2.5-1.ees",
+   "missing_features": [],
+   "related": [],
+   "coolsolve_version": "0.5.0@b90fef3",
+   "verified_on": "2026-11-22",
+   "verification_summary": "Compared with the EES solution stored in the .eez companion of the source file (31 common variables, reference temperatures converted K->C by hand): 0 differ at rtol 0.001; maximum relative difference 4.92e-06 on v_1_check (EES vs CoolProp Air molar mass), all other variables to 8.9e-11. Model also solves without .initials (3 iterations).",
+   "verification_checks": [
+    "ees-stored-solution",
+    "order-of-magnitude"
+   ],
+   "path": "models/machines/reciprocating_compressors/thermally_driven_micro_compressor",
+   "main_file": "thermally_driven_micro_compressor.eescode",
+   "figures": 1
   },
   {
    "id": "CSL-0007",
@@ -13539,9 +14300,9 @@
     "CSL-0084",
     "CSL-0312"
    ],
-   "coolsolve_version": "0.3.0@4798e2b",
-   "verified_on": "2026-10-18",
-   "verification_summary": "Compared with the EES stored solution: cycle results within 9.3e-04 (M_charge 5.6e-04), max 8.0e-03 on the evaporator zone shares (glycol-water backend); absolute h/s carry a constant reference offset, differences within 6e-04.",
+   "coolsolve_version": "0.5.0@b90fef3",
+   "verified_on": "2026-11-22",
+   "verification_summary": "Compared with the EES stored solution (CoolSolve 0.5 re-run): cycle results within 9.3e-04 (M_charge 5.6e-04), max 8.0e-03 on the evaporator zone shares (glycol-water backend); absolute h/s carry a constant reference offset, differences within 6e-04; the three quality sentinels now agree (±100).",
    "verification_checks": [
     "ees-stored-solution"
    ],
@@ -13650,9 +14411,9 @@
     "CSL-0134",
     "CSL-0252"
    ],
-   "coolsolve_version": "0.3.0@536d427",
-   "verified_on": "2026-10-05",
-   "verification_summary": "Compared with the solution stored in the original EES file `EES_ok/orc_r245fa.EES` (177 common variables): 88 agree within 0.1 %, the rest deviate by 0.1–2.1 % and up to 5.2 %, traced to R245fa property formulations (EES vs CoolProp).",
+   "coolsolve_version": "0.5.0@b90fef3",
+   "verified_on": "2026-11-22",
+   "verification_summary": "Compared with the solution stored in the original EES file `EES_ok/orc_r245fa.EES` (CoolSolve 0.5 re-run, 180 common variables): 89 agree within 0.1 % (including the quality sentinel x, now 100 = 100), the rest deviate by 0.1–2.1 % and up to 5.2 % on k[6], traced to R245fa property formulations (EES vs CoolProp).",
    "verification_checks": [
     "ees-stored-solution"
    ],
@@ -13701,9 +14462,9 @@
     "CSL-0038",
     "CSL-0159"
    ],
-   "coolsolve_version": "0.3.0@536d427",
-   "verified_on": "2026-10-05",
-   "verification_summary": "Compared with the solution stored in the original EES file `EES_ok/orc_extraction.EES` (132 variables): apart from constant reference-state offsets and quality sentinel conventions, the largest difference is 2.62e-03 (`M_dot_f_ext`), and 60 physical variables agree within 1·10⁻³; the differences come from the R134a equation of state.",
+   "coolsolve_version": "0.5.0@b90fef3",
+   "verified_on": "2026-11-22",
+   "verification_summary": "Compared with the solution stored in the original EES file `EES_ok/orc_extraction.EES` (132 variables; CoolSolve 0.5 re-run): apart from the constant reference-state offsets and the residual sentinel res, the largest difference is 2.62e-03 (`M_dot_f_ext`), and 60 physical variables agree within 1·10⁻³; the differences come from the R134a equation of state. The quality sentinels now agree (±100).",
    "verification_checks": [
     "ees-stored-solution"
    ],
@@ -13946,7 +14707,8 @@
     "CSL-0004",
     "CSL-0052",
     "CSL-0147",
-    "CSL-0143"
+    "CSL-0143",
+    "CSL-0385"
    ],
    "coolsolve_version": "0.3.0@536d427",
    "verified_on": "2026-10-05",
@@ -14145,9 +14907,9 @@
    "related": [
     "CSL-0191"
    ],
-   "coolsolve_version": "0.3.0@5a522f7",
-   "verified_on": "2026-10-15",
-   "verification_summary": "compare_solution.py against the stored solution of 10-34b.EES, no --ees-units: 74 common variables, 1 differ (rtol=0.001); only in EES: 0; only in CoolSolve: 0. The one difference is x_8 (EES 100, CoolSolve 0), the EES superheated quality sentinel; it feeds no equation. All other variables are within 5.60e-04. Net power 80 MW, efficiency 0.3405, steam flow 62.65 kg/s.",
+   "coolsolve_version": "0.5.0@b90fef3",
+   "verified_on": "2026-11-22",
+   "verification_summary": "compare_solution.py against the stored solution of 10-34b.EES, no --ees-units (CoolSolve 0.5 re-run): 74 common variables, 0 differ (rtol=0.001); only in EES: 0; only in CoolSolve: 0. x_8 now agrees (100 = 100, quality sentinel, CS-GAP-QUALITY-DOME closed). Maximum relative difference 5.60e-04 on h_3. Net power 80 MW, efficiency 0.3405, steam flow 62.65 kg/s.",
    "verification_checks": [
     "ees-stored-solution",
     "energy-balance",
@@ -14397,6 +15159,60 @@
    "figures": 0
   },
   {
+   "id": "CSL-0385",
+   "name": "regenerative_rankine_optimum_extraction",
+   "title": "Ideal regenerative Rankine cycle with one open feedwater heater at the optimum extraction pressure",
+   "category": "power_cycles/steam_basic",
+   "kind": "optimization",
+   "level": 2,
+   "status": "blocked",
+   "summary": "Ideal-component steam Rankine cycle with a single open (mixing) feedwater heater: the extraction fraction is set by the heater energy balance and the extraction pressure P[2] is the decision variable maximising the thermal efficiency with the EES Min/Max command. The native file keeps the free decision variable (blocked by CS-GAP-OPTIM); the runnable variant fixes P[2] at the EES optimum (90 psia) and a CoolSolve sweep locates the actual efficiency maximum.",
+   "fluids": [
+    "Water"
+   ],
+   "tags": [
+    "rankine",
+    "regenerative",
+    "open feedwater heater",
+    "extraction",
+    "optimum extraction pressure",
+    "steam",
+    "arrays",
+    "exercise"
+   ],
+   "n_equations": 44,
+   "largest_block": 1,
+   "origin_type": "software_library",
+   "source": "ees_examples",
+   "source_path": "~/Nextcloud/thermo_models/EES_library/Rankine.ees",
+   "authors": [
+    "S. A. Klein",
+    "F-Chart Software"
+   ],
+   "license": "MIT",
+   "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Arrays/rankine.ees",
+   "missing_features": [
+    "CS-GAP-OPTIM"
+   ],
+   "related": [
+    "CSL-0029"
+   ],
+   "coolsolve_version": "0.5.0@b90fef3",
+   "verified_on": "2026-11-22",
+   "verification_summary": "The runnable variant was compared with the EES stored solution of the library copy of the source (Rankine.ees, the Min/Max optimum run at P[2]=90 psia): all 45 common variables agree, maximum relative deviation 8.0e-4 on x (reference hand-converted from English units). Its 5-run parametric table is reproduced within 1.3e-4 on eta_thermal at 10-90 psia, and a 22-run CoolSolve sweep locates the flat efficiency maximum (60 psia, eta = 0.39165) near the mean-saturation-temperature rule (61 psia).",
+   "verification_checks": [
+    "ees-stored-solution",
+    "ees-parametric-table",
+    "analytical"
+   ],
+   "path": "models/power_cycles/steam_basic/regenerative_rankine_optimum_extraction",
+   "main_file": "regenerative_rankine_optimum_extraction.eescode",
+   "figures": 1,
+   "variants": [
+    "regenerative_rankine_optimum_extraction_coolsolve.eescode"
+   ]
+  },
+  {
    "id": "CSL-0038",
    "name": "orc_co2_polynomial_maps",
    "title": "Supercritical CO2 ORC with polynomial compressor and turbine performance maps",
@@ -14582,7 +15398,11 @@
    "url": "",
    "missing_features": [],
    "related": [
-    "CSL-0249"
+    "CSL-0249",
+    "CSL-0368",
+    "CSL-0371",
+    "CSL-0387",
+    "CSL-0388"
    ],
    "coolsolve_version": "0.3.0@4798e2b",
    "verified_on": "2026-10-18",
@@ -14629,7 +15449,8 @@
    "missing_features": [],
    "related": [
     "CSL-0043",
-    "CSL-0347"
+    "CSL-0347",
+    "CSL-0390"
    ],
    "coolsolve_version": "0.3.0@4798e2b",
    "verified_on": "2026-10-18",
@@ -14727,7 +15548,9 @@
    "missing_features": [
     "CS-BUG-PROP-QLIMIT"
    ],
-   "related": [],
+   "related": [
+    "CSL-0372"
+   ],
    "coolsolve_version": "0.4.0@00a4daa",
    "verified_on": "2026-11-15",
    "verification_summary": "The runnable variant was compared with the EES stored solution (same inputs, kPa/kJ converted; the native file is blocked): COP 0.479 vs 0.496 (3.5 %), pressures within 1.0 %, mass flows within 5.0 %. Whole-cycle balance closes to 1.6e-6 W. Deviations explained by the NH3H2O property backend (identical calls differ up to 6 %); dilute-loop compositions up to 54 % (x[19]).",
@@ -14968,7 +15791,11 @@
    "license": "MIT",
    "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/ex9_2.ees",
    "missing_features": [],
-   "related": [],
+   "related": [
+    "CSL-0372",
+    "CSL-0374",
+    "CSL-0390"
+   ],
    "coolsolve_version": "0.4.0@a53de60",
    "verified_on": "2026-11-15",
    "verification_summary": "The native file was solved in CoolSolve and compared with the EES stored solution (compare_solution.py --ees-units, 105 common variables): COP within 1.91e-02, temperatures within 4.67e-03, mass fractions within 3.42e-02, heat rates within 1.62e-02 except Q_dot_rect (1.59e-01, kept; small difference of large enthalpy streams). Deviations explained by the NH3H2O property backend (identical calls differ up to 2.5 % on composition); absolute h and s excluded (reference-state offsets).",
@@ -15030,6 +15857,512 @@
    "path": "models/refrigeration_heat_pumps/absorption/nh3h2o_absorption_precooler_ua",
    "main_file": "nh3h2o_absorption_precooler_ua.eescode",
    "figures": 0
+  },
+  {
+   "id": "CSL-0368",
+   "name": "libr_double_effect_parallel_flow",
+   "title": "Double-effect parallel-flow LiBr-H2O absorption cycle (Herold ch. 7)",
+   "category": "refrigeration_heat_pumps/absorption",
+   "kind": "steady",
+   "level": 3,
+   "status": "blocked",
+   "summary": "Double-effect LiBr-water absorption chiller in the parallel-flow configuration of Herold, Radermacher & Klein (2015) ch. 7: two desorbers in parallel at P_h/P_m, the high condenser internally coupled to the low desorber, UA-LMTD external exchangers, effectiveness internal solution HXs, two two-phase flash states, COP and the four external heat rates.",
+   "fluids": [
+    "Water",
+    "LiBrH2O"
+   ],
+   "tags": [
+    "absorption",
+    "LiBr-water",
+    "double effect",
+    "parallel flow",
+    "chiller",
+    "COP",
+    "UA model",
+    "effectiveness",
+    "textbook"
+   ],
+   "n_equations": 171,
+   "largest_block": 100,
+   "origin_type": "textbook",
+   "source": "ees_examples",
+   "source_path": "",
+   "authors": [
+    "S. A. Klein / F-Chart Software",
+    "K. E. Herold, R. Radermacher, S. A. Klein (textbook Absorption Chillers and Heat Pumps, CRC 2015, ch. 7)"
+   ],
+   "license": "MIT",
+   "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/dbl_effect_p.ees",
+   "missing_features": [
+    "CS-GAP-LIBR-PK"
+   ],
+   "related": [
+    "CSL-0043",
+    "CSL-0371",
+    "CSL-0373",
+    "CSL-0387",
+    "CSL-0388"
+   ],
+   "coolsolve_version": "0.5.0@b90fef3",
+   "verified_on": "2026-11-21",
+   "verification_summary": "The runnable _coolsolve variant (ASHRAE LiBr routines replacing the blocked LiBrSSC calls) against the EES stored solution of dbl_effect_p.ees: 165 common variables, max rel diff 4.86e-02 (solution enthalpies h[1]/h[2], ASHRAE/McNeely vs LiBrSSC formulation). Main results: COP 9.8e-03, external heat rates 4.3e-03 to 1.8e-02, concentrations 3.3e-03 to 5.9e-03.",
+   "verification_checks": [
+    "ees-stored-solution"
+   ],
+   "path": "models/refrigeration_heat_pumps/absorption/libr_double_effect_parallel_flow",
+   "main_file": "libr_double_effect_parallel_flow.eescode",
+   "figures": 1,
+   "variants": [
+    "libr_double_effect_parallel_flow_coolsolve.eescode"
+   ]
+  },
+  {
+   "id": "CSL-0371",
+   "name": "libr_heat_transformer",
+   "title": "Single-stage LiBr-H2O heat transformer (Herold ex. 6.3)",
+   "category": "refrigeration_heat_pumps/absorption",
+   "kind": "steady",
+   "level": 3,
+   "status": "blocked",
+   "summary": "Single-stage LiBr-water heat transformer (absorption heat pump type II) of Herold, Radermacher & Klein (2015) sec. 6.3: the desorber runs at the low pressure on about 120 °C waste heat, the absorber/evaporator pair at the high pressure so the absorber delivers about 154 °C; UA-LMTD external exchangers, effectiveness solution HX, adiabatic-absorber temperature estimate, COP and the four external heat rates.",
+   "fluids": [
+    "Water",
+    "LiBrH2O"
+   ],
+   "tags": [
+    "absorption",
+    "LiBr-water",
+    "heat transformer",
+    "absorption heat pump type II",
+    "temperature lift",
+    "COP",
+    "UA model",
+    "effectiveness",
+    "textbook"
+   ],
+   "n_equations": 106,
+   "largest_block": 61,
+   "origin_type": "textbook",
+   "source": "ees_examples",
+   "source_path": "",
+   "authors": [
+    "S. A. Klein / F-Chart Software",
+    "K. E. Herold, R. Radermacher, S. A. Klein (textbook Absorption Chillers and Heat Pumps, CRC 2015, sec. 6.3)"
+   ],
+   "license": "MIT",
+   "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/ex6_3.ees",
+   "missing_features": [
+    "CS-GAP-LIBR-PK"
+   ],
+   "related": [
+    "CSL-0043",
+    "CSL-0368"
+   ],
+   "coolsolve_version": "0.5.0@b90fef3",
+   "verified_on": "2026-11-21",
+   "verification_summary": "The runnable _coolsolve variant (ASHRAE LiBr routines replacing the blocked LiBrSSC calls) against the EES stored solution of ex6_3.ees: 106 common variables, max rel diff 4.46e-02 (adiabatic-absorber inflow m_dot[19]); the solution enthalpies h[1]-h[6], h[20] (1.4e-02-2.1e-02) carry the ASHRAE/McNeely vs LiBrSSC reference offset and cp is a stored-units artifact (values agree). Main results: COP 1.8e-03, external heat rates 1.4e-03-5.0e-03, pressures 3.4e-03 and 6.0e-03.",
+   "verification_checks": [
+    "ees-stored-solution",
+    "energy-balance"
+   ],
+   "path": "models/refrigeration_heat_pumps/absorption/libr_heat_transformer",
+   "main_file": "libr_heat_transformer.eescode",
+   "figures": 1,
+   "variants": [
+    "libr_heat_transformer_coolsolve.eescode"
+   ]
+  },
+  {
+   "id": "CSL-0372",
+   "name": "nh3h2o_two_stage_triple_effect",
+   "title": "Two-stage triple-effect ammonia-water absorption cycle",
+   "category": "refrigeration_heat_pumps/absorption",
+   "kind": "steady",
+   "level": 3,
+   "status": "verified",
+   "summary": "Two-stage triple-effect NH3H2O absorption refrigeration cycle, Herold, Radermacher and Klein Example 10.2: Desorber 1 is driven internally by the heat of Absorber 2 and Condenser 2 (the driving heat is used three times in series), the two rectifiers reject their heat to the desorber inlets, and two effectiveness solution heat exchangers recover the solution streams; all 27 state points, the component heat rates and the COP are computed.",
+   "fluids": [
+    "NH3H2O"
+   ],
+   "tags": [
+    "absorption",
+    "ammonia-water",
+    "NH3H2O",
+    "triple-effect",
+    "two-stage",
+    "rectifier",
+    "solution heat exchanger",
+    "COP",
+    "cycle",
+    "textbook example"
+   ],
+   "n_equations": 210,
+   "largest_block": 42,
+   "origin_type": "software_library",
+   "source": "ees_examples",
+   "source_path": "",
+   "authors": [
+    "S. A. Klein (F-Chart Software)",
+    "K. E. Herold",
+    "R. Radermacher",
+    "S. A. Klein"
+   ],
+   "license": "MIT",
+   "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/ex10_2.ees",
+   "missing_features": [],
+   "related": [
+    "CSL-0352",
+    "CSL-0363",
+    "CSL-0373",
+    "CSL-0374"
+   ],
+   "coolsolve_version": "0.5.0@e7e814d",
+   "verified_on": "2026-11-21",
+   "verification_summary": "The native file solves unmodified in CoolSolve and was compared with the EES stored solution (same inputs, kPa/kJ converted): COP 1.145 vs 1.165 (1.7 %), pressures within 0.4 %, mass fractions within 3.4 %. Deviations explained by the NH3H2O property backend (identical-input calls differ up to 4 %). Whole-cycle balance closes to 5.8e-11 W.",
+   "verification_checks": [
+    "ees-stored-solution",
+    "energy-balance",
+    "order-of-magnitude"
+   ],
+   "path": "models/refrigeration_heat_pumps/absorption/nh3h2o_two_stage_triple_effect",
+   "main_file": "nh3h2o_two_stage_triple_effect.eescode",
+   "figures": 1
+  },
+  {
+   "id": "CSL-0373",
+   "name": "libr_nh3_combined_triple_effect",
+   "title": "Combined LiBr-H2O + NH3-H2O triple-effect absorption cycle (Herold ex 10.2b)",
+   "category": "refrigeration_heat_pumps/absorption",
+   "kind": "steady",
+   "level": 4,
+   "status": "blocked",
+   "summary": "Combined triple-effect cycle of Herold example 10.2b: a single-effect LiBr-H2O top stage whose desorber is fed internally by the condenser, absorber and rectifier heat of an NH3-H2O bottom stage, both tied to 80 C. All state points, heat rates and the COPs of the three levels (0.74, 0.28, 1.22) are computed.",
+   "fluids": [
+    "Water",
+    "LiBrH2O",
+    "NH3H2O"
+   ],
+   "tags": [
+    "absorption",
+    "LiBr-water",
+    "ammonia-water",
+    "NH3H2O",
+    "triple effect",
+    "combined cycle",
+    "two working pairs",
+    "COP",
+    "effectiveness",
+    "flash",
+    "textbook example"
+   ],
+   "n_equations": 190,
+   "largest_block": 36,
+   "origin_type": "textbook",
+   "source": "ees_examples",
+   "source_path": "",
+   "authors": [
+    "S. A. Klein / F-Chart Software",
+    "K. E. Herold, R. Radermacher, S. A. Klein (textbook Absorption Chillers and Heat Pumps, CRC 2015, ex. 10.2b)"
+   ],
+   "license": "MIT",
+   "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/ex10_2_mixed.ees",
+   "missing_features": [
+    "CS-GAP-LIBR-PK",
+    "CS-GAP-FLUIDS-STEAM-NBS"
+   ],
+   "related": [
+    "CSL-0368",
+    "CSL-0372"
+   ],
+   "coolsolve_version": "0.5.0@e7e814d",
+   "verified_on": "2026-11-21",
+   "verification_summary": "Herold ex 10.2b combined cycle: LiBr-H2O desorber fed internally by the condenser, absorber and rectifier heat of an NH3-H2O bottom stage. The _coolsolve variant vs the EES stored solution (190 common variables): COP 0.7359 vs 0.7422, COP_triple 1.2226 vs 1.2464, heat rates within 3.4e-2, pressures 7.8e-3; differences attributed to the property backend; balance closes to 4e-4 W.",
+   "verification_checks": [
+    "ees-stored-solution",
+    "energy-balance",
+    "order-of-magnitude"
+   ],
+   "path": "models/refrigeration_heat_pumps/absorption/libr_nh3_combined_triple_effect",
+   "main_file": "libr_nh3_combined_triple_effect.eescode",
+   "figures": 1,
+   "variants": [
+    "libr_nh3_combined_triple_effect_coolsolve.eescode"
+   ]
+  },
+  {
+   "id": "CSL-0374",
+   "name": "nh3h2o_gax_heat_transfer_loop",
+   "title": "GAX ammonia-water absorption cycle with heat-transfer loop",
+   "category": "refrigeration_heat_pumps/absorption",
+   "kind": "steady",
+   "level": 3,
+   "status": "verified",
+   "summary": "Conventional GAX (generator-absorber heat exchange) NH3H2O absorption refrigeration cycle with a heat-transfer loop, Herold, Radermacher and Klein Example 11.1b: the absorber/desorber heat match over the temperature overlap (states 13/14) is computed from balance equations and realised by a loop (5 K approach), with a decide procedure limiting the transfer, solution recirculation around the absorber and an effectiveness condensate precooler; 15 state points, component heat rates and COP.",
+   "fluids": [
+    "NH3H2O"
+   ],
+   "tags": [
+    "absorption",
+    "ammonia-water",
+    "NH3H2O",
+    "GAX",
+    "heat-transfer loop",
+    "rectifier",
+    "solution recirculation",
+    "condensate precooler",
+    "COP",
+    "cycle",
+    "textbook example"
+   ],
+   "n_equations": 139,
+   "largest_block": 7,
+   "origin_type": "software_library",
+   "source": "ees_examples",
+   "source_path": "",
+   "authors": [
+    "S. A. Klein (F-Chart Software)",
+    "K. E. Herold",
+    "R. Radermacher",
+    "S. A. Klein"
+   ],
+   "license": "MIT",
+   "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/ex11_1_loop.ees",
+   "missing_features": [],
+   "related": [
+    "CSL-0363",
+    "CSL-0372",
+    "CSL-0375"
+   ],
+   "coolsolve_version": "0.5.0@e7e814d",
+   "verified_on": "2026-11-21",
+   "verification_summary": "Native file solves unmodified in CoolSolve (139/139, square); compared with the EES stored solution on a DELTA_T=14 copy (value of the stored run, kPa/kJ hand-converted): COP 0.8484 vs 0.8493 (1.1e-03), pressures within 9.6e-03; larger deviations (x[3] 8.3e-02) explained by the NH3H2O property backend. Balance closes to -1.6e-09 W.",
+   "verification_checks": [
+    "ees-stored-solution",
+    "energy-balance",
+    "order-of-magnitude"
+   ],
+   "path": "models/refrigeration_heat_pumps/absorption/nh3h2o_gax_heat_transfer_loop",
+   "main_file": "nh3h2o_gax_heat_transfer_loop.eescode",
+   "figures": 2
+  },
+  {
+   "id": "CSL-0375",
+   "name": "nh3h2o_gax_branched",
+   "title": "Branched GAX ammonia-water absorption cycle",
+   "category": "refrigeration_heat_pumps/absorption",
+   "kind": "steady",
+   "level": 3,
+   "status": "verified",
+   "summary": "Branched GAX (generator-absorber heat exchange) NH3H2O absorption refrigeration cycle, Herold, Radermacher and Klein Example 11.3: a branch stream leaves the absorber at state 15, is pumped to state 16 and enters the desorber, closing the GAX heat match with Q_dot_avail = Q_dot_req, next to the conventional internal heat recovery of the ex 11.1 family (solution recirculation, condensate precooler, decide heat matching over the states 13/14 temperature overlap); 17 state points, component heat rates and COP.",
+   "fluids": [
+    "NH3H2O"
+   ],
+   "tags": [
+    "absorption",
+    "ammonia-water",
+    "NH3H2O",
+    "GAX",
+    "branched GAX",
+    "rectifier",
+    "solution recirculation",
+    "condensate precooler",
+    "COP",
+    "cycle",
+    "textbook example"
+   ],
+   "n_equations": 156,
+   "largest_block": 17,
+   "origin_type": "software_library",
+   "source": "ees_examples",
+   "source_path": "",
+   "authors": [
+    "S. A. Klein (F-Chart Software)",
+    "K. E. Herold",
+    "R. Radermacher",
+    "S. A. Klein"
+   ],
+   "license": "MIT",
+   "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/ex11_3.ees",
+   "missing_features": [],
+   "related": [
+    "CSL-0374"
+   ],
+   "coolsolve_version": "0.5.0@e7e814d",
+   "verified_on": "2026-11-22",
+   "verification_summary": "Native file solves unmodified in CoolSolve (156/156, square); compared with the EES stored solution (kPa/kJ hand-converted): the branch closure Q_dot_avail = Q_dot_req and Diff = 0 hold exactly, pressures within 9.6e-03; larger deviations (m13v 3.49e-01, COP 1.92e-01) explained by identical-input NH3H2O backend probes (P_low -0.96 %, liquid compositions -2.5/-3.0 %). Balance closes to 1.3e-05 W.",
+   "verification_checks": [
+    "ees-stored-solution",
+    "energy-balance",
+    "order-of-magnitude"
+   ],
+   "path": "models/refrigeration_heat_pumps/absorption/nh3h2o_gax_branched",
+   "main_file": "nh3h2o_gax_branched.eescode",
+   "figures": 1
+  },
+  {
+   "id": "CSL-0387",
+   "name": "libr_single_effect_ua_exchangers",
+   "title": "Single-effect LiBr-H2O absorption cycle with UA heat exchangers (Herold ex 6.2)",
+   "category": "refrigeration_heat_pumps/absorption",
+   "kind": "steady",
+   "level": 3,
+   "status": "blocked",
+   "summary": "Single-effect LiBr-water absorption chiller of Herold, Radermacher & Klein (2015) section 6.2 with the four corner states solved from the heat transfer: UA-LMTD external water loops on absorber, condenser, desorber and evaporator, an effectiveness solution HX, isenthalpic valves and an ideal pump; both pressure levels, the concentrations, the four heat rates and the COP are outputs.",
+   "fluids": [
+    "Water",
+    "LiBrH2O"
+   ],
+   "tags": [
+    "absorption",
+    "LiBr-water",
+    "single effect",
+    "chiller",
+    "COP",
+    "UA model",
+    "effectiveness",
+    "textbook"
+   ],
+   "n_equations": 107,
+   "largest_block": 57,
+   "origin_type": "textbook",
+   "source": "ees_examples",
+   "source_path": "",
+   "authors": [
+    "S. A. Klein / F-Chart Software",
+    "K. E. Herold, R. Radermacher, S. A. Klein (textbook Absorption Chillers and Heat Pumps, CRC 2015, section 6.2)"
+   ],
+   "license": "MIT",
+   "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/ex6_2.ees",
+   "missing_features": [
+    "CS-GAP-LIBR-PK"
+   ],
+   "related": [
+    "CSL-0043",
+    "CSL-0368"
+   ],
+   "coolsolve_version": "0.5.0@b90fef3",
+   "verified_on": "2026-11-22",
+   "verification_summary": "The runnable _coolsolve variant (ASHRAE LiBr routines replacing the blocked LiBrSSC calls) against the EES stored solution of ex6_2.ees (.eez companion): 107 common variables, max rel diff 7.51e-02 (small flash quality Q[6]; solution enthalpies 1.9e-02 to 2.3e-02, reference-state offset). Main results: COP 5.1e-03, heat rates 3.2e-03 to 8.6e-03, pressures 5.3e-03 to 6.9e-03.",
+   "verification_checks": [
+    "ees-stored-solution"
+   ],
+   "path": "models/refrigeration_heat_pumps/absorption/libr_single_effect_ua_exchangers",
+   "main_file": "libr_single_effect_ua_exchangers.eescode",
+   "figures": 1,
+   "variants": [
+    "libr_single_effect_ua_exchangers_coolsolve.eescode"
+   ]
+  },
+  {
+   "id": "CSL-0388",
+   "name": "absorption_zero_order_double_effect",
+   "title": "Zero-order (property-free) double-effect LiBr absorption cycle",
+   "category": "refrigeration_heat_pumps/absorption",
+   "kind": "steady",
+   "level": 2,
+   "status": "verified",
+   "summary": "Property-free zero-order (endoreversible) model of a double-effect LiBr absorption cycle: three heat reservoirs, balanced conductances and the second-law closure of Herold et al. Chapter 2 give the COP (1.3477), which equals the Table 2.2 recipe 2*T_e/T_h. The single-effect counterpart with total-area allocation (Example 2.2) ships as a variant file.",
+   "fluids": [],
+   "tags": [
+    "absorption",
+    "zero-order model",
+    "endoreversible",
+    "double effect",
+    "single effect",
+    "balanced conductances",
+    "area allocation",
+    "reversible COP",
+    "property-free",
+    "exercise"
+   ],
+   "n_equations": 18,
+   "largest_block": 6,
+   "origin_type": "textbook",
+   "source": "ees_examples",
+   "source_path": "",
+   "authors": [
+    "K. E. Herold",
+    "R. Radermacher",
+    "S. A. Klein (F-Chart Software)"
+   ],
+   "license": "MIT",
+   "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/ex7_2.ees",
+   "missing_features": [],
+   "related": [
+    "CSL-0043",
+    "CSL-0350",
+    "CSL-0368"
+   ],
+   "coolsolve_version": "0.5.0@b90fef3",
+   "verified_on": "2026-11-22",
+   "verification_summary": "Both files were compared with the EES stored solutions of the .eez companions (hand-converted kW/K->W/K, kW->W): main 18/18 variables (0 differ, rtol=1e-3; max rel diff 5.7e-8 on COP at rtol=1e-9), single-effect variant 23/23 (0 differ at rtol=1e-9). The computed COP equals the Table 2.2 recipe 2*T_e/T_h within 5.7e-8, as the textbook predicts for balanced conductances.",
+   "verification_checks": [
+    "ees-stored-solution",
+    "analytical"
+   ],
+   "path": "models/refrigeration_heat_pumps/absorption/absorption_zero_order_double_effect",
+   "main_file": "absorption_zero_order_double_effect.eescode",
+   "figures": 1,
+   "variants": [
+    "absorption_zero_order_double_effect_single_effect.eescode"
+   ]
+  },
+  {
+   "id": "CSL-0390",
+   "name": "nh3h2o_reflux_cooler",
+   "title": "NH3-H2O reflux cooler and rectifier component analysis",
+   "category": "refrigeration_heat_pumps/absorption",
+   "kind": "steady",
+   "level": 2,
+   "status": "verified",
+   "summary": "Reflux cooler (partial condenser) on top of an NH3-H2O desorber, Herold Examples 4.10 and 4.11: given the rich-solution inlet and the purified vapour outlet, the states, the reflux fraction, the reflux-cooler duty, the pole enthalpy and the desorber heat are computed; a second file adds 0-3 equilibrium plates (plate profiles, q_rec, Eq. 4.54/4.56).",
+   "fluids": [
+    "NH3H2O"
+   ],
+   "tags": [
+    "absorption",
+    "ammonia-water",
+    "NH3H2O",
+    "reflux cooler",
+    "partial condenser",
+    "rectifier",
+    "desorber",
+    "pole enthalpy",
+    "component analysis",
+    "textbook example"
+   ],
+   "n_equations": 40,
+   "largest_block": 2,
+   "origin_type": "software_library",
+   "source": "ees_examples",
+   "source_path": "Case_Study/ex4_10.ees",
+   "authors": [
+    "S. A. Klein (F-Chart Software)",
+    "K. E. Herold, R. Radermacher and S. A. Klein (textbook examples 4.10, 4.11)"
+   ],
+   "license": "MIT",
+   "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/ex4_10.ees",
+   "missing_features": [
+    "CS-GAP-INDEX-VAR"
+   ],
+   "related": [
+    "CSL-0249",
+    "CSL-0363"
+   ],
+   "coolsolve_version": "0.5.0@b90fef3",
+   "verified_on": "2026-11-22",
+   "verification_summary": "Main file and rectifier _coolsolve variant compared with the EES stored solutions of ex4_10.eez/ex4_11.eez (compare_solution.py --ees-units; 35 and 44 common variables): temperatures within 1.9e-03, plate compositions within 3.5e-03, xl_out 1.65e-11; absolute enthalpies excluded (NH3H2O reference-state offsets +167 to +344 kJ/kg, probe-measured) and q_des/h_pole hand-converted from the EES J/g records (CS-BUG-COMPARE-JGK). Printed maximum kept: q_ref 2.48e-01, backend-driven.",
+   "verification_checks": [
+    "ees-stored-solution",
+    "order-of-magnitude"
+   ],
+   "path": "models/refrigeration_heat_pumps/absorption/nh3h2o_reflux_cooler",
+   "main_file": "nh3h2o_reflux_cooler.eescode",
+   "figures": 1,
+   "variants": [
+    "nh3h2o_reflux_cooler_rectifier_plates.eescode",
+    "nh3h2o_reflux_cooler_rectifier_plates_coolsolve.eescode"
+   ]
   },
   {
    "id": "CSL-0013",
@@ -15459,9 +16792,9 @@
     "CSL-0015",
     "CSL-0061"
    ],
-   "coolsolve_version": "0.3.0@536d427",
-   "verified_on": "2026-10-05",
-   "verification_summary": "Compared with the EES stored solution: 40 common variables, 3 differ at rtol=0.001 (T[4] at 1.71e-03 near zero, and two quality values by convention). The companion CoolProp Python solution of the exercise agrees with the main results within 4e-6 relative.",
+   "coolsolve_version": "0.5.0@b90fef3",
+   "verified_on": "2026-11-22",
+   "verification_summary": "Compared with the EES stored solution (CoolSolve 0.5 re-run): 40 common variables, 1 differ at rtol=0.001, T[4] at 1.71e-03 near zero (1.3e-5 °C absolute; EES vs CoolProp R410A properties). The two quality sentinels now agree too (±100). The companion CoolProp Python solution of the exercise agrees with the main results within 4e-6 relative.",
    "verification_checks": [
     "ees-stored-solution",
     "other-tool"
@@ -16066,7 +17399,8 @@
     "CSL-0135",
     "CSL-0137",
     "CSL-0145",
-    "CSL-0250"
+    "CSL-0250",
+    "CSL-0377"
    ],
    "coolsolve_version": "0.4.0@9768373",
    "verified_on": "2026-10-31",
@@ -16316,7 +17650,9 @@
    "license": "MIT",
    "url": "",
    "missing_features": [],
-   "related": [],
+   "related": [
+    "CSL-0377"
+   ],
    "coolsolve_version": "0.3.0@62d92f0",
    "verified_on": "2026-10-15",
    "verification_summary": "compare_solution.py without --ees-units, against the solution stored in VL050919_1-3-1.EES: 52 common variables, 5 differ (rtol=0.001); only in EES: 0; only in CoolSolve: 34. Maximum relative difference 5.95e-01 on h_su_ev_2 (same on h_ex_cd_2), the R134a enthalpy reference. COP, cooling capacity and power of both fluids are within rtol.",
@@ -16370,6 +17706,56 @@
    ],
    "path": "models/refrigeration_heat_pumps/refrigeration_cycles/r22_unloaded_cylinders",
    "main_file": "r22_unloaded_cylinders.eescode",
+   "figures": 0
+  },
+  {
+   "id": "CSL-0382",
+   "name": "thermostatic_expansion_valve_bulb",
+   "title": "Thermostatic expansion valve: bulb and diaphragm actuator",
+   "category": "refrigeration_heat_pumps/refrigeration_cycles",
+   "kind": "steady",
+   "level": 1,
+   "status": "verified",
+   "summary": "Actuator of a thermostatic expansion valve: a fixed R22 charge in the bulb and the head space above the diaphragm raises its pressure when the evaporator outlet warms above the nominal state, and the diaphragm displaces against the spring ((P_bulb - P_bulb_nom)*A = K*DELTAx). Superheat sensing of a TXV, without the flow through the valve body.",
+   "fluids": [
+    "R22"
+   ],
+   "tags": [
+    "refrigeration",
+    "expansion valve",
+    "TXV",
+    "actuator",
+    "bulb charge",
+    "superheat",
+    "diaphragm",
+    "exercise",
+    "textbook",
+    "control"
+   ],
+   "n_equations": 22,
+   "largest_block": 5,
+   "origin_type": "textbook",
+   "source": "ees_examples",
+   "source_path": "",
+   "authors": [
+    "S. A. Klein (F-Chart Software)",
+    "G. F. Nellis"
+   ],
+   "license": "MIT",
+   "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/example_2.4-1.ees",
+   "missing_features": [],
+   "related": [
+    "CSL-0345"
+   ],
+   "coolsolve_version": "0.5.0@b90fef3",
+   "verified_on": "2026-11-22",
+   "verification_summary": "Compared with the stored solution of ees-examples-raw/Case_Study/example_2.4-1.eez: 22 common variables, 19 agree within rtol=0.001; P_bulb differs by 0.21% and DELTAx/DELTAx_mm by 0.40% (R22 liquid-volume backend difference amplified by the force balance, within the 0.5% EES-vs-CoolProp tolerance). A manual sweep confirms zero displacement at the nominal state and ~1.03 mm/K.",
+   "verification_checks": [
+    "ees-stored-solution",
+    "order-of-magnitude"
+   ],
+   "path": "models/refrigeration_heat_pumps/refrigeration_cycles/thermostatic_expansion_valve_bulb",
+   "main_file": "thermostatic_expansion_valve_bulb.eescode",
    "figures": 0
   },
   {
@@ -16685,6 +18071,57 @@
    "variants": [
     "supermarket_cooling_bypass_coolsolve.eescode"
    ]
+  },
+  {
+   "id": "CSL-0377",
+   "name": "ammonia_two_stage_desuperheater",
+   "title": "De-superheater in a two-stage ammonia refrigeration plant",
+   "category": "refrigeration_heat_pumps/refrigeration_systems",
+   "kind": "steady",
+   "level": 2,
+   "status": "verified",
+   "summary": "Two-stage ammonia compression with a liquid-quench desuperheater between the stages: the compressor 1 discharge is mixed with saturated liquid throttled from the receiver until saturated vapour leaves at the intermediate pressure; prescribed states, quench mass flow and compressor powers from the balances.",
+   "fluids": [
+    "Ammonia"
+   ],
+   "tags": [
+    "refrigeration",
+    "two-stage compression",
+    "desuperheater",
+    "liquid quench",
+    "intercooler",
+    "flash intercooler",
+    "mixing balance",
+    "textbook example",
+    "exercise"
+   ],
+   "n_equations": 46,
+   "largest_block": 2,
+   "origin_type": "textbook",
+   "source": "ees-examples",
+   "source_path": "",
+   "authors": [
+    "S. A. Klein",
+    "G. F. Nellis",
+    "F-Chart Software"
+   ],
+   "license": "MIT",
+   "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/example_4.4-1.ees",
+   "missing_features": [],
+   "related": [
+    "CSL-0313",
+    "CSL-0216"
+   ],
+   "coolsolve_version": "0.5.0@e7e814d",
+   "verified_on": "2026-11-22",
+   "verification_summary": "Compared with the solution stored in the .eez of the EES example (compare_solution.py --ees-units): 35 common variables, 15 differ at rtol=0.001 - the 6 absolute enthalpies by a constant +145.5-146.1 kJ/kg reference-state offset, T[4]/T[5]/x[4]/v[4] by <=1.8e-3 (property backend), and 5 records stored as 1 that are stale in the .eez and were recomputed from the stored enthalpies instead (<=0.65 %).",
+   "verification_checks": [
+    "ees-stored-solution",
+    "energy-balance"
+   ],
+   "path": "models/refrigeration_heat_pumps/refrigeration_systems/ammonia_two_stage_desuperheater",
+   "main_file": "ammonia_two_stage_desuperheater.eescode",
+   "figures": 1
   },
   {
    "id": "CSL-0081",
@@ -17098,6 +18535,13 @@
    "signature": "(FL$, Pm, x, Mdot, Nch, Dh, L, W, b, BetaDeg, q_dot: alpha, DPu)",
    "model_id": "CSL-0312",
    "path": "models/power_cycles/orc_applications/orc_offdesign_scroll_expander/orc_offdesign_scroll_expander.eescode"
+  },
+  {
+   "function": "ansi540",
+   "type": "PROCEDURE",
+   "signature": "(Type$, Units$, T_S, T_D : COP, Capacity)",
+   "model_id": "CSL-0389",
+   "path": "models/machines/compressor_maps/ahri540_compressor_map/ahri540_compressor_map.eescode"
   },
   {
    "function": "Aungier_axial_loss",
@@ -17707,6 +19151,20 @@
    "signature": "(Do)",
    "model_id": "CSL-0110",
    "path": "models/heat_exchangers/methods/shell_and_tube_sizing/shell_and_tube_sizing.eescode"
+  },
+  {
+   "function": "decide",
+   "type": "PROCEDURE",
+   "signature": "(Q_dot_avail,Q_dot_req,Qgentot,Qabstot:Q_dot_abs,Q_dot_gen,Diff)",
+   "model_id": "CSL-0375",
+   "path": "models/refrigeration_heat_pumps/absorption/nh3h2o_gax_branched/nh3h2o_gax_branched.eescode"
+  },
+  {
+   "function": "decide",
+   "type": "PROCEDURE",
+   "signature": "(Q_dot_avail,Q_dot_req,Qgentot,Qabstot:Q_dot_abs,Q_dot_gen,Diff)",
+   "model_id": "CSL-0374",
+   "path": "models/refrigeration_heat_pumps/absorption/nh3h2o_gax_heat_transfer_loop/nh3h2o_gax_heat_transfer_loop.eescode"
   },
   {
    "function": "DeltaPV_HP",
@@ -18332,6 +19790,13 @@
    "path": "models/machines/expanders/orc_expander_pump_empirical_maps/orc_expander_pump_empirical_maps.eescode"
   },
   {
+   "function": "Gibbs",
+   "type": "FUNCTION",
+   "signature": "(IG$, T_gas, P_ref)",
+   "model_id": "CSL-0366",
+   "path": "models/fundamentals/combustion/chemical_equilibrium_octane_methods/chemical_equilibrium_octane_methods.eescode"
+  },
+  {
    "function": "gnielinski_pipe_htc",
    "type": "FUNCTION",
    "signature": "(mu, Pr, mu_w, k, G, Dh, L)",
@@ -18344,6 +19809,13 @@
    "signature": "(extinction_coefficient, molar_density, length, base)",
    "model_id": "CSL-0107",
    "path": "models/heat_transfer/conduction_radiation/radiation_heat_flux/radiation_heat_flux.eescode"
+  },
+  {
+   "function": "h",
+   "type": "FUNCTION",
+   "signature": "(x)",
+   "model_id": "CSL-0381",
+   "path": "models/heat_transfer/conduction_radiation/temperature_sensor_mounting_error/temperature_sensor_mounting_error.eescode"
   },
   {
    "function": "h_Aggour",
@@ -20908,6 +22380,27 @@
    "path": "models/refrigeration_heat_pumps/absorption/nh3h2o_absorption_two_stage/nh3h2o_absorption_two_stage.eescode"
   },
   {
+   "function": "shx",
+   "type": "PROCEDURE",
+   "signature": "(epsilon,m_dot_c,m_dot_h,T_in_c,T_in_h,cph,cpc:T_out_h,T_out_c,Q_dot)",
+   "model_id": "CSL-0375",
+   "path": "models/refrigeration_heat_pumps/absorption/nh3h2o_gax_branched/nh3h2o_gax_branched.eescode"
+  },
+  {
+   "function": "shx",
+   "type": "PROCEDURE",
+   "signature": "(epsilon,m_dot_c,m_dot_h,T_in_c,T_in_h,cph,cpc:T_out_h,T_out_c,Q_dot)",
+   "model_id": "CSL-0374",
+   "path": "models/refrigeration_heat_pumps/absorption/nh3h2o_gax_heat_transfer_loop/nh3h2o_gax_heat_transfer_loop.eescode"
+  },
+  {
+   "function": "shx",
+   "type": "PROCEDURE",
+   "signature": "(epsilon,m_dot_c,m_dot_h,h_in_c,h_in_h,h_out_h_min,h_out_c_max:h_out_h,h_out_c,Q_dot)",
+   "model_id": "CSL-0372",
+   "path": "models/refrigeration_heat_pumps/absorption/nh3h2o_two_stage_triple_effect/nh3h2o_two_stage_triple_effect.eescode"
+  },
+  {
    "function": "SigmaR1233zdE",
    "type": "FUNCTION",
    "signature": "(T_C)",
@@ -21563,6 +23056,33 @@
    "fixed_in": "",
    "anchor": "3-features-and-implementation-plan"
   },
+  "CS-GAP-CASE": {
+   "kind": "gap",
+   "state": "open",
+   "priority": "P3",
+   "text": "The `CASE` select statement (`CASE X$ … 'label':: equations … else:: … ENDCASE`, numeric or string selector, multiple labels per branch), documented in the EES help (`hs744.htm`, \"the Case logic statement\"; `ees_vs_coolsolve.csv` row `CASE`, Implemented = No) …",
+   "detail": "Parse errors naming the lines: *\"Could not parse line\"* on `CASE Type$` and `ENDCASE`, *\"Unexpected text ':: y' after the string 'A'\"* on a branch label, and *\"ELSE without a matching IF ...",
+   "fixed_in": "",
+   "anchor": "4-gap-register-ees-features-missing-or-different"
+  },
+  "CS-GAP-CONVERT-DASH": {
+   "kind": "gap",
+   "state": "open",
+   "priority": "P3",
+   "text": "The **dimensionless target unit `'-'`** in `CONVERT` (EES converts a compound unit to `-`, i.e. to 1): valid EES `COP=EER*Convert(Btu/W-hr,'-')` in `Case_Study/ansi540.ees` (EES-Community/ees-examples commit 5c703d0; the F-Chart example of the ANSI/AHRI …",
+   "detail": "Parse error *\"CONVERT('Btu/W-hr','-'): invalid unit '-': unexpected '-' where a unit name is expected\"*; the dimensionless result is otherwise reachable (`Convert(Btu/hr,W)` = 1055.05585/3600).",
+   "fixed_in": "",
+   "anchor": "4-gap-register-ees-features-missing-or-different"
+  },
+  "CS-GAP-ARRAY-RANGE-ASSIGN": {
+   "kind": "gap",
+   "state": "open",
+   "priority": "P3",
+   "text": "The **array-range assignment** `X[a..b]=[v1,v2,…]` (EES help *Array Range Notation*: \"Array range notation can be used in assigning values to an array in the following manner: N=3 ⏎ A[1..N]=[33,X,Y^2]\", an error if the value count differs), used by …",
+   "detail": "Parse error *\"Could not parse line\"* on the assignment, in the main program and in a FUNCTION/PROCEDURE body alike (the ranges *in argument lists and headers* work, …",
+   "fixed_in": "",
+   "anchor": "4-gap-register-ees-features-missing-or-different"
+  },
   "CS-GAP-INTERP-CUBIC": {
    "kind": "gap",
    "state": "open",
@@ -21578,6 +23098,15 @@
    "priority": "P3 (native support; the warning is done)",
    "text": "`$UnitSystem` and the EES unit settings (kPa, bar, MPa, kJ, K, molar, radians)",
    "detail": "Directive parsed but ignored (units fixed); since round 3 a directive that differs from `SI MASS DEG PA C J` gives warning `P010` naming the differing settings (the warning part is closed, §7).",
+   "fixed_in": "",
+   "anchor": "4-gap-register-ees-features-missing-or-different"
+  },
+  "CS-GAP-CONVERT-GPM": {
+   "kind": "gap",
+   "state": "open",
+   "priority": "P3",
+   "text": "The flow unit **`gpm`** (gallon/minute) in `CONVERT`, alone or inside a compound unit.",
+   "detail": "Parse error *\"CONVERT('psi/gpm','Pa-s/m^3'): unknown unit 'gpm' in 'psi/gpm' (did you mean 'GPa', 'rpm'?)\"* (`convert(gpm,1/min)` the same); `gal`, `psi` and `atm` are in the unit table.",
    "fixed_in": "",
    "anchor": "4-gap-register-ees-features-missing-or-different"
   },
@@ -21713,6 +23242,42 @@
    "priority": "P3",
    "text": "The EES **real-fluid** substance `CarbonMonoxide` in `molarmass(CarbonMonoxide)` / `enthalpy(CarbonMonoxide,T=…,P=…)` (valid EES: the source file of `CSL-0058`, `thermo_models/thermodynamique appliquee/2022-2023/R11/R11_E03_2022.EES`, TM-0395, calls …",
    "detail": "*\"Unknown fluid: 'CarbonMonoxide'.",
+   "fixed_in": "",
+   "anchor": "4-gap-register-ees-features-missing-or-different"
+  },
+  "CS-GAP-FLUIDS-STEAM-NBS": {
+   "kind": "gap",
+   "state": "open",
+   "priority": "P3",
+   "text": "The EES fluid **`Steam_NBS`** (NBS/NRC steam tables, a property formulation of water distinct from `Water`/IAPWS; EES help `steam_nbs.htm`, already cited in the register by `CS-GAP-ICE`).",
+   "detail": "Evaluation error *\"Unknown fluid: 'Steam_NBS'.",
+   "fixed_in": "",
+   "anchor": "4-gap-register-ees-features-missing-or-different"
+  },
+  "CS-GAP-EES-PROC-LIBRARIES": {
+   "kind": "gap",
+   "state": "open",
+   "priority": "P2",
+   "text": "The **procedure libraries shipped with EES** (closed source, loaded with `$Load` or automatically): the *Heat Transfer & Fluid Flow* library (`PipeFlow`, `PipeFlow_N`, `PipeFlow_n_Local`, `ExternalFlow_…`, `fin` efficiencies…), the *Compact Heat Exchanger* …",
+   "detail": "Unknown function / procedure (evaluation error)",
+   "fixed_in": "",
+   "anchor": "4-gap-register-ees-features-missing-or-different"
+  },
+  "CS-GAP-SOLID-PROPS": {
+   "kind": "gap",
+   "state": "open",
+   "priority": "P3",
+   "text": "The **solids and liquid metals of the EES incompressible-substance library** (`$Load Incompressible`; e.g.",
+   "detail": "Explicit evaluation error: *\"Fluid 'copper' is not supported: EES solid of its property library; CoolProp has no solid properties\"* (reproducer `rho=Density('copper',T=26.85)`)",
+   "fixed_in": "",
+   "anchor": "4-gap-register-ees-features-missing-or-different"
+  },
+  "CS-GAP-VOLEXPCOEF": {
+   "kind": "gap",
+   "state": "open",
+   "priority": "P3",
+   "text": "The EES property function **`VolExpCoef(fluid, T=…, P=…)`** (volumetric thermal expansion coefficient, 1/K; `ees_vs_coolsolve.csv` says *Partial, recognised in parser*), used by `Properties/solid-liquid_props.ees` (EES-Community/ees-examples commit 5c703d0)",
+   "detail": "Evaluation error *\"Unknown CoolProp output: volexpcoef\"* (reproducer `b=VolExpCoef('Water',T=26.85,P=101325)`), so the parser accepts a call the evaluator cannot do",
    "fixed_in": "",
    "anchor": "4-gap-register-ees-features-missing-or-different"
   },
@@ -21941,6 +23506,33 @@
    "fixed_in": "",
    "anchor": "4-gap-register-ees-features-missing-or-different"
   },
+  "CS-GAP-DIAGRAM-WINDOW": {
+   "kind": "gap",
+   "state": "open",
+   "priority": "P3",
+   "text": "The **Diagram window** of EES: GUI objects drawn on the diagram — animation sliders and animated shapes, edit boxes and radio-button inputs, the pixel layout (`Lock.top`, `PixelsperInch#`), `GetDiagramAttribute`, the `$IFNOT DiagramWindow` guard around the …",
+   "detail": "Not imported (policy, not a solver crash): `ees_extract.py` ignores the Diagram window and its objects (§2 of `ees_import.md`: Diagram window, plots — not decoded), so nothing in the equations is …",
+   "fixed_in": "",
+   "anchor": "4-gap-register-ees-features-missing-or-different"
+  },
+  "CS-GAP-COMPLEX": {
+   "kind": "gap",
+   "state": "open",
+   "priority": "P3",
+   "text": "**Complex-number mode**: the directive `$Complex On` (optionally naming the imaginary unit: `$Complex On i`; EES help, *Complex numbers*; `ees_vs_coolsolve.csv` lists it and `REAL`, `IMAG`, `CONJ`, `MAGNITUDE`, `ANGLE`, `CIS` as *No*), after which `i` is the …",
+   "detail": "Silently ignored (no warning): `i` becomes an ordinary unknown.",
+   "fixed_in": "",
+   "anchor": "4-gap-register-ees-features-missing-or-different"
+  },
+  "CS-GAP-VECTOR2D": {
+   "kind": "gap",
+   "state": "open",
+   "priority": "P3",
+   "text": "**2-D vector mode**: the directive `$Vector2D A, B, …` declares the named variables as 2-D vectors, written with the unit vectors `i`/`j` (`R = 3*i + 4*j`) or `VectorAssignPolar(mag, theta)`, summed as vectors (`F_BE + F_W + R + F_BD = VectorZeros`) with …",
+   "detail": "Silently ignored (no warning): the vector names and `i`/`j` become ordinary unknowns.",
+   "fixed_in": "",
+   "anchor": "4-gap-register-ees-features-missing-or-different"
+  },
   "CS-BUG-HUMIDAIR-NAME": {
    "kind": "bug",
    "state": "open",
@@ -22144,6 +23736,33 @@
    "state": "open",
    "priority": "P3 (silent, but no known use)",
    "text": "String comparisons with `<`, `>`, `<=`, `>=` in IF/UNTIL conditions are false whatever the strings: `evaluateBinaryOp` (`src/evaluator.cpp`) handles only `=` and `<>` for strings, while `ees_vs_coolsolve.csv` (IF-THEN-ELSE) and the Language Reference claimed …",
+   "detail": "",
+   "fixed_in": "",
+   "anchor": "5-bugs-and-documentation-issues-found-while-importing"
+  },
+  "CS-BUG-ERF-WARNING": {
+   "kind": "bug",
+   "state": "open",
+   "priority": "P3 (harmless warning)",
+   "text": "**The parser does not list `erf` and `erfc` among the built-in functions**, so every call to them raises the spurious diagnostic \"Unknown function 'erfc'\" (P003) although the evaluator computes them correctly (`src/autodiff_node.cpp` implements `erf` and …",
+   "detail": "",
+   "fixed_in": "",
+   "anchor": "5-bugs-and-documentation-issues-found-while-importing"
+  },
+  "CS-BUG-COMPARE-JGK": {
+   "kind": "bug",
+   "state": "open",
+   "priority": "P3",
+   "text": "**`compare_solution.py --ees-units` does not convert the unit `J/g-K`** (nor any `J/g…` spelling): a variable stored by EES in J/g-K (= kJ/kg-K = 1000 J/kg-K) is compared raw against the CoolSolve value in J/kg-K, reporting a false **DIFF ≈ 9.99e-01**.",
+   "detail": "",
+   "fixed_in": "",
+   "anchor": "5-bugs-and-documentation-issues-found-while-importing"
+  },
+  "CS-BUG-CONVERT-MILLIW": {
+   "kind": "bug",
+   "state": "open",
+   "priority": "P3",
+   "text": "The unit **`milliW`** of `CONVERT` (= `mW`) is unknown: the closed gap `CS-GAP-CONVERT-MILLI` (post-v0.4.0) generalised the milli prefix for `milliPa` only.",
    "detail": "",
    "fixed_in": "",
    "anchor": "5-bugs-and-documentation-issues-found-while-importing"

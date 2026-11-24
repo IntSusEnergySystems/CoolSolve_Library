@@ -1,0 +1,74 @@
+{
+  "id": "CSL-0367",
+  "name": "liquid_oxygen_dewar_resistances",
+  "title": "Liquid-oxygen Dewar: spherical resistance network",
+  "summary": "Steady one-dimensional heat-leak model of a spherical liquid-oxygen Dewar: inner convection, inner liner conduction, contact resistance, insulation, outer liner and outer convection in parallel with a linearised radiation resistance, closed on the outer surface temperature; outputs the heat leak and, from the oxygen latent heat at p_LOx, the LOx boil-off rate.",
+  "kind": "steady",
+  "level": 1,
+  "status": "blocked",
+  "main_file": "liquid_oxygen_dewar_resistances.eescode",
+  "fluids": [
+    "Oxygen"
+  ],
+  "tags": [
+    "conduction",
+    "thermal resistance",
+    "spherical",
+    "insulation",
+    "radiation",
+    "contact resistance",
+    "cryogenic",
+    "boil-off"
+  ],
+  "language_features": [
+    "$IF directive (ParametricTable)",
+    "sigma# builtin constant",
+    "property functions (Oxygen latent heat, added)",
+    "prime/backtick notation in the variable name (not supported by CoolSolve)",
+    "line continuation & (not supported by CoolSolve)"
+  ],
+  "stats": {
+    "n_equations": 29,
+    "largest_block": 4
+  },
+  "origin": {
+    "type": "textbook",
+    "source": "ees_examples",
+    "source_path": "",
+    "candidate_id": "EEX-372",
+    "authors": [
+      "G. F. Nellis",
+      "S. A. Klein"
+    ],
+    "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/example_1.2-1_liquid_oxygen_dewar.ees",
+    "license": "MIT",
+    "ees_version": "X11.908",
+    "language": "en",
+    "course": "",
+    "notes": "Example 1.2-1 of Nellis & Klein, Heat Transfer with Software Tools, Cambridge University Press, 2009, from the EES example set of F-Chart Software; the binary example was saved by EES X11.908. Plain-text mirror published under MIT by EES-Community/ees-examples (commit 5c703d0); the stored solution was extracted from ees-examples-raw/Case_Study/example_1.2-1_liquid_oxygen_dewar.eez of the same repository. The same examples are in ~/Nextcloud/thermo_models/EES_library/."
+  },
+  "verification": {
+    "summary": "Runnable variant vs the EES stored solution (.eez): 26 common variables, 4 differ (rtol=0.001), all four provably stale (q_dot and T_s_out flagged suspect by ees_extract; stored R_total 3.8871 vs 2.9686 built from its own stored terms); the 22 trusted records: 0 differ. Independent fixed-point solution of the same equations: 1.4e-13 on q_dot; convection + radiation = q_dot to 3.8e-13.",
+    "checks": ["ees-stored-solution", "analytical", "energy-balance"],
+    "reference": "Stored solution of ees-examples-raw/Case_Study/example_1.2-1_liquid_oxygen_dewar.eez (EES-Community/ees-examples 5c703d0), extracted with tools/ees_extract.py; independent hand iteration of the file's equations",
+    "date": "2026-11-21",
+    "coolsolve_version": "0.5.0@b90fef3",
+    "max_rel_diff": 0.634,
+    "notes": "compare_solution.py --ees-units on the full stored CSV: 26 common variables, 4 differ (rtol=0.001), only in EES: 0, only in CoolSolve: 5 (R_c renamed, added h_fg and m_dot_boil, built-ins pi and sigma#); the max_rel_diff 6.34e-01 is on q_dot against its stale stored record (T_s_out 6.75e-01, R_rad 4.59e-01, R_total 2.68e-01). On the 22 trusted records: 22 common, 0 differ (rtol=0.001). Hand iteration: q_dot 69.43454689436 W vs 69.43454689435 W (1.4e-13)."
+  },
+  "missing_features": [
+    "CS-GAP-NAME-PRIME",
+    "CS-GAP-LINE-CONTINUATION"
+  ],
+  "related": ["CSL-0106"],
+  "related_external": [],
+  "supersedes": [],
+  "previous_paths": [],
+  "history": [
+    {
+      "date": "2026-11-21",
+      "action": "added (T-IMPORT card C-519, candidate EEX-372 of the ees_examples inventory); native file blocked by CS-GAP-NAME-PRIME and CS-GAP-LINE-CONTINUATION (registered), runnable variant liquid_oxygen_dewar_resistances_coolsolve.eescode verified against the EES stored solution, the four stale stored records documented",
+      "by": "opencode worker (t330) for S. Quoilin"
+    }
+  ]
+}

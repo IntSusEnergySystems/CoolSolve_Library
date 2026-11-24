@@ -1,0 +1,80 @@
+{=============================================================================
+  Ideal regenerative Rankine cycle at the optimum extraction pressure
+  CoolSolve Library model CSL-0385 - NATIVE FILE (blocked)
+ -----------------------------------------------------------------------------
+  Steam Rankine cycle with one open (mixing) feedwater heater: the extracted
+  steam preheats the feedwater, which leaves the heater as saturated liquid.
+  Pumps and turbines are ideal (isentropic; pumps take v*dP). The extraction
+  pressure P[2] is the decision variable: in EES the thermal efficiency is
+  maximised with respect to P[2] with the Min/Max command, so this file has
+  one free unknown (44 equations, 45 variables) and cannot solve without an
+  optimiser. CoolSolve has no Min/Max (CS-GAP-OPTIM): status blocked.
+  Runnable variant: regenerative_rankine_optimum_extraction_coolsolve.eescode
+  fixes P[2] at the optimum found by EES (90 psia = 620528 Pa).
+
+  Inputs : P[1] condenser pressure, P[4] boiler pressure, T[5] steam
+           temperature, P[2] extraction pressure (decision variable)
+  Outputs: eta_thermal thermal efficiency, Q heat input, W_net net work,
+           x extraction fraction, arrays T[i], P[i], h[i], s[i] (i = 1..7)
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : EES example Arrays/rankine.ees (F-Chart Software, MIT) - see
+           README.md; converted from English units by hand
+=============================================================================}
+
+"!Low pressure pump"
+P[1]=6894.76      "1 psia in the original [Pa]"
+x[1]=0            "0 indicates saturated liquid"
+h[1]=Enthalpy(Water,P=P[1],x=x[1])
+v[1]=Volume(Water,P=P[1],x=x[1])
+s[1]=Entropy(Water,P=P[1],x=x[1])
+T[1]=Temperature(Water,P=P[1],x=x[1])
+W_p2=v[1]*(P[1]-P[2])     "as in the original, without Convert (v*dP is J/kg with SI units); negative pump work [J/kg]"
+h[2]=h[1]-W_p2    "energy balance on adiabatic pump"
+v[2]=Volume(Water,P=P[2],h=h[2])
+s[2]=Entropy(Water,P=P[2],h=h[2])
+T[2]=Temperature(Water,P=P[2],h=h[2])
+
+"!High pressure Pump"
+P[3]=P[2]
+x[3]=0
+h[3]=Enthalpy(Water,P=P[3],x=x[3])
+v[3]=Volume(Water,P=P[3],x=x[3])
+T[3]=Temperature(Water,P=P[3],x=x[3])
+s[3]=Entropy(Water,P=P[3],x=x[3])
+P[4]=4136854      "600 psia in the original [Pa]"
+W_p1=-v[3]*(P[4]-P[3])    "as in the original, without Convert; negative pump work [J/kg]"
+h[4]=h[3]-W_p1    "energy balance on adiabatic pump"
+v[4]=Volume(Water,P=P[4],h=h[4])
+s[4]=Entropy(Water,P=P[4],h=h[4])
+T[4]=Temperature(Water,P=P[4],h=h[4])
+
+"!Boiler"
+T[5]=426.67       "800 F in the original [C]"
+P[5]=P[4]
+h[5]=Enthalpy(Water,T=T[5],P=P[5])
+Q=h[5]-h[4]       "heat input per unit mass [J/kg]"
+s[5]=Entropy(Water,T=T[5],P=P[5])
+v[5]=Volume(Water,T=T[5],P=P[5])
+
+"!Turbine High Pressure"
+s[6]=s[5]
+P[6]=P[2]
+h[6]=Enthalpy(Water,s=s[6],P=P[6])
+T[6]=Temperature(Water,s=s[6],P=P[6])
+v[6]=Volume(Water,s=s[6],P=P[6])
+W_t1=h[5]-h[6]    "energy balance on adiabatic turbine [J/kg]"
+
+"!Turbine Low Pressure"
+s[7]=s[6]
+P[7]=P[1]         "neglect pressure drop in the condenser"
+h[7]=Enthalpy(Water,s=s[7],P=P[7])
+T[7]=Temperature(Water,s=s[7],P=P[7])
+v[7]=Volume(Water,s=s[7],P=P[7])
+W_t2=h[6]-h[7]    "energy balance on adiabatic turbine [J/kg]"
+
+"!Feedwater Heater"
+x*h[6]+(1-x)*h[2]=h[3]
+
+"!Cycle Statistics"
+W_net=W_t1+(1-x)*(W_t2+W_p2)+W_p1         "net work per unit boiler mass flow [J/kg]"
+eta_thermal=W_net/Q                       "thermal efficiency of the cycle"

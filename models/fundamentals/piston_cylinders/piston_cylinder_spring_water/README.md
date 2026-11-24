@@ -17,7 +17,7 @@ of Cengel.
 | **Source** | thermo_models, file `R2_E2_borguet.EES` |
 | **Authors** | TBD (ULiège THD) |
 | **License** | MIT |
-| **CoolSolve** | 0.3.0@d1e1203 — verified against the EES stored solution (see *Verification*) |
+| **CoolSolve** | 0.5.0@b90fef3 — verified against the EES stored solution (see *Verification*) |
 
 ## Problem statement
 
@@ -87,7 +87,9 @@ with the shipped `.initials` and 3 iterations without them. There is no
 `abs()` call: the spring law is linear in the piston height, and the stored
 physical root is the only root. The `.initials` file is the EES stored
 solution converted to Pa, N/m and J. The guess `x_4 = 100` is the EES
-superheated sentinel; the solved quality is 0.
+superheated sentinel, and the solved quality is 100 too: CoolSolve 0.5
+returns the EES ±100 sentinels outside the saturation dome (up to
+CoolSolve 0.4 it returned 0).
 
 ## Results
 
@@ -101,7 +103,7 @@ superheated sentinel; the solved quality is 0.
 | `T_4` | 352.359 °C | 352.668 °C |
 | `Vol_4` | 0.142 m³ | 0.142 m³ |
 | `v_4` | 0.0355 m³/kg | 0.0355 m³/kg |
-| `x_4` | 0 | 100 |
+| `x_4` | 100 | 100 |
 | `p_1` | 5629.02 Pa | 5.62669 kPa |
 | `T_2`, `T_3` | 133.522 °C | 133.532 °C |
 | `h_4` | 2.36667 m | 2.36667 m |
@@ -121,25 +123,26 @@ goes from 1.25 m at spring contact to 2.367 m.
 `p_1`, `p_2`, `p_3`, `p_4`, `DELTAp_34` and `p[1]`…`p[4]` (kPa ×1000) and
 `W_12`, `W_23`, `W_34` and `W` (kJ ×1000):
 
-> 39 common variables, 2 differ (rtol=0.001); only in EES: 1; only in CoolSolve: 0
+> 39 common variables, 1 differ (rtol=0.001); only in EES: 1; only in CoolSolve: 0
 
-The two differences, quoted as the tool prints them:
+The one difference, quoted as the tool prints it:
 
 | Variable | EES | CoolSolve | rel. diff |
 |---|---:|---:|---:|
 | `k_ressort` | 360 | 360000 | 9.99e-01 |
-| `x_4` | 100 | 0 | 1.00e+00 |
 
-Maximum relative difference over all common variables: **1.00e+00** (`x_4`).
+Maximum relative difference over all common variables: **9.99e-01** (`k_ressort`).
 
 `k_ressort` is stored as `kN/m`. `--ees-units` scales kPa and kJ; it does
 not scale `kN`. The model value 360000 N/m is the original 360 kN/m. The
 spring work that uses it, `W_34`, matches at 244550 J (relative difference 0).
 
 `x_4` is the final quality. The unit string is blank, so `--ees-units` leaves
-100 unscaled. EES returns 100 for superheated vapour. CoolSolve returns 0.
-`x_4` is not used in any other equation, so the work and the final
-temperature are unchanged. The name only in the EES reference is `k` (stored
+100 unscaled. EES returns 100 for superheated vapour, and CoolSolve 0.5
+returns the same 100 (`CS-GAP-QUALITY-DOME` closed; up to CoolSolve 0.4 it
+returned 0, which counted as a difference in the first import). `x_4` is not
+used in any other equation, so the work and the final temperature are
+unchanged. The name only in the EES reference is `k` (stored
 value 1, blank units), which the equation window does not contain.
 
 Water enthalpy is absent from the equation window, so there is no enthalpy
@@ -209,8 +212,9 @@ French edition of Cengel. The comments in the source are French.
 
 The final pressure is an assigned input, as in the source. Heat transfer is
 outside the equation window. EES `quality` returns 100 for this superheated
-vapour; CoolSolve returns 0 (`CS-GAP-QUALITY-DOME`, not blocking: `x_4` is a
-diagnostic output only). The `.sol` file labels `v_1` to `v_4` as kg/m³
+vapour, and CoolSolve 0.5 returns the same 100 (`CS-GAP-QUALITY-DOME` closed
+in CoolSolve 0.5; up to CoolSolve 0.4 it returned 0; `x_4` is a diagnostic
+output only). The `.sol` file labels `v_1` to `v_4` as kg/m³
 (`CS-BUG-UNIT-VOLUME`); the values are specific volumes in m³/kg. No gap
 blocks the file.
 

@@ -1,0 +1,77 @@
+{=============================================================================
+  NH3-H2O reflux cooler analysis (Herold, Radermacher & Klein ex. 4.10)
+  CoolSolve Library model CSL-0390
+ -----------------------------------------------------------------------------
+  Component analysis of a reflux cooler (partial condenser) on top of an
+  NH3-H2O desorber: given the rich-solution inlet (state 1) and the purified
+  vapour outlet (state 3), the model computes the reflux-cooler duty q_ref,
+  the desorber heat requirement q_des and the pole enthalpy h_pole, together
+  with the intermediate states 2 (poor solution), 4 (vapour from the desorber)
+  and 5 (reflux liquid).
+
+  Inputs : T[1] = 100 C, x[1] = 0.5, Q[1] = 0, m_dot[1] = 8 kg/s (rich solution)
+           T[3] = 60 C, m_dot[3] = 1 kg/s (purified vapour outlet)
+  Outputs: q_ref, q_des, h_pole [J/kg], states 2-5 (T, P, x, h), ref, f
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : ex4_10.ees, S. A. Klein / F-Chart Software (EES-Community/ees-examples,
+           commit 5c703d0) after Herold, Radermacher & Klein 2015, ex. 4.10
+  Status : verified - see README.md and model.json
+=============================================================================}
+
+"Given desorber inlet stream (rich solution) properties [state 1]"
+T[1]=100 [C]	"temperature"
+x[1]=0.5	"ammonia mass fraction"
+Q[1]=0	"vapor quality, 0 = saturated liquid"
+m_dot[1]=8 [kg/s]	"mass flow rate"
+
+"Desired reflux cooler outlet properties (product vapor) [state 3]"
+{x[3]=0.999}	"instead of inputting the temperature, you could input the mass fraction (as in the original)"
+T[3]=60 [C]	"temperature"
+m_dot[3]=1 [kg/s]	"mass flow rate at vapor outlet"
+
+P[1]=Pressure(NH3H2O,T=T[1],x=x[1],Q=Q[1])	"saturation pressure of the rich solution at T[1]; process assumed isobaric [Pa]; the original uses kPa"
+
+"Find mass fraction of vapor leaving the desorber [state 4]"
+T[4]=T[1]	"assume vapor leaving desorber is in equilibrium with entering liquid (as in the original)"
+P[4]=P[1]	"isobaric"
+Q[4]=1	"saturated vapor"
+x[4]=MassFraction(NH3H2O,T=T[4],P=P[4],Q=Q[4])	"mass fraction"
+h[4]=Enthalpy(NH3H2O,T=T[4],P=P[4],Q=Q[4])	"specific enthalpy [J/kg]; the original uses kJ/kg"
+
+"Find reflux cooler vapor outlet properties [state 3]"
+P[3]=P[4]	"isobaric"
+Q[3]=1	"saturated vapor"
+T[3]=Temperature(NH3H2O,P=P[3],x=x[3],Q=Q[3])	"temperature; fixes x[3] since T[3] is given"
+h[3]=Enthalpy(NH3H2O,P=P[3],x=x[3],Q=Q[3])	"specific enthalpy [J/kg]; the original uses kJ/kg"
+
+"Find reflux mass fraction [state 5]"
+T[5]=T[3]	"assume liquid reflux is in equilibrium with purified vapor (as in the original)"
+P[5]=P[3]	"isobaric"
+Q[5]=0	"saturated liquid"
+x[5]=MassFraction(NH3H2O,T=T[5],P=P[5],Q=Q[5])	"mass fraction"
+h[5]=Enthalpy(NH3H2O,T=T[5],P=P[5],Q=Q[5])	"specific enthalpy [J/kg]; the original uses kJ/kg"
+
+"State 1 and state 2 (poor solution leaving the desorber)"
+h[1]=Enthalpy(NH3H2O,P=P[1],x=x[1],Q=Q[1])	"specific enthalpy at inlet [J/kg]; the original uses kJ/kg"
+P[2]=P[1]	"isobaric"
+Q[2]=0	"saturated liquid at outlet"
+h[2]=Enthalpy(NH3H2O,P=P[2],x=x[2],Q=Q[2])	"specific enthalpy [J/kg]; the original uses kJ/kg"
+T[2]=Temperature(NH3H2O,P=P[2],x=x[2],Q=Q[2])	"temperature"
+
+"Mass balances"
+m_dot[4]=m_dot[5]+m_dot[3]	"overall mass balance on reflux cooler"
+m_dot[4]*x[4]=m_dot[5]*x[5]+m_dot[3]*x[3]	"ammonia balance on reflux cooler"
+m_dot[2]=m_dot[1]-m_dot[3]	"overall mass balance on reflux cooler and desorber"
+m_dot[2]*x[2]=m_dot[1]*x[1]-m_dot[3]*x[3]	"ammonia balance on reflux cooler and desorber"
+
+"Energy balances"
+ref=(x[3]-x[4])/(x[4]-x[5])	"reflux flow fraction, ref = m_dot[5]/m_dot[3]"
+q_ref=h[4]-h[3]+ref*(h[4]-h[5])	"reflux cooler specific heat release per kg of product vapor [J/kg]"
+f=(x[2]-x[3])/(x[2]-x[1])	"desorber flow fraction, f = m_dot[1]/m_dot[3]"
+q_des=(f-1)*h[2]+h[3]+q_ref-f*h[1]	"desorber heat requirement per kg of product vapor [J/kg]"
+h_pole=h[4]+ref*(h[4]-h[5])	"reflux cooler pole enthalpy, Eq. 4.39 [J/kg]"
+
+"State points for the thermodynamic diagrams (post-processing, no effect on the results)"
+DUPLICATE i=1,5
+	s[i]=Entropy(NH3H2O,P=P[i],X=x[i],H=h[i])	"specific entropy [J/kg-K]"
+END

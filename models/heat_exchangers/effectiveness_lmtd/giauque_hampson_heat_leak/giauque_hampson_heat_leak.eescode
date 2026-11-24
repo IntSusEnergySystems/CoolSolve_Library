@@ -1,0 +1,59 @@
+{=============================================================================
+  Giauque-Hampson cryogenic heat exchanger with an ambient heat leak
+  CoolSolve Library model CSL-0384
+ -----------------------------------------------------------------------------
+  Rating of a Giauque-Hampson (coiled-tube, counterflow) cryogenic heat
+  exchanger in which the cold stream also receives a heat leak from the
+  ambient air. The coupled conductance equations of the two streams
+  (constant capacitance rates, uniform area distribution) are solved
+  analytically as a sum of two exponentials; the model returns the
+  effectiveness, the outlet temperatures and the ambient heat-leak rate.
+  No property calls: both streams enter as given capacitance rates, as in
+  the original.
+  Inputs : C_dot_h, C_dot_c, U_0, A_0, T_h_1, T_c_1, L_cs, D_oc, T_a, U_ac
+  Outputs: eff, ineff, T_h_2, T_c_2, Q_dot_h, Q_dot_a
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : Barron & Nellis, Cryogenic Heat Transfer, 2nd ed., CRC Press
+           2016, Example 10-6; EES example (F-Chart Software, MIT)
+=============================================================================}
+
+"Input data (converted from K by hand; only temperature differences appear)"
+C_dot_h = 3243            "hot fluid capacitance rate [W/K]"
+C_dot_c = 2329            "cold fluid capacitance rate [W/K]"
+U_0 = 125.5               "overall conductance [W/m^2-K]"
+A_0 = 155.3               "heat exchange surface area [m^2]"
+T_h_1 = 26.85             "hot inlet temperature [°C] (300 K in the original)"
+T_c_1 = -183.15           "cold inlet temperature [°C] (90 K in the original)"
+L_cs = 9.316              "casing length [m]"
+D_oc = 0.8604             "casing diameter [m]"
+T_a = 31.85               "ambient temperature [°C] (305 K in the original)"
+U_ac = 15                 "heat-transfer coefficient between the cold stream and the ambient [W/m^2-K]"
+
+"Dimensionless groups and coefficients of the analytical solution (as in the original)"
+A_ac = pi*D_oc*L_cs       "area exposed to ambient [m^2]"
+R_c = U_ac*A_ac/(U_0*A_0) "cold fluid conductance ratio"
+R_h = 0                   "hot fluid conductance ratio (no leak to the hot stream)"
+Theta_a = (T_a-T_c_1)/(T_h_1-T_c_1)  "ambient temperature ratio"
+C_R = C_dot_c/C_dot_h     "capacitance ratio"
+mu_1 = 1/C_R              "capacitance rate ratio 1"
+mu_2 = C_R                "capacitance rate ratio 2"
+p = -(mu_2*(1+R_h)-(1+R_c))/(2*mu_1*mu_2)  "coefficient of the exponential rates"
+q = sqrt((mu_2*(1+R_h)+(1+R_c))^2-4*mu_2)/(2*mu_1*mu_2)  "half the rate spread"
+NTU = U_0*A_0/C_dot_c     "number of transfer units based on the cold stream"
+r_1 = (p+q)*NTU           "exponent 1"
+r_2 = (p-q)*NTU           "exponent 2"
+B_1 = ((Theta_a-1)*(mu_1*(p-q)+1+R_h)*exp(r_2)-Theta_a)/((mu_1*(p+q)+1+R_h)*exp(r_1)-(mu_1*(p-q)+1+R_h)*exp(r_2))  "integration constant from the inlet conditions"
+eff = mu_1*((1-Theta_a)*(1-exp(r_2))-B_1*(exp(r_1)-exp(r_2)))  "effectiveness"
+
+"Outlet states and heat rates (as in the original)"
+ineff = 1-eff             "ineffectiveness"
+eff = C_dot_h*(T_h_1-T_h_2)/(C_dot_c*(T_h_1-T_c_1))  "effectiveness from the hot outlet temperature"
+Theta_c_2 = 2*B_1*mu_1*q+(mu_1*(p-q)+1+R_h)-Theta_a*(mu_1*(p-q)+R_h)  "cold outlet temperature ratio"
+Theta_c_2 = (T_c_2-T_c_1)/(T_h_1-T_c_1)  "cold outlet temperature ratio, definition"
+Phi_a = mu_1*mu_2*Theta_c_2-eff           "dimensionless ambient heat-leak rate"
+Phi_a = Q_dot_a/(C_dot_c*(T_h_1-T_c_1))   "ambient heat-leak rate [W]"
+Q_dot_h = C_dot_h*(T_h_1-T_h_2)           "heat transfer rate from the hot fluid [W]"
+
+"Balance check (post-processing)"
+Q_dot_c = C_dot_c*(T_c_2-T_c_1)           "heat absorbed by the cold fluid [W]"
+balance = Q_dot_c-Q_dot_h-Q_dot_a         "energy-balance residual, 0 at convergence [W]"

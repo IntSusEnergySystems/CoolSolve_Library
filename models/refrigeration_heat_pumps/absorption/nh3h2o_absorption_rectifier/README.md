@@ -162,3 +162,12 @@ Verification) and by the imposed rectifier closure (T[8] = T[7],
 x[8] = x[3], as in the original example). No `missing_features`.
 
 ## Related models
+
+- `CSL-0372` nh3h2o_two_stage_triple_effect: two-stage triple-effect NH3H2O
+  cycle (Herold ex. 10.2) — a staged evolution of the same family (back-link).
+- `CSL-0374` nh3h2o_gax_heat_transfer_loop: GAX cycle with heat-transfer loop
+  (Herold ex. 11.1b) — the GAX internal heat exchange added on top of the
+  single-stage layout (back-link).
+- `CSL-0390` nh3h2o_reflux_cooler: reflux cooler and plate-by-plate rectifier
+  component analysis (Herold ex. 4.10/4.11) — this cycle's rectifier section
+  analysed as a component (back-link).

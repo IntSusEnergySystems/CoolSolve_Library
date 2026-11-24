@@ -1,0 +1,81 @@
+{
+  "id": "CSL-0390",
+  "name": "nh3h2o_reflux_cooler",
+  "title": "NH3-H2O reflux cooler and rectifier component analysis",
+  "summary": "Reflux cooler (partial condenser) on top of an NH3-H2O desorber, Herold Examples 4.10 and 4.11: given the rich-solution inlet and the purified vapour outlet, the states, the reflux fraction, the reflux-cooler duty, the pole enthalpy and the desorber heat are computed; a second file adds 0-3 equilibrium plates (plate profiles, q_rec, Eq. 4.54/4.56).",
+  "kind": "steady",
+  "level": 2,
+  "status": "verified",
+  "main_file": "nh3h2o_reflux_cooler.eescode",
+  "fluids": [
+    "NH3H2O"
+  ],
+  "tags": [
+    "absorption",
+    "ammonia-water",
+    "NH3H2O",
+    "reflux cooler",
+    "partial condenser",
+    "rectifier",
+    "desorber",
+    "pole enthalpy",
+    "component analysis",
+    "textbook example"
+  ],
+  "language_features": [
+    "NH3H2O fluid (any three of T, P, X, Q, H, S, U, V)",
+    "arrays (state points)",
+    "DUPLICATE with a variable bound (native rectifier file)"
+  ],
+  "stats": {
+    "n_equations": 40,
+    "largest_block": 2
+  },
+  "origin": {
+    "type": "software_library",
+    "source": "ees_examples",
+    "source_path": "Case_Study/ex4_10.ees",
+    "candidate_id": "EEX-090",
+    "authors": [
+      "S. A. Klein (F-Chart Software)",
+      "K. E. Herold, R. Radermacher and S. A. Klein (textbook examples 4.10, 4.11)"
+    ],
+    "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/ex4_10.ees",
+    "license": "MIT",
+    "ees_version": "X11.926",
+    "language": "en",
+    "course": "",
+    "notes": "Example 4.10 (reflux cooler) and 4.11 (rectifier with 0-3 plates, ex4_11.ees, candidate EEX-091, merged as the rectifier_plates files) of Herold, Radermacher and Klein, Absorption Chillers and Heat Pumps, CRC Press, 2nd ed., 2015; EES examples of F-Chart Software, distributed by the EES-Community/ees-examples repository (commit 5c703d0, folder Case_Study/). The .eez companions store the binary .EES with the solutions used as verification references. Credit: (c) F-Chart Software / S. A. Klein, MIT via EES-Community/ees-examples."
+  },
+  "verification": {
+    "summary": "Main file and rectifier _coolsolve variant compared with the EES stored solutions of ex4_10.eez/ex4_11.eez (compare_solution.py --ees-units; 35 and 44 common variables): temperatures within 1.9e-03, plate compositions within 3.5e-03, xl_out 1.65e-11; absolute enthalpies excluded (NH3H2O reference-state offsets +167 to +344 kJ/kg, probe-measured) and q_des/h_pole hand-converted from the EES J/g records (CS-BUG-COMPARE-JGK). Printed maximum kept: q_ref 2.48e-01, backend-driven.",
+    "checks": [
+      "ees-stored-solution",
+      "order-of-magnitude"
+    ],
+    "reference": "EES stored solutions of the binary Ex4_10.EES and Ex4_11.EES inside ex4_10.eez / ex4_11.eez, compared with tools/compare_solution.py --ees-units; direct NH3H2O property calls at identical inputs quantify the backend difference",
+    "date": "2026-11-22",
+    "coolsolve_version": "0.5.0@b90fef3",
+    "max_rel_diff": 0.248,
+    "notes": "Excluded: absolute h (reference-state offsets, enthalpy differences checked instead: dH h[4]-h[5] 1.97e-02), q_des/h_pole/hl_out miscompared in J/g (hand-checked: 5.64e-02, 2.75e-01, 3.00e-02), stale stored records of sibling runs (book numbering, m = 4/5). ref/m_dot[5] differ up to 3.6e-01 through the 1.6 % composition gap at state 5 (backend). The native rectifier_plates file is blocked (CS-GAP-INDEX-VAR); its variant is verified."
+  },
+  "missing_features": [
+    "CS-GAP-INDEX-VAR"
+  ],
+  "related": [
+    "CSL-0249",
+    "CSL-0363"
+  ],
+  "related_external": [
+    "EES-Community/ees-examples Case_Study ex4_10.ees, ex4_11.ees (Herold chapter 4 purification-section examples)"
+  ],
+  "supersedes": [],
+  "previous_paths": [],
+  "history": [
+    {
+      "date": "2026-11-22",
+      "action": "added (main file verified against the EES stored solution; rectifier_plates second file: native blocked by CS-GAP-INDEX-VAR, runnable _coolsolve variant verified; EEX-090 added, EEX-091 merged)",
+      "by": "GLM (zai) for S. Quoilin"
+    }
+  ]
+}

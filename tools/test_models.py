@@ -47,7 +47,7 @@ RUNNABLE = {"verified", "modified"}
 # library. CoolSolve pins its CoolProp commit (COOLSOLVE_COOLPROP_PINNED_TAG in its CMakeLists.txt):
 # when that pin is bumped, update this constant, run the regression and re-baseline the targets whose
 # differences are explained by CoolProp (docs/model_workflow.md, "CoolProp pin and baselines").
-COOLPROP_BASELINE = "75af7816"
+COOLPROP_BASELINE = "8eb3b778"
 
 
 def read_sol(path):

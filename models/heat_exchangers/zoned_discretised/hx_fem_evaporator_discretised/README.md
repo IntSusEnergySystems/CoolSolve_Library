@@ -147,11 +147,13 @@ revision. The header names the EES licence of the J. Lebrun laboratory
   way a subprogram writes into a lookup table) are not executed by CoolSolve:
   each is reported as warning `P009` and the `tprofile` table is not filled.
   They are diagnostic output only; no equation of the model reads the table.
-- `CS-GAP-QUALITY-DOME` (not blocking the default run): CoolSolve `quality`
-  returns 0 outside the dome instead of ±100. For the stored operating point
-  the refrigerant leaves two-phase and every value agrees; at operating points
-  where the vapour appears before the outlet, the model would pick the wrong
-  branch U (U_l instead of U_v) after the transition, where EES uses U_v.
+- `CS-GAP-QUALITY-DOME` is closed since CoolSolve 0.5: `quality` returns ±100
+  outside the dome, as EES (up to CoolSolve 0.4 it returned 0). For the
+  stored operating point the refrigerant leaves two-phase and every value
+  agreed already; with the ±100 convention the branch selection on `x` now
+  matches EES at every operating point (before 0.5, an operating point where
+  the vapour appears before the outlet could have picked the wrong branch U,
+  U_l instead of U_v, after the transition).
 - The `U_lbis`/`U_tpbis`/`U_vbis` series-fraction equations of the original are
   kept (they document where the U values come from); they are not used by the
   procedure.

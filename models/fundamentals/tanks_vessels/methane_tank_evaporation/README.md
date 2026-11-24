@@ -148,3 +148,4 @@ exercise).
   same course (*Thermodynamique appliquée*, MECA0002), maximum work from two
   tanks coupled by a heat engine.
 - `CSL-0320` (*R12 tank discharge with heat supply*): tank discharge with the unsteady uniform-state first law (heat supply, outflow enthalpy and kinetic energy).
+- `CSL-0378` *hydrogen_vehicle_tank_filling*: unsteady tank **filling** with real-gas hydrogen at high pressure (integrated mass and energy balances), while this model is a steady boil-off calculation.

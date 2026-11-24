@@ -1,0 +1,75 @@
+{
+  "id": "CSL-0381",
+  "name": "temperature_sensor_mounting_error",
+  "title": "Temperature-sensor error from mounting and self-heating",
+  "summary": "N-node discretisation of the mounting rod of a temperature sensor: conduction from a 20 °C wall, convection to a 5 °C liquid with a position-dependent coefficient FUNCTION h(x)=2000*x^0.8, and 2.5 mW of sensor self-heating at the tip; output is the measurement error deltaT = T[N] - T_infinity, compared with the constant-h analytical fin.",
+  "kind": "steady",
+  "level": 2,
+  "status": "blocked",
+  "main_file": "temperature_sensor_mounting_error.eescode",
+  "fluids": [],
+  "tags": [
+    "conduction",
+    "fin",
+    "temperature sensor",
+    "measurement error",
+    "self-heating",
+    "discretised",
+    "exercise",
+    "textbook example"
+  ],
+  "language_features": [
+    "FUNCTION",
+    "DUPLICATE",
+    "$IF directive (ParametricTable)",
+    "CONVERT",
+    "ConvertTemp",
+    "line continuation & (not supported by CoolSolve)",
+    "variable array indices (not supported by CoolSolve)"
+  ],
+  "stats": {
+    "n_equations": 511,
+    "largest_block": 99
+  },
+  "origin": {
+    "type": "textbook",
+    "source": "ees_examples",
+    "source_path": "",
+    "candidate_id": "EEX-383",
+    "authors": [
+      "G. F. Nellis",
+      "S. A. Klein"
+    ],
+    "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/example_1.9-1_temperature_sensor_error.ees",
+    "license": "MIT",
+    "ees_version": "X11.908",
+    "language": "en",
+    "course": "Nellis & Klein, Heat Transfer (Cambridge University Press, 2009), example 1.9-1",
+    "notes": "Example 1.9-1 of Nellis & Klein, Heat Transfer, Cambridge University Press, 2009, from the EES example set of F-Chart Software; the binary example was saved by EES X11.908. Plain-text mirror published under MIT by EES-Community/ees-examples (commit 5c703d0); the stored solution was extracted from ees-examples-raw/Case_Study/example_1.9-1_temperature_sensor_error.eez of the same repository."
+  },
+  "verification": {
+    "summary": "Runnable variant vs the EES stored solution of the .eez (two runs mixed in the store): the N=100 default run matches the old-run records (111 common variables, 0 differ, rtol=0.001, max 3.7e-10); a N=1000 copy matches the stored arrays (2710 of 2712 records, max 4.4e-10, the 2 differences are the old-run scalars N and DELTAx). Energy balance 5.5e-11; analytical constant-h limit 3.0e-5.",
+    "checks": ["ees-stored-solution", "energy-balance", "analytical"],
+    "reference": "Stored solution of ees-examples-raw/Case_Study/example_1.9-1_temperature_sensor_error.eez (EES-Community/ees-examples); energy balance of the nodal solution; analytical adiabatic-fin solution (in the model) in the constant-h, q_dot_sh=0 limit",
+    "date": "2026-11-22",
+    "coolsolve_version": "0.5.0@b90fef3",
+    "max_rel_diff": 4.4e-10,
+    "notes": "compare_solution.py N=100 run vs the not-stale old-run records: 111 common, 0 differ (rtol=0.001), max 3.7e-10 (x[22]). N=1000 copy vs the stored arrays: 2712 common, 2 differ (N, DELTAx — scalar records of the older N=100 run), max 4.4e-10 (T_C[125]) over the other 2710. Cleared records (value = guess 1, i = inf) excluded. Energy balance Q_wall + q_dot_sh - Q_conv = 2.0e-13 W (5.5e-11 rel). Constant-h, q_dot_sh=0 scratch: max |T-T_an|/T_an = 3.0e-5, deltaT = 1.6e-7 K."
+  },
+  "missing_features": [
+    "CS-GAP-LINE-CONTINUATION",
+    "CS-BUG-CONVERT-MILLIW",
+    "CS-GAP-INDEX-VAR"
+  ],
+  "related": ["CSL-0358", "CSL-0349", "CSL-0348"],
+  "related_external": [],
+  "supersedes": [],
+  "previous_paths": [],
+  "history": [
+    {
+      "date": "2026-11-22",
+      "action": "added (T-IMPORT card C-519, candidate EEX-383 of the ees_examples inventory); native file blocked by CS-GAP-LINE-CONTINUATION and CS-GAP-INDEX-VAR (registered) and CS-BUG-CONVERT-MILLIW (registered with this card), runnable variant temperature_sensor_mounting_error_coolsolve.eescode verified against the EES stored solution",
+      "by": "opencode worker (t345) for S. Quoilin"
+    }
+  ]
+}

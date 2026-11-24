@@ -1,0 +1,80 @@
+{
+  "id": "CSL-0389",
+  "name": "ahri540_compressor_map",
+  "title": "ANSI/AHRI 540-2004 compressor map procedure",
+  "summary": "PROCEDURE ansi540(Type$, Units$, T_S, T_D : COP, Capacity): cooling capacity and COP of a compressor at the suction and discharge saturation temperatures from the ten-coefficient ANSI/AHRI 540-2004 third-order polynomials; coefficient sets A/B/C selected with the EES CASE statement; fitted in degF and Btu/hr, the procedure converts internally and accepts SI (degC, kW) or English inputs.",
+  "kind": "function",
+  "level": 1,
+  "status": "blocked",
+  "main_file": "ahri540_compressor_map.eescode",
+  "fluids": [],
+  "tags": [
+    "compressor",
+    "compressor map",
+    "AHRI 540",
+    "catalogue polynomial",
+    "ARI 10-coefficient",
+    "refrigeration",
+    "function library",
+    "unit conversion"
+  ],
+  "language_features": [
+    "PROCEDURE",
+    "CASE (not supported by CoolSolve)",
+    "array-range assignment (not supported by CoolSolve)",
+    "ConvertTemp",
+    "CONVERT with a runtime string unit",
+    "$CheckUnits",
+    "$IF directive (ParametricTable)",
+    "string variables"
+  ],
+  "stats": {
+    "n_equations": 14,
+    "largest_block": 2
+  },
+  "origin": {
+    "type": "software_library",
+    "source": "ees_examples",
+    "source_path": "",
+    "candidate_id": "EEX-057",
+    "authors": [
+      "S. A. Klein / F-Chart Software"
+    ],
+    "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/ansi540.ees",
+    "license": "MIT",
+    "ees_version": "",
+    "language": "en",
+    "course": "ANSI/AHRI 540-2004 rating procedure demonstration (F-Chart EES example library)",
+    "notes": "Plain-text .ees example of the F-Chart EES example library, mirrored under MIT by EES-Community/ees-examples (commit 5c703d0); no binary .eez companion, hence no stored solution (verified against a hand evaluation of the polynomials instead)."
+  },
+  "verification": {
+    "summary": "The runnable variant was checked against a hand evaluation of the ANSI/AHRI 540-2004 polynomials in Python (same coefficients and conversion factors) at the shipped point and the English-unit point, for coefficient sets A, B and C: all 8 demonstration results agree with a maximum relative difference of 1.4e-13, i.e. exact at the 13-digit print precision of the .sol.",
+    "checks": ["analytical"],
+    "reference": "Python one-liner recomputation of the ten-coefficient polynomials (1055.05585 J/Btu; degF = degC*9/5+32) at the shipped inputs; no stored solution exists in the source",
+    "date": "2026-11-22",
+    "coolsolve_version": "0.5.0@b90fef3",
+    "max_rel_diff": 1.4e-13,
+    "notes": "COP_B 2.6770809649250 vs 2.6770809649254 (1.4e-13); Capacity_B 6.8616095311970 vs 6.8616095311968 kW; sets A and C and the Eng call (20/110 degF, 23412.806 Btu/hr) agree likewise. The transcription (coefficients, term order, conversions) is checked; the coefficient sets themselves are illustrative of the standard's format and have no catalogue reference."
+  },
+  "missing_features": [
+    "CS-GAP-CASE",
+    "CS-GAP-CONVERT-DASH",
+    "CS-GAP-ARRAY-RANGE-ASSIGN"
+  ],
+  "related": [
+    "CSL-0123",
+    "CSL-0136"
+  ],
+  "related_external": [
+    "ANSI/AHRI 540-2004, Performance Rating of Positive-Displacement Refrigerant Compressors and Compressor Units (the standard whose polynomial form the procedure implements)"
+  ],
+  "supersedes": [],
+  "previous_paths": [],
+  "history": [
+    {
+      "date": "2026-11-22",
+      "action": "added (T-IMPORT card C-519, candidate EEX-057 of the ees_examples inventory); native file blocked by CS-GAP-CASE, CS-GAP-CONVERT-DASH and CS-GAP-ARRAY-RANGE-ASSIGN (all three registered with this card), runnable variant ahri540_compressor_map_coolsolve.eescode verified against a hand evaluation of the polynomials (max rel diff 1.4e-13)",
+      "by": "opencode worker (t353) for S. Quoilin"
+    }
+  ]
+}

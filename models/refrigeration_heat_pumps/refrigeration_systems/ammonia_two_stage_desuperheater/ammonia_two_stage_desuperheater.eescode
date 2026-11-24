@@ -1,0 +1,83 @@
+{=============================================================================
+  De-superheater in a two-stage ammonia refrigeration plant
+  CoolSolve Library model CSL-0377
+ -----------------------------------------------------------------------------
+  Two-stage ammonia compression with a liquid-quench desuperheater between
+  the stages: the discharge of compressor 1 (state 2) is mixed with saturated
+  liquid throttled from the condenser pressure (state 4) so that saturated
+  vapour leaves at state 5. The states are prescribed by the exercise
+  (pressures, temperatures, qualities); the mixing mass and energy balances
+  give the quench mass flow, and the compressor powers follow from energy
+  balances. Klein & Nellis, Thermodynamics (2011), Example 4.4-1.
+
+  Inputs : T[1], P[1], m_dot[1], P[2], T[2], P[3], P[6], T[6], x[3], x[5]
+  Outputs: m_dot[4], m_dot[5], W_dot_c_1, W_dot_c_2, state properties h/v/T/x
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : Klein & Nellis, Thermodynamics (2011), ex 4.4-1, EES-Community
+           ees-examples (MIT) - see README.md
+=============================================================================}
+
+"!Inputs"
+T[1]=-32                     "inlet temperature to compressor 1 [°C]"
+P[1]=0.90E5                  "inlet pressure to compressor 1 [Pa] (0.90 bar in the original)"
+m_dot[1]=2.5/60              "mass flow rate of ammonia entering compressor 1 [kg/s] (2.5 kg/min in the original)"
+P[2]=750E3                   "exit pressure of compressor 1 [Pa] (750 kPa in the original)"
+T[2]=75                      "exit temperature of compressor 1 [°C]"
+P[3]=1.65E6                  "pressure entering valve [Pa] (1.65 MPa in the original)"
+x[3]=0.0                     "saturated liquid enters valve [-]"
+P[4]=P[2]                    "pressure leaving valve [Pa]"
+P[5]=P[2]                    "pressure leaving desuperheater [Pa]"
+x[5]=1.0                     "saturated vapour leaves desuperheater [-]"
+P[6]=1.7E6                   "exit pressure of compressor 2 [Pa] (1.7 MPa in the original)"
+T[6]=70                      "exit temperature of compressor 2 [°C]"
+
+"!State 1: evaporator outlet, compressor 1 inlet"
+h[1]=Enthalpy(Ammonia,T=T[1],P=P[1])          "enthalpy of ammonia entering compressor 1 [J/kg]"
+v[1]=Volume(Ammonia,T=T[1],P=P[1])            "specific volume of ammonia entering compressor 1 [m^3/kg]"
+Phase_1$=Phase$(Ammonia,T=T[1],P=P[1])       "phase at state 1"
+
+"!Compressor 1"
+m_dot[1]=m_dot[2]                             "mass balance on compressor 1"
+W_dot_c_1+m_dot[1]*h[1]=m_dot[2]*h[2]         "energy balance on compressor 1"
+h[2]=Enthalpy(Ammonia,T=T[2],P=P[2])          "enthalpy of ammonia leaving compressor 1 [J/kg]"
+v[2]=Volume(Ammonia,T=T[2],P=P[2])            "specific volume of ammonia leaving compressor 1 [m^3/kg]"
+Phase_2$=Phase$(Ammonia,T=T[2],P=P[2])       "phase at state 2"
+
+"!State 3: saturated liquid at the valve inlet"
+h[3]=Enthalpy(Ammonia,x=x[3],P=P[3])          "enthalpy of ammonia entering valve [J/kg]"
+v[3]=Volume(Ammonia,x=x[3],P=P[3])            "specific volume of ammonia entering valve [m^3/kg]"
+T[3]=Temperature(Ammonia,x=x[3],P=P[3])       "temperature of ammonia entering throttle [°C]"
+
+"!State 4: two-phase mixture leaving the valve"
+h[4]=h[3]                                     "valve is isenthalpic"
+x[4]=Quality(Ammonia,h=h[4],P=P[4])           "quality of ammonia leaving valve [-]"
+T[4]=Temperature(Ammonia,h=h[4],P=P[4])       "temperature of ammonia leaving valve [°C]"
+v[4]=Volume(Ammonia,h=h[4],P=P[4])            "specific volume of ammonia leaving valve [m^3/kg]"
+Phase_4$=Phase$(Ammonia,h=h[4],P=P[4])       "phase at state 4"
+
+"!State 5: saturated vapour leaving the desuperheater"
+h[5]=Enthalpy(Ammonia,x=x[5],P=P[5])          "enthalpy of ammonia leaving desuperheater [J/kg]"
+v[5]=Volume(Ammonia,x=x[5],P=P[5])            "specific volume of ammonia leaving desuperheater [m^3/kg]"
+T[5]=Temperature(Ammonia,x=x[5],P=P[5])       "temperature of ammonia leaving desuperheater [°C]"
+Phase_5$=Phase$(Ammonia,x=x[5],P=P[5])       "phase at state 5"
+
+"!Desuperheater: mixing of the compressor 1 discharge with the quench liquid"
+m_dot[2]+m_dot[4]=m_dot[5]                    "mass balance on desuperheater"
+m_dot[2]*h[2]+m_dot[4]*h[4]=m_dot[5]*h[5]     "energy balance on desuperheater"
+m_dot_5_kgpm=m_dot[5]*60                      "desuperheater outlet flow in kg/min (kg/s in the model)"
+
+"!State 6: compressor 2 outlet"
+h[6]=Enthalpy(Ammonia,P=P[6],T=T[6])          "enthalpy of ammonia leaving compressor 2 [J/kg]"
+v[6]=Volume(Ammonia,P=P[6],T=T[6])            "specific volume of ammonia leaving compressor 2 [m^3/kg]"
+Phase_6$=Phase$(Ammonia,P=P[6],T=T[6])       "phase at state 6"
+
+"!Compressor 2"
+m_dot[5]=m_dot[6]                             "mass balance on compressor 2"
+m_dot[5]*h[5]+W_dot_c_2=m_dot[6]*h[6]         "energy balance on compressor 2"
+
+"!State points for the thermodynamic diagrams (post-processing, no effect on the results)"
+{The state variables of the model are already the arrays P[i], h[i], T[i],
+ i=1..6; only the entropies are added here for the T-s diagram.}
+DUPLICATE i=1,6
+  s[i]=Entropy(Ammonia,h=h[i],P=P[i])          "entropy at state i [J/kg-K]"
+END

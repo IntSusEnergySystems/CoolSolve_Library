@@ -1,0 +1,71 @@
+{
+  "id": "CSL-0366",
+  "name": "chemical_equilibrium_octane_methods",
+  "title": "Chemical equilibrium of octane + 120 % theoretical air: law of mass action and Lagrange multipliers",
+  "summary": "Equilibrium mole fractions of CO2, CO, H2O, N2, O2 and NO for octane burnt with 120 % of the theoretical air at 1850 K and 1 bar, solved twice: by the law of mass action with the standard-state Gibbs energies of the species, and by the Lagrange method of undetermined multipliers on the Gibbs function (variant).",
+  "kind": "steady",
+  "level": 2,
+  "status": "verified",
+  "main_file": "chemical_equilibrium_octane_methods.eescode",
+  "fluids": ["CO2", "CO", "H2O", "N2", "O2", "NO"],
+  "tags": [
+    "combustion",
+    "chemical equilibrium",
+    "law of mass action",
+    "Lagrange multipliers",
+    "Gibbs function",
+    "dissociation",
+    "octane",
+    "exercise"
+  ],
+  "language_features": [
+    "string arguments",
+    "user FUNCTION",
+    "DUPLICATE",
+    "sum",
+    "sqrt",
+    "ideal-gas species properties",
+    "subscript names (g|o_CO2)"
+  ],
+  "stats": {"n_equations": 29, "largest_block": 11},
+  "origin": {
+    "type": "software_library",
+    "source": "ees-examples (EES-Community)",
+    "source_path": "~/Nextcloud/thermo_models/EES_library/ChemEq.EES",
+    "candidate_id": "EEL-029",
+    "authors": ["S. A. Klein / F-Chart Software"],
+    "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/chemeq.ees",
+    "license": "MIT",
+    "ees_version": "X8.868",
+    "language": "en",
+    "course": "EES distributed examples, Case_Study set (chemeq.ees, lagrange.ees)"
+  },
+  "verification": {
+    "summary": "compare_solution.py --ees-units against the EES stored solutions: main vs ChemEq.EES 28 vars, 4 differ, max 2.16e-3; lagrange vs LaGrange.EES (crossed dG of the original); adiabatic vs janaf.EES 40 vars, 7 differ, max 7.1e-3 (EES JANAF vs NASA-Glenn data, ln(K) amplified). Methods agree 1.16e-7; CHEM_EQUIL cross-check: six species within 0.6 %.",
+    "checks": ["ees-stored-solution", "cross-model", "other-tool"],
+    "reference": "EES stored solutions of ChemEq.EES (EEL-029), LaGrange.EES (EEL-069) and janaf.EES (EEL-068); CALL CHEM_EQUIL built-in at the same P, T and element ratios; model CSL-0264 uses the same routine",
+    "date": "2026-11-21",
+    "coolsolve_version": "0.5.0@b90fef3",
+    "max_rel_diff": 0.00216,
+    "notes": "Per-file maxima: main vs ChemEq.EES 2.16e-3 (y_CO/K_1); adiabatic vs janaf.EES 7.13e-3 (c/K_1/y_CO, same property-data deviation amplified by ln(K) at 2107 K, 5 bar; T +6.9e-4). Variant vs its own EES stored solution differs (y_CO 9.16e-1) because the original LaGrange.EES pairs dG[4]=g_O2 with the nitrogen balance and dG[5]=g_N2 with the oxygen balance; the variant fixes the swap and agrees with the main file to 1.16e-7. EEL-030 (chemeq_converge, 11 species) and EEL-077 (min_G, Min/Max) are documented in the README, no file."
+  },
+  "missing_features": [],
+  "related": ["CSL-0264", "CSL-0150"],
+  "related_external": [
+    "CoolSolve examples/chemical_equilibrium_octane.eescode (the law-of-mass-action file in the CoolSolve example set, y_CO -0.22 % of EES)"
+  ],
+  "supersedes": [],
+  "previous_paths": [],
+  "history": [
+    {
+      "date": "2026-11-21",
+      "action": "added (card C-511, batch B-22; EEL-029 added, EEL-069/030/077 merged here; corrected the crossed dG[4]/dG[5] pairing of the original lagrange.ees and rewrote the partial-pressure entropies with the ideal-gas identity, decision D11 type)",
+      "by": "opencode worker (GLM) for S. Quoilin"
+    },
+    {
+      "date": "2026-11-22",
+      "action": "merged EEL-068 (EES example janaf.ees, same six-species law-of-mass-action closure, T unknown from the adiabatic balance at 5 bar) as the variant chemical_equilibrium_octane_methods_adiabatic (card C-511)",
+      "by": "opencode worker (GLM) for S. Quoilin"
+    }
+  ]
+}

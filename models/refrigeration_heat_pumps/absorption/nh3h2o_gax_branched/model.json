@@ -1,0 +1,85 @@
+{
+  "id": "CSL-0375",
+  "name": "nh3h2o_gax_branched",
+  "title": "Branched GAX ammonia-water absorption cycle",
+  "summary": "Branched GAX (generator-absorber heat exchange) NH3H2O absorption refrigeration cycle, Herold, Radermacher and Klein Example 11.3: a branch stream leaves the absorber at state 15, is pumped to state 16 and enters the desorber, closing the GAX heat match with Q_dot_avail = Q_dot_req, next to the conventional internal heat recovery of the ex 11.1 family (solution recirculation, condensate precooler, decide heat matching over the states 13/14 temperature overlap); 17 state points, component heat rates and COP.",
+  "kind": "steady",
+  "level": 3,
+  "status": "verified",
+  "main_file": "nh3h2o_gax_branched.eescode",
+  "fluids": [
+    "NH3H2O"
+  ],
+  "tags": [
+    "absorption",
+    "ammonia-water",
+    "NH3H2O",
+    "GAX",
+    "branched GAX",
+    "rectifier",
+    "solution recirculation",
+    "condensate precooler",
+    "COP",
+    "cycle",
+    "textbook example"
+  ],
+  "language_features": [
+    "NH3H2O fluid (any three of T, P, X, Q, H, S, U, V)",
+    "PROCEDURE shx (effectiveness heat exchanger, Min())",
+    "PROCEDURE decide (IF/THEN/ELSE heat matching)",
+    "$IF on a string variable (Branch$)",
+    "arrays (state points)"
+  ],
+  "stats": {
+    "n_equations": 156,
+    "largest_block": 17
+  },
+  "origin": {
+    "type": "software_library",
+    "source": "ees_examples",
+    "source_path": "",
+    "candidate_id": "EEX-084",
+    "authors": [
+      "S. A. Klein (F-Chart Software)",
+      "K. E. Herold",
+      "R. Radermacher",
+      "S. A. Klein"
+    ],
+    "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/ex11_3.ees",
+    "license": "MIT",
+    "ees_version": "X11.926",
+    "language": "en",
+    "course": "",
+    "notes": "Example 11.3 of Herold, Radermacher and Klein, Absorption Chillers and Heat Pumps, CRC Press, 2nd ed., 2015; EES example of F-Chart Software, distributed by the EES-Community/ees-examples repository (commit 5c703d0, folder Case_Study/). The .eez companion stores the binary .EES with the solution used as verification reference (a DELTA_T = 0 run, as shipped). Credit: (c) F-Chart Software / S. A. Klein, MIT via EES-Community/ees-examples."
+  },
+  "verification": {
+    "summary": "Native file solves unmodified in CoolSolve (156/156, square); compared with the EES stored solution (kPa/kJ hand-converted): the branch closure Q_dot_avail = Q_dot_req and Diff = 0 hold exactly, pressures within 9.6e-03; larger deviations (m13v 3.49e-01, COP 1.92e-01) explained by identical-input NH3H2O backend probes (P_low -0.96 %, liquid compositions -2.5/-3.0 %). Balance closes to 1.3e-05 W.",
+    "checks": [
+      "ees-stored-solution",
+      "energy-balance",
+      "order-of-magnitude"
+    ],
+    "reference": "EES stored solution of the binary Ex11_3.EES (ees_variables.csv, kPa/kJ/kW/J-g-K entries converted to Pa/J/W/J-kg-K by hand because of CS-BUG-COMPARE-JGK), compared with tools/compare_solution.py",
+    "date": "2026-11-22",
+    "coolsolve_version": "0.5.0@e7e814d",
+    "max_rel_diff": 0.349,
+    "notes": "Compared set: 155 common variables, 104 flagged at rtol 0.001. Excluded from the quoted maxima: h* enthalpies (NH3H2O reference-state offsets +78 to +341 kJ/kg, measured with a probe; the card says to ignore them), s[i] (stale EES records, this file computes no entropy), check_Q (residual of the overall balance, ~0 in both), Diff (0 in both; difference of two near-equal large numbers). Max rel diff as printed after those exclusions: m13v 3.49e-01 (overlap vapour flow, a small difference of large flows; backend cascade), Q_dot_avail/req/gax 2.32e-01, COP 1.92e-01; largest on the main states: x[3]/x[4] 8.32e-02, T[10] 8.40e-02, P_low 9.60e-03. Only in EES: 13 stale records (v[2..12], v[16], v[17]).",
+    "delta_t_note": "The shipped file and its .sol baseline use DELTA_T = 0 K as in the original file text and stored run."
+  },
+  "missing_features": [],
+  "related": [
+    "CSL-0374"
+  ],
+  "related_external": [
+    "EES example ex11_1.ees (conventional GAX without loop or branch, sibling of the same Example 11.1; library row EEX-081, still todo)"
+  ],
+  "supersedes": [],
+  "previous_paths": [],
+  "history": [
+    {
+      "date": "2026-11-22",
+      "action": "added (native file verified against the EES stored solution)",
+      "by": "GLM (zai) for S. Quoilin"
+    }
+  ]
+}

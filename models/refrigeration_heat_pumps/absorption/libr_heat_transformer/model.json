@@ -1,0 +1,81 @@
+{
+  "id": "CSL-0371",
+  "name": "libr_heat_transformer",
+  "title": "Single-stage LiBr-H2O heat transformer (Herold ex. 6.3)",
+  "summary": "Single-stage LiBr-water heat transformer (absorption heat pump type II) of Herold, Radermacher & Klein (2015) sec. 6.3: the desorber runs at the low pressure on about 120 °C waste heat, the absorber/evaporator pair at the high pressure so the absorber delivers about 154 °C; UA-LMTD external exchangers, effectiveness solution HX, adiabatic-absorber temperature estimate, COP and the four external heat rates.",
+  "kind": "steady",
+  "level": 3,
+  "status": "blocked",
+  "main_file": "libr_heat_transformer.eescode",
+  "fluids": [
+    "Water",
+    "LiBrH2O"
+  ],
+  "tags": [
+    "absorption",
+    "LiBr-water",
+    "heat transformer",
+    "absorption heat pump type II",
+    "temperature lift",
+    "COP",
+    "UA model",
+    "effectiveness",
+    "textbook"
+  ],
+  "language_features": [
+    "EES LiBrSSC library calls in the native file (h_LiBrSSC, TSat_LiBrSSC, v_LiBrSSC, CALL Flash_LIBRSSC)",
+    "EES built-in ASHRAE LiBr routines H_LIBR/T_LIBR in the _coolsolve variant",
+    "CoolProp incompressible solution LiBr (density) in the _coolsolve variant",
+    "LMTD_F"
+  ],
+  "stats": {
+    "n_equations": 106,
+    "largest_block": 61
+  },
+  "origin": {
+    "type": "textbook",
+    "source": "ees_examples",
+    "source_path": "",
+    "candidate_id": "EEX-105",
+    "authors": [
+      "S. A. Klein / F-Chart Software",
+      "K. E. Herold, R. Radermacher, S. A. Klein (textbook Absorption Chillers and Heat Pumps, CRC 2015, sec. 6.3)"
+    ],
+    "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/ex6_3.ees",
+    "license": "MIT",
+    "ees_version": "X11.926",
+    "language": "en",
+    "course": ""
+  },
+  "verification": {
+    "summary": "The runnable _coolsolve variant (ASHRAE LiBr routines replacing the blocked LiBrSSC calls) against the EES stored solution of ex6_3.ees: 106 common variables, max rel diff 4.46e-02 (adiabatic-absorber inflow m_dot[19]); the solution enthalpies h[1]-h[6], h[20] (1.4e-02-2.1e-02) carry the ASHRAE/McNeely vs LiBrSSC reference offset and cp is a stored-units artifact (values agree). Main results: COP 1.8e-03, external heat rates 1.4e-03-5.0e-03, pressures 3.4e-03 and 6.0e-03.",
+    "checks": [
+      "ees-stored-solution",
+      "energy-balance"
+    ],
+    "reference": "EES stored solution of Case_Study/ex6_3.ees (ees-examples commit 5c703d0, row EEX-105)",
+    "date": "2026-11-21",
+    "coolsolve_version": "0.5.0@b90fef3",
+    "max_rel_diff": 0.0446,
+    "notes": "106 common variables, 54 differ (rtol=0.001); only in EES: 8 (stale records h[11], h[12], h[13], h[17], h[18], m_dot[18], SI, x[18]); only in CoolSolve: 3 (variant flash auxiliaries x_liq_1, h_liq_1, h_vap_1). The stored record of cp carries no unit, so compare_solution.py --ees-units cannot convert it (4.18495 kJ/kg-K vs 4184.95 J/kg-K, values agree); it is excluded from max_rel_diff. All remaining differences attributed to the property formulation (ASHRAE/McNeely + CoolProp water vs LiBrSSC + EES water)."
+  },
+  "missing_features": [
+    "CS-GAP-LIBR-PK"
+  ],
+  "related": [
+    "CSL-0043",
+    "CSL-0368"
+  ],
+  "related_external": [
+    "CoolSolve examples/water_libr.eescode (ASHRAE LiBr routines, test case of CS-GAP-FLUIDS-ABS)"
+  ],
+  "supersedes": [],
+  "previous_paths": [],
+  "history": [
+    {
+      "date": "2026-11-21",
+      "action": "added (native file blocked by CS-GAP-LIBR-PK, LiBrSSC library; runnable _coolsolve variant on the ASHRAE routines verified against the EES stored solution, max rel diff 4.46e-02 attributed to the property formulation)",
+      "by": "opencode worker for S. Quoilin"
+    }
+  ]
+}

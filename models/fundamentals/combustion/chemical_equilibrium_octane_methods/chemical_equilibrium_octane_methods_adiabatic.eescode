@@ -1,0 +1,72 @@
+{=============================================================================
+  Adiabatic chemical equilibrium of octane + 120 % theoretical air
+  CoolSolve Library model CSL-0366, variant "adiabatic"
+ -----------------------------------------------------------------------------
+  Same six-species law-of-mass-action equilibrium as the main file
+  (CO2, CO, H2O, N2, O2, NO; dissociations CO2 <=> CO + 1/2 O2 and
+  N2 + O2 <=> 2 NO), but the product temperature T is not imposed: it follows
+  from the adiabatic energy balance H_reactants = H_products (liquid octane
+  and air at 300 K, P = 5 bar), as in the EES example janaf.ees. The molar
+  enthalpy and Gibbs energy of each species come from the procedure h_and_g
+  (the original used the redundant CALL NASA; EES >= 8 and CoolSolve provide
+  the species properties directly).
+  Status: verified against the EES stored solution of janaf.ees (EEL-068)
+  Source : EES example janaf.ees (S. A. Klein / F-Chart Software, MIT) -
+           ~/Nextcloud/thermo_models/EES_library/janaf.ees
+  Units  : SI - temperatures in °C, pressures in Pa, molar energies in J/kmol
+=============================================================================}
+
+PROCEDURE h_and_g(S$, T_gas, P_ref : h, g)
+  "Molar enthalpy and standard-state Gibbs energy of an ideal-gas species
+   [J/kmol, J/kmol]; the enthalpy includes the formation enthalpy and s is
+   the absolute entropy at P_ref (replaces CALL NASA of the original)"
+  h=MolarMass(S$)*Enthalpy(S$,T=T_gas)
+  s=MolarMass(S$)*Entropy(S$,T=T_gas,P=P_ref)
+  g:=h-(T_gas+273.15)*s
+END
+
+"!Stoichiometry for a basis of 1 kmol of octane"
+8-b-c=0                     "Carbon balance"
+18-2*d=0                    "Hydrogen balance"
+2*a-2*b-c-d-2*f-g=0         "Oxygen balance"
+a*3.76*2-2*e-g=0            "Nitrogen balance"
+a_stoic=8+4.5               "no excess oxygen and complete combustion [kmol]"
+a=a_stoic*1.2               "120% theoretical air [kmol O2]"
+P=5E5 [Pa]                  "5 bar in the original; specified pressure of products"
+P_ref=1E5 [Pa]              "reference pressure for evaluation of standard state Gibbs energy (1 bar in the original)"
+R=R#                        "universal gas constant [J/kmol-K]"
+
+n_tot=b+c+d+e+f+g           "total moles of gas [kmol]"
+"Define the mole fractions"
+y_CO2=b/n_tot;  y_CO=c/n_tot; y_H2O=d/n_tot; y_N2=e/n_tot; y_O2=f/n_tot; y_NO=g/n_tot
+
+"Molar enthalpy and specific Gibbs Free Energy of each chemical species at the equilibrium
+ temperature T and the reference pressure (as in the original, which called procedure h&g)"
+CALL h_and_g('CO2',T,P_ref:h_CO2, g|o_CO2)
+CALL h_and_g('CO',T,P_ref:h_CO, g|o_CO)
+CALL h_and_g('N2',T,P_ref:h_N2, g|o_N2)
+CALL h_and_g('O2',T,P_ref:h_O2, g|o_O2)
+CALL h_and_g('NO',T,P_ref:h_NO, g|o_NO)
+CALL h_and_g('H2O',T,P_ref:h_H2O, g|o_H2O)
+
+"Standard-state Gibbs Free Energy change for CO-CO2 reaction"
+DELTAG|o_1=0.5*g|o_O2+g|o_CO-g|o_CO2     "[J/kmol]"
+"Standard-state Gibbs Free Energy change for N2-O2 reaction"
+DELTAG|o_2=2*g|o_NO-g|o_O2-g|o_N2        "[J/kmol]"
+
+DELTAG|o_1=-R*(T+273.15)*ln(K_1)   "Law of Mass Action for reaction 1"
+DELTAG|o_2=-R*(T+273.15)*ln(K_2)   "Law of Mass Action for reaction 2"
+K_1=y_CO/y_CO2*(sqrt(y_O2*P/P_ref))   "Definition of equilibrium constant for reaction 1"
+K_2=y_NO^2/(y_O2*y_N2)                "Definition of equilibrium constant for reaction 2"
+
+"!Reactants (liquid octane is not in the property databases: its formation enthalpy is data)"
+h_f_C8H18=-249952E3         "enthalpy of formation of liquid octane at 300 K [J/kmol] (-249952 kJ/kmol in the original)"
+h_f_O2=MolarMass(O2)*enthalpy(O2,T=26.85)     "enthalpy of O2 at 300 K [J/kmol] (300 K in the original)"
+h_f_N2=MolarMass(N2)*enthalpy(N2,T=26.85)     "enthalpy of N2 at 300 K [J/kmol] (300 K in the original)"
+HR=h_f_C8H18+a*h_f_O2+3.76*a*h_f_N2           "enthalpy of the reactants [J/kmol]"
+
+"!Products"
+HP=b*h_CO2+c*h_CO+d*h_H2O+e*h_N2+f*h_O2+g*h_NO   "enthalpy of the products [J/kmol]"
+
+"Adiabatic energy balance determines the product temperature (T is unknown here, unlike the main file)"
+HR=HP

@@ -17,7 +17,7 @@ two-phase. Teaching exercise of the ULiège course *Thermodynamique appliquée*
 | **Source** | thermo_models, file `R1_E2_2022.EES` |
 | **Authors** | S. Quoilin |
 | **License** | MIT |
-| **CoolSolve** | 0.3.0@332d95a — verified against the EES stored solution (see *Verification*) |
+| **CoolSolve** | 0.5.0@b90fef3 — verified against the EES stored solution (see *Verification*) |
 
 ## Problem statement
 
@@ -80,22 +80,20 @@ are unchanged.
 
 ## Results
 
-| Quantity | CoolSolve | EES stored | rel. diff. printed by the tool |
+| Quantity | CoolSolve 0.5 | EES stored | rel. diff. printed by the tool |
 |---|---:|---:|---:|
 | `m` [kg] | 7.591476 | 7.591625 | 1.96e-05 |
-| `m_gp` [kg] | 7.591476 | 6.871023 | 9.49e-02 |
-| `erreur` [%] | 0 | −9.492064 | 1.00e+00 |
+| `m_gp` [kg] | 6.870851 | 6.871023 | 2.50e-05 |
+| `erreur` [%] | −9.492553 | −9.492064 | 5.15e-05 |
 | `v` [m³/kg] | 0.02634534 | 0.02634482 | 1.96e-05 |
-| `v_gp` [m³/kg] | 0.02634534 | 0.02910775 | 9.49e-02 |
+| `v_gp` [m³/kg] | 0.02910847 | 0.02910775 | 2.50e-05 |
 | `v_gp2` [m³/kg] | 0.02910831 | 0.02910817 | 4.54e-06 |
 | `T` | 308.15 K | 308.15 K | 8.86e-01 against 35 °C |
-| `x_CO2` | 0 | 100 | 1.00e+00 |
+| `x_CO2` | 100 | 100 | 0 |
 
-The real-gas mass is 7.591476 kg in CoolSolve and 7.591625 kg in the stored
-solution. The mass from `volume(CO2)` is 7.591476 kg in CoolSolve and
-6.871023 kg in the stored solution. The gas-constant specific volume
-`v_gp2` is 0.02910831 m³/kg in CoolSolve and 0.02910817 m³/kg in the stored
-solution.
+Treating CO2 as an ideal gas underestimates the mass in the tank by 9.49 %
+(6.871 kg instead of 7.591 kg): at 35 °C and 2 MPa the gas is just above its
+critical temperature (30.98 °C) and far from ideal.
 
 <!-- FIGURE (added by the maintainer, docs/model_workflow.md §7): diagram or plot made in CoolSolve,
      saved in figures/, e.g.  ![P-h diagram of the cycle](figures/<name>_ph.png)  + one-line caption -->
@@ -103,49 +101,21 @@ solution.
 ## Verification
 
 Reference: the solution stored in `R1_E2_2022.EES` (EES X10.836, 13 variables),
-compared with `compare_solution.py --ees-units`. The tool's summary line is:
+compared with `compare_solution.py --ees-units` (CoolSolve 0.5.0@b90fef3, 2026-11-21):
 
-`13 common variables, 5 differ (rtol=0.001); only in EES: 0; only in CoolSolve: 0`
+`13 common variables, 1 differ (rtol=0.001); only in EES: 0; only in CoolSolve: 0`
 
-`--ees-units` scaled `p` (kPa ×1000) and rewrote `T` from K to °C. `R` is
-already in J, so it is not scaled. `r_CO2` is stored as J/(g·K); that
-spelling is not kJ, so the tool leaves 0.1889221109 unscaled, and the model
-keeps that number.
+The one difference is `T`: the equation window stores 308.15 K and the model
+keeps 308.15 K; the tool rewrites a stored kelvin temperature into °C and
+compares 308.15 with 35. All other variables agree within 5.2e-05 (largest
+on `erreur`). Since CoolSolve 0.5 the substance `CO2` is an exactly ideal gas
+and `CarbonDioxide` the real fluid, as in EES, and `quality()` returns 100
+for a superheated state, as in EES.
 
-Every difference above rtol 0.001:
-
-- `erreur` prints 1.00e+00 (unrounded 1). CoolSolve gives 0. EES stores
-  −9.492063815 %. The two masses that enter the percentage are equal in
-  CoolSolve and differ in EES.
-- `x_CO2` prints 1.00e+00 (unrounded 1). CoolSolve gives 0. EES stores 100.
-  The original comment uses 100 to mean the state is not two-phase.
-  `quality()` in CoolSolve is clamped to [0, 1]. At 35 °C and 2 MPa the
-  fluid is a gas: the critical temperature of CO2 is 30.98 °C.
-- `T` prints 8.86e-01. The equation window stores 308.15 K and the model
-  keeps 308.15 K. The tool subtracts 273.15 and compares 308.15 with 35.
-  In kelvin the two values are the same 308.15 K.
-- `v_gp` and `m_gp` print 9.49e-02. EES `CO2` is an ideal gas
-  (`v_gp` = 0.02910774677 m³/kg, `m_gp` = 6.871023084 kg). CoolSolve
-  `volume(CO2, T=T-273.15, P=p)` returns 0.02634533708 m³/kg, the same
-  value as `volume(CarbonDioxide)` at this state, so `m_gp` equals `m`
-  (7.591476222164 kg). The call is the original ideal-gas check; the fluid
-  name stays `CO2`.
-
-`m` and `v` print 1.96e-05, inside rtol 0.001. `v_gp2` prints 4.54e-06:
-the gas-constant volume matches the stored ideal-gas specific volume.
-`MCO2` is 44.0098 kg/kmol against the stored 44.01, and `r_CO2` follows;
-both print 4.54e-06. `Vol`, `p` and `R` match.
-
-The largest relative difference over all 13 common variables, as printed by
-the tool, is 1.00e+00, on `erreur` and on `x_CO2`.
-
-CoolSolve warns that fluid `CO2` "Did you mean 'CO2'?". The source fluid of
-that call is `CO2`, so the call stays `CO2`. A further warning says that
-`t=35` looks like Fahrenheit and shows T=1.67. 35 °C is the argument
-`T - 273.15` (308.15 K). The real-gas mass agrees with the stored mass at
-35 °C.
-
-All 13 equations are satisfied (max residual 0).
+History: with CoolSolve 0.3–0.4, `volume(CO2)` returned the real-gas volume
+(so `erreur` was 0) and `quality()` was clamped to [0, 1]; the teacher's
+Python/CoolProp solution (B-21, `sources/thermo_models/python_refs/C-500.csv`)
+agreed with the EES values.
 
 ## Source and attribution
 
@@ -170,18 +140,12 @@ exercise. Course: *Thermodynamique appliquée* (ULiège, MECA0002), repetition 1
 
 ## Limitations and CoolSolve gaps
 
-The equation window compares the real-gas mass with the mass from `volume(CO2)`
-and with the gas-constant specific volume. CoolSolve's `volume(CO2)` at
-35 °C and 2 MPa returns the real-gas specific volume, so the percentage error
-is 0. The gas-constant volume `v_gp2` still matches the stored ideal-gas
-specific volume. EES stores `x_CO2 = 100` for this gas state; CoolSolve
-returns 0.
-
 `compare_solution.py --ees-units` rewrites a stored kelvin temperature whose
 name starts with `T` into °C, so `T` prints a large relative difference while
 308.15 K agrees with the stored 308.15 K.
 
-No CoolSolve gap. `missing_features` is empty.
+The results need CoolSolve 0.5 or later (ideal-gas `CO2`, EES quality
+convention). No CoolSolve gap. `missing_features` is empty.
 
 ## Related models
 

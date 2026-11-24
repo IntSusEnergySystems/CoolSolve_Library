@@ -1,0 +1,69 @@
+{
+  "id": "CSL-0385",
+  "name": "regenerative_rankine_optimum_extraction",
+  "title": "Ideal regenerative Rankine cycle with one open feedwater heater at the optimum extraction pressure",
+  "summary": "Ideal-component steam Rankine cycle with a single open (mixing) feedwater heater: the extraction fraction is set by the heater energy balance and the extraction pressure P[2] is the decision variable maximising the thermal efficiency with the EES Min/Max command. The native file keeps the free decision variable (blocked by CS-GAP-OPTIM); the runnable variant fixes P[2] at the EES optimum (90 psia) and a CoolSolve sweep locates the actual efficiency maximum.",
+  "kind": "optimization",
+  "level": 2,
+  "status": "blocked",
+  "main_file": "regenerative_rankine_optimum_extraction.eescode",
+  "fluids": [
+    "Water"
+  ],
+  "tags": [
+    "rankine",
+    "regenerative",
+    "open feedwater heater",
+    "extraction",
+    "optimum extraction pressure",
+    "steam",
+    "arrays",
+    "exercise"
+  ],
+  "language_features": [
+    "property functions",
+    "array variables"
+  ],
+  "stats": {
+    "n_equations": 44,
+    "largest_block": 1
+  },
+  "origin": {
+    "type": "software_library",
+    "source": "ees_examples",
+    "source_path": "~/Nextcloud/thermo_models/EES_library/Rankine.ees",
+    "candidate_id": "EEX-437",
+    "authors": [
+      "S. A. Klein",
+      "F-Chart Software"
+    ],
+    "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Arrays/rankine.ees",
+    "license": "MIT",
+    "ees_version": "X8.807",
+    "language": "en",
+    "course": ""
+  },
+  "verification": {
+    "summary": "The runnable variant was compared with the EES stored solution of the library copy of the source (Rankine.ees, the Min/Max optimum run at P[2]=90 psia): all 45 common variables agree, maximum relative deviation 8.0e-4 on x (reference hand-converted from English units). Its 5-run parametric table is reproduced within 1.3e-4 on eta_thermal at 10-90 psia, and a 22-run CoolSolve sweep locates the flat efficiency maximum (60 psia, eta = 0.39165) near the mean-saturation-temperature rule (61 psia).",
+    "checks": ["ees-stored-solution", "ees-parametric-table", "analytical"],
+    "reference": "EES stored solution and 5-run parametric table of ~/Nextcloud/thermo_models/EES_library/Rankine.ees (inventory row EEL-094), hand-converted from psia/F/Btu/lb_m to SI",
+    "date": "2026-11-22",
+    "coolsolve_version": "0.5.0@b90fef3",
+    "max_rel_diff": 7.99e-4,
+    "notes": "Blocked native file (44 equations, 45 variables: the decision variable P[2] is free; EES solves it only under the Min/Max setup, CS-GAP-OPTIM). The variant was verified: 45/45 common variables, max rel diff 8.0e-4 on x (water: same IAPWS formulation, deviations on order 1e-4 typical of EES 8 vs CoolProp). Parametric-table rows (10/30/50/70/90 psia) agree within 1.27e-4 on eta_thermal. Sweep: max at 60 psia (eta 0.391653), eta at 90 psia 0.391223 (0.110% below the max); rule-of-thumb optimum 61.2 psia."
+  },
+  "missing_features": [
+    "CS-GAP-OPTIM"
+  ],
+  "related": ["CSL-0029"],
+  "related_external": [],
+  "supersedes": [],
+  "previous_paths": [],
+  "history": [
+    {
+      "date": "2026-11-22",
+      "action": "added (roadmap C-519, EEX-437 + EEL-094 merged into this model; first optimisation model of power_cycles, shipped at the EES optimum with a CoolSolve sweep locating the true maximum)",
+      "by": "opencode (GLM) for S. Quoilin"
+    }
+  ]
+}

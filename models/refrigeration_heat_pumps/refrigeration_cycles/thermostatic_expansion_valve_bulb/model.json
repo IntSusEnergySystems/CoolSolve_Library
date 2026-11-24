@@ -1,0 +1,72 @@
+{
+  "id": "CSL-0382",
+  "name": "thermostatic_expansion_valve_bulb",
+  "title": "Thermostatic expansion valve: bulb and diaphragm actuator",
+  "summary": "Actuator of a thermostatic expansion valve: a fixed R22 charge in the bulb and the head space above the diaphragm raises its pressure when the evaporator outlet warms above the nominal state, and the diaphragm displaces against the spring ((P_bulb - P_bulb_nom)*A = K*DELTAx). Superheat sensing of a TXV, without the flow through the valve body.",
+  "kind": "steady",
+  "level": 1,
+  "status": "verified",
+  "main_file": "thermostatic_expansion_valve_bulb.eescode",
+  "fluids": [
+    "R22"
+  ],
+  "tags": [
+    "refrigeration",
+    "expansion valve",
+    "TXV",
+    "actuator",
+    "bulb charge",
+    "superheat",
+    "diaphragm",
+    "exercise",
+    "textbook",
+    "control"
+  ],
+  "language_features": [
+    "property functions",
+    "$IFNOT directive (ParametricTable)"
+  ],
+  "stats": {
+    "n_equations": 22,
+    "largest_block": 5
+  },
+  "origin": {
+    "type": "textbook",
+    "source": "ees_examples",
+    "source_path": "",
+    "candidate_id": "EEX-182",
+    "authors": [
+      "S. A. Klein (F-Chart Software)",
+      "G. F. Nellis"
+    ],
+    "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/example_2.4-1.ees",
+    "license": "MIT",
+    "ees_version": "X11.912",
+    "language": "en",
+    "course": "",
+    "notes": "Example 2.4-1 of Klein & Nellis, Thermodynamics, Cambridge University Press, 2011, from the EES example set of F-Chart Software; the binary example was saved by EES X11.912. Plain-text mirror published under MIT by EES-Community/ees-examples (commit 5c703d0); the stored solution was extracted from ees-examples-raw/Case_Study/example_2.4-1.eez of the same repository."
+  },
+  "verification": {
+    "summary": "Compared with the stored solution of ees-examples-raw/Case_Study/example_2.4-1.eez: 22 common variables, 19 agree within rtol=0.001; P_bulb differs by 0.21% and DELTAx/DELTAx_mm by 0.40% (R22 liquid-volume backend difference amplified by the force balance, within the 0.5% EES-vs-CoolProp tolerance). A manual sweep confirms zero displacement at the nominal state and ~1.03 mm/K.",
+    "checks": ["ees-stored-solution", "order-of-magnitude"],
+    "reference": "Stored solution of ees-examples-raw/Case_Study/example_2.4-1.eez (EES-Community/ees-examples, commit 5c703d0)",
+    "date": "2026-11-22",
+    "coolsolve_version": "0.5.0@b90fef3",
+    "max_rel_diff": 0.00402,
+    "notes": "compare_solution.py --ees-units: 22 common variables, 3 differ (rtol=0.001) - P_bulb 2.08e-3, DELTAx and DELTAx_mm 4.02e-3, all from the same R22 liquid-volume property difference; masses, volumes and temperatures agree. The 3 EES-only records are stale (T, P) or dropped in conversion (T_sat_C)."
+  },
+  "missing_features": [],
+  "related": [
+    "CSL-0345"
+  ],
+  "related_external": [],
+  "supersedes": [],
+  "previous_paths": [],
+  "history": [
+    {
+      "date": "2026-11-22",
+      "action": "added (T-IMPORT card C-519, candidate EEX-182 of the ees_examples inventory); native file runs in CoolSolve, verified against the stored solution of the .eez",
+      "by": "opencode worker (t346) for S. Quoilin"
+    }
+  ]
+}

@@ -17,7 +17,7 @@ the entropy change of the water. Teaching exercise 7 of repetition R4
 | **Source** | thermo_models, file `R04_E7_2022.EES` |
 | **Authors** | S. Quoilin |
 | **License** | MIT |
-| **CoolSolve** | 0.3.0@b3c0d78 — verified against the EES stored solution (see *Verification*) |
+| **CoolSolve** | 0.5.0@b90fef3 — verified against the EES stored solution (see *Verification*) |
 
 ## Problem statement
 
@@ -101,21 +101,16 @@ stored specific volumes match EES.
 `p1` (kPa ×1000), `s1` (kJ ×1000), `p2` (kPa ×1000), `s2` (kJ ×1000) and
 `DELTAS` (kJ ×1000):
 
-> 11 common variables, 1 differ (rtol=0.001); only in EES: 0; only in CoolSolve: 8
+> 11 common variables, 0 differ (rtol=0.001); only in EES: 0; only in CoolSolve: 8
 
-The one difference, quoted as the tool prints it:
+`x1`, the quality used in the source to check that the initial water is
+liquid, now agrees exactly: EES returns −100 for a compressed liquid and
+CoolSolve 0.5 returns the same −100 (up to CoolSolve 0.4 it returned 0,
+which counted as the only difference, 1.00e+00, of the first import). The
+original comment says the call checks the liquid state; `x1` is not used in
+any other equation, so the entropy change is unchanged.
 
-| Variable | EES | CoolSolve | rel. diff |
-|---|---:|---:|---:|
-| `x1` | −100 | 0 | 1.00e+00 |
-
-Maximum relative difference over all common variables: **1.00e+00** (`x1`).
-
-`x1` is the quality used in the source to check that the initial water is
-liquid. EES returns −100 for a compressed liquid. CoolSolve returns 0
-(`CS-GAP-QUALITY-DOME`). The original comment says the call checks the liquid
-state. `x1` is not used in any other equation, so the entropy change is
-unchanged. The gap does not block the file.
+Maximum relative difference over all common variables: **7.40e-05** (`x2`).
 
 Water absolute entropy does not carry a reference-state offset here. `s1`
 agrees to a relative difference of 6.54e-10 (CoolSolve − EES = 5.4×10⁻⁷
@@ -184,8 +179,9 @@ Source file:
 ## Limitations and CoolSolve gaps
 
 The final pressure is an assigned input, as in the source. EES
-`quality` returns −100 for this compressed liquid; CoolSolve returns 0
-(`CS-GAP-QUALITY-DOME`, not blocking: `x1` is a diagnostic output only).
+`quality` returns −100 for this compressed liquid, and CoolSolve 0.5 returns
+the same −100 (`CS-GAP-QUALITY-DOME` closed in CoolSolve 0.5; up to
+CoolSolve 0.4 it returned 0; `x1` is a diagnostic output only).
 The `.sol` file labels `v1` and `v2` as kg/m³ (`CS-BUG-UNIT-VOLUME`); the
 values are specific volumes in m³/kg. No gap blocks the file.
 

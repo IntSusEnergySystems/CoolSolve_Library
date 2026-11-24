@@ -1,0 +1,63 @@
+{=============================================================================
+  Thermally-driven micro compressor
+  CoolSolve Library model CSL-0383
+ -----------------------------------------------------------------------------
+  Ideal-gas model of a thermally-driven micro compressor (Klein & Nellis,
+  Thermodynamics, Cambridge University Press, 2011, example 2.5-1): a tiny
+  100 micron^3 cavity of air cycles between four states. The gas is heated
+  at constant pressure from state 2 to state 3, discharging mass through a
+  check valve, then cooled at constant volume back to the low pressure
+  (state 4), after which fresh gas is admitted through the second check
+  valve (state 4 -> 1). The heating drives the whole cycle: the model
+  computes the exchanged masses and the average mass flow rate at the
+  operating frequency.
+
+  Inputs : T_amb, T_high, f, P_low, DELTAP_kPa, Vol
+  Outputs: m[1..4], m_in, m_out, m_dot_avg
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : Klein & Nellis, Thermodynamics (2011), example 2.5-1 - see README.md
+=============================================================================}
+
+"Inputs"
+T_amb=20 [C]  "ambient temperature (293.15 K in the original)"
+T_high=700 [C]  "high temperature (973.15 K in the original)"
+f=10e3 [1/s]  "frequency of operation (10 kHz)"
+P_low=100E3 [Pa]  "low pressure (100 kPa in the original)"
+DELTAP_kPa=50  "pressure rise, in kPa"
+DELTAP=DELTAP_kPa*1000  "pressure rise [Pa]"
+Vol=1E-16 [m^3]  "volume of cavity (100 micron^3 in the original)"
+
+R=287.0 [J/kg-K]  "ideal gas constant"
+R_check=R#/MolarMass(Air)  "check"
+
+"state 1 - low temperature achieved"
+P[1]=P_low  "pressure"
+T[1]=T_amb  "temperature"
+v[1]=R*(T[1]+273.15)/P[1]  "specific volume"
+m[1]=Vol/v[1]  "mass"
+
+v_1_check=Volume(Air,T=T[1],P=P[1])  "check using Volume function in EES"
+
+"state 2 - high pressure valve ready to open"
+P[2]=P_low+DELTAP  "pressure"
+m[2]=m[1]  "mass"
+v[2]=Vol/m[2]  "specific volume"
+T[2]=P[2]*v[2]/R-273.15  "temperature"
+
+"state 3 - high temperature achieved"
+T[3]=T_high  "temperature"
+P[3]=P_low+DELTAP  "pressure"
+v[3]=R*(T[3]+273.15)/P[3]  "specific volume"
+m[3]=Vol/v[3]  "mass"
+0=m_out+m[3]-m[2]  "mass balance from 2 to 3"
+
+"state 4 - low pressure valve ready to open"
+P[4]=P_low  "pressure"
+m[4]=m[3]  "mass"
+v[4]=Vol/m[4]  "specific volume"
+T[4]=P[4]*v[4]/R-273.15  "temperature"
+m_in=m[1]-m[4]  "mass balance from 4 to 1"
+
+t_cycle=1/f  "cycle time"
+m_dot_avg=m_in/t_cycle  "average mass flow rate [kg/s]"
+m_dot_avg_microgphr=m_dot_avg*3.6E12  "in microgram/hr"

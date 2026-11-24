@@ -346,3 +346,7 @@ Source file (Python, comments in English), local snapshot of S. Quoilin:
 - Off-design follow-up not in the library yet: the frequency-interpolating
   subclass and the heat-pump part-load notebook that uses the Bitzer SP-111-1
   map.
+- `CSL-0389` *ahri540_compressor_map*: the ANSI/AHRI 540-2004 map procedure
+  (same ten monomials in °F, capacity and EER-COP outputs, SI/Eng interface) —
+  the standard's own rating procedure as a function library, to compare with
+  the EN 12900 form.

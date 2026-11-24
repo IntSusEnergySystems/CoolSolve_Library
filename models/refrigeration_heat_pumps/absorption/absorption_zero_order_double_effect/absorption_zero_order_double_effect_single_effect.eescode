@@ -1,0 +1,58 @@
+{=============================================================================
+  Zero-order single-effect absorption cycle with total-area allocation
+  (variant of CSL-0388, Herold et al. Example 2.2)
+ -----------------------------------------------------------------------------
+  Single-effect counterpart of the zero-order closure of CSL-0388
+  (Herold, Radermacher & Klein, "Absorption Chillers and Heat Pumps",
+  CRC Press, 2nd ed. 2015, Example 2.2): the total heat-exchanger area is
+  allocated between generator, condenser and evaporator. The original is
+  solved in EES with the Min/Max command (F4); CoolSolve has no optimiser
+  (CS-GAP-OPTIM), so it evaluates $ifnot MinMax with MinMax = false and
+  solves the non-optimised branch (A_h = 4, A_c = 3, the stored EES run).
+  The area-allocation sweep of the README maps the optimisation.
+
+  Inputs : T_h, T_c, T_e (K); U (W/m2-K); A_tot (m2)
+  Outputs: CAP, COP, COP_Carnot
+  Units  : SI - temperatures in K, conductances in W/K, heat rates in W
+  Source : EES-Community/ees-examples Case_Study/ex2_2.ees (S. A. Klein /
+           F-Chart Software, MIT) - see README.md
+=============================================================================}
+
+"Inputs"
+U = 500           "heat exchange conductance per unit area [W/m2-K] (0.5 kW/m2-K in the original)"
+
+T_h = 473.15      "high temperature [K] (200 °C in the original)"
+T_c = 323.15      "condenser temperature [K] (50 °C in the original)"
+T_e = 253.15      "evaporator temperature [K] (-20 °C in the original)"
+
+A_tot = 10        "total area for all three heat exchangers [m2]"
+
+"Specify values if not optimizing"
+$ifnot MinMax
+A_h = 4           "area of the generator [m2]"
+A_c = 3           "area of the condenser [m2]"
+$endif
+A_tot = A_h + A_c + A_e    "total area"
+
+"Relate areas, conductances and resistances"
+A_h = UA_h/U      "area of the generator [m2]"
+A_c = UA_c/U      "area of the condenser [m2]"
+A_e = UA_e/U      "area of the evaporator [m2]"
+UA_h = 1/R_h      "conductance of the generator [W/K]"
+UA_c = 1/R_c      "conductance of the condenser [W/K]"
+UA_e = 1/R_e      "conductance of the evaporator [W/K]"
+
+"Heat transfer relations"
+Q_dot_h = (T_h - T_h_i)/R_h    "rate of heat transfer to the generator, Eqn. 2.17 [W]"
+Q_dot_c = (T_c_i - T_c)/R_c    "rate of heat transfer from condenser, Eqn. 2.18 [W]"
+Q_dot_e = (T_e - T_e_i)/R_e    "rate of heat transfer to evaporator, Eqn 2.19 [W]"
+Q_dot_h + Q_dot_e = Q_dot_c    "energy balance on the entire cycle, Eqn 2.20"
+
+"Property relations"
+T_h_i - T_c_i = T_c_i - T_e_i    "single effect, Eqn 2.22"
+Q_dot_e/Q_dot_h = T_e_i/T_h_i*((T_h_i - T_c_i)/(T_c_i - T_e_i))    "Second law - reversible requirement, Eqn 2.21"
+
+"Results"
+CAP = Q_dot_e      "definition of evaporator capacity [W]"
+COP = Q_dot_e/Q_dot_h    "COP, Eqn 2.21 [-]"
+COP_Carnot = T_e/T_h*((T_h - T_c)/(T_c - T_e))    "Carnot COP [-]"

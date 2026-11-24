@@ -1,0 +1,42 @@
+{=============================================================================
+  Adiabatic flame temperature of octane with humid excess air
+  CoolSolve Library model CSL-0376
+ -----------------------------------------------------------------------------
+  Octane gas at 25 °C is burned steadily with 30 % excess air, also at
+  25 °C, 1 atm and 60 % relative humidity. Combustion is complete and
+  adiabatic; the first law (H_reactants = H_products) gives the exit
+  temperature T of the product gases:
+   C8H18 + a (O2 + 3.76 N2 + w H2O) = 8 CO2 + b H2O + c N2 + d O2
+  The humidity ratio of the air follows from HumRat(AirH2O) at 60 % RH. The
+  example illustrates the need for a guess value on T: with the default
+  guess the equation system also has a (physically absurd) root near
+  absolute zero, as in the original.
+  Status: verified (EES stored solution of the binary copy; see README.md)
+  Source : EES example adiabatic_combustion (S. A. Klein / F-Chart Software,
+           MIT) - ees-examples commit 5c703d0 and
+           ~/Nextcloud/thermo_models/EES_library/adiabatic_combustion.EES
+  Units  : SI - temperatures in °C, pressures in Pa, molar energies in J/kmol
+=============================================================================}
+
+"Data"
+TR = 25                      "reactants inlet temperature [°C] (25 °C, converted to 298.15 K in the original)"
+P_atm = 101325               "atmospheric pressure [Pa] (101.3 kPa in the original)"
+R_h = 0.6                    "relative humidity of the combustion air [-]"
+h_octane_g = -208450E3       "formation enthalpy of gaseous octane [J/kmol] (-208450 kJ/kmol in the original)"
+
+"Theoretical (d = 0) and excess-air reaction balances"
+a_theo*(2+w)=2*8+b           "oxygen balance for the theoretical reaction, as in the original"
+18+a_theo*2*w=2*b_theo       "hydrogen balance for the theoretical reaction"
+
+"Water carried by the air: kmol of vapour per kmol of O2, from the humidity ratio of humid air"
+w=4.76*HumRat(AirH2O,T=TR,P=P_atm,R=R_h)*MolarMass(Air)/MolarMass(Water)   "[-] (kmol H2O/kmol O2)"
+a=1.3*a_theo                 "30 % excess air [-] (theoretical-air coefficient 1.3)"
+18+a*2*w=2*b                 "H balance"
+c=3.76*a                     "N2 balance"
+a*(2+w)=2*8+b+2*d            "O balance"
+
+"Enthalpy of the reactants and of the products [J/kmol of fuel]; ideal-gas enthalpies include the
+ formation enthalpy, converted from the mass basis with MolarMass (molar balance as in the original)"
+HR=h_octane_g+a*MolarMass(O2)*enthalpy(O2,T=TR)+3.76*a*MolarMass(N2)*enthalpy(N2,T=TR)+a*w*MolarMass(H2O)*enthalpy(H2O,T=TR)
+HP=8*MolarMass(CO2)*enthalpy(CO2,T=T)+b*MolarMass(H2O)*enthalpy(H2O,T=T)+c*MolarMass(N2)*enthalpy(N2,T=T)+d*MolarMass(O2)*enthalpy(O2,T=T)
+HR=HP                        "energy balance on the adiabatic reactor"

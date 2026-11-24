@@ -1,0 +1,63 @@
+{=============================================================================
+  ANSI/AHRI 540-2004 compressor map procedure
+  CoolSolve Library model CSL-0389
+ -----------------------------------------------------------------------------
+  PROCEDURE ansi540(Type$, Units$, T_S, T_D : COP, Capacity): cooling capacity
+  and COP of a compressor at the suction and discharge saturation temperatures
+  (T_S, T_D), from the ten-coefficient ANSI/AHRI 540-2004 third-order
+  polynomials. Coefficient sets 'A', 'B' and 'C' are embedded and selected
+  with the EES CASE statement. The polynomials are fitted in degF and Btu/hr;
+  the procedure converts internally (ConvertTemp) and returns COP [-] and
+  Capacity in kW (Units$='SI') or Btu/hr ('Eng').
+
+  Inputs : Type$ ('A' | 'B' | 'C'), Units$ ('SI' | 'Eng'), T_S, T_D
+  Outputs: COP [-], Capacity [kW or Btu/hr]
+  Units  : SI - temperatures in degC, pressures in Pa, energies in J
+  Source : EES-Community/ees-examples commit 5c703d0, Case_Study/ansi540.ees
+           (S. A. Klein / F-Chart Software, MIT) - see README.md
+  Status : BLOCKED - the native file keeps the EES CASE statement and
+           Convert(Btu/W-hr,'-'), both unsupported (CS-GAP-CASE,
+           CS-GAP-CONVERT-DASH); runnable variant ahri540_compressor_map_coolsolve.eescode
+=============================================================================}
+
+PROCEDURE ansi540(Type$, Units$, T_S, T_D : COP, Capacity)
+ "This procedure provides the COP and capacity for a specified compressor model at given suction (T_S) and discharge (T_D) temperatures, with the ANSI/AHRI 540-2004 method. The coefficients use the English system (temperatures in degF, capacity in Btu/hr); the procedure accepts either unit system and converts inputs and outputs as needed. As in the original."
+    IF (Units$='SI') THEN
+        T$='C'
+        Cap$='kW'
+   ELSE
+        T$='F'
+        Cap$='Btu/hr'
+   ENDIF
+   T_Sc=ConvertTemp(T$,F,T_S)  "convert temperatures to F for use with the ANSI/AHRI 540-2004 coefficients"
+   T_Dc=ConvertTemp(T$,F,T_D)
+   CASE Type$
+       'A':: CapCoef[1..10]=[2.727E+04,4.569E+02,-9.822E+01,5.798E+00,1.351E+00,-1.063E-01,2.998E-02,-2.456E-02,-1.467E-02,2.934E-04]
+              EERCoef[1..10]=[3.434E+01,7.155E-01,-5.268E-01,5.467E-03,-9.296E-03,3.492E-03,1.564E-05,-4.482E-05,3.559E-05,-9.443E-06]
+       'B':: CapCoef[1..10]=[2.434E+04,5.720E+02,-1.077E+02,5.664E+00,-2.115E+00,4.378E-01,1.694E-02,-2.336E-02,2.218E-03,-2.310E-03]
+              EERCoef[1..10]=[3.234E+01,7.407E-01,-4.776E-01,5.702E-03,-9.813E-03,3.129E-03,1.693E-05,-4.763E-05,3.910E-05,-8.669E-06]
+       'C':: CapCoef[1..10]=[3.022E+04,6.132E+02,-2.130E+02,7.160E+00,-2.341E+00,1.326E+00,2.389E-02,-3.973E-02,2.311E-03,-5.177E-03]
+              EERCoef[1..10]=[3.434E+01,7.155E-01,-5.268E-01,5.467E-03,-9.296E-03,3.492E-03,1.564E-05,-4.482E-05,3.559E-05,-9.443E-06]
+       else:: CALL Error('ANSI/AHRI 540-2004 coefficients are not available for compressor type XXXS1.',Type$)
+   ENDCASE
+   $CheckUnits Off  {don't check units for these empirical equations, as in the original}
+   Cap= CapCoef[1]+ CapCoef[2]*T_Sc+CapCoef[3]*T_Dc+CapCoef[4]*T_Sc^2+CapCoef[5]*T_Sc*T_Dc+CapCoef[6]*T_Dc^2+CapCoef[7]*T_Sc^3+CapCoef[8]*T_Dc*T_Sc^2+CapCoef[9]*T_Sc*T_Dc^2+CapCoef[10]*T_Dc^3
+   EER= EERCoef[1]+ EERCoef[2]*T_Sc+EERCoef[3]*T_Dc+EERCoef[4]*T_Sc^2+EERCoef[5]*T_Sc*T_Dc+EERCoef[6]*T_Dc^2+EERCoef[7]*T_Sc^3+EERCoef[8]*T_Dc*T_Sc^2+EERCoef[9]*T_Sc*T_Dc^2+EERCoef[10]*T_Dc^3
+   COP=EER*Convert(Btu/W-hr,'-')
+   $CheckUnits On
+   Capacity=Cap*Convert(Btu/hr,Cap$)  "convert to user-specified unit system"
+END
+
+"!Demonstration program (the shipped inputs of the original, converted to SI): Type 'B' at T_S = 20 degF, T_D = 110 degF."
+$ifnot ParametricTable
+Type$='B'
+Units$='SI'
+T_S=-6.6667 [C]   "20 degF in the original"
+T_D=43.3333 [C]   "110 degF in the original"
+$endif
+CALL ansi540(Type$, Units$, T_S, T_D : COP, Capacity)
+CALL ansi540('A', Units$, T_S, T_D : COP_A, Capacity_A)   "type 'A' at the same point"
+CALL ansi540('C', Units$, T_S, T_D : COP_C, Capacity_C)   "type 'C' at the same point"
+T_S_Eng=20 [F]    "Eng demonstration with the original inputs"
+T_D_Eng=110 [F]
+CALL ansi540('B', 'Eng', T_S_Eng, T_D_Eng : COP_Eng, Capacity_Btuhr)  "the original demonstration run (Btu/hr)"

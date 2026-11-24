@@ -202,3 +202,7 @@ roadmap, not here.
 
 None: the library holds no other throttle model. `CSL-0310` (isentropic
 nozzle of air) is a different closure and is therefore not a related model.
+
+- `CSL-0382` *thermostatic_expansion_valve_bulb*: the actuator (bulb charge
+  and diaphragm/spring force balance) that sets the opening of a thermostatic
+  expansion valve, whose valve body is the isenthalpic closure of this model.

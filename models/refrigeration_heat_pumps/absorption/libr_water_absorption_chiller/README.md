@@ -144,7 +144,22 @@ in the CoolSolve repository as an example.
 
 ## Related models
 
+- `CSL-0388` *absorption_zero_order_double_effect*: the property-free zero-order (endoreversible)
+  counterpart of this cycle — reservoir temperatures, conductances and the reversible closure instead of
+  property calls (single-effect variant with area allocation included).
+
 - CoolSolve example `examples/water_libr.eescode` (verbatim transcription of
   the same original, kept in the CoolSolve repository).
 - `CSL-0249` *nh3h2o_absorption_chiller*: the ammonia-water single-effect
   chiller with rectifier, the other working pair of the library.
+- `CSL-0368` *libr_double_effect_parallel_flow*: the double-effect
+  parallel-flow LiBr-H2O cycle of Herold ch. 7 (UA external exchangers,
+  effectiveness internal solution HXs), which extends this single-effect
+  model.
+- `CSL-0371` *libr_heat_transformer*: the single-stage LiBr-H2O heat
+  transformer (Herold ex. 6.3), which swaps the pressure roles of this
+  chiller (absorber/evaporator at the high pressure, temperature lift).
+- `CSL-0387` *libr_single_effect_ua_exchangers*: the single-effect LiBr-H2O
+  cycle of Herold ex 6.2, whose UA-LMTD external exchangers solve the four
+  corner temperatures instead of imposing them as this model does (native
+  file blocked by the LiBrSSC library, runnable `_coolsolve` variant).

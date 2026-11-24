@@ -171,3 +171,5 @@ as its variant where the counterflow relation is written out (all 33 common vari
 - `CSL-0090` *hx_effectiveness_ntu* and `CSL-0102` *hx_temperature_effectiveness_pntu*: the relations used here.
 - `CSL-0105` *lmtd_and_f_correction*: the LMTD method, the other way of rating a heat exchanger.
 - `CSL-0286` *indirect_contact_tower_identification*: an EES model that calls `HX('counterflow', …)`.
+- `CSL-0384` *giauque_hampson_heat_leak*: a cryogenic recuperator rated with an
+  ambient heat leak, a closure the adiabatic `HX` function does not offer.

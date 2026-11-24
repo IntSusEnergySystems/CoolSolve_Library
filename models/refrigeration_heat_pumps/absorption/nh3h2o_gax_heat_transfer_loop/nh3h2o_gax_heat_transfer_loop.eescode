@@ -1,0 +1,237 @@
+{=============================================================================
+  GAX absorption cycle with a heat-transfer loop (NH3-H2O)
+  CoolSolve Library model CSL-0374
+ -----------------------------------------------------------------------------
+  Conventional generator-absorber heat exchange (GAX) ammonia-water
+  absorption cycle with a heat-transfer loop between the absorber and the
+  desorber (Herold, Radermacher and Klein, "Absorption Chillers and Heat
+  Pumps", CRC Press, 2nd ed., 2015, Example 11.1b). Two PROCEDUREs model
+  the condensate precooler (effectiveness shx) and the GAX heat matching
+  (decide): the heat available at the hot end of the absorber (state 13)
+  and the heat required at the cold end of the desorber (state 14) are
+  compared, and the external Q_dot_abs / Q_dot_gen are reduced accordingly.
+  Solution recirculation and both GAX ends use a 5 K approach (DELTA_T).
+  Inputs : T[11], T[8], T[1], DELTA_T, x[7], DELTA_x, m_dot[1], Q[i], eta_p, esc
+  Outputs: P_high, P_low, state arrays P/T/h/x/Q/m_dot[i], Q_dot_*, COP
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : ex11_1_loop.ees, F-Chart Software (S.A. Klein / F-Chart),
+           Herold, Radermacher and Klein 2015, Example 11.1b - see README
+  Status : verified - verified against the stored EES solution (DELTA_T = 14 K)
+  Licence: MIT (library)
+=============================================================================}
+
+PROCEDURE shx(epsilon,m_dot_c,m_dot_h,T_in_c,T_in_h,cph,cpc:T_out_h,T_out_c,Q_dot)
+"Implements effectiveness heat exchanger model "
+	C_dot_c=m_dot_c*cpc	"cold side thermal capacitance"
+	C_dot_h=m_dot_h*cph	"hot side thermal capacitance"
+	C_dot_min=Min(C_dot_c,C_dot_h)	"minimum thermal capcitance"
+	Q_dot=epsilon*C_dot_min*(T_in_h-T_in_c)	"heat transfer rate"
+  	T_out_c=T_in_c+Q_dot/C_dot_c	"outlet temperature on cold side"
+	T_out_h=T_in_h-Q_dot/C_dot_h	"outlet temperature on hot side"
+END
+
+PROCEDURE decide(Q_dot_avail,Q_dot_req,Qgentot,Qabstot:Q_dot_abs,Q_dot_gen,Diff)
+"This procedure determines whether or not the heat required by the desorber exceeds that available from the absorber and limits the heat exchange
+accordingly. It sets the values of Q_dot_abs and Q_dot_des"
+	Diff=Abs(Q_dot_avail-Q_dot_req)
+	IF (Q_dot_avail>=Q_dot_req) THEN
+		Q_dot_abs= Qabstot-Q_dot_req
+		Q_dot_gen=Qgentot-Q_dot_req
+	ELSE
+		Q_dot_abs=Qabstot-Q_dot_avail
+		Q_dot_gen=Qgentot-Q_dot_avail
+	ENDIF
+END
+
+"INPUT PARAMETERS"
+
+"efficiencies"
+eta_p=0.50	"pump efficiency"
+esc=0.8	"effectiveness of condensate precooler"
+
+"temperatures.  See Diagram window for state locations"
+T[11]=5 [C]	"evaporator outlet temperature"
+T[8]=40 [C]	"condenser outlet temperature"
+T[1]=40 [C]	"Absorber outlet temperature"
+DELTA_T=5 [C]	"minimum approach temperature in solution recirculation and both ends of GAX heat exchanger - this value is varied in Example 11.3"
+{In the original the DELTA_T line stands in a $ifnot ParametricTable block, whose
+ $elseif branch only held a $ShowWindow directive: CoolSolve always keeps the
+ $ifnot ParametricTable branch, so the line is given unconditionally.}
+
+"concentrations"
+x[7]=0.995	"ammonia concentration at rectifier outlet"
+x[1]-x[3]=DELTA_x	"difference in ammonia concentration between rich and poor solutions"
+DELTA_x=0.35
+
+"mass flow "
+m_dot[1]=1 [kg/s]	"mass flow rate in solution pump (low temperature)"
+
+"Quality"
+Q[11]=0.94	"vapor quality at evaporator exit"
+Q[8]=0.00	"sat'd liquid at condenser exit"
+Q[7]=1	"sat'd vapor at rectifier exit"
+Q[5]=1	"sat'd vapor exiting desorber"
+Q[6]=0
+Q[1]=0	"sat'd liquid exiting absorber"
+Q[2]=0
+Q[3]=0	"sat'd liquid exiting desorber"
+
+"SET PRESSURES"
+P[1]=P_low	"neglect all pressure losses except across valves"
+P[2]=P_high
+P[3]=P_high
+P[4]=P_low
+P[5]=P_high
+P[6]=P_high
+P[7]=P_high
+P[8]=P_high	"saturated liquid at condenser fixes high pressure"
+P[9]=P_high
+P[10]=P_low
+P[11]=P_low	"vapor at known temperature and quality exiting evaporator fixes low pressure"
+P[12]=P_low
+P[13]=P_low
+P[14]=P_high
+P[17]=P_high
+
+"GOVERNING EQUATIONS"
+
+"ABSORBER   Point 2 is a saturated liquid state, Solution recirc heat is calculated to ensure saturated state"
+m_dot[12]+m_dot[4]=m_dot[1]	"Overall mass balance in absorber"
+m_dot[12]*x[12]+m_dot[4]*x[4]=m_dot[1]*x[1]	"Ammonia mass balance in absorber"
+m_dot[12]*h[12]+m_dot[4]*h[4]+m_dot[17]*h[17]=m_dot[1]*h[1]+m_dot[2]*h[2]+Q_dot_abstot         "Energy balance in absober"
+T[2]=T[13]-DELTA_T  	"Defines Point 13 relative to Point 2 with a heat transfer temperature difference"
+x[17]=x[2]	"Ammonia mass balance on solution recirc"
+m_dot[17]=m_dot[2]	"Overall mass balance on solution recirc"
+Q_dot_recirc=m_dot[1]*(h[2]-h[17])	"Heat transfer in solution recirculation HX"
+T[4]=Temperature(NH3H2O,P=P[4],h=h[4],x=x[4])
+Q[4]=Quality(NH3H2O,P=P[4],h=h[4],x=x[4])
+T[12]=Temperature(NH3H2O,P=P[12],h=h[12],x=x[12])
+Q[12]=Quality(NH3H2O,P=P[12],h=h[12],x=x[12])
+T[17]=Temperature(NH3H2O,P=P[17],h=h[17],x=x[17])
+Q[17]=Quality(NH3H2O,P=P[17],h=h[17],x=x[17])
+
+"GAX ANALYSIS ABSORBER"
+m_dot[4]+m13v=m13l	"Overall mass balance on high temperature end of absorber, up to point 13"
+m_dot[4]*x[4]+m13v*x13v=m13l*x13l	"Ammonia mass balance on high temperature end of absorber up to point 13"
+m_dot[4]*h[4]+m13v*h13v=m13l*h13l+Q_dot_avail	"Energy balance on high temperature end of absorber, calculate available GAX heat"
+x13v=MassFraction(NH3H2O,T=T[13],P=P[13],Q=1)	"Point 13 is assumed to be in vapor/liquid equilibrium"
+h13v=Enthalpy(NH3H2O,T=T[13],P=P[13],Q=1)
+x13l=MassFraction(NH3H2O,T=T[13],P=P[13],Q=0)
+h13l=Enthalpy(NH3H2O,T=T[13],P=P[13],Q=0)
+
+"DESORBER"
+bal_m=m_dot[2]+m_dot[6]-(m_dot[3]+m_dot[5])	"Overall mass balance on desorber, redundant balance"
+bal_a=m_dot[2]*x[2]+m_dot[6]*x[6]-(m_dot[3]*x[3]+m_dot[5]*x[5])	"Ammonia mass balance in desorber, redundant"
+m_dot[2]*h[2]+m_dot[6]*h[6]+Q_dot_gentot=m_dot[5]*h[5]+m_dot[3]*h[3]   "Energy balance in desorber"
+h[2]=Enthalpy(NH3H2O,T=T[2],P=P[2],x=x[2])
+T[2]=Temperature(NH3H2O,P=P[2],x=x[2],Q=Q[2])
+T[6]=Temperature(NH3H2O,P=P[6],h=h[6],x=x[6])
+Q[6]=Quality(NH3H2O,P=P[6],h=h[6],x=x[6])
+
+"GAX ANALYSIS DESORBER"
+m_dot[2]+m_dot[6]+m14v=m_dot[5]+m14l	"Overall mass balance on low temperature end of desorber, up to point 14"
+m_dot[2]*x[2]+m_dot[6]*x[6]+m14v*x14v=m_dot[5]*x[5]+m14l*x14l	"Ammonia mass balance on low temperature end of desorber, up to point 14"
+m_dot[2]*h[2]+m_dot[6]*h[6]+m14v*h14v+Q_dot_req=m_dot[5]*h[5]+m14l*h14l    "Energy balance on low temperature end of desorber, up to point 14"
+T[14]=T[4]-DELTA_T	"Define Point 14 relative to point 4 with heat transfer DELTA_T"
+x14v=MassFraction(NH3H2O,T=T[14],P=P[14],Q=1)	"Point 14 is assumed to be in vapor/liquid equilibrium"
+h14v=Enthalpy(NH3H2O,T=T[14],P=P[14],Q=1)
+x14l=MassFraction(NH3H2O,T=T[14],P=P[14],Q=0)
+h14l=Enthalpy(NH3H2O,T=T[14],P=P[14],Q=0)
+
+"GAX Analysis"
+CALL decide(Q_dot_avail,Q_dot_req,Q_dot_gentot,Q_dot_abstot:Q_dot_abs,Q_dot_gen,Diff)   "Sets values for Q_dot_abs and Q_dot_gen"
+DELTA_T_gax=T[14]-T[13]	"Defines heat transfer feasible GAX temperature overlap"
+
+"RECTIFIER"
+m_dot[5]=m_dot[6]+m_dot[7]
+m_dot[5]*x[5]=m_dot[6]*x[6]+m_dot[7]*x[7]
+m_dot[5]*h[5]=m_dot[6]*h[6]+m_dot[7]*h[7]+Q_dot_rect
+T[5]=T[6]
+x[6]=x[2]
+x[5]=MassFraction(NH3H2O,T=T[5],P=P[5],Q=Q[5])
+h[5]=Enthalpy(NH3H2O,T=T[5],P=P[5],Q=Q[5])
+
+"PUMP"
+m_dot[1]=m_dot[17]
+x[1]=x[17]
+x[1]=MassFraction(NH3H2O,T=T[1],P=P[1],Q=Q[1])
+h[1]=Enthalpy(NH3H2O,T=T[1],P=P[1],Q=Q[1])
+v[1]=Volume(NH3H2O,T=T[1],P=P[1],Q=Q[1])
+swp=v[1]*(p[17]-p[1])/eta_p
+h[17]=h[1]+swp
+W_dot_p=m_dot[1]*(h[17]-h[1])
+
+"EXPANSION VALVE"
+h[3]=h[4]
+x[3]=x[4]
+m_dot[3]=m_dot[4]
+T[3]=Temperature(NH3H2O,P=P[3],x=x[3],Q=Q[3])
+h[3]=Enthalpy(NH3H2O,P=P[3],x=x[3],Q=Q[3])
+
+"CONDENSER"
+x[7]=x[8]
+m_dot[7]=m_dot[8]
+Q_dot_cond=m_dot[7]*(h[7]-h[8])
+T[7]=Temperature(NH3H2O,P=P[7],x=x[7],Q=Q[7])
+h[7]=Enthalpy(NH3H2O,P=P[7],x=x[7],Q=Q[7])
+
+"EVAPORATOR"
+m_dot[10]=m_dot[11]
+x[10]=x[11]
+Q_dot_evap=m_dot[11]*(h[11]-h[10])
+T[10]=Temperature(NH3H2O,P=P[10],h=h[10],x=x[10])
+Q[10]=quality (NH3H2O,P=P[10],h=h[10],x=x[10])
+
+"EXPANSION VALVE"
+m_dot[9]=m_dot[10]
+x[9]=x[10]
+h[9]=h[10]
+T[9]=Temperature(NH3H2O,P=P[9],h=h[9],x=x[9])
+Q[9]=Quality(NH3H2O,P=P[9],h=h[9],x=x[9])
+
+"Condensate precooler HX"
+cp_89=(h[8]-h[9])/(T[8]-T[9])	"specific heat of stream 8-9"
+cp_1112=(h[11]-h[12])/(T[11]-T[12])	"specific heat of stream 11-12"
+CALL shx(esc,m_dot[11],m_dot[8],T[11],T[8],cp_89,cp_1112:T[9],T[12],Q_dot_CE)
+P[8]=Pressure(NH3H2O,T=T[8],x=x[8],Q=Q[8])
+h[8]=Enthalpy(NH3H2O,T=T[8],x=x[8],Q=Q[8])
+m_dot[8]=m_dot[9]
+x[8]=x[9]
+P[11]=Pressure(NH3H2O,T=T[11],x=x[11],Q=Q[11])
+h[11]=Enthalpy(NH3H2O,T=T[11],x=x[11],Q=Q[11])
+m_dot[11]=m_dot[12]
+x[11]=x[12]
+
+"GAX heat transfer loop"
+LMTD_gax=LMTD_F(T[4]-T[14],T[13]-T[2])
+
+
+"OVERALL"
+COP=Q_dot_evap/(W_dot_p+Q_dot_gen)
+COP_c=Q_dot_evap/Q_dot_gen
+check_Q=Q_dot_gen+Q_dot_evap+W_dot_p-(Q_dot_rect+Q_dot_cond+Q_dot_abs)
+P_ratio=P_high/P_low
+Q_dot_gax=Q_dot_avail
+
+"Nomenclature
+Q_dot_abstot    -    total cooling required in absorber
+Q_dot_gentot    -    total heating required in desorber
+Q_dot_abs       -    external cooling required in absorber
+Q_dot_gen      -     external heating required in desorber
+Q_dot_avail     -     heat transfer available in absorber within temperature overlap (including heat transfer DELTA_T)
+Q_dot_gax      -     same as Q_dot_avail
+Q_dot_req       -     heat transfer required in desorber within temperature overlap (including heat transfer DELTA_T)
+Q_dot_recirc   -     heat transfer in solution recirculation heat exchanger
+Q_dot_CE      -     heat transfer in condensate precooler
+
+
+Point 14 is intermediate point in desorber used in GAX analysis. Defined relative to Point 4 to establish feasible heat transfer potential for GAX
+Point 13 is intermediate point in absorber used in GAX analysis. Defined relative to Point 2 to establish feasible heat transfer potential for GAX
+
+"
+
+"!State points for the thermodynamic diagrams (post-processing, no effect on the results)"
+DUPLICATE i=1,12
+  s[i]=Entropy(NH3H2O,P=P[i],X=x[i],H=h[i])	"specific entropy [J/kg-K]"
+END
+s[17]=Entropy(NH3H2O,P=P[17],X=x[17],H=h[17])	"specific entropy [J/kg-K]"

@@ -17,7 +17,7 @@ for and R410A is treated as the zeotropic fluid it is.
 | **Source** | ULiège — course *Thermodynamique appliquée* (MECA0002), repetition 8, exercise 2, 2022-2023 (EES file `R08_E02_2022.EES`) |
 | **Authors** | TBD (ULiège course MECA0002, *Thermodynamique appliquée* — repetition exercise, author not named in the source) |
 | **License** | MIT |
-| **CoolSolve** | v0.3.0 — verified against the EES stored solution and the companion CoolProp script (see *Verification*) |
+| **CoolSolve** | 0.5.0@b90fef3 — verified against the EES stored solution and the companion CoolProp script (see *Verification*) |
 
 ## Problem statement
 
@@ -93,16 +93,18 @@ overlay*, *Close loop*).
 ## Verification
 
 1. **EES stored solution** (`compare_solution.py --ees-units`, work-folder
-   reference `reference/ees_variables.csv`): `40 common variables, 3 differ
-   (rtol=0.001); only in EES: 10; only in CoolSolve: 1`. The three differing
-   variables are explained:
+   reference `reference/ees_variables.csv`; re-run with CoolSolve 0.5):
+   `40 common variables, 1 differ (rtol=0.001); only in EES: 10; only in
+   CoolSolve: 1`. The one differing variable is explained:
    - `T[4]` 1.71e-03 relative — an absolute deviation of 1.3e-5 °C on a
      near-zero temperature (EES vs CoolProp R410A properties); the companion
-     CoolProp script gives 0.007398 °C, exactly the CoolSolve value;
-   - `x_2`, `x_3`: EES `quality` returns 100 on a superheated state and −100 on
-     a subcooled liquid, CoolSolve returns 0 (diagnostic outputs only, they
-     feed no equation; gap `CS-GAP-QUALITY-DOME`, not blocking). The original's
-     own comments annotate `x_2 = 100` / `x_3 = -100` in the same sense.
+     CoolProp script gives 0.007398 °C, exactly the CoolSolve value.
+   `x_2` and `x_3` no longer differ: EES `quality` returns 100 on a
+   superheated state and −100 on a subcooled liquid, and CoolSolve 0.5
+   returns the same values (`CS-GAP-QUALITY-DOME` closed; up to CoolSolve 0.4
+   it returned 0, which counted for two of the three differences of the first
+   import; diagnostic outputs only, they feed no equation). The original's
+   own comments annotate `x_2 = 100` / `x_3 = -100` in the same sense.
    The 10 variables only in the EES reference (`h[5]`, `h[6]`, `p[5]`, `p[6]`,
    `Pertes`, `s[5]`, `t[5]`, `T_SAT`, `Tsat_R410a`, `P`) are leftovers of
    earlier versions of the file, absent from its current equations.
@@ -146,8 +148,9 @@ Source file (EES 10.836, comments in French), collection of S. Quoilin:
 ## Limitations and CoolSolve gaps
 
 - EES `quality` returns ±100 outside the saturation dome (100 superheated,
-  −100 subcooled); CoolSolve returns 0 there (gap `CS-GAP-QUALITY-DOME`, not
-  blocking: `x_2`/`x_3` are diagnostic outputs only).
+  −100 subcooled), and CoolSolve 0.5 returns the same values
+  (`CS-GAP-QUALITY-DOME` closed in CoolSolve 0.5; up to CoolSolve 0.4 it
+  returned 0 there; `x_2`/`x_3` are diagnostic outputs only).
 - Constant specific heats for the water and air sides (values given in the
   course); condenser pressure drop neglected (as specified in the statement).
 

@@ -1,0 +1,71 @@
+{=============================================================================
+  Bent-beam electrothermal actuator, steady (analytic fin solution)
+  CoolSolve Library model CSL-0380 (native file, blocked)
+ -----------------------------------------------------------------------------
+  A Joule-heated bent-beam (V-beam) actuator: each half-beam is a fin with
+  uniform Joule generation, solved in closed form, T(s) = T_infinity +
+  C_1*exp(m*s) + C_2*exp(-m*s) + g```_dot*A_c/(h_bar*per), with the boundary
+  conditions T(0) = T_a (pillar) and T'(L) = 0 (insulated apex). The thermal
+  elongation of the beam gives the displacement of the apex DELTAy; V is the
+  voltage across the beam structure. Base case of the $ifnot ParametricTable
+  guards: I = 0.010 A, s_bar = 0 (temperature at the pillar).
+  Inputs : geometry L_a, w, th, theta; I; T_a, T_infinity; h_bar, k, rho_e,
+           CTE; position s_bar (base case 0)
+  Outputs: C_1, C_2, T (at s), T_C, DELTAL, DELTAy (DELTAy_micron), V
+  Units  : original $UnitSystem SI MASS RAD PA C J; the model stores its
+           temperatures in kelvin (ConvertTemp calls) and uses theta in rad
+           in Cos(theta) (RAD trigonometric setting); pressures Pa, energies J
+  Source : Nellis & Klein, Heat Transfer, Cambridge University Press, 2009,
+           example 1.7-1 - MIT licence via EES-Community/ees-examples
+  Status : blocked - the backtick in the name g```_dot is refused by
+           CoolSolve (CS-GAP-NAME-PRIME) and Convert(micron,...) does not
+           know the unit (unregistered omission); runnable variant
+           bent_beam_actuator_steady_coolsolve.eescode, see README.md
+=============================================================================}
+
+"!EXAMPLE 1.7-1: Bent-beam Actuator"
+"Heat Transfer
+G.F. Nellis and S.A. Klein
+Cambridge University Press, 2009"
+
+"Inputs"
+L_a=1 [mm]*Convert(mm,m)	"distance between anchors"
+w=10 [micron]*Convert(micron,m)	"width of beam"
+th=5 [micron]*Convert(micron,m)	"thickness of beam"
+$ifnot ParametricTable='Elongation'
+I=0.010 [Amp]	"current"
+$endif
+theta=0.5 [rad]	"slope of beam"
+T_a=ConvertTemp(C,K,20 [C])	"temperature of pillars"
+T_infinity=ConvertTemp(C,K,20 [C])	"temperature of air"
+h_bar=100 [W/m^2-K]	"heat transfer coefficient"
+k=80 [W/m-K]	"conductivity"
+rho_e=1e-5 [ohm-m]	"electrical resistivity"
+CTE=3.5e-6 [1/K]	"coefficient of thermal expansion"
+Bi=th*h_bar/k	"Biot number"
+
+"part b"
+per=2*(W+th)	"perimeter"
+A_c=W*th		"area"
+m=Sqrt(h_bar*per/(k*A_c))	"fin parameter"
+
+L=L_a/(2*Cos(theta))	"length of half-beam"
+R_e=rho_e*L*2/A_c	"resistance of beam structure"
+g```_dot=I^2*R_e/(2*L*A_c)	"volumetric generation"
+
+T_infinity+C_1+C_2+g```_dot*A_c/(h_bar*per)=T_a	"from boundary condition at s=0"
+C_1*m*Exp(m*L)-C_2*m*exp(-m*L)=0	"from boundary condition at s=L"
+
+$ifnot ParametricTable='T vs s'
+    s_bar=0
+$endif
+s_bar=s/L		"non-dimensional position"
+T=T_infinity+C_1*Exp(m*s)+C_2*exp(-m*s)+g```_dot*A_c/(h_bar*per)  "temperature "
+T_C=ConvertTemp(K,C,T)	"in C"
+
+"part c"
+DELTAL=CTE*((T_infinity-T_a+g```_dot*A_c/(h_bar*per))*L+C_1*(Exp(m*L)-1)/m-C_2*(Exp(-m*L)-1)/m)
+	"displacement of beam"
+DELTAy=Sqrt((L+DELTAL)^2-(L_a/2)^2)-sqrt(L^2-(L_a/2)^2)	"displacement of apex"
+DELTAy_micron=DELTAy*Convert(m,micron)	"in µm"
+V=I*R_e			"voltage"

@@ -318,3 +318,7 @@ or paper quoted in its comment block (Bergman, Lavine, Incropera & DeWitt,
   counterpart of these one-dimensional relations: a discretised temperature
   field of a square plate (two edges at 100 C, one at 0 C, one insulated),
   which a resistance or a shape factor cannot give.
+- `CSL-0369` *thermoseed_ablation_sphere*: an application of the
+  one-dimensional conduction relations of this family (sphere with a
+  generation term and an interface, where the shape factors and the
+  resistance relations are only part of the solution).

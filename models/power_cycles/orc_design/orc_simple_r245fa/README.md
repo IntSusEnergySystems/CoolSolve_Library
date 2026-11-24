@@ -20,7 +20,7 @@ states, the net power (14.8 kW) and the cycle efficiency (15.7 %).
 | **Source** | S. Quoilin, PhD thesis, University of Liège (2011) — CoolSolve example `orc_r245fa` + original EES file |
 | **Authors** | S. Quoilin (ULiège Thermodynamics Laboratory) |
 | **License** | MIT |
-| **CoolSolve** | v0.3.0@536d427 — runs from the shipped `.initials`; import verified against the solution stored in the original EES file |
+| **CoolSolve** | 0.5.0@b90fef3 — runs from the shipped `.initials`; import verified against the solution stored in the original EES file |
 
 ## Problem statement
 
@@ -108,15 +108,17 @@ secondary-fluid temperature profiles in the heat exchangers.
 ## Verification
 
 Faithful import vs the solution stored in the original EES file
-(`EES_ok/orc_r245fa.EES`, EES 9.920, 186 stored variables). Of the 177
-variables common with the CoolSolve solution:
+(`EES_ok/orc_r245fa.EES`, EES 9.920; re-run with CoolSolve 0.5, whose
+reference extraction stores 189 names — 186 at the import, the three added
+names all differ, one being `FF\V_s`). Of the 180 variables common with the
+CoolSolve solution:
 
-- 88 agree within 0.1 % (all imposed inputs, temperatures, pinches,
-  flow rates, $T_{ev}$/$T_{cd}$ exactly);
-- the rest deviate systematically by 0.1–2.1 % (thermodynamic quantities)
-  and up to 5.2 % (vapour conductivity `k[6]`), plus the diagnostic `x`
-  (100 in EES, 0 in CoolSolve: see *Limitations*); all traced to the R245fa
-  property formulation (the original uses `$REFERENCE r245fa IIR`,
+- 89 agree within 0.1 % (all imposed inputs, temperatures, pinches,
+  flow rates, $T_{ev}$/$T_{cd}$ exactly, and the diagnostic quality `x`):
+- the rest — 91 variables — deviate systematically by 0.1–2.1 %
+  (thermodynamic quantities) and up to 5.2 % (vapour conductivity `k[6]`);
+  all traced to the R245fa property formulation (the original uses
+  `$REFERENCE r245fa IIR`,
   i.e. the REFPROP-based IIR reference; CoolSolve uses CoolProp):
   saturation pressures +0.4–0.5 % at the imposed $T_{ev}$/$T_{cd}$,
   propagating to enthalpies/entropies (~0.2 %), `cp_vap_rec` −1.75 %,
@@ -193,11 +195,12 @@ solution of 186 variables, no tables).
 ## Limitations and CoolSolve gaps
 
 - EES `quality()` at the superheated expander exhaust stores 100 (percent
-  convention outside the saturation dome); CoolSolve returns 0 for the
-  same call. Diagnostic output only — the physics is unaffected. (Not
-  registered in the CoolSolve gap register: unverified suggestion — the
-  value 100 is the one stored in the solution of `orc_r245fa.EES`; to be
-  confirmed with a minimal reproducer in valid EES before registering.)
+  convention outside the saturation dome); CoolSolve 0.5 returns the same
+  100 for the same call (up to CoolSolve 0.4 it returned 0, which counted as
+  a difference in the first import). Diagnostic output only — the physics is
+  unaffected. The suggestion of the first import (register the ±100
+  sentinel as a gap) is thereby confirmed and moot: it is
+  `CS-GAP-QUALITY-DOME`, implemented in CoolSolve 0.5.
 - `$REFERENCE r245fa IIR` is kept verbatim; CoolSolve solves the model
   with its own (CoolProp) R245fa properties — hence the ~0.5 % systematic
   deviations above, not a gap.

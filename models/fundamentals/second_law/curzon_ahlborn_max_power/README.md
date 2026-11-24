@@ -136,6 +136,11 @@ not apply to this file).
 
 ## Related models
 
+
+`CSL-0388` *absorption_zero_order_double_effect* applies the same zero-order (endoreversible)
+methodology — reservoirs, finite conductances, internal reversibility — to a double-effect absorption
+chiller instead of a heat engine.
+
 `CSL-0359` is the same maximum-power engine with the reservoir exchange
 limited by boiler and condenser effectivenesses, plus an irreversibility
 factor. `CSL-0186` is a reversible Carnot pair and is not the same system.

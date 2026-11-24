@@ -1,0 +1,93 @@
+{=============================================================================
+  NH3-H2O rectifier with 0-3 plates (Herold, Radermacher & Klein ex. 4.11)
+  CoolSolve Library model CSL-0390, variant rectifier_plates
+ -----------------------------------------------------------------------------
+  Plate-by-plate analysis of the rectifier (reflux cooler + equilibrium
+  plates) on top of an NH3-H2O desorber: with the plate count m (2 = reflux
+  cooler only, 3 to 5 = one to three plates) and the desired rectified vapour
+  mass fraction x_out, the model computes the state on each plate (T, x, h of
+  vapour and liquid), the normalized V/L flows, the rectifier duty q_rec, the
+  pole enthalpy h_pole (Eq. 4.54) and the desorber heat q_des (Eq. 4.56).
+  The flows are normalized to a rectified vapour flow of 1 kg/s.
+
+  Inputs : T_l[1] = 130 C, x_l[1] = 0.20 (desorber/rich solution), f = 8,
+           m = 3 (number of states = m, plates = m - 2), x_out = 0.994
+  Outputs: plate profiles T_v[i], x_v[i], h_v[i], T_l[i], x_l[i], h_l[i],
+           V[i], L[i], q_rec, h_pole, q_des [J/kg]
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : ex4_11.ees, S. A. Klein / F-Chart Software (EES-Community/ees-examples,
+           commit 5c703d0) after Herold, Radermacher & Klein 2015, ex. 4.11
+  Status : verified - second file of CSL-0390 (nh3h2o_reflux_cooler), see README.md
+=============================================================================}
+
+"Desorber inlet, rich solution [state 1], with T = 130 C and x = 0.20"
+T_l[1]=130 [C]
+x_l[1]=0.20
+Q_l[1]=0
+P_l[1]=Pressure(NH3H2O,T=T_l[1],x=x_l[1],Q=Q_l[1])	"saturation pressure of the rich solution [Pa]"
+h_l[1]=Enthalpy(NH3H2O,T=T_l[1],x=x_l[1],Q=Q_l[1])	"specific enthalpy [J/kg]"
+
+{Mass flow rates}
+m_dot_vap_out=1 [kg/s]	"mass flow rate of rectified vapor, kg/s"
+f=8	"assume f = 8 to allow calculation of desorber heat (as in the original)"
+m_dot_1=f*m_dot_vap_out	"solution flow at the desorber inlet; f = m_dot_1/m_dot_vap_out"
+m_dot_out=(f-1)*m_dot_vap_out	"poor solution flow leaving the desorber"
+
+"Desired mass fraction at rectifier outlet"
+$ifnot ParametricTable
+x_out=0.994
+$endif
+
+"Vapor entering the rectifier (leaving the desorber) [state 1]"
+T_v[1]=T_l[1]	"vapor in equilibrium with the entering liquid (as in the original)"
+P_v[1]=P_l[1]
+Q_v[1]=1
+x_v[1]=MassFraction(NH3H2O,T=T_v[1],P=P_v[1],Q=Q_v[1])	"mass fraction"
+h_v[1]=Enthalpy(NH3H2O,T=T_v[1],P=P_v[1],Q=Q_v[1])	"specific enthalpy [J/kg]"
+
+"Rectifier outlet states; m = 3 is one plate, m = 2 the reflux cooler alone"
+m=3	"number of plates = m-2 (change m from 2 to 5 as in the original)"
+
+"Reflux cooler outlet, vapor [state m]"
+P_v[m]=P_l[1]	"equal pressure"
+x_v[m]=x_out	"specified outlet mass fraction"
+Q_v[m]=1	"saturated vapor"
+T_v[m]=Temperature(NH3H2O,P=P_v[m],x=x_v[m],Q=Q_v[m])	"temperature of vapor"
+h_v[m]=Enthalpy(NH3H2O,P=P_v[m],x=x_v[m],Q=Q_v[m])	"specific enthalpy of vapor [J/kg]"
+
+"Reflux cooler outlet, liquid [state m]"
+T_l[m]=T_v[m]	"vapor and liquid at same temperature (as in the original)"
+P_l[m]=P_v[m]	"and pressure"
+Q_l[m]=0	"saturated liquid"
+x_l[m]=MassFraction(NH3H2O,T=T_l[m],P=P_l[m],Q=Q_l[m])	"mass fraction"
+h_l[m]=Enthalpy(NH3H2O,T=T_l[m],P=P_l[m],Q=Q_l[m])	"specific enthalpy [J/kg]"
+
+"Mass balances reflux cooler - note L, V are normalized to a rectified vapor flow rate of 1"
+1+L[m]=V[m-1]	"mass balance"
+1*x_v[m]+L[m]*x_l[m]=V[m-1]*x_v[m-1]	"ammonia balance"
+q_rec=V[m-1]*h_v[m-1]-h_v[m]-L[m]*h_l[m]	"energy balance: rectifier duty per kg of rectified vapor [J/kg]"
+
+"Plates"
+DUPLICATE i=2,m-1
+	V[i-1]+L[i+1]=V[i]+L[i]	"mass balance"
+	V[i-1]*x_v[i-1]+L[i+1]*x_l[i+1]=V[i]*x_v[i]+L[i]*x_l[i]	"ammonia balance"
+	V[i-1]*h_v[i-1]+L[i+1]*h_l[i+1]=V[i]*h_v[i]+L[i]*h_l[i]	"energy balance"
+"Properties of vapor leaving plate"
+	P_v[i]=P_v[1]
+	Q_v[i]=1
+	x_v[i]=MassFraction(NH3H2O,T=T_v[i],P=P_v[i],Q=Q_v[i])
+	h_v[i]=Enthalpy(NH3H2O,T=T_v[i],P=P_v[i],Q=Q_v[i])
+"Properties of liquid leaving plate"
+	T_l[i]=T_v[i]
+	P_l[i]=P_l[1]
+	Q_l[i]=0
+	x_l[i]=MassFraction(NH3H2O,T=T_l[i],P=P_l[i],Q=Q_l[i])
+	h_l[i]=Enthalpy(NH3H2O,T=T_l[i],P=P_l[i],Q=Q_l[i])
+END
+
+h_pole=h_v[1]+((x_v[m]-x_v[1])/(x_v[1]-x_l[2]))*(h_v[1]-h_l[2])	"pole enthalpy, Eq. 4.54 [J/kg]"
+
+"Desorber liquid outlet state"
+xl_out=(f*x_l[1]-x_v[m])/(f-1)	"poor solution mass fraction, from the mass balance with the given f"
+hl_out=Enthalpy(NH3H2O,P=P_l[1],x=xl_out,Q=0)	"specific enthalpy, assuming saturated liquid [J/kg]"
+q_des=h_v[m]-hl_out+f*(hl_out-h_l[1])+q_rec	"desorber heat per kg of rectified vapor, Eq. 4.56 [J/kg]"

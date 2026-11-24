@@ -1,0 +1,64 @@
+{=============================================================================
+  Two-dimensional steady conduction with a heating strip (eigenvalue series)
+  CoolSolve Library model CSL-0391 - native file
+ -----------------------------------------------------------------------------
+  Steady conduction in a rectangular plate (width W in x, height H in y),
+  computed with the separation-of-variables series over Nterm eigenvalues.
+  Boundary conditions as in the original: the face y = 0 is cooled by
+  convection (h_bar, T_infinity), the edge x = 0 is adiabatic (symmetry),
+  the edge x = W is convective, and the face y = H carries a uniform heat
+  flux q``_dot over the strip 0 <= x <= c (insulated beyond c). The original
+  wrapped this computation in an alternate-units contour-plot demo (dropped).
+
+  Inputs : k, W, H, h_bar, T_infinity, c, q``_dot, evaluation point (x, y)
+  Outputs: eigenvalues lambda[i], series coefficients C[i], temperature T
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : EES example Plots/contourplot.ees, EES-Community/ees-examples
+           (MIT) - S. A. Klein / F-Chart Software - see README.md
+  Status : blocked - the backtick in the name q``_dot is refused by
+           CoolSolve (CS-GAP-NAME-PRIME); the runnable variant
+           conduction_2d_heating_strip_series_coolsolve.eescode renames it
+           q_pp_dot and is otherwise identical (valid EES in both files).
+=============================================================================}
+
+"Inputs"
+k = 30              "thermal conductivity [W/m-K]"
+W = 0.04            "width of base (4 cm in the original) [m]"
+H = 0.01            "half-length of base (1 cm in the original) [m]"
+h_bar = 100         "heat transfer coefficient to fluid [W/m^2-K]"
+T_infinity = 20     "ambient air temperature (293.15 K in the original) [C]"
+c = 0.01            "width of first heating zone (1 cm in the original) [m]"
+q``_dot = 3e4       "heat flux [W/m^2]"
+x = 0.02            "x of the evaluation point (from the original parametric table) [m]"
+y = 0.005           "y of the evaluation point (from the original parametric table) [m]"
+
+Nterm = 31          "number of terms to use in the solution [-]"
+
+"Identify the eigenvalues (eigencondition tan(lambdaW) = h_bar/(k*lambdaW), one root
+ per branch; trigonometric arguments converted from radians to degrees because the
+ original EES file used the RAD unit setting)"
+DUPLICATE i=1,Nterm
+	Tan(lambdaW[i]*180/pi)=h_bar*W/(k*lambdaW[i])	"eigencondition"
+	lambda[i]=lambdaW[i]/W	"eigenvalue [1/m]"
+END
+
+"Orthogonality integrals and series coefficients (flux BC at y = H)"
+DUPLICATE i=1,Nterm
+	Integral2[i]=Sin(lambda[i]*c*180/pi)/lambda[i]
+	Integral1[i]=(1/2)*(Cos(lambda[i]*W*180/pi)*Sin(lambda[i]*W*180/pi)+lambda[i]*W)/lambda[i]
+	C[i]*(lambda[i]*Sinh(lambda[i]*H)+h_bar*Cosh(lambda[i]*H)/k)*Integral1[i]=q``_dot*Integral2[i]/k
+END
+
+"Temperature series at (x, y); theta = T - T_infinity"
+DUPLICATE i=1,Nterm
+	theta[i]=Cos(lambda[i]*x*180/pi)*C[i]*(Cosh(lambda[i]*y)+h_bar*Sinh(lambda[i]*y)/(k*lambda[i]))
+END
+theta=Sum(theta[1..Nterm])
+T=T_infinity+theta
+
+"Energy balance of the plate (per unit depth): heat flux in through the strip vs
+ convection out through the face y = 0 and the edge x = W"
+Q_in=q``_dot*c	"heat input through the strip [W/m]"
+Q_out_y0=h_bar*Sum(C[i]*Sin(lambda[i]*W*180/pi)/lambda[i], i=1, Nterm)	"convective loss through face y = 0 [W/m]"
+Q_out_xW=h_bar*Sum(C[i]*Cos(lambda[i]*W*180/pi)*(Sinh(lambda[i]*H)/lambda[i]+h_bar*(Cosh(lambda[i]*H)-1)/(k*lambda[i]^2)), i=1, Nterm)	"convective loss through edge x = W [W/m]"
+Q_out=Q_out_y0+Q_out_xW	"total convective loss [W/m]"

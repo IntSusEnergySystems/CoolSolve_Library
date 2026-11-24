@@ -240,6 +240,8 @@ the original. Propane is not evaluated. No CoolSolve gap blocks the file.
 
 ## Related models
 
-None. `related` is empty. TM-0010, already published as CSL-0022, is a similar
+None besides the back-link to `CSL-0377` *ammonia_two_stage_desuperheater*
+(two-stage ammonia plant with a liquid-quench desuperheater, a different
+system). TM-0010, already published as CSL-0022, is a similar
 compressor exercise (Jaccard 0.46) and is not grouped with this file.
 TM-0013 has the same equations as TM-0012 and is not imported here.

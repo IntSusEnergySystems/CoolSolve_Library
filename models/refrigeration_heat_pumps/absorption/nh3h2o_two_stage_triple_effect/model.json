@@ -1,0 +1,84 @@
+{
+  "id": "CSL-0372",
+  "name": "nh3h2o_two_stage_triple_effect",
+  "title": "Two-stage triple-effect ammonia-water absorption cycle",
+  "summary": "Two-stage triple-effect NH3H2O absorption refrigeration cycle, Herold, Radermacher and Klein Example 10.2: Desorber 1 is driven internally by the heat of Absorber 2 and Condenser 2 (the driving heat is used three times in series), the two rectifiers reject their heat to the desorber inlets, and two effectiveness solution heat exchangers recover the solution streams; all 27 state points, the component heat rates and the COP are computed.",
+  "kind": "steady",
+  "level": 3,
+  "status": "verified",
+  "main_file": "nh3h2o_two_stage_triple_effect.eescode",
+  "fluids": [
+    "NH3H2O"
+  ],
+  "tags": [
+    "absorption",
+    "ammonia-water",
+    "NH3H2O",
+    "triple-effect",
+    "two-stage",
+    "rectifier",
+    "solution heat exchanger",
+    "COP",
+    "cycle",
+    "textbook example"
+  ],
+  "language_features": [
+    "NH3H2O fluid (any three of T, P, X, Q, H, S, U, V)",
+    "PROCEDURE shx (kept; Min() = smaller of two heat rates)",
+    "arrays (state points)"
+  ],
+  "stats": {
+    "n_equations": 210,
+    "largest_block": 42
+  },
+  "origin": {
+    "type": "software_library",
+    "source": "ees_examples",
+    "source_path": "",
+    "candidate_id": "EEX-079",
+    "authors": [
+      "S. A. Klein (F-Chart Software)",
+      "K. E. Herold",
+      "R. Radermacher",
+      "S. A. Klein"
+    ],
+    "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/ex10_2.ees",
+    "license": "MIT",
+    "ees_version": "X11.926",
+    "language": "en",
+    "course": "",
+    "notes": "Example 10.2 of Herold, Radermacher and Klein, Absorption Chillers and Heat Pumps, CRC Press, 2nd ed., 2015; EES example of F-Chart Software, distributed by the EES-Community/ees-examples repository (commit 5c703d0, folder Case_Study/). The .eez companion stores the binary .EES with the solution used as verification reference. Credit: (c) F-Chart Software / S. A. Klein, MIT via EES-Community/ees-examples."
+  },
+  "verification": {
+    "summary": "The native file solves unmodified in CoolSolve and was compared with the EES stored solution (same inputs, kPa/kJ converted): COP 1.145 vs 1.165 (1.7 %), pressures within 0.4 %, mass fractions within 3.4 %. Deviations explained by the NH3H2O property backend (identical-input calls differ up to 4 %). Whole-cycle balance closes to 5.8e-11 W.",
+    "checks": [
+      "ees-stored-solution",
+      "energy-balance",
+      "order-of-magnitude"
+    ],
+    "reference": "EES stored solution of the binary Ex10_2.EES (ees_variables.csv, J/g and kW entries converted to J/kg and W by hand because of CS-BUG-COMPARE-JGK), compared with tools/compare_solution.py",
+    "date": "2026-11-21",
+    "coolsolve_version": "0.5.0@e7e814d",
+    "max_rel_diff": 0.183,
+    "notes": "Compared set: 160 common variables. Excluded from the quoted maxima: h* and swp* enthalpies (NH3H2O reference-state offsets; the card says to ignore them). Max rel diff as printed: Q[7] 1.83e-01 (vapour fraction 0.25 % vs 0.30 %, a small difference of large numbers); mass fractions max 3.41e-02 (x[15]/x[16]/x[17]); COP 1.74e-02. Only in CoolSolve: 50 post-processing variables (s[i], P[i]). Only in EES: 8 stale records (x[28], x[29], h[28], h[29], m_dot[28], m_dot[29], Q[22], x[175])."
+  },
+  "missing_features": [],
+  "related": [
+    "CSL-0352",
+    "CSL-0363",
+    "CSL-0373",
+    "CSL-0374"
+  ],
+  "related_external": [
+    "EES example ex10_1.ees (double-effect variant of the same family, library model CSL-0352)"
+  ],
+  "supersedes": [],
+  "previous_paths": [],
+  "history": [
+    {
+      "date": "2026-11-21",
+      "action": "added (native file verified against the EES stored solution)",
+      "by": "GLM (zai) for S. Quoilin"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{=============================================================================
+  Chemical equilibrium of octane + 120 % theoretical air: Lagrange multipliers
+  CoolSolve Library model CSL-0366 (variant of the law-of-mass-action file)
+ -----------------------------------------------------------------------------
+  Same problem as chemical_equilibrium_octane_methods.eescode (octane with
+  120 % theoretical air, products at 1850 K and 1 bar, six species) solved by
+  the Lagrange method of undetermined multipliers: the stationarity of the
+  extensive Gibbs function G = sum(n_i*g_i) under the four element balances
+  gives 6 equations dG[i] + sum_j(Lambda[j]*D[i,j]) = 0, with the element
+  potentials Lambda[1..4] as extra unknowns. No optimisation command needed.
+  Compared with the original LaGrange.EES, the assignments dG[4]/dG[5] are
+  swapped (genuine error of the original: g_O2 was paired with the nitrogen
+  balance and g_N2 with the oxygen balance); see README.md.
+  Status: verified (EES stored solution of ChemEq.EES and internal agreement
+  with the main file; see README.md)
+  Source : EES example LaGrange (S. A. Klein / F-Chart Software, MIT licence)
+           ~/Nextcloud/thermo_models/EES_library/LaGrange.EES
+  Units  : SI - temperatures in °C, pressures in Pa, molar energies in J/kmol
+=============================================================================}
+
+"!Stoichiometry for a basis of 1 kmol of octane"
+8 [kmol]-b-c=0            "Carbon balance"
+18 [kmol]-2*d=0           "Hydrogen balance"
+2*a-2*b-c-d-2*f-g=0       "Oxygen balance"
+a*3.76*2-2*e-g=0          "Nitrogen balance"
+a_stoic=(8+4.5)           "no excess oxygen and complete combustion [kmol]"
+a=a_stoic*1.2             "120% theoretical air [kmol O2]"
+T=1576.85 [C]             "1850 K in the original"
+T_K=T+273.15              "absolute temperature [K]"
+P=1E5 [Pa]                "1 bar in the original"
+P_ref=1E5 [Pa]            "reference pressure of the identity below; 1 bar in the original"
+R=R#                      "universal gas constant [J/kmol-K] (needed by the Gibbs identity below)"
+
+"Total moles and mole fractions."
+n_Tot=b+c+d+e+f+g         "[kmol]"
+y_CO2=b/n_Tot;  y_CO=c/n_Tot; y_H2O=d/n_Tot; y_N2=e/n_Tot; y_O2=f/n_Tot; y_NO=g/n_Tot
+
+"The following equations provide the specific Gibbs function for each component as a function of its molar amount."
+"Property calls at the fixed reference pressure: the ideal-gas identity s(T,P*y) ->"
+"s(T,P_ref) minus R*ln(y*P/P_ref) brings the partial pressure in exactly."
+"(Equivalent-input rewrite: iterated calls at partial pressures of 20-100 Pa"
+"sit at the solver evaluation floor and never converge.)"
+g_CO2=MolarMass('CO2')*(Enthalpy('CO2',T=T)-T_K*Entropy('CO2',T=T,P=P_ref)) + R*T_K*ln(y_CO2*P/P_ref)   "[J/kmol]"
+g_CO=MolarMass('CO')*(Enthalpy('CO',T=T)-T_K*Entropy('CO',T=T,P=P_ref)) + R*T_K*ln(y_CO*P/P_ref)        "[J/kmol]"
+g_H2O=MolarMass('H2O')*(Enthalpy('H2O',T=T)-T_K*Entropy('H2O',T=T,P=P_ref)) + R*T_K*ln(y_H2O*P/P_ref)   "[J/kmol]"
+g_N2=MolarMass('N2')*(Enthalpy('N2',T=T)-T_K*Entropy('N2',T=T,P=P_ref)) + R*T_K*ln(y_N2*P/P_ref)        "[J/kmol]"
+g_O2=MolarMass('O2')*(Enthalpy('O2',T=T)-T_K*Entropy('O2',T=T,P=P_ref)) + R*T_K*ln(y_O2*P/P_ref)        "[J/kmol]"
+g_NO=MolarMass('NO')*(Enthalpy('NO',T=T)-T_K*Entropy('NO',T=T,P=P_ref)) + R*T_K*ln(y_NO*P/P_ref)        "[J/kmol]"
+
+"The extensive Gibbs function is the sum of the products of the specific Gibbs function and the molar amount of each substance"
+Gibbs=b*g_CO2+c*g_CO+f*g_O2+d*g_H2O+e*g_N2+g*g_NO   "[J]"
+
+"Apply the LaGrange Undetermined Multiplier Method.  Here, D[i,j] is the derivative of constraint j with respect to the moles of species i.
+ The conditions are written in kJ/kmol (Lambda as in the $VarInfo of the original; the J/kmol Gibbs energies are divided by 1000),
+ which does not change the equations and keeps the solver block well conditioned.
+ (dG[4] and dG[5] are swapped with respect to the original file, which paired g_O2 with the nitrogen balance and g_N2 with the oxygen balance.)"
+dG[1]=g_CO2;  D[1,1]=-1;  D[1,2]=0;    D[1,3]=-2;  D[1,4]=0   "for CO2 = b"
+dG[2]=g_CO;   D[2,1]=-1;  D[2,2]=0;    D[2,3]=-1;  D[2,4]=0   "for CO = c"
+dG[3]=g_H2O;  D[3,1]=0;    D[3,2]=-2;  D[3,3]=-1;  D[3,4]=0   "for H2O = d"
+dG[4]=g_N2;   D[4,1]=0;    D[4,2]=0;    D[4,3]=0;    D[4,4]=-2  "for N2 = e"
+dG[5]=g_O2;   D[5,1]=0;    D[5,2]=0;    D[5,3]=-2;  D[5,4]=0   "for O2 = f"
+dG[6]=g_NO;   D[6,1]=0;    D[6,2]=0;    D[6,3]=-1;  D[6,4]=-1  "for NO = g"
+
+"A final summation implements the LaGrange Undetermined Multiplier Method.  The undetermined coefficients are Lambda[1] through Lambda[4] [kJ/kmol]"
+Duplicate i=1,6
+     sum(dG[i]/1000+Lambda[j]*D[i,j],j=1,4)=0
+End

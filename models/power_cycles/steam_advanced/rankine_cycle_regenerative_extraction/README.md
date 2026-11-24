@@ -174,3 +174,7 @@ is the CoolSolve example derived from it).
 - `CSL-0147` *segs_solar_power_plant*: large validated counterpart of this cycle (7 turbine
   stages, 5 preheaters with subcoolers, deaerator, cooling tower), translated from the TESPy
   Ebsilon benchmark.
+- `CSL-0385` *regenerative_rankine_optimum_extraction*: the ideal-component closure of this
+  cycle (isentropic machines, v·dP pumps, no losses) with the extraction pressure optimised
+  by Min/Max instead of fixed at 25 bar (blocked native file, runnable variant at the EES
+  optimum, efficiency sweep).

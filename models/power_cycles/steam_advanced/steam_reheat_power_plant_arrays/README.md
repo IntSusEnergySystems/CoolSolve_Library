@@ -17,7 +17,7 @@ and the steam mass flow.
 | **Source** | KU Leuven thermodynamics exercise, file `10-34b.EES` (Cengel exercise 10-34b) |
 | **Authors** | S. Quoilin — the file itself names nobody |
 | **License** | MIT |
-| **CoolSolve** | 0.3.0@5a522f7 — verified against the EES stored solution |
+| **CoolSolve** | 0.5.0@b90fef3 — verified against the EES stored solution |
 
 ## Problem statement
 
@@ -98,11 +98,12 @@ overlay*, X = `s`, Y = `T`, *Close loop*).
 | Reheat enthalpy `h_7` | 3.47910 MJ/kg | 3.47855 MJ/kg |
 | HP turbine exit `T_6` | 231.583 °C | 231.709 °C |
 | LP turbine exit `T_8` | 88.084 °C | 88.055 °C |
-| Exit quality `x_8` | 0 | 100 |
+| Exit quality `x_8` | 100 | 100 |
 
 `T_8` is above the condenser saturation temperature (`T_9` = 45.81 °C) and
 `h_8` is above the saturated-vapour enthalpy `h_9`, so state 8 is superheated
-vapour. The stored EES quality of that state is the sentinel 100.
+vapour. The stored EES quality of that state is the sentinel 100, which
+CoolSolve 0.5 returns too (up to CoolSolve 0.4 it returned 0).
 
 <!-- FIGURE (added by the maintainer, docs/model_workflow.md §7): T-s diagram of the cycle,
      figures/steam_reheat_power_plant_arrays_ts.png -->
@@ -112,16 +113,17 @@ vapour. The stored EES quality of that state is the sentinel 100.
 Compared with the solution stored in `10-34b.EES` (`compare_solution.py`,
 no `--ees-units`):
 
-`74 common variables, 1 differ (rtol=0.001); only in EES: 0; only in CoolSolve: 0`
+`74 common variables, 0 differ (rtol=0.001); only in EES: 0; only in CoolSolve: 0`
 
-The only variable above rtol 0.001 is `x_8`: EES stores 100 and CoolSolve
-returns 0 (relative difference 1.00e+00, the maximum the tool prints over all
-74 common variables). That is the EES `quality()` sentinel for superheated
-vapour (`CS-GAP-QUALITY-DOME`). `x_8` is assigned from `quality()` and feeds
-no other equation, so the cycle results do not depend on it.
+No variable is above rtol 0.001. The exit quality `x_8` now agrees exactly:
+EES stores 100 and CoolSolve 0.5 returns the same 100 (the EES `quality()`
+sentinel for superheated vapour, `CS-GAP-QUALITY-DOME` closed; up to
+CoolSolve 0.4 CoolSolve returned 0, which was the only difference, 1.00e+00,
+of the first import). `x_8` is assigned from `quality()` and feeds no other
+equation. The maximum relative difference over all 74 common variables is
+5.60e-04, on `h_3`.
 
-Every other common variable is within 5.60e-04 relative. The largest of those
-is `h_3` (saturated liquid at 10 MPa). Water enthalpy residuals are property
+That maximum is on `h_3` (saturated liquid at 10 MPa). Water enthalpy residuals are property
 differences between CoolProp and EES, not a constant reference-state shift
 and not a kJ value left unscaled: about −28 J/kg on the liquid enthalpies
 `h_1` and `h_2`, and +101 to +1129 J/kg on the vapour and saturation
@@ -172,9 +174,10 @@ Source file (EES X9.920), collection of S. Quoilin:
 
 Constant isentropic efficiencies, one reheat, and no kinetic or potential
 energy. The condenser heat rejection is not an output of the equation window.
-`x_8` loses the EES superheat sentinel (`CS-GAP-QUALITY-DOME`: CoolSolve
-returns 0 where EES stores 100). The value feeds no equation, so the gap
-does not block the file and is not listed in `missing_features`.
+`x_8` keeps the EES superheat sentinel: CoolSolve 0.5 returns the same 100 as
+EES (`CS-GAP-QUALITY-DOME` closed; up to CoolSolve 0.4 it returned 0). The
+value feeds no equation, so no gap blocks the file and `missing_features`
+stays empty.
 
 ## Related models
 

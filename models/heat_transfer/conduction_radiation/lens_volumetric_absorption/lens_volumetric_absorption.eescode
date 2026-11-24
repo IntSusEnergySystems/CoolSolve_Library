@@ -1,0 +1,65 @@
+{=============================================================================
+  Energy absorption in a lens (1-D conduction with exponential absorption)
+  CoolSolve Library model CSL-0370
+ -----------------------------------------------------------------------------
+  A radiation flux qf_dot_rad falls on a lens of thickness L and is absorbed
+  in its volume following an exponential (Beer-Lambert) decay of the flux
+  with depth, which acts as a volumetric heat source decaying as
+  exp(-alpha*x). The analytic solution of the 1-D conduction equation,
+    T(x) = -qf_dot_rad*exp(-alpha*x)/(alpha*k) + C_1*x + C_2,
+  is imposed together with convection to the ambient air at both faces; the
+  integration constants C_1 and C_2 follow from the two boundary conditions.
+  The model returns the face temperatures and gradients, the position and
+  value of the maximum temperature, a temperature profile (post-processing)
+  and the energy balance of the lens (post-processing).
+
+  Inputs : k, L, alpha, qf_dot_rad, h_bar, T_infinity, A_c, x_mm
+  Outputs: C_1, C_2, T0, TL, dTdx0, dTdxL, T, x_max, T_max
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : Nellis & Klein, "Heat Transfer", Cambridge University Press, 2009,
+           Example 1.3-2 (EES example file of F-Chart Software) - see README.md
+=============================================================================}
+
+"Input data"
+k = 1.5                          "conductivity [W/m-K]"
+L = 0.01                         "lens thickness [m] (1 cm in the original)"
+alpha = 100                      "absorption coefficient [1/m] (0.1 1/mm in the original)"
+qf_dot_rad = 1000                "incident energy flux [W/m^2] (0.1 W/cm^2 in the original)"
+h_bar = 20                       "average heat transfer coefficient [W/m^2-K]"
+T_infinity = 20                  "ambient air temperature [°C] (20 °C = 293.15 K in the original)"
+A_c = 1                          "area, the problem is carried out on a per unit area basis [m^2]"
+
+"Boundary condition at x=0"
+T0 = -1/alpha*qf_dot_rad/k+C_2             "temperature at x=0 [°C]"
+dTdx0 = qf_dot_rad/k+C_1                   "temperature gradient at x=0 [K/m]"
+h_bar*A_c*(T_infinity-T0) = -k*A_c*dTdx0   "convection at the x=0 face"
+
+"Boundary condition at x=L"
+TL = -1/alpha*qf_dot_rad*Exp(-alpha*L)/k+C_1*L+C_2   "temperature at x=L [°C]"
+dTdxL = qf_dot_rad*Exp(-alpha*L)/k+C_1               "temperature gradient at x=L [K/m]"
+-k*A_c*dTdxL = h_bar*A_c*(TL-T_infinity)             "convection at the x=L face"
+
+$ifnot ParametricTable
+x_mm = 0                         "x-position, in mm (default of the original, outside a parametric-table run)"
+$endif
+x = x_mm*0.001                   "x-position [m]"
+T = -1/alpha*qf_dot_rad*Exp(-alpha*x)/k+C_1*x+C_2   "general solution for temperature [°C]"
+T_C = T                          "temperature at x [°C] (the original converts T from K)"
+
+qf_dot_rad*Exp(-alpha*x_max)/k+C_1 = 0               "temperature gradient is zero at position x_max"
+x_max_mm = x_max*1000                                "position of the maximum temperature [mm]"
+T_max = -1/alpha*qf_dot_rad*Exp(-alpha*x_max)/k+C_1*x_max+C_2   "maximum temperature in the lens [°C]"
+T_max_C = T_max                                      "maximum temperature [°C] (the original converts T_max from K)"
+
+"!Energy balance of the lens (post-processing, no effect on the solution)"
+qf_dot_abs = qf_dot_rad*(1-Exp(-alpha*L))    "absorbed flux [W/m^2]"
+qf_dot_conv_0 = h_bar*(T0-T_infinity)        "flux convected at the x=0 face [W/m^2]"
+qf_dot_conv_L = h_bar*(TL-T_infinity)        "flux convected at the x=L face [W/m^2]"
+
+"!Temperature profile for the figure (post-processing, no effect on the solution)"
+N_prof = 21
+DUPLICATE i=1,N_prof
+  x_prof[i] = (i-1)*L/(N_prof-1)             "profile abscissa [m]"
+  x_prof_mm[i] = x_prof[i]*1000              "profile abscissa [mm]"
+  T_prof[i] = -1/alpha*qf_dot_rad*Exp(-alpha*x_prof[i])/k+C_1*x_prof[i]+C_2   "temperature profile [°C]"
+END

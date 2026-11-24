@@ -1,0 +1,295 @@
+{=============================================================================
+  Two-stage triple-effect ammonia-water (NH3H2O) absorption cycle
+  CoolSolve Library model CSL-0372
+ -----------------------------------------------------------------------------
+  Two-stage triple-effect NH3H2O absorption refrigeration cycle (Herold,
+  Radermacher and Klein, "Absorption Chillers and Heat Pumps", CRC Press,
+  2nd ed., 2015, Example 10.2). Desorber 1 is driven internally by the heat
+  rejected by Absorber 2 and Condenser 2; Desorber 2 receives the external
+  driving heat, so the driving heat is used three times in series. Each
+  rectifier (R1, R2) rejects its heat to the inlet of the corresponding
+  desorber. SHX1 and SHX2 are effectiveness models (PROCEDURE shx,
+  Min() = smaller of the two heat rates). Given the heat rejection
+  temperatures (35 C), the evaporator temperature (4 C) and the design
+  inputs (x[9] = 0.995, DELTAx = 0.06), the model solves the 27 state
+  points, the component heat rates and the COP.
+  Inputs : DT, DX, epsilon_shx, m_dot[2], x[9], T[2], T[10], T[25], Q[i]
+  Units  : SI - temperatures in C, pressures in Pa, energies in J (converted
+           by hand from the original SI-C-kPa-kJ; no value changed, README)
+  Source : ex10_2.ees, F-Chart Software EES example (S.A. Klein / F-Chart),
+           from Herold, Radermacher and Klein 2015, Example 10.2
+  Status : see README (verification against the stored EES solution)
+  Licence: MIT (library)
+=============================================================================}
+
+PROCEDURE shx(epsilon,m_dot_c,m_dot_h,h_in_c,h_in_h,h_out_h_min,h_out_c_max:h_out_h,h_out_c,Q_dot)
+"Implements effectiveness model for the solution heat exchangers"
+  Q_dot_c=m_dot_c*(h_out_c_max-h_in_c)
+  Q_dot_h=m_dot_h*(h_in_h-h_out_h_min)
+  Q_dot_min=Min(Q_dot_c,Q_dot_h)  "Min() is the smaller of the two heat rates"
+  Q_dot=epsilon*Q_dot_min
+  h_out_c=h_in_c+epsilon*Q_dot_min/m_dot_c
+  h_out_h=h_in_h-epsilon*Q_dot_min/m_dot_h
+END
+
+"Inputs     *************************************"
+DT=3 [C]  "Heat exchanger temp diff for states 12 & 20"
+DX=0.06  "Ammonia mass fraction difference in each solution loop"
+epsilon_shx=0.8  "Solution HX effectiveness"
+
+m_dot[2]=1 [kg/s]  "Solution pump flow rate in inner stage"
+
+x[9]=0.995  "Ammonia mass fraction at exit of rectifier"
+{x[19]=0.995}  "alternative design goal, commented out in the original: x[19] follows from the Rectifier 2 balance"
+
+T[2]=35 [C]  "Lowest temperature in absorber 1"
+T[10]=35 [C]  "Condenser 1 temperature"
+T[25]=4 [C]  "Evaporator saturation temperature"
+
+Q[1]=0.98
+Q[2]=0  "Vapor quality"
+Q[5]=0
+Q[8]=1
+Q[9]=1
+Q[10]=0
+Q[12]=0
+Q[15]=0
+Q[18]=1
+Q[19]=1
+Q[20]=0
+Q[21]=0
+Q[23]=0
+
+"Define properties at each point ********************************"
+"Point 1"
+Q[1]=Quality(NH3H2O,P=PL,T=T[1],x=x[1])
+h[1]=Enthalpy(NH3H2O,P=PL,T=T[1],x=x[1])
+
+"Point 2"
+x[2]=MassFraction(NH3H2O,T=T[2],P=PL,Q=Q[2])
+v[2]=Volume(NH3H2O,T=T[2],P=PL,Q=Q[2])
+h[2]=Enthalpy(NH3H2O,T=T[2],P=PL,Q=Q[2])
+
+"Point 3"
+Wp1=m_dot[2]*(h[3]-h[2])  "Pump 1 power [W]"
+h[3]=h[2]+v[2]*(PH1-PL)
+T[3]=Temperature(NH3H2O,h=h[3],x=x[3],P=PH1)
+
+"Point 5"
+x[5]=x[2]-DX
+T[5]=Temperature(NH3H2O,x=x[5],P=PH1,Q=Q[5])
+h[5]=Enthalpy(NH3H2O,x=x[5],P=PH1,Q=Q[5])
+
+"Solution heat exchanger 1, Points 4 & 6"
+P[6]=PH1
+P[4]=PH1
+h_6_min=Enthalpy(NH3H2O,T=T[22],P=P[6],x=x[6])
+h_4_max=Enthalpy(NH3H2O,T=T[5],P=P[4],x=x[4])
+CALL shx(epsilon_shx,m_dot[2],m_dot[5],h[22],h[5],h_6_min,h_4_max:h[6],h[4],Q_dot_shx_1)
+T[6]=Temperature(NH3H2O,x=x[5],P=PH1,h=h[6])
+T[4]=Temperature(NH3H2O,x=x[4],P=PH1,h=h[4])
+
+"Point 7"
+h[7]=h[6]  "Expansion valve 6-7: isenthalpic"
+T[7]=Temperature(NH3H2O,h=h[7],P=PL,x=x[7])
+Q[7]=Quality(NH3H2O,h=h[7],x=x[7],P=PL)
+
+"Rectifier model Points 8, 21, 9"
+T[8]=T[21]  "Points 8 & 21 are assumed to be a sat pair"
+T[8]=Temperature(NH3H2O,x=x[4],P=PH1,Q=Q[21])  "T[8] is saturated temperature at x[4]"
+x[8]=MassFraction(NH3H2O,T=T[8],P=PH1,Q=Q[8])
+h[8]=Enthalpy(NH3H2O,x=x[8],P=PH1,Q=Q[8])
+x[21]=MassFraction(NH3H2O,T=T[21],Q=Q[21],P=PH1)
+h[21]=Enthalpy(NH3H2O,x=x[21],P=PH1,Q=Q[21])
+T[9]=Temperature(NH3H2O,x=x[9],P=PH1,Q=Q[9])
+h[9]=Enthalpy(NH3H2O,x=x[9],P=PH1,Q=Q[9])
+
+"Point 10"
+PH1=Pressure(NH3H2O,T=T[10],x=x[10],Q=Q[10])
+h[10]=Enthalpy(NH3H2O,T=T[10],x=x[10],Q=Q[10])
+
+"Point 11"
+h[11]=h[20]  "Expansion valve 20-11: isenthalpic"
+Q[11]=Quality(NH3H2O,h=h[11],P=PH1,x=x[11])
+T[11]=Temperature(NH3H2O,h=h[11],P=PH1,x=x[11])
+
+"Point 12"
+T[12]=T[4]+DT  "DT represents a simple heat transfer model"
+x[12]=MassFraction(NH3H2O,T=T[12],P=PL,Q=Q[12])
+v[12]=Volume(NH3H2O,T=T[12],P=PL,Q=Q[12])
+h[12]=Enthalpy(NH3H2O,T=T[12],P=PL,Q=Q[12])
+
+"Point 13"
+Wp2=m_dot[12]*(h[13]-h[12])  "Pump 2 power [W]"
+h[13]=h[12]+v[12]*(PH2-PL)
+T[13]=Temperature(NH3H2O,h=h[13],x=x[13],P=PH2)
+
+"Point 15"
+x[15]=x[12]-DX
+T[15]=Temperature(NH3H2O,x=x[15],P=PH2,Q=Q[15])
+h[15]=Enthalpy(NH3H2O,x=x[15],P=PH2,Q=Q[15])
+
+"Solution heat exchanger 2, Points 14 & 16"
+P[16]=PH2
+P[14]=PH2
+h_16_min=Enthalpy(NH3H2O,T=T[24],P=P[16],x=x[16])
+h_14_max=Enthalpy(NH3H2O,T=T[15],P=P[14],x=x[14])
+CALL shx(epsilon_shx,m_dot[12],m_dot[15],h[24],h[15],h_16_min,h_14_max:h[16],h[14],Q_dot_shx_2)
+T[16]=Temperature(NH3H2O,x=x[16],P=PH2,h=h[16])
+T[14]=Temperature(NH3H2O,x=x[14],P=PH2,h=h[14])
+
+"Rectifier model Points 18, 23, 19"
+T[18]=T[23]  "Points 18 & 23 are assumed to be a sat pair"
+T[18]=Temperature(NH3H2O,x=x[14],P=PH2,Q=Q[23])  "T[18] is saturated temperature at x[14]"
+x[18]=MassFraction(NH3H2O,T=T[18],P=PH2,Q=Q[18])
+h[18]=Enthalpy(NH3H2O,x=x[18],P=PH2,Q=Q[18])
+x[23]=MassFraction(NH3H2O,T=T[23],Q=Q[23],P=PH2)
+h[23]=Enthalpy(NH3H2O,x=x[23],P=PH2,Q=Q[23])
+T[19]=Temperature(NH3H2O,x=x[19],P=PH2,Q=Q[19])
+h[19]=Enthalpy(NH3H2O,x=x[19],P=PH2,Q=Q[19])
+
+"Point 17"
+h[17]=h[16]  "Expansion valve 16-17: isenthalpic"
+T[17]=Temperature(NH3H2O,h=h[17],P=PL,x=x[17])
+Q[17]=Quality(NH3H2O,h=h[17],x=x[17],P=PL)
+
+"Point 20"
+T[20]=T[4]+DT  "DT represents a simple heat transfer model"
+PH2=Pressure(NH3H2O,T=T[20],x=x[20],Q=Q[20])
+h[20]=Enthalpy(NH3H2O,x=x[20],P=PH2,Q=Q[20])
+
+"Point 22"
+h[22]=h[3]+Q_dot_rect1/m_dot[3]  "Add rectifier heat to solution stream"
+T[22]=Temperature(NH3H2O,x=x[22],P=PH1,h=h[22])
+
+"Point 24"
+h[24]=h[13]+Q_dot_rect2/m_dot[13]  "Add rectifier heat to solution stream"
+T[24]=Temperature(NH3H2O,x=x[24],P=PH2,h=h[24])
+
+"Point 25"
+h[25]=h[10]  "Expansion valve 10-25: isenthalpic"
+T[25]=Temperature(NH3H2O,h=h[25],P=PL,x=x[25])
+Q[25]=Quality(NH3H2O,h=h[25],x=x[25],P=PL)
+
+"Point 26 & 27"
+h[26]=h[1]
+h[27]=h[1]
+Q[26]=Q[1]
+Q[27]=Q[1]
+T[26]=T[1]
+T[27]=T[1]
+
+"Energy balances *************************************************************************"
+Q_dot_des1=m_dot[5]*h[5]+m_dot[8]*h[8]-m_dot[4]*h[4]-m_dot[21]*h[21]  "Energy balance on Desorber 1"
+Q_dot_des2=m_dot[15]*h[15]+m_dot[18]*h[18]-m_dot[14]*h[14]-m_dot[23]*h[23]  "Energy balance on Desorber 2"
+Q_dot_evap=m_dot[25]*(h[1]-h[25])  "Energy balance on the Evaporator"
+Q_dot_cond2=m_dot[19]*(h[19]-h[20])  "Energy balance on Condenser 2"
+Q_dot_cond1=m_dot[9]*h[9]+m_dot[11]*h[11]-m_dot[10]*h[10]  "Energy balance on Condenser 1"
+Q_dot_abs2=m_dot[17]*h[17]+m_dot[27]*h[27]-m_dot[12]*h[12]  "Energy balance on Absorber 2"
+Q_dot_abs1=m_dot[7]*h[7]+m_dot[26]*h[26]-m_dot[2]*h[2]  "Energy balance on Absorber 1 (original comment said Absorber 2)"
+Q_dot_rect1=m_dot[8]*h[8]-m_dot[21]*h[21]-m_dot[9]*h[9]  "Energy balance on Rectifier 1"
+Q_dot_rect2=m_dot[18]*h[18]-m_dot[23]*h[23]-m_dot[19]*h[19]  "Energy balance on Rectifier 2"
+err_energy_overall=Q_dot_evap+Wp1+Wp2+Q_dot_des2-Q_dot_cond1-Q_dot_abs1  "Overall energy balance [W]"
+
+"Internal heat exchange"
+Q_dot_des1=Q_dot_abs2+Q_dot_cond2  "Internal heat exchange"
+
+"Performance measure ******************************************************************"
+COP=Q_dot_evap/Q_dot_des2  "COP calculation"
+
+"Mass balance considerations ********************************************************"
+"Trivial ammonia balances"
+x[1]=x[25]
+x[3]=x[2]
+x[4]=x[2]
+x[6]=x[5]
+x[7]=x[5]
+x[11]=x[19]
+x[13]=x[12]
+x[14]=x[12]
+x[16]=x[15]
+x[17]=x[15]
+x[20]=x[19]
+x[22]=x[3]
+x[24]=x[12]
+x[25]=x[10]
+x[26]=x[1]
+x[27]=x[1]
+
+"Trivial mass balances"
+m_dot[10]=m_dot[25]
+m_dot[25]=m_dot[1]
+m_dot[3]=m_dot[2]
+m_dot[22]=m_dot[3]
+m_dot[4]=m_dot[22]
+m_dot[5]=m_dot[6]
+m_dot[6]=m_dot[7]
+m_dot[12]=m_dot[13]
+m_dot[13]=m_dot[24]
+m_dot[24]=m_dot[14]
+m_dot[15]=m_dot[16]
+m_dot[16]=m_dot[17]
+m_dot[19]=m_dot[20]
+m_dot[20]=m_dot[11]
+
+"Component mass and ammonia balances"
+"Splitter"
+0=m_dot[1]-m_dot[26]-m_dot[27]
+{m_dot[26]=m_dot[9]
+m_dot[27]=m_dot[19]}  "alternative split assumed in the original, commented out there"
+
+"Condenser 1"
+m_dot[9]+m_dot[11]=m_dot[10]
+m_dot[9]*x[9]+m_dot[11]*x[11]=m_dot[10]*x[10]
+
+"Rectifier 1"
+m_dot[8]=m_dot[9]+m_dot[21]
+m_dot[8]*x[8]=m_dot[9]*x[9]+m_dot[21]*x[21]
+
+"Rectifier 2"
+m_dot[18]=m_dot[19]+m_dot[23]
+m_dot[18]*x[18]=m_dot[19]*x[19]+m_dot[23]*x[23]
+
+"Absorber 1"
+m_dot[2]=m_dot[26]+m_dot[7]
+m_dot[2]*x[2]=m_dot[26]*x[26]+m_dot[7]*x[7]
+
+"Absorber 2"
+m_dot[12]=m_dot[27]+m_dot[17]
+m_dot[12]*x[12]=m_dot[27]*x[27]+m_dot[17]*x[17]
+
+"Desorber 1  -  redundant balances"
+0=m_dot[4]+m_dot[21]-m_dot[5]-m_dot[8]
+0=m_dot[4]*x[4]+m_dot[21]*x[21]-m_dot[5]*x[5]-m_dot[8]*x[8]
+
+"Desorber 2   -  redundant balances"
+err_des2_mass=m_dot[14]+m_dot[23]-m_dot[15]-m_dot[18]
+err_des2_amm=m_dot[14]*x[14]+m_dot[23]*x[23]-m_dot[15]*x[15]-m_dot[18]*x[18]
+
+"!State points for the thermodynamic diagrams (post-processing, no effect on the results)"
+P[1]=PL
+P[2]=PL
+P[3]=PH1
+P[5]=PH1
+P[7]=PL
+P[8]=PH1
+P[9]=PH1
+P[10]=PH1
+P[11]=PH1
+P[12]=PL
+P[13]=PH2
+P[15]=PH2
+P[17]=PL
+P[18]=PH2
+P[19]=PH2
+P[20]=PH2
+P[21]=PH1
+P[22]=PH1
+P[23]=PH2
+P[24]=PH2
+P[25]=PL
+P[26]=PL
+P[27]=PL
+DUPLICATE i=1,27
+  s[i]=ENTROPY(NH3H2O,P=P[i],X=x[i],H=h[i])  "specific entropy [J/kg-K]"
+END

@@ -101,3 +101,7 @@ temperature sweeps are not attached as a CoolSolve parametric table.
 
 - `CSL-0150` *adiabatic_flame_dissociation*: same TP series and the same
   `CHEM_EQUIL` call, with the adiabatic flame temperature solved on top.
+- `CSL-0366` *chemical_equilibrium_octane_methods*: the same octane/air
+  equilibrium at fixed T and P with the law of mass action and the Lagrange
+  method written out as model equations; uses this model's `CHEM_EQUIL`
+  routine as the cross-check.

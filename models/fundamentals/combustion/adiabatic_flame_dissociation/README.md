@@ -200,6 +200,10 @@ S. Quoilin:
 - `CSL-0005` *cpbar_combustion_products*: function library for the mean
   specific heat of CmHn combustion products, from the same ULiège
   combustion-course material.
+- `CSL-0366` *chemical_equilibrium_octane_methods*: the equilibrium
+  conditions written out in the model (law of mass action, Lagrange
+  multipliers) for octane with 120 % theoretical air at fixed T and P;
+  `CALL CHEM_EQUIL` cross-checks its six species.
 - `CSL-0139` *combustion_chamber*: combustion chamber translated from TESPy;
   complete combustion only (the dissociation this model adds is not included
   there), species-resolved flue gas for an excess-air ratio lambda.

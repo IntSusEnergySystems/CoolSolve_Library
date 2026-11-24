@@ -236,3 +236,5 @@ CoolSolve_Library MIT licence (decision D3), with credit to the authors of the o
 - `CSL-0135` *turbine_stodola_offdesign*: the TESPy efficiency characteristic line pattern for a turbine.
 - See also `CSL-0125` *pump_curve_similarity* and `CSL-0157` *reciprocating_catalogue_r717* (pump curves; NH₃ compressor catalogue
   model) as single-component models.
+- `CSL-0377` *ammonia_two_stage_desuperheater*: two-stage NH3 refrigeration plant (textbook exercise) whose interstage
+  desuperheater is an adiabatic mixer with liquid injection instead of this water-cooled intercooler.

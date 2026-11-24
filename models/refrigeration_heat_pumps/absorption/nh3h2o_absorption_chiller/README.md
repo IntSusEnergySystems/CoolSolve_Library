@@ -128,3 +128,4 @@ Properties: IAPWS Guideline G4-01 (2001), the formulation of R. Tillner-Roth and
 
 - `CSL-0043` (LiBr-water absorption chiller with a solution heat exchanger): the same cycle family with the other working pair (LiBr-H2O, no rectifier).
 - `CSL-0347` (*nh3h2o_absorption_ideal*): the simpler single-effect NH3-H2O cycle of the EES example Absorp.ees (no rectifier, pump work neglected, no refrigerant heat exchanger, SHX effectiveness computed), same pressure level.
+- `CSL-0390` (nh3h2o_reflux_cooler): reflux cooler and plate-by-plate rectifier component analysis (Herold ex. 4.10/4.11) — this chiller's purification section analysed as a component (back-link).

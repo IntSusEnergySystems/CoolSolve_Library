@@ -1,0 +1,59 @@
+{=============================================================================
+  Magnetic-ablation thermoseed: spherical conduction with heat generation
+  CoolSolve Library model CSL-0369 (native file, blocked)
+ -----------------------------------------------------------------------------
+  Steady analytical conduction around a spherical thermoseed that generates
+  heat inside tissue: parabolic temperature profile in the seed, 1/r profile
+  in the tissue, continuity of temperature and heat flux at the interface,
+  and the lesion radius where the tissue reaches the lethal isotherm.
+
+  Inputs : r_ts, k_ts, g_dot_ts, T_b, k_t, r_mm
+  Outputs: C_1..C_4, T_ts, T_t, T_t_max, r_lesion (and the °C outputs)
+  Units  : SI - temperatures computed in K (ConvertTemp for the °C outputs),
+           pressures Pa, energies J
+  Source : Nellis & Klein, Heat Transfer, Cambridge University Press, 2009,
+           example 1.3-1 - MIT licence via EES-Community/ees-examples
+  Status : blocked - CS-GAP-NAME-PRIME (g```_dot_ts); runnable variant
+           thermoseed_ablation_sphere_coolsolve.eescode, see README.md
+=============================================================================}
+
+"!EXAMPLE 1.3-1: Magnetic Ablation"
+"Heat Transfer
+G.F. Nellis and S.A. Klein
+Cambridge University Press, 2009"
+
+"Inputs"
+r_ts=1 [mm]*Convert(mm,m)	"radius of the thermoseed"
+k_ts=10 [W/m-K]	"thermal conductivity of thermoseed"
+$ifnot Parametrictable='Table 3'
+g_dot_ts=1.0 [W]	"total generation of thermal energy in thermoseed"
+$endif
+T_b=ConvertTemp(C,K,37 [C])	"body temperature"
+k_t=0.5 [W/m-K]	"tissue thermal conductivity"
+
+g```_dot_ts=3*g_dot_ts/(4*pi*r_ts^3)	"volumetric rate of generation in the thermoseed"
+
+"Determine constants of integration"
+C_1=0		"temperature at center must be finite"
+C_4=T_b		"temperature far from the thermoseed"
+-r_ts^2*g```_dot_ts/(6*k_ts)+C_1/r_ts+C_2=C_3/r_ts+C_4  "continuity of temperature at the interface"
+-k_ts*(-r_ts*g```_dot_ts/(3*k_ts)-C_1/r_ts^2)=-k_t*(-C_3/r_ts^2)  "equal heat flux at the interface"
+
+"Prepare a plot"
+$ifnot ParametricTable='Table 1' or ParametricTable='Table 2'
+r_mm=1 [mm]
+$endif
+
+"Prepare a plot"
+r=r_mm*Convert(mm,m)	"radius"
+T_ts=-r^2*g```_dot_ts/(6*k_ts)+C_1/r+C_2	"thermoseed temperature"
+T_ts_C=ConvertTemp(K,C,T_ts)	"in C"
+T_t=C_3/r+C_4	"tissue temperature"
+T_t_C=ConvertTemp(K,C,T_t)	"in C"
+
+T_t_max=C_3/r_ts+C_4	"maximum tissue temperature"
+T_t_max_C=ConvertTemp(K,C,T_t_max)	"in C"
+
+T_lethal=ConvertTemp(C,K, 50 [C])	"lethal temperature for cell death"
+T_lethal=C_3/r_lesion+C_4	"determine the extent of the lesion"
+r_lesion_mm=r_lesion*Convert(m,mm)	"in mm"

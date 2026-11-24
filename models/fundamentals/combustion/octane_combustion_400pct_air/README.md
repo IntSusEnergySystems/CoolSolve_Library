@@ -186,3 +186,7 @@ Source file (EES 10.836, comments in French), collection of S. Quoilin:
   temperature with **chemical-equilibrium dissociation** of the products
   (EES built-in `Chem_Equil`, native file blocked), for CH4 or fuel
   oil instead of octane.
+- `CSL-0376` *octane_combustion_humid_excess_air*: the same adiabatic flame
+  temperature for octane with 30 % excess **humid** air (60 % RH): the
+  humidity of the combustion air enters the atom balances and the reactant
+  enthalpy (EES distributed example).

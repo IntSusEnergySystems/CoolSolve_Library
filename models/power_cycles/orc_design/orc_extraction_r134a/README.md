@@ -21,7 +21,7 @@ fraction (13.2 %), 35.6 kW of boiler duty and a cycle efficiency of 11.7 %.
 | **Source** | ULiège Thermodynamics Laboratory, `modeles/cycle a extraction.EES` (EES 7.991, July 2010) — CoolSolve example `orc_extraction` + the same file saved as EES 9.920 in `CoolSolve/misc/EES_ok.zip` |
 | **Authors** | S. Quoilin / ULiège Thermodynamics Laboratory (probable, see *Source and attribution*) |
 | **License** | MIT |
-| **CoolSolve** | 0.3.0@536d427 — converges in 21 Newton iterations with the shipped `.initials`; verified against the solution stored in the original EES file |
+| **CoolSolve** | 0.5.0@b90fef3 — converges in 21 Newton iterations with the shipped `.initials`; verified against the solution stored in the original EES file |
 
 ## Problem statement
 
@@ -158,10 +158,10 @@ EES 7.991 — see *Conversion log*). All 133 equations of the original are in th
 model unchanged; the inputs are those of the original. `compare_solution.py`
 prints:
 
-> 132 common variables, 72 differ (rtol=0.001); only in EES: 0; only in CoolSolve: 31
+> 132 common variables, 69 differ (rtol=0.001); only in EES: 0; only in CoolSolve: 31
 
 The largest printed relative difference over all common variables is 1.00e+00,
-for `res` and the three quality sentinels below. The 72 differences are:
+for `res` below. The 69 differences are:
 
 1. **Reference state of the fluid** (52 variables `h_*`, `u_*`, `s_*`, `s[i]`):
    EES uses its default R134a reference, CoolProp the IIR one. The difference is
@@ -180,10 +180,13 @@ for `res` and the three quality sentinels below. The 72 differences are:
    (−0.18 %). The other 60 physical variables agree within 1·10⁻³. The largest
    printed difference after removing items 1 and 3 is **2.62e-03**
    (`M_dot_f_ext`).
-3. **Conventions, no physical difference**: EES stores `x_f_su_pp = x_f_ex_pp = −100`
-   and `x_f_int_exp = 100` (out-of-dome sentinel/percent convention of
-   `quality()`), CoolSolve returns 0 for all three; `res` is 1.1·10⁻⁴ W in EES (its
-   solver tolerance) and −1.1·10⁻¹¹ W here.
+3. **Conventions, no physical difference**: `res` is 1.1·10⁻⁴ W in EES (its
+   solver tolerance) and −1.1·10⁻¹¹ W here. The three quality sentinels no
+   longer differ: EES stores `x_f_su_pp = x_f_ex_pp = −100` and
+   `x_f_int_exp = 100` (out-of-dome sentinel/percent convention of
+   `quality()`), and CoolSolve 0.5 returns the same values (`CS-GAP-QUALITY-DOME`
+   closed; up to CoolSolve 0.4 it returned 0 for all three, which counted for
+   three of the 72 differences of the first import).
 
 | Quantity | EES | CoolSolve | rel. diff. (printed) |
 |---|---:|---:|---:|
@@ -295,8 +298,10 @@ test case; this curated model supersedes it in the library.
 - Needs the shipped `.initials` (the Newton solver stops on a singular block
   from the default guesses); this is a numerics limit, not a CoolSolve gap.
 - EES `quality()` outside the saturation dome: `x_f_su_pp` and `x_f_ex_pp`
-  store −100 (compressed liquid) and `x_f_int_exp` stores 100 (superheated)
-  where CoolSolve returns 0 — a display convention, no effect on the physics.
+  store −100 (compressed liquid) and `x_f_int_exp` stores 100 (superheated),
+  and CoolSolve 0.5 returns the same values (`CS-GAP-QUALITY-DOME` closed in
+  CoolSolve 0.5; up to CoolSolve 0.4 it returned 0) — a display convention,
+  no effect on the physics.
 - No CoolSolve gap blocks this model (`missing_features` is empty).
 
 ## Related models

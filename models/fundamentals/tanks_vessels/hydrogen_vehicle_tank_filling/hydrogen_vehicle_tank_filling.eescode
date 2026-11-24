@@ -1,0 +1,66 @@
+{=============================================================================
+  Filling of a hydrogen vehicle storage tank (Klein & Nellis ex. 4.5-1)
+  CoolSolve Library model CSL-0378
+ -----------------------------------------------------------------------------
+  Three rigid tanks (65 cm height, 28 cm diameter) initially at 60 bar and
+  25 °C are filled in 180 s from a 300 bar / 25 °C hydrogen supply through a
+  valve (choked-orifice law m_dot = C_valve*sqrt(P_supply - P)).  The tanks
+  exchange heat with their wall at the ambient temperature (h = 40 W/m2-K).
+  The unsteady mass and energy balances of the tank content,
+    dm/dt    = m_dot
+    dUtot/dt = m_dot*h_supply + Q_dot
+  are integrated over the fill time, and the state of the hydrogen is read
+  from the (u, v) property input pair.
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : S. A. Klein and G. F. Nellis, "Thermodynamics", Cambridge
+           University Press, 2011, example 4.5-1 (MIT, via
+           EES-Community/ees-examples) - see README.md
+  Status : verified against the solution stored in the EES file (see README.md)
+=============================================================================}
+
+"Inputs"
+N_tank = 3                          "number of tanks [-]"
+H_tank = 0.65 [m]                   "height of tanks (65 cm in the original)"
+D_tank = 0.28 [m]                   "diameter of tanks (28 cm in the original)"
+P_supply = 300E5 [Pa]               "pressure of supply hydrogen (300 bar in the original)"
+T_amb = 25 [C]                      "temperature of ambient (25 °C in the original)"
+T_supply = T_amb                    "temperature of supply hydrogen"
+P_ini = 60E5 [Pa]                   "initial tank pressure (60 bar in the original)"
+C_valve = 2.68e-6 [kg/s-Pa^0.5]     "valve coefficient"
+T_ini = T_amb                       "initial tank temperature"
+T_wall = T_amb                      "temperature of tank wall"
+h_conv = 40 [W/m2-K]                "convective heat transfer coefficient"
+t_fill_min = 3 [min]                "filling time, in min"
+t_fill = 180 [s]                    "filling time (t_fill_min*60 in the original)"
+
+V_tank = pi*D_tank^2*H_tank/4       "tank volume [m^3]"
+
+"Initial state of the hydrogen"
+v_ini = Volume(Hydrogen,T=T_ini,P=P_ini)        "initial specific volume of hydrogen [m^3/kg]"
+u_ini = IntEnergy(Hydrogen,T=T_ini,P=P_ini)     "initial specific internal energy of hydrogen [J/kg]"
+m_ini = V_tank*N_tank/v_ini                     "initial mass of hydrogen [kg]"
+Utot_ini = u_ini*m_ini                          "initial internal energy [J]"
+
+"Tank state from the (u, v) property input pair, as in the original"
+u = Utot/m                                     "specific internal energy of the tank content [J/kg]"
+v = V_tank*N_tank/m                            "specific volume of the tank content [m^3/kg]"
+P = Pressure(Hydrogen, v=v, u=u)               "pressure in tank [Pa]"
+P_bar = P*1e-5                                 "pressure in tank [bar] (P*Convert(Pa,bar) in the original)"
+T = Temperature(Hydrogen, v=v, u=u)            "temperature in tank [°C]"
+T_C = T                                        "temperature in tank [°C] (ConvertTemp(K,C,T) in the original)"
+
+"Valve flow and heat transfer"
+m_dot = C_valve*sqrt(P_supply-P)               "mass flow rate into tank [kg/s]"
+m_dot = dmdt                                   "mass balance on tank"
+h_supply = Enthalpy(Hydrogen,T=T_supply,P=P_supply)  "enthalpy of hydrogen entering the valve [J/kg]"
+A_s = N_tank*(pi*D_tank*H_tank+2*pi*D_tank^2/4)      "tank surface area [m^2]"
+Q_dot = h_conv*A_s*(T-T_wall)                  "rate of heat transfer to the tank wall [W]"
+m_dot*h_supply = Q_dot + dUtotdt               "energy balance on tank"
+
+"Integration over the filling time"
+m = m_ini + Integral(dmdt, time, 0, t_fill, 1 [s])         "integrate dmdt [kg]"
+Utot = Utot_ini + Integral(dUtotdt, time, 0, t_fill, 1 [s]) "integrate dUtotdt [J]"
+
+m_fuel = m - m_ini                             "fuel added [kg]"
+
+$IntegralTable time T_C P_bar m_fuel

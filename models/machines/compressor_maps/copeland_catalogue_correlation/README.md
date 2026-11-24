@@ -203,3 +203,7 @@ no author (initials `SQ` by the folder convention of the collection).
   the same order (°C instead of °F) but evaluated for the isentropic and the
   volumetric efficiency instead of power and mass flow; its README cross-checks
   the two at a shared operating point.
+- `CSL-0389` *ahri540_compressor_map*: the ANSI/AHRI 540-2004 rating
+  procedure — the same ARI 10-coefficient polynomial family (°F), but as the
+  standard's own unit-aware procedure returning capacity and COP from embedded
+  coefficient sets instead of reading catalogue tables.

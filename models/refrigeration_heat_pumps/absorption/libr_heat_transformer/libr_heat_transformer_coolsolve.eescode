@@ -1,0 +1,162 @@
+{=============================================================================
+  Single-stage LiBr-H2O heat transformer (Herold ex. 6.3)
+  CoolSolve Library model CSL-0371 - runnable _coolsolve variant
+ -----------------------------------------------------------------------------
+  Same cycle and equations as the native file libr_heat_transformer
+  (blocked: the EES LiBrSSC library of Yuan & Herold 2005 is not implemented
+  in CoolSolve, register CS-GAP-LIBR-PK). This variant changes only the
+  property calls, every change logged in README.md:
+  - h_LiBrSSC(T,X)        -> H_LIBR('SI',T,X*100)*1000  (ASHRAE/McNeely, J/kg)
+  - TSat_LiBrSSC(P,x)     -> T_LIBR('SI',P/1000,x*100)
+  - v_LiBrSSC(T,X)        -> 1/density(LiBr,T=T,C=X*100) (CoolProp INCOMP::LiBr)
+  - CALL Flash_LIBRSSC(h,P,x:Q,T) -> mass and energy balances around the
+    flashed liquid (richer than the feed): x_liq=x/(1-Q), T=T_LIBR(P,x_liq),
+    h=(1-Q)*h_liq+Q*h_vap with saturated water vapour at P.
+  Results differ from the stored EES solution by the property formulation
+  (ASHRAE/McNeely vs LiBrSSC), see README.md. Valid EES syntax.
+  Inputs : external water flows [kg/s] and inlet temperatures [C],
+           UA_d/c/e/a [W/K], Eff_Hx [-]
+  Outputs: Q_dot_d, Q_dot_e, Q_dot_c, Q_dot_a [W], COP [-], all state points
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : EES-Community/ees-examples Case_Study/ex6_3.ees (MIT),
+           textbook Herold, Radermacher & Klein (CRC 2015) sec. 6.3
+=============================================================================}
+
+"Input parameters (Table 6.8 of the textbook)"
+cp=Cp(Water,T=60 [C],P=101300 [Pa])	"Specific heat of liquid water (101.3 kPa in the original)"
+Eff_Hx=0.9	"effectiveness of the solution heat exchanger"
+m_dot[6]=1.0 [kg/s]	"mass flow rate through pump"
+m_dot[13]=4.0 [kg/s]	"mass flow rate of external stream at state 13"
+m_dot[17]=4.0 [kg/s]	"mass flow rate of external stream at state 17"
+m_dot[15]=4.0 [kg/s]	"mass flow rate of external stream at state 15"
+m_dot[11]=4.0 [kg/s]	"mass flow rate of external stream at state 11"
+T[11]=135 [C]	"temperature at state 11"
+T[15]=120 [C]	"temperature at state 15"
+T[17]=30 [C]	"temperature at state 17"
+T[13]=120 [C]	"temperature at state 13"
+
+"External heat exchanger sizes"
+UA_d=25000 [W/K]	"desorber overall heat transfer coefficient (25 kW/K in the original)"
+UA_c=10000 [W/K]	"condenser overall heat transfer coefficient (10 kW/K in the original)"
+UA_e=15000 [W/K]	"evaporator overall heat transfer coefficient (15 kW/K in the original)"
+UA_a=10000 [W/K]	"absorber overall heat transfer coefficient (10 kW/K in the original)"
+
+"Set pressure levels"
+P_low=Pressure(Water,T=T[8],x=0)	"pressure at condenser exit"
+P_high=Pressure(Water,T=T[10],x=1)	"pressure at evaporator exit"
+P[1]=P_low	"neglect pressure losses in components"
+P[2]=P_high
+P[3]=P_high
+P[4]=P_high
+P[5]=P_high
+P[6]=P_low
+P[7]=P_low
+P[8]=P_low
+P[9]=P_high
+P[10]=P_high
+
+"Set Vapor Quality"
+Q[6]=0.0	"saturated liquid at exit of desorber"
+Q[3]=0.0	"saturated liquid at exit of absorber"
+Q[8]=0.0	"saturated liquid at exit of condenser"
+Q[10]=1.0	"saturated vapor at exit of evaporator"
+
+"Solution Heat Exchanger"
+m_dot[2]=m_dot[3]	"mass balance"
+m_dot[4]=m_dot[5]	"mass balance"
+x[2]=x[3]	"LiBr balance"
+x[4]=x[5]	"LiBr balance"
+Q_dot_hx=m_dot[1]*(h[3]-h[2]) 	"energy balance on stream 2-3"
+Q_dot_hx=m_dot[4]*(h[4]-h[5])	"energy balance on stream 4-5"
+h[2]=H_LIBR('SI',T[2],x[2]*100)*1000    	"Property relations (h_LiBrSSC in the original)"
+h[4]=H_LIBR('SI',T[4],x[4]*100)*1000    	"finds T[4] (h_LiBrSSC in the original)"
+C_dot_hot=m_dot[4]*(h[4]-h[5])/(T[4]-T[5])	"capacitance rate of hot stream"
+C_dot_cold=m_dot[2]*(h[3]-h[2])/(T[3]-T[2])	"capacitance rate of cold stream"
+C_dot_min=Min(C_dot_cold,C_dot_hot)	"minimum capacitance rate"
+Q_dot_hx=Eff_Hx*C_dot_min*(T[3]-T[5])	"heat exchanger rate equation"
+LMTD_s=LMTD_F(T[3]-T[4],T[2]-T[5])	"log mean temperature difference in solution heat exchanger"
+UA_s=Q_dot_hx/LMTD_s	"SHX overall heat transfer coefficient"
+
+"Desorber"
+m_dot[1]=m_dot[6]+m_dot[7]  	"overall mass balance"
+m_dot[1]*x[1]=m_dot[6]*x[6] 	"LiBr balance"
+h[1]*m_dot[1]+Q_dot_d=h[6]*m_dot[6]+h[7]*m_dot[7]   "energy balance"
+h[6]=H_LIBR('SI',T[6],x[6]*100)*1000	"Property relation (h_LiBrSSC in the original)"
+h[7]=Enthalpy(Water,T=T[7],P=P_low)	"Property relation"
+x[7]=0	"pure water vapor exiting desorber"
+"flash of state 1 at P_low (CALL Flash_LIBRSSC in the original, written as mass and energy
+ balances; the flashed liquid is richer than the feed, its equilibrium temperature is T[1])"
+x_liq_1=x[1]/(1-Q[1])	"liquid concentration after flashing, LiBr stays in the liquid [-]"
+T[1]=T_LIBR('SI',P_low/1000,x_liq_1*100)	"equilibrium solution temperature [C]"
+h_liq_1=H_LIBR('SI',T[1],x_liq_1*100)*1000	"saturated solution enthalpy [J/kg]"
+h_vap_1=Enthalpy(Water,P=P_low,x=1)	"saturated water vapour enthalpy at P_low [J/kg]"
+h[1]=(1-Q[1])*h_liq_1+Q[1]*h_vap_1	"flash energy balance [-]"
+T[7]=T[1]	"assume outlet is in equilibrium with stream 1"
+T[6]=T_LIBR('SI',P_low/1000,x[4]*100)	"property relation (TSat_LiBrSSC in the original)"
+Q_dot_d=m_dot[13]*cp*(T[13]-T[14])	"energy balance on stream 13-14"
+LMTD_d=LMTD_F(T[13]-T[6],T[14]-T[1])	"log mean temperature difference with external fluid"
+UA_d=Q_dot_d/LMTD_d	"desorber overall heat transfer coefficient"
+
+"Solution Valve"
+m_dot[2]=m_dot[1]  	"overall mass balances"
+x[2]=X[1]  	"LiBr balances"
+h[1]=h[2]	"energy balance"
+
+"Condenser"
+T_cond=T[8]	"condensing temperature"
+m_dot[7]=m_dot[8]	"mass balance"
+x[7]=x[8]	"LiBr balance"
+h[8]=Enthalpy(Water,T=T[8],x=0)	"property relation"
+Q_dot_c=m_dot[7]*(h[7]-h[8])	"energy balance on stream 7-8"
+Q_dot_c=m_dot[17]*cp*(T[18]-T[17])	"energy balance on stream 17-18"
+LMTD_c=LMTD_F(T[8]-T[17],T[8]-T[18])	"log mean temperature difference with external fluid"
+UA_c=Q_dot_c/LMTD_c	"condenser overall heat transfer coefficient"
+
+"Evaporator"
+m_dot[9]=m_dot[10]	"mass balance"
+x[9]=x[10]	"LiBr balance"
+h[10]=Enthalpy(Water,T=T[10],x=1)	"property relation"
+Q_dot_e=m_dot[9]*(h[10]-h[9])	"energy balance on stream 9-10"
+Q_dot_e=m_dot[15]*cp*(T[15]-T[16])	"energy balance on stream 15-16"
+LMTD_e=LMTD_F(T[15]-T[10],T[16]-T[10])	"log mean temperature difference with external fluid"
+UA_e=Q_dot_e/LMTD_e	"evaporator overall heat transfer coefficient"
+
+"Absorber"
+err_mass_abs=m_dot[4]+m_dot[10]-m_dot[3]	"redundant mass balance in absorber"
+err_LiBr_abs=m_dot[4]*x[4]-m_dot[3]*x[3]	"redundant LiBr balance in absorber"
+m_dot[10]*h[10]+h[4]*m_dot[4]-Q_dot_a-m_dot[3]*h[3]=0   "energy balance (mass balances are redundant)"
+T[3]=T_LIBR('SI',P_high/1000,x[3]*100)	"saturation temperature at state 3 (TSat_LiBrSSC in the original)"
+h[3]=H_LIBR('SI',T[3],x[3]*100)*1000	"specific enthalpy at state 3 (h_LiBrSSC in the original)"
+Q_dot_a=m_dot[11]*cp*(T[12]-T[11])	"energy balance on stream 11-12"
+LMTD_a=LMTD_F(T[20]-T[12],T[3]-T[11])	"log mean temperature difference with external fluid"
+UA_a=Q_dot_a/LMTD_a	"absorber overall heat transfer coefficient"
+
+"Estimate highest temperature in absorber using adiabatic absorption model"
+m_dot[4]+m_dot[19]=m_dot[20]	"Overall mass balance on adiabatic section"
+m_dot[4]*x[4]=m_dot[20]*x[20]	"LiBr mass balance on adiabatic section"
+m_dot[4]*h[4]+m_dot[19]*h[19]=m_dot[20]*h[20]	"Energy balance on adiabatic section"
+T[20]=T_LIBR('SI',P_high/1000,x[20]*100)	"Saturated outlet state from adiabatic section (TSat_LiBrSSC in the original)"
+h[20]=H_LIBR('SI',T[20],x[20]*100)*1000	"Relate enthalpy to temperature at outlet of adiabatic section (h_LiBrSSC in the original)"
+h[19]=h[10]	"Assume state for vapor inlet to adiabatic section"
+T4f=T_LIBR('SI',P_high/1000,x[4]*100)	"Compute sat temperature at x[4] for comparison (TSat_LiBrSSC in the original)"
+
+"Solution pump"
+m_dot[5]=m_dot[6]	"mass balance"
+x[5]=x[6]	"LiBr balance"
+v[6]=1/density(LiBr,T=T[6],C=x[6]*100)	"specific volume of solution at state 6 (v_LiBrSSC in the original)"
+W_dot_pumpS=m_dot[6]*v[6]*(P_high-P_low)	"pump power"
+h[5]=h[6]+W_dot_pumpS/m_dot[6]	"energy balance on pump"
+h[5]=H_LIBR('SI',T[5],x[5]*100)*1000	"property relation (h_LiBrSSC in the original)"
+
+"Refrigerant pump"
+m_dot[8]=m_dot[9]	"mass balance"
+x[8]=x[9]	"LiBr balance"
+v[8]=Volume(Water,T=T[8],x=0.)	"specific volume of condensate"
+W_dot_pumpR=m_dot[8]*v[8]*(P_high-P_low)	"pump power"
+h[9]=h[8]+W_dot_pumpR/m_dot[8]	"energy balance on pump"
+h[9]=Enthalpy(Water,T=T[9],P=P_high)	"property relation"
+
+"Cycle statistics"
+COP=Q_dot_a/(Q_dot_e+Q_dot_d)	"COP definition"
+err_energy=Q_dot_d+Q_dot_e-Q_dot_c-Q_dot_a+W_dot_pumpR+W_dot_pumpS
+f=m_dot[6]/m_dot[7]

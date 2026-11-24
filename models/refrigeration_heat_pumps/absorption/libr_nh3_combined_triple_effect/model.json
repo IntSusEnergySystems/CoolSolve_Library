@@ -1,0 +1,88 @@
+{
+  "id": "CSL-0373",
+  "name": "libr_nh3_combined_triple_effect",
+  "title": "Combined LiBr-H2O + NH3-H2O triple-effect absorption cycle (Herold ex 10.2b)",
+  "summary": "Combined triple-effect cycle of Herold example 10.2b: a single-effect LiBr-H2O top stage whose desorber is fed internally by the condenser, absorber and rectifier heat of an NH3-H2O bottom stage, both tied to 80 C. All state points, heat rates and the COPs of the three levels (0.74, 0.28, 1.22) are computed.",
+  "kind": "steady",
+  "level": 4,
+  "status": "blocked",
+  "main_file": "libr_nh3_combined_triple_effect.eescode",
+  "fluids": [
+    "Water",
+    "LiBrH2O",
+    "NH3H2O"
+  ],
+  "tags": [
+    "absorption",
+    "LiBr-water",
+    "ammonia-water",
+    "NH3H2O",
+    "triple effect",
+    "combined cycle",
+    "two working pairs",
+    "COP",
+    "effectiveness",
+    "flash",
+    "textbook example"
+  ],
+  "language_features": [
+    "EES LiBrSSC library calls in the native file (LiBrSSCh, LiBrSSCp, LiBrSSCT, LiBrSSCv, CALL LiBrSSCflash)",
+    "EES fluid Steam_NBS in the native file (Quality call)",
+    "EES built-in ASHRAE LiBr routines X_LIBR/H_LIBR/T_LIBR/P_LIBR in the _coolsolve variant",
+    "CoolProp incompressible solution LiBr (density) in the _coolsolve variant",
+    "NH3H2O fluid (any three of T, P, X, Q, H)",
+    "arrays (state points)",
+    "Min()"
+  ],
+  "stats": {
+    "n_equations": 190,
+    "largest_block": 36
+  },
+  "origin": {
+    "type": "textbook",
+    "source": "ees_examples",
+    "source_path": "",
+    "candidate_id": "EEX-080",
+    "authors": [
+      "S. A. Klein / F-Chart Software",
+      "K. E. Herold, R. Radermacher, S. A. Klein (textbook Absorption Chillers and Heat Pumps, CRC 2015, ex. 10.2b)"
+    ],
+    "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/ex10_2_mixed.ees",
+    "license": "MIT",
+    "ees_version": "X11.926",
+    "language": "en",
+    "course": "",
+    "notes": "Example 10.2b (end of chapter 10) of Herold, Radermacher and Klein, Absorption Chillers and Heat Pumps, CRC Press, 2nd ed., 2015; EES example of F-Chart Software, distributed by the EES-Community/ees-examples repository (commit 5c703d0, folder Case_Study/). The .eez companion stores the binary .EES with the solution used as verification reference. Credit: (c) F-Chart Software / S. A. Klein, MIT via EES-Community/ees-examples."
+  },
+  "verification": {
+    "summary": "Herold ex 10.2b combined cycle: LiBr-H2O desorber fed internally by the condenser, absorber and rectifier heat of an NH3-H2O bottom stage. The _coolsolve variant vs the EES stored solution (190 common variables): COP 0.7359 vs 0.7422, COP_triple 1.2226 vs 1.2464, heat rates within 3.4e-2, pressures 7.8e-3; differences attributed to the property backend; balance closes to 4e-4 W.",
+    "checks": [
+      "ees-stored-solution",
+      "energy-balance",
+      "order-of-magnitude"
+    ],
+    "reference": "EES stored solution of the binary Ex10_2_mixed.EES (.eez companion of ees-examples commit 5c703d0, row EEX-080), compared with tools/compare_solution.py against a hand-converted SI reference (J/g and kW/C not converted by --ees-units, CS-BUG-COMPARE-JGK)",
+    "date": "2026-11-21",
+    "coolsolve_version": "0.5.0@e7e814d",
+    "max_rel_diff": 0.999,
+    "notes": "190 common variables, 125 differ (rtol=0.001); only in EES: 20 (stale records of states 11-18, unused); only in CoolSolve: 0. Max as printed: checkQ 1.00e+00 (both residuals ~0: 4.1e-4 W vs 2.9e-11 W) and v1 9.99e-01 (original stores cc/g, variant m3/kg; densities agree 3.5e-3). Excluding checkQ, v1 and the reference-state enthalpies (h[1]-h[6], hl6b, hv6b ASHRAE/LiBrSSC; h[21]-h[34] NH3H2O, cf. CSL-0372): max T[32] 6.61e-02 (0.027 K)."
+  },
+  "missing_features": [
+    "CS-GAP-LIBR-PK",
+    "CS-GAP-FLUIDS-STEAM-NBS"
+  ],
+  "related": [
+    "CSL-0368",
+    "CSL-0372"
+  ],
+  "related_external": [],
+  "supersedes": [],
+  "previous_paths": [],
+  "history": [
+    {
+      "date": "2026-11-21",
+      "action": "added (native file blocked by CS-GAP-LIBR-PK and CS-GAP-FLUIDS-STEAM-NBS; runnable _coolsolve variant on the ASHRAE routines verified against the EES stored solution, COP 8.5e-3 / COP_triple 1.9e-2 attributed to the property formulation)",
+      "by": "GLM (zai) for S. Quoilin"
+    }
+  ]
+}

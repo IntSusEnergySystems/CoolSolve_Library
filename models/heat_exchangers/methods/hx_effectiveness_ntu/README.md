@@ -428,3 +428,6 @@ in `model.json` (`origin.authors`).
   effectiveness taken to its discretised, pinch-limited form (`HexCstEffDisc`,
   LaboThapPy): the duty is additionally bounded by a minimum segment
   temperature difference and by an internal zero-pinch limit.
+- `CSL-0384` *giauque_hampson_heat_leak*: a Giauque-Hampson cryogenic
+  counterflow exchanger rated with an ambient heat leak in the closure —
+  this file's counterflow relation is its `U_ac = 0` limit.
