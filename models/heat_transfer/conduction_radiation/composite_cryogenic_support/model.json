@@ -1,0 +1,64 @@
+{
+  "id": "CSL-0454",
+  "name": "composite_cryogenic_support",
+  "title": "Composite cryogenic support link (integrated conductivities)",
+  "summary": "Steady conduction through the composite support of a cryogenic vessel: a stainless steel pipe section in series with a fiberglass tube between 300 K and 80 K. Each material uses a temperature-dependent conductivity integrated analytically (one FUNCTION per material); the model returns the heat rate and the interface temperature.",
+  "kind": "steady",
+  "level": 2,
+  "status": "verified",
+  "main_file": "composite_cryogenic_support.eescode",
+  "fluids": [],
+  "tags": [
+    "conduction",
+    "cryogenic",
+    "integrated conductivity",
+    "series resistances",
+    "composite support",
+    "exercise"
+  ],
+  "language_features": [
+    "FUNCTION definitions",
+    "$ifnot ParametricTable default"
+  ],
+  "stats": {
+    "n_equations": 19,
+    "largest_block": 7
+  },
+  "origin": {
+    "type": "textbook",
+    "source": "ees_examples",
+    "source_path": "Case_Study/example_2-4.ees",
+    "candidate_id": "EEX-166",
+    "authors": [
+      "R. F. Barron",
+      "G. F. Nellis"
+    ],
+    "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/example_2-4.ees",
+    "license": "MIT",
+    "ees_version": "X11.927",
+    "language": "en",
+    "course": "Barron & Nellis, Cryogenic Heat Transfer, 2nd ed. (CRC Press, 2016), Example 2-4",
+    "notes": "Example 2-4 of Barron & Nellis, Cryogenic Heat Transfer, 2nd ed., CRC Press 2016 (F-Chart example set, licence tag S.A. Klein). The plain-text mirror Case_Study/example_2-4.ees of EES-Community/ees-examples was the working source; the stored solution came from the companion ees-examples-raw/Case_Study/example_2-4.eez (EES X11.927)."
+  },
+  "verification": {
+    "summary": "At the conditions of the EES stored solution (T_C = 150 K, the last parametric run stored in the .eez; T_C record flagged stale) the model reproduces all 19 stored variables, 0 differ (rtol=0.001), maximum 3.5e-10, heat rate Q_dot 5.4e-11. The default run (T_C = 80 K) matches an exact double-precision hand solution to 2.7e-10 on the heat rate (1.2e-08 max over 6 unknowns). --ees-units shifts only the T-named variables, kept in kelvin by design.",
+    "checks": ["ees-stored-solution", "analytical"],
+    "reference": "Stored solution of ees-examples-raw/Case_Study/example_2-4.eez via tools/ees_extract.py; exact fixed-point hand solution of the same equations",
+    "date": "2026-11-26",
+    "coolsolve_version": "0.5.0@b90fef3",
+    "max_rel_diff": 3.4e-10,
+    "notes": "compare_solution.py without --ees-units (stored conditions, T_C = 150 K): 19 common variables, 0 differ (rtol=0.001), max 3.5e-10 on R_2, heat rate Q_dot 5.4e-11 (max_rel_diff taken from the heat rate as the trusted quantity). With --ees-units exactly the 4 T-named variables differ (K -> °C shift; the model keeps kelvin by design). Default run (T_C = 80 K) vs hand solution: 2.7e-10 on Q_dot."
+  },
+  "missing_features": [],
+  "related": [],
+  "related_external": [],
+  "supersedes": [],
+  "previous_paths": [],
+  "history": [
+    {
+      "date": "2026-11-26",
+      "action": "added (T-IMPORT card of roadmap §6, candidate EEX-166 of the ees_examples inventory); .initials carries the EES guess values of the implicit block (default guesses stall the Newton block); temperatures kept in absolute kelvin as in the original",
+      "by": "opencode worker (t420) for S. Quoilin"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{=============================================================================
+  Second-law efficiency of a two-source power system - CSL-0400
+ -----------------------------------------------------------------------------
+  A power system receives heat from a high-temperature reservoir (825 C) and
+  a mid-temperature reservoir (240 C) and produces 12 kW. Its second-law
+  efficiency is the produced power divided by the sum of the exergy rates of
+  the two heat inputs (Carnot factors 1 - T_0/T, absolute temperatures). A
+  reversible system receiving the same two heat rates must reject Q_dot_0_rev
+  and produce W_dot_out_rev; the entropy and energy balances of that
+  reversible system give eta_2_check, which equals eta_2.
+
+  Inputs : Q_dot_HT, Q_dot_MT (heat rates), W_dot_out (power),
+           T_HT, T_MT, T_0 (reservoir and dead-state temperatures)
+  Outputs: X_dot_Q_HT, X_dot_Q_MT (exergy rates), eta_2, eta_2_check,
+           Q_dot_0_rev, W_dot_out_rev (reversible-system closure)
+  Units  : SI - temperatures in C (absolute T+273.15 inside the Carnot
+           factors and the entropy balance, as in the original in K),
+           powers in W
+  Source : Klein & Nellis, "Thermodynamics", Cambridge University Press,
+           2011, example 7.2-1 (S. A. Klein / G. F. Nellis, F-Chart
+           Software), MIT via EES-Community/ees-examples - see README.md
+  Status : verified against the EES stored solution (README, Verification)
+=============================================================================}
+
+"!Inputs"
+Q_dot_HT=25000	"heat transfer from the high temperature reservoir [W] (25 kW in the original)"
+Q_dot_MT=50000	"heat transfer from the mid-temperature reservoir [W] (50 kW in the original)"
+T_HT=825	"high temperature reservoir [C]"
+T_MT=240	"mid-temperature reservoir [C]"
+T_0=20	"dead state [C]"
+W_dot_out=12000	"power produced [W] (12 kW in the original)"
+
+"!Exergy of the two heat inputs"
+X_dot_Q_HT=Q_dot_HT*(1-(T_0+273.15)/(T_HT+273.15))	"exergy associated with heat transfer from T_HT [W]"
+X_dot_Q_MT=Q_dot_MT*(1-(T_0+273.15)/(T_MT+273.15))	"exergy associated with heat transfer from T_MT [W]"
+
+"!Second-law efficiency"
+eta_2=W_dot_out/(X_dot_Q_HT+X_dot_Q_MT)	"second law efficiency"
+
+"!Reversible-system check, as in the original"
+Q_dot_HT/(T_HT+273.15)+Q_dot_MT/(T_MT+273.15)=Q_dot_0_rev/(T_0+273.15)	"entropy balance on reversible system"
+Q_dot_HT+Q_dot_MT=W_dot_out_rev+Q_dot_0_rev	"energy balance on reversible system"
+eta_2_check=W_dot_out/W_dot_out_rev	"second law efficiency check"

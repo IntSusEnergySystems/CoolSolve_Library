@@ -1,0 +1,48 @@
+{=============================================================================
+  Nitrogen compressibility: Dieterici and van der Waals equations of state
+  CoolSolve Library model CSL-0418
+ -----------------------------------------------------------------------------
+  The specific volume and the compressibility factor of nitrogen at the
+  reduced state P_r = 0.9999, T_r = 1 (just below the critical point) are
+  computed from the van der Waals EOS and from the Dieterici EOS
+  (P = R*T*exp(-a/(R*T*v))/(v - b), which gives Z_crit = 2*exp(-2)), and
+  compared with the built-in nitrogen properties. Example 10.1-2 of
+  "Thermodynamics", S.A. Klein and G.F. Nellis, Cambridge University Press,
+  2011 - see README.md.
+
+  Inputs : P_r, T_r (reduced state); F$ = 'Nitrogen'
+  Outputs: v, Z (van der Waals), v_D, Z_D (Dieterici), v_EES, Z_EES (built-in)
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : fchartsoftware.com EES example (Example 10.1-2.EES) - see README.md
+=============================================================================}
+
+"!Fluid data"
+F$='Nitrogen'	"fluid"
+MW=MolarMass(F$)	"molar mass of nitrogen [kg/kmol]"
+R=R#/MW	"specific gas constant [J/kg-K]"
+P_crit=P_crit(F$)	"critical pressure [Pa]"
+T_crit=T_crit(F$)	"critical temperature [°C]"
+a=27*R^2*(T_crit+273.15)^2/(64*P_crit)	"coefficient a of the van der Waals EOS [N-m^4/kg^2]"
+b=R*(T_crit+273.15)/(8*P_crit)	"coefficient b of the van der Waals EOS [m^3/kg]"
+
+$ifnot ParametricTable
+  P_r=0.9999	"reduced pressure"
+$elseif
+  $ShowWindow Plot 'Plot 3'
+$endif
+T_r=1	"reduced temperature"
+P=P_r*P_crit	"pressure [Pa]"
+T=T_r*(T_crit+273.15)-273.15	"temperature [°C] (T_r times the absolute critical temperature)"
+
+"!Van der Waals equation of state"
+P=R*(T+273.15)/(v-b)-a/v^2	"specific volume from the van der Waals EOS [m^3/kg]"
+Z=P*v/(R*(T+273.15))	"compressibility factor of the van der Waals EOS"
+v_EES=Volume(F$,T=T,P=P)	"specific volume from the built-in properties [m^3/kg]"
+Z_EES=P*v_EES/(R*(T+273.15))	"compressibility factor from the built-in properties"
+
+"!Dieterici equation of state"
+Z_crit=2*Exp(-2)
+a_D=4*R^2*(T_crit+273.15)^2/(P_crit*Exp(2))	"coefficient a of the Dieterici EOS [N-m^4/kg^2]"
+b_D=R*(T_crit+273.15)/(P_crit*Exp(2))	"coefficient b of the Dieterici EOS [m^3/kg]"
+P=R*(T+273.15)*Exp(-a_D/(R*(T+273.15)*v_D))/(v_D-b_D)	"specific volume from the Dieterici EOS [m^3/kg]"
+Z_D=P*v_D/(R*(T+273.15))	"compressibility factor of the Dieterici EOS"

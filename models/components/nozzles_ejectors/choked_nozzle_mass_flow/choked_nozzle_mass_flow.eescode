@@ -1,0 +1,31 @@
+{=============================================================================
+  Choked mass flow through a converging-diverging nozzle
+  CoolSolve Library model CSL-0401
+ -----------------------------------------------------------------------------
+  Ideal-gas (Air) isentropic flow through a converging-diverging nozzle:
+  the exit Mach number follows from the stagnation-to-exit pressure ratio
+  on the subsonic branch and is capped at 1 with Min(1, x) (the lesser of
+  the two numbers, not the optimiser); the closed-form mass-flow expression
+  then saturates at the choked value once the exit pressure falls below the
+  critical ratio. At the default pressures (500 kPa / 400 kPa) the exit
+  Mach number is 0.574, i.e. the flow is not choked.
+
+  Inputs : T_o, P_o, P_exit, k, D_exit
+  Outputs: M_exit, m_dot
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : Klein & Nellis, "Thermodynamics" (Cambridge University Press,
+           2011), example 16.5-1; F-Chart EES examples - see README.md
+=============================================================================}
+
+"!Example 16.5-1 (Klein & Nellis, Thermodynamics, 2011)"
+T_o = 25            "stagnation temperature [°C]"
+P_o = 500E3         "stagnation pressure [Pa] (500 kPa in the original)"
+P_exit = 400E3      "exit pressure [Pa] (400 kPa in the original)"
+k = 1.4             "isentropic index for air"
+R = R#/MolarMass(Air)   "gas constant for air [J/kg-K]"
+D_exit = 0.006131   "diameter of nozzle exit [m] (6.131 mm in the original)"
+A_exit = pi*D_exit^2/4  "area at nozzle exit [m^2]"
+
+M_exit = Min(1, Sqrt(((P_exit/P_o)^(-(k-1)/k)-1)*2/(k-1)))  "Mach number at exit"
+
+m_dot = A_exit/(2*R*(T_o+273.15))*M_exit*Sqrt((2*k*R*(T_o+273.15))/(k+1))*(k+1)*P_o*(1/2+k/2)^(-k/(k-1))*((2+M_exit^2*k-M_exit^2)/(k+1))^(-(k+1)/(2*(k-1)))   "mass flow rate [kg/s]"

@@ -1,0 +1,34 @@
+{=============================================================================
+  Quenching of a superconductor
+  CoolSolve Library model CSL-0395 (runnable variant of the blocked native file)
+ -----------------------------------------------------------------------------
+  Temperature of a semi-infinite superconductor initially at 4.2 K, surface
+  held at 4.2 K, with uniform volumetric heat generation, evaluated at one
+  position and time by the erfc solution of the one-dimensional transient
+  conduction equation, as in the original.
+
+  Inputs : T_ini, T_s, g_dot, k, alpha, time, x_mm
+  Outputs: T (temperature at position x and time)
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : Nellis & Klein, Heat Transfer (Cambridge University Press, 2009),
+           example 3.4-1 - MIT licence via EES-Community/ees-examples
+  Variant: the generation name g```_dot renamed g_dot (CS-GAP-NAME-PRIME), the
+           two halves of the temperature equation joined, dropping the trailing
+           & of the native file (CS-GAP-LINE-CONTINUATION), and -x^2 written
+           -(x^2) (CS-BUG-UNARY-POW); otherwise identical, plain valid EES.
+           Erfc warns "unknown function" (CS-BUG-ERF-WARNING) but computes;
+           see README.md.
+=============================================================================}
+
+"Inputs"
+T_ini = -268.95 [C]		"initial temperature of superconductor (4.2 K in the original)"
+T_s = -268.95 [C]		"surface temperature (4.2 K in the original)"
+g_dot = 1e6 [W/m^3]		"volumetric rate of generation"
+k = 500 [W/m-K]			"conductivity"
+alpha = 0.000625 [m^2/s]	"thermal diffusivity"
+
+"Solution"
+time = 0.1 [s]			"time"
+x_mm = 10 [mm]			"position in mm"
+x = 0.01 [m]			"position (10 mm in the original)"
+T = (T_s-T_ini)*Erfc(x/(2*Sqrt(alpha*time))) + (g_dot*alpha/k)*(time-(time+x^2/(2*alpha))*Erfc(x/(2*Sqrt(alpha*time)))+x*sqrt(time/(pi*alpha))*Exp(-(x^2)/(4*alpha*time))) + T_ini	"temperature at x and time [C]"

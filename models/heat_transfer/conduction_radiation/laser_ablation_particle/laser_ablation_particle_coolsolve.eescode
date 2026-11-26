@@ -1,0 +1,68 @@
+{=============================================================================
+  Laser ablation of a particle (runnable variant)
+  CoolSolve Library model CSL-0461 - variant of laser_ablation_particle.eescode
+ -----------------------------------------------------------------------------
+  Lumped-capacitance transient of a particle under a Gaussian laser pulse:
+  the particle (rho, c, radius r_p) loses heat by convection to an ambient
+  at T_infinity and receives the laser power q_dot_max*Exp(...) (peak
+  q_dot_max, duration time_d, centred at time_p); its uniform temperature
+  is stepped explicitly over N = 201 time steps of DELTAt.
+
+  Inputs : rho, c, k, r_p, T_infinity, h_bar, q_dot_max, time_p, time_d,
+           t_sim, N
+  Outputs: time[1..N], T[1..N], A_s, Vol, tau_lumped
+  Units  : SI - temperatures in °C (original in K), pressures Pa, energies J
+  Source : Nellis & Klein, Introduction to Engineering Heat Transfer,
+           Cambridge University Press, 2021, example 5.4 - MIT licence
+  Variant: two changes forced by CoolSolve, physics unchanged: the
+           line-continued temperature update (trailing &) joined onto one
+           line (CS-GAP-LINE-CONTINUATION); and the Gaussian argument
+           -(x)^2 written -((x)^2), which CoolSolve mis-evaluates as
+           (-x)^2 (CS-BUG-UNARY-POW). Valid EES, no CoolSolve-only syntax.
+=============================================================================}
+
+"!EXAMPLE 5.4: Laser Ablation of a Particle"
+
+$TabStops 0.2 3.5
+
+"Inputs"
+rho=80 [kg/m^3]	"density"
+c=1500 [J/kg-K]	"specific heat capacity"
+k=3.5 [W/m-K]	"thermal conductivity"
+r_p=7*Convert(um,m)	"radius (7 micron in the original)"
+T_infinity=20 [C]	"ambient temperature (20 °C as in the original, in K)"
+h_bar=60000 [W/m^2-K]	"heat transfer coefficient"
+q_dot_max=0.2 [W]	"maximum laser power"
+time_p=3e-6 [s]	"time of laser pulse"
+time_d=0.5e-6 [s]	"duration of laser pulse"
+
+A_s=4*pi*r_p^2	"surface area"
+Vol=4*pi*r_p^3/3	"volume"
+
+tau_lumped=rho*c*Vol/(h_bar*A_s)	"lumped capacitance time constant"
+
+t_sim=20e-6 [s]	"simulation time"
+N=201	"number of times"
+DELTAt=t_sim/(N-1)	"duration of a time step"
+DUPLICATE j=1,N
+	time[j]=(j-1)*t_sim/(N-1)	"times"
+END
+
+T[1]=T_infinity	"initial temperature"
+
+DUPLICATE j=1,(N-1)
+	T[j+1]=T[j]+((T_infinity-T[j+1])/tau_lumped+q_dot_max*Exp(-((time[j+1]-time_p)^2)/(2*time_d^2))/(rho*c*Vol))*DELTAt
+END
+
+$ShowWindow Plot
+
+{R_conv=1/(h_bar*A_s)	"convection resistance"
+
+T_bar=600 [K]	"average temperature to use in radiation resistance"
+e=1	"emissivity to use in radiation resistance"
+R_rad=1/(sigma#*e*A_s*4*T_bar^3)	"approximate radiation resistance"
+
+L_cond=Vol/A_s	"conduction length"
+A_c=A_s	"conduction cross-sectional area"
+R_cond_int=L_cond/(k*A_c)	"internal conduction resistance"
+Bi=R_cond_int/R_conv	"Biot number"}

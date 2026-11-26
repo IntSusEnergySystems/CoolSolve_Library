@@ -1,0 +1,54 @@
+{=============================================================================
+  Shunt resistor with generation and contact resistance
+  CoolSolve Library model CSL-0411
+ -----------------------------------------------------------------------------
+  1-D conduction in a cylindrical resistor (length L, diameter D) with a
+  uniform Joule generation g```_dot. Both ends exchange heat with electrodes
+  at T_m through the same area-specific contact resistance R``_c. The polynomial temperature
+  profile T = -g```_dot*x^2/(2*k) + C_1*x + C_2 has its coefficients C_1
+  and C_2 fixed by the interface energy balances at x = 0 and x = L.
+  Example 2.10 of Nellis & Klein, Introduction to Engineering Heat Transfer
+  (Cambridge University Press, 2021).
+
+  Status : blocked. The backtick names R``_c and g```_dot are refused
+           (CS-GAP-NAME-PRIME) and the $Ifnot ParametricTable 'Figure 4'
+           guard is not supported (CS-GAP-PARAMETRIC). The runnable variant
+           shunt_resistor_coolsolve.eescode renames the two names, deletes
+           the guard and sets x = 0 (the default run).
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : EES example of the F-Chart "Introduction to Engineering Heat
+           Transfer" collection (2021), (c) F-Chart Software, MIT via
+           ees-examples - see README.md
+=============================================================================}
+
+"Inputs"
+T_m=20 [C]	"electrode temperature (ConvertTemp(C,K,20) in the original)"
+R``_c=1.4e-3 [K-m^2/W]	"area specific contact resistance"
+L=0.05 [m]	"length (5 cm in the original)"
+D=0.0045 [m]	"diameter (4.5 mm in the original)"
+I=53 [amp]	"current"
+rho_e=3.2e-8 [ohm-m]	"electrical resistivity"
+k=58 [W/m-K]	"thermal conductivity"
+
+"Generation and contact resistance"
+A_c=pi*D^2/4	"area"
+g```_dot=I^2*rho_e/A_c^2	"volumetric rate of thermal energy generation [W/m^3]"
+R_c=R``_c/A_c	"thermal contact resistance [K/W]"
+
+"Interface energy balances (determine the coefficients C_1 and C_2)"
+(T_m-C_2)/R_c=-k*A_c*C_1	"interface energy balance at x=0"
+-k*A_c*(-g```_dot*L/k+C_1)=(-g```_dot*L^2/(2*k)+C_1*L+C_2-T_m)/R_c
+		"interface energy balance at x=L"
+
+$Ifnot ParametricTable 'Figure 4'
+  x=0 [m]	"position"
+$Elseif
+  $ShowWindow Plot
+$Endif
+
+T=-g```_dot*x^2/(2*k)+C_1*x+C_2	"temperature"
+
+"Approximate resistance and temperature rises"
+R_cond=(L/4)/(k*A_c)	"approximate resistance to conduction [K/W]"
+DT_cond=(g```_dot*A_c*L/2)*R_cond	"approximate temperature rise due to conduction [K]"
+DT_c=(g```_dot*A_c*L/2)*R_c	"approximate temperature rise due to contact resistance [K]"

@@ -1,0 +1,32 @@
+{=============================================================================
+  Heat transfer between two buried tubes with convection
+  CoolSolve Library model CSL-0426
+ -----------------------------------------------------------------------------
+  Example 4.2 of Nellis & Klein, "Introduction to Engineering Heat Transfer",
+  Cambridge University Press, 2021. Two parallel tubes buried in soil, hot and
+  cold fluid inside: the heat rate follows from the two-tube conduction shape
+  factor S = 2*pi*L/ArcCosh((4*W^2-2*D^2)/(2*D^2)) in series with the two
+  inner-tube convection resistances,
+    q_dot = (T_h - T_c)/(R_conv + R_SF + R_conv).
+
+  Inputs : D, L, W, T_c, T_h, k, h_bar
+  Outputs: S, R_SF, R_conv, q_dot
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : Nellis & Klein (textbook), EES example of F-Chart Software
+           - see README.md
+=============================================================================}
+
+"Inputs (as in the original)"
+D = 0.5 [inch]*Convert(inch, m)    "tube diameter [m]"
+L = 15 [ft]*Convert(ft, m)         "tube length [m]"
+W = 3 [inch]*Convert(inch, m)      "tube-to-tube spacing [m]"
+T_c = 25 [C]                       "cold fluid temperature [°C]"
+T_h = 40 [C]                       "hot fluid temperature [°C]"
+k = 0.52 [W/m-K]                   "conductivity of soil [W/m-K]"
+h_bar = 43 [W/m^2-K]               "heat transfer coefficient [W/m^2-K]"
+
+"Two-tube shape factor and resistances (as in the original)"
+S = 2*pi*L/ArcCosh((4*W^2 - 2*D^2)/(2*D^2))   "shape factor [m]"
+R_SF = 1/(S*k)                                "conduction resistance between the outer surface of the tubes [K/W]"
+R_conv = 1/(h_bar*pi*D*L)                     "convection resistance between the fluid and inner tube surface [K/W]"
+q_dot = (T_h - T_c)/(R_conv + R_SF + R_conv)  "rate of heat transfer [W]"

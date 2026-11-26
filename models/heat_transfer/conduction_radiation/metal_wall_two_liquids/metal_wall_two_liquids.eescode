@@ -1,0 +1,47 @@
+{=============================================================================
+  Metal wall separating two liquids
+  CoolSolve Library model CSL-0439
+ -----------------------------------------------------------------------------
+  A metal wall (thickness L, area A_c) separates a hot and a cold liquid,
+  each convecting with the wall with heat-transfer coefficient h_bar_liq.
+  Part (a): steady state - the heat rate through the resistance chain and
+  the wall-surface temperatures T_0 (cold side) and T_L (hot side). Parts
+  (b)-(c): equilibration time constants of the wall - the internal diffusive
+  time tau_dif = L^2/(4*alpha) and the external lumped time based on the
+  gas-side convection h_bar_gas, tau_lumped = R_conv_gas*C_total.
+
+  Inputs : k, c, rho, T_cold, T_hot, h_bar_liq, L, A_c, h_bar_gas
+  Outputs: q_dot, T_0, T_L, alpha, tau_dif, R_conv_gas, C_total, tau_lumped
+  Units  : SI - temperatures in °C, time in s
+  Source : G.F. Nellis and S.A. Klein, "Introduction to Engineering Heat
+           Transfer", Cambridge University Press, 2021, Example 6.2
+           (EES example of the book) - see README.md
+  Status : verified (compared with the solution stored in the EES file)
+=============================================================================}
+
+"Inputs"
+k = 20                      "thermal conductivity [W/m-K]"
+c = 400                     "specific heat capacity [J/kg-K]"
+rho = 8000                  "density [kg/m^3]"
+T_cold = 126.85             "cold fluid temperature [°C] (400 K in the original)"
+T_hot = 226.85              "hot fluid temperature [°C] (500 K in the original)"
+h_bar_liq = 5000            "liquid-to-wall heat transfer coefficient [W/m^2-K]"
+L = 0.8[cm]*Convert(cm, m)  "wall thickness [m]"
+A_c = 1                     "wall area [m^2]"
+
+"!Steady-state solution, part (a)"
+R_conv_liq = 1/(h_bar_liq*A_c)                     "convection resistance with liquid [K/W]"
+R_cond = L/(k*A_c)                                 "conduction resistance [K/W]"
+q_dot = (T_hot - T_cold)/(2*R_conv_liq + R_cond)   "heat transfer rate [W]"
+T_0 = T_cold + q_dot*R_conv_liq                    "temperature of cold side of wall [°C]"
+T_L = T_hot - q_dot*R_conv_liq                     "temperature of hot side of wall [°C]"
+
+"!Internal equilibration process"
+alpha = k/(rho*c)           "thermal diffusivity [m^2/s]"
+tau_dif = L^2/(4*alpha)     "diffusive time constant [s]"
+
+"!External equilibration process"
+h_bar_gas = 100             "gas-to-wall heat transfer coefficient [W/m^2-K]"
+R_conv_gas = 1/(2*h_bar_gas*A_c)                   "convection resistance with gas [K/W]"
+C_total = A_c*L*rho*c       "capacity of wall [J/K]"
+tau_lumped = R_conv_gas*C_total                    "lumped time constant [s]"

@@ -1,0 +1,30 @@
+{=============================================================================
+  Subcooled-water throttle (Herold et al., ACHP example 4.7)
+  CoolSolve Library model CSL-0394
+ -----------------------------------------------------------------------------
+  Outlet state of a throttling valve: liquid water is throttled from a
+  condenser at 10 kPa to an evaporator at 1 kPa. The valve energy balance
+  gives h[2] = h[1] (as in the original). At the inlet T[1] = 30 °C, below
+  the saturation temperature of 45.8 °C at 10 kPa, so the inlet is
+  subcooled liquid; the model computes the inlet enthalpy and, at the
+  outlet, the quality and temperature of water at 1 kPa. Single operating
+  point; the original sweeps T[1] from saturation down to full subcooling
+  with a parametric table (not reproduced here).
+
+  Inputs : P[1] = 10000 Pa, P[2] = 1000 Pa, T[1] = 30 °C
+  Outputs: T_sat[1], h[1], h[2], Q[2], T[2]
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : Herold, Radermacher, Klein, "Absorption Chillers and Heat Pumps",
+           CRC Press, 2nd ed., 2015, example 4.7 (EES file ex4_7.ees,
+           MIT-licensed ees-examples repository) - see README.md
+ =============================================================================}
+
+P[1] = 10000 [Pa]                           "high pressure (10 kPa in the original)"
+P[2] = 1000 [Pa]                            "low pressure (1 kPa in the original)"
+T[1] = 30                                   "throttle inlet temperature [°C]"
+
+T_sat[1] = Temperature(Water, x=1, P=P[1])  "saturation temperature at high pressure [°C]"
+h[1] = Enthalpy(Water, T=T[1], P=P[1])      "enthalpy at inlet state - generally subcooled [J/kg]"
+h[2] = h[1]                                 "valve energy balance"
+Q[2] = Quality(Water, h=h[2], P=P[2])       "quality at exit state"
+T[2] = Temperature(Water, h=h[2], P=P[2])   "temperature at exit state [°C]"

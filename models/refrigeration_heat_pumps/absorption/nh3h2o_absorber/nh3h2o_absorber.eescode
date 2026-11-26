@@ -1,0 +1,45 @@
+{=============================================================================
+  Ammonia-water absorber (Herold et al., Example 4.4)
+  CoolSolve Library model CSL-0432
+ -----------------------------------------------------------------------------
+  Absorber component of an ammonia/water absorption machine, analysed per kg
+  of vapour: a saturated poor solution (x = 0.20) enters at 35 C, vapour
+  (x = 0.999, saturated, from an evaporator at the same pressure) is absorbed
+  and a saturated rich solution (x = 0.30) leaves. The NH3H2O property calls
+  give the state points; the overall mass and energy balances give the
+  circulation ratio f, the enthalpy h_a of the solution equivalent to 1 kg of
+  vapour (Equ 4.25) and the heat of absorption q_a per kg of vapour.
+  Properties: EES fluid NH3H2O (IAPWS G4-01 mixture model in CoolSolve).
+
+  Inputs : T[1], x[1], x[2], x[3], Q[1], Q[2], Q[3]
+  Outputs: state points 1-3 (T, P, h, x, Q), circulation ratio f, h_a, q_a
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : Herold, Radermacher, Klein, Absorption Chillers and Heat Pumps,
+           CRC Press, 2nd ed., 2015, Example 4.4 - see README.md
+=============================================================================}
+
+"Incoming poor Solution 1"
+T[1]=35	"temperature of the incoming poor solution [C]"
+Q[1]=0	"saturated liquid, as in the original"
+x[1]=0.20	"ammonia mass fraction [kg/kg]"
+P[1]=Pressure(NH3H2O,T=T[1],Q=Q[1],x=x[1])	"saturation pressure [Pa]"
+h[1]=Enthalpy(NH3H2O,T=T[1],Q=Q[1],x=x[1])	"specific enthalpy [J/kg]"
+
+"Entering vapor 2"
+x[2]=0.999	"ammonia mass fraction of the vapor [kg/kg]"
+P[2]=P[1]	"vapor from an evaporator of the same pressure [Pa]"
+Q[2]=1.0	"saturated vapor"
+T[2]=Temperature(NH3H2O,P=P[2],Q=Q[2],x=x[2])	"temperature [C]"
+h[2]=Enthalpy(NH3H2O,P=P[2],Q=Q[2],x=x[2])	"specific enthalpy [J/kg]"
+
+"Rich Solution leaving at 3"
+x[3]=0.30	"ammonia mass fraction [kg/kg]"
+Q[3]=0.0	"saturated liquid"
+P[3]=P[1]	"same pressure everywhere, isobaric [Pa]"
+T[3]=Temperature(NH3H2O,P=P[3],Q=Q[3],x=x[3])	"temperature [C]"
+h[3]=Enthalpy(NH3H2O,P=P[3],Q=Q[3],x=x[3])	"specific enthalpy [J/kg]"
+
+"Results"
+f=(x[2]-x[1])/(x[3]-x[1])	"flow rate of rich solution per kg of vapor [kg/kg]"
+h_a=h[1]-f*(h[1]-h[3])	"Equ 4.25 [J/kg]"
+q_a=h[2]-h_a	"heat transfer per kg of vapor [J/kg]"

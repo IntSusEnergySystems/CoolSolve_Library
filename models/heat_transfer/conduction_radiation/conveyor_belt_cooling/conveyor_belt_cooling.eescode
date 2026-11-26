@@ -1,0 +1,39 @@
+{=============================================================================
+  Conveyor-belt cooling time (lumped capacitance)
+  CoolSolve Library model CSL-0417
+ -----------------------------------------------------------------------------
+  A part (a disk of diameter D and thickness th) leaves an oven at T_ini and
+  cools on a conveyor belt by convection from its exposed face only (as in
+  the original: As is one face area). The lumped-capacitance time constant
+  gives the cooling time t_cool needed to reach the maximum handling
+  temperature T_max, which sets the conveyor speed for the belt length L.
+
+  Inputs : th, D, k, rho, c, h_bar, T_ini, T_infinity, T_max, L
+  Outputs: V, As, L_c, Bi, tau_lumped, t_cool, u_c
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : Nellis & Klein, Heat Transfer, Cambridge University Press, 2009,
+           Example 3.1-1 (EES example, F-Chart Software) - see README.md
+=============================================================================}
+
+"Inputs"
+th = 0.002         "thickness [m] (2.0 mm in the original)"
+k = 0.35           "conductivity [W/m-K]"
+D = 0.1            "diameter [m] (10 cm in the original)"
+rho = 1100         "density [kg/m^3]"
+c = 1900           "specific heat capacity [J/kg-K]"
+h_bar = 15         "heat transfer coefficient [W/m^2-K]"
+T_ini = 180        "initial temperature of part [C]"
+T_infinity = 20    "ambient temperature [C]"
+T_max = 80         "maximum handling temperature [C]"
+L = 4.572          "conveyor length [m] (15 ft in the original)"
+
+"Lumped-capacitance parameters"
+V = pi*D^2*th/4                    "Volume [m^3]"
+As = pi*D^2/4                      "Surface area exposed to cooling (one face of the disk) [m^2]"
+L_c = V/As                         "Characteristic length [m]"
+Bi = h_bar*L_c/k                   "Biot number based on characteristic length"
+tau_lumped = V*rho*c/(h_bar*As)    "time constant [s]"
+
+"Cooling time and conveyor speed"
+T_max = T_infinity+(T_ini-T_infinity)*Exp(-t_cool/tau_lumped)  "time required to cool part [s]; temperature differences only, no 273.15 needed"
+u_c = L/t_cool                     "conveyor velocity [m/s]"

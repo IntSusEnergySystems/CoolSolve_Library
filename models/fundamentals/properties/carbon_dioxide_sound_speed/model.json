@@ -1,0 +1,73 @@
+{
+  "id": "CSL-0430",
+  "name": "carbon_dioxide_sound_speed",
+  "title": "Speed of sound of carbon dioxide from the Redlich-Kwong-Soave EOS",
+  "summary": "Speed of sound of carbon dioxide at 350 K, 100 kPa computed from the Redlich-Kwong-Soave equation of state and its derivatives with the Soave alpha function and built-in c_P/c_v, compared with the built-in SoundSpeed function. Klein & Nellis, Thermodynamics, example 10.3-2.",
+  "kind": "steady",
+  "level": 1,
+  "status": "blocked",
+  "main_file": "carbon_dioxide_sound_speed.eescode",
+  "fluids": [
+    "CarbonDioxide"
+  ],
+  "tags": [
+    "speed of sound",
+    "equation of state",
+    "Redlich-Kwong-Soave",
+    "acentric factor",
+    "thermodynamic relations",
+    "exercise"
+  ],
+  "language_features": [
+    "string variables",
+    "property functions",
+    "$if directive (parametrictable)",
+    "compound assignment (alpha^0.5 = ...)"
+  ],
+  "stats": {
+    "n_equations": 18,
+    "largest_block": 1
+  },
+  "origin": {
+    "type": "textbook",
+    "source": "ees_examples",
+    "source_path": "Case_Study/example_10.3-2.ees",
+    "candidate_id": "EEX-123",
+    "authors": [
+      "S. A. Klein (University of Wisconsin-Madison)",
+      "G. F. Nellis (University of Wisconsin-Madison)"
+    ],
+    "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/example_10.3-2.ees",
+    "license": "MIT",
+    "ees_version": "X11.913",
+    "language": "en",
+    "course": "Klein & Nellis, Thermodynamics (Cambridge University Press, 2011), example 10.3-2",
+    "notes": "EES example of F-Chart Software, distributed by the EES-Community/ees-examples repository (commit 5c703d0, folder Case_Study/). The binary .eez companion (fchartsoftware.com) holds the EES stored solution used as verification reference. Credit: (c) F-Chart Software / S. A. Klein, MIT via EES-Community/ees-examples."
+  },
+  "verification": {
+    "summary": "Runnable variant vs the EES stored solution of the .eez companion, at the stored point (450 K, 10 MPa; the shipped file solves the exercise default 350 K, 100 kPa): 17 common variables, 3 differ (rtol=0.001) - the acentric-factor backend difference (omega 4.3e-03, m 1.8e-03) and the kPa helper P_kPa (P itself agrees). The shipped-state ss = 289.05610954 m/s equals an independent Python evaluation of the RKS formula to 3e-13.",
+    "checks": [
+      "ees-stored-solution",
+      "analytical"
+    ],
+    "reference": "EES stored solution of example_10.3-2.eez (stale parametric run at 450 K, 10 MPa) plus an independent Python evaluation of the RKS speed-of-sound formula at the shipped state",
+    "date": "2026-11-26",
+    "coolsolve_version": "0.5.0@b90fef3",
+    "max_rel_diff": 0.0043,
+    "notes": "The .eez stores the last parametric run (T = 450 K, P_kPa = 10000). A copy of the variant at that point reproduces it; excluded from the comparison: P_kPa (kPa-denominated helper, tool converts it to Pa; P agrees) and the omega/m backend difference. The native file is not runnable: CS-BUG-UNARY-POW makes its ss equation NaN."
+  },
+  "missing_features": [
+    "CS-BUG-UNARY-POW"
+  ],
+  "related": [],
+  "related_external": [],
+  "supersedes": [],
+  "previous_paths": [],
+  "history": [
+    {
+      "date": "2026-11-26",
+      "action": "added",
+      "by": "GLM (Z.ai) for S. Quoilin"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{=============================================================================
+  Flat-plate boundary layer (integral solution)
+  CoolSolve Library model CSL-0435
+ -----------------------------------------------------------------------------
+  Air flows over a flat plate of length L with free-stream velocity
+  u_infinity and temperature T_infinity; a uniform wall heat flux q``_dot is
+  imposed. The integral solution of the laminar boundary layer gives the
+  velocity and thermal boundary-layer thicknesses at the trailing edge
+  (delta_m = 2*sqrt(nu*L/u_infinity), delta_t = 2*sqrt(alpha*L/u_infinity)),
+  the wall shear stress, the heat-transfer coefficient h = k/delta_t and the
+  surface temperature T_s = T_infinity + q``_dot/h. Air properties are given
+  constants, as in the original. Example 7.3 of G.F. Nellis and S.A. Klein,
+  "Introduction to Engineering Heat Transfer", Cambridge University Press, 2021.
+
+  Inputs : L, u_infinity, T_infinity, q``_dot, rho, mu, k, alpha
+  Outputs: Re, nu, delta_m, tau_s, delta_t, h, T_s
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : EES example collection (F-Chart Software) - see README.md
+  Status : blocked by CS-GAP-NAME-PRIME (the backtick in the name q``_dot does
+           not parse); the runnable variant flat_plate_boundary_layer_coolsolve
+           renames it q_dot and changes nothing else.
+=============================================================================}
+
+"Given data"
+L = 0.25                "length of plate [m]"
+u_infinity = 5          "free stream velocity [m/s]"
+T_infinity = 20         "free stream temperature [°C]"
+q``_dot = 500           "heat transfer rate (imposed wall heat flux) [W/m^2]"
+rho = 1.177             "density [kg/m^3]"
+mu = 18.54e-6           "viscosity [Pa-s]"
+k = 0.02638             "conductivity [W/m-K]"
+alpha = 22.27e-6        "thermal diffusivity [m^2/s]"
+
+"!Integral boundary-layer solution"
+Re = L*rho*u_infinity/mu              "Reynolds number at the trailing edge"
+nu = mu/rho                           "kinematic viscosity [m^2/s]"
+delta_m = 2*Sqrt(nu*L/u_infinity)     "velocity boundary layer thickness at the trailing edge [m]"
+tau_s = mu*u_infinity/delta_m         "shear stress at trailing edge [Pa]"
+delta_t = 2*Sqrt(alpha*L/u_infinity)  "thermal boundary layer thickness at the trailing edge [m]"
+h = k/delta_t                         "heat transfer coefficient [W/m^2-K]"
+T_s = T_infinity + q``_dot/h          "surface temperature [°C]"

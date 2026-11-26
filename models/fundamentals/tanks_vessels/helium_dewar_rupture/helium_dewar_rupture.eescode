@@ -1,0 +1,49 @@
+{=============================================================================
+  Rupture of a helium Dewar
+  CoolSolve Library model CSL-0447
+ -----------------------------------------------------------------------------
+  A 100 L Dewar initially holds 80 L of liquid helium, the rest being
+  saturated helium vapour at 1 atm (Klein & Nellis, example 3.4-1). Heated
+  slowly (0.25 W), the closed Dewar behaves as a constant-volume vessel: the
+  state follows the constant specific volume v[1] = Vol/m[1] until the 150 psi
+  rupture pressure is reached. The model computes the two states (quality,
+  temperature, internal energy), the heat added and the time to rupture.
+
+  Inputs : Vol, Vol_f_1_liter, Q_dot, P[1], P[2]
+  Outputs: m[1], m[2], x[1], T[1], u[1], v[1], T[2], u[2], Q, time_rupture
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : S.A. Klein & G.F. Nellis, "Thermodynamics", Cambridge University
+           Press, 2011, example 3.4-1 (EES example file) - see README.md
+=============================================================================}
+
+Vol=100 [liter]*Convert(liter,m^3)	"volume of dewar [m^3]"
+Q_dot=0.25 [W]	"rate of heat transfer to helium [W]"
+
+$ifnot ParametricTable
+  Vol_f_1_liter=80 [liter]	"volume of liquid initially in tank, in liter"
+$elseif
+  $ShowWindow Plot
+$endif
+Vol_f[1]=Vol_f_1_liter*Convert(liter,m^3)	"volume of liquid initially in tank [m^3]"
+P[1]=1 [atm]*Convert(atm,Pa)	"initial pressure in tank [Pa]"
+P[2]=150 [psi]*Convert(psi,Pa)	"rupture pressure of tank [Pa]"
+
+v_f[1]=Volume(Helium,x=0,P=P[1])	"specific volume of liquid at state (1) [m^3/kg]"
+v_g[1]=Volume(Helium,x=1,P=P[1])	"specific volume of vapor at state (1) [m^3/kg]"
+m_f[1]=Vol_f[1]/v_f[1]	"mass of liquid at state (1) [kg]"
+Vol_g[1]=Vol-Vol_f[1]	"volume of vapor initially in tank [m^3]"
+m_g[1]=Vol_g[1]/v_g[1]	"mass of vapor initially in tank [kg]"
+m[1]=m_f[1]+m_g[1]	"total mass of helium initially in tank [kg]"
+x[1]=m_g[1]/m[1]	"initial quality of helium"
+
+u[1]=IntEnergy(Helium,P=P[1],x=x[1])	"specific internal energy at state (1) [J/kg]"
+T[1]=Temperature(Helium,P=P[1],x=x[1])	"temperature at state (1) [°C]"
+v[1]=Volume(Helium,P=P[1],x=x[1])	"specific volume at state (1) [m^3/kg]"
+
+m[2]=m[1]	"mass balance on helium [kg]"
+v[2]=Vol/m[2]	"specific volume at state (2) [m^3/kg] ('vol' of the original is Vol)"
+u[2]=IntEnergy(Helium,P=P[2],v=v[2])	"specific internal energy at state (2) [J/kg]"
+T[2]=Temperature(Helium,P=P[2],v=v[2])	"temperature at state (2) [°C]"
+
+Q=m[2]*u[2]-m[1]*u[1]	"heat transfer required to rupture tank [J]"
+Q=Q_dot*time_rupture	"time until tank ruptures [s]"

@@ -1,0 +1,33 @@
+{=============================================================================
+  Local and average heat-transfer coefficients, laminar flat plate
+  CoolSolve Library model CSL-0436 (runnable variant)
+ -----------------------------------------------------------------------------
+  Same model as laminar_plate_average.eescode. One change, forced by
+  CS-GAP-NAME-PRIME: the local heat flux q``_dot of the original (a name
+  with backticks, valid in EES) is renamed q_flux. q_dot keeps its name and
+  remains the total heat rate. Valid EES; details in README.md.
+
+  Source : EES example library of F-Chart Software / Nellis & Klein - MIT
+=============================================================================}
+
+"!EXAMPLE 7.5: Local and Average Heat Transfer Coefficients"
+
+T_s=100 [C] "surface temperature [°C]"
+T_infinity=20 [C] "free stream temperature [°C]"
+u_infinity=2.3 [m/s] "free stream velocity [m/s]"
+mu=0.001 [Pa-s] "viscosity [Pa-s]"
+k=0.2 [W/m-K] "conductivity [W/m-K]"
+rho=600 [kg/m^3] "density [kg/m^3]"
+c=3850 [J/kg-K] "specific heat [J/kg-K]"
+L=0.14 [m] "trailing edge [m]"
+W=0.1 [m] "width of surface [m]"
+
+Re_s=rho*L*u_infinity/mu "Reynolds number"
+nu=mu/rho "kinematic viscosity [m^2/s]"
+alpha=k/(rho*c) "thermal diffusivity [m^2/s]"
+Pr=nu/alpha "Prandtl number"
+Nusselt_s=0.52*Re_s^0.5*Pr^(1/3) "Nusselt number at trailing edge"
+h=Nusselt_s*k/L "heat transfer coefficient at trailing edge [W/m^2-K]"
+q_flux=h*(T_s-T_infinity) "local heat flux [W/m^2] (q``_dot in the original)"
+h_bar=1.04*k*Re_s^0.5*Pr^(1/3)/L "average heat transfer coefficient [W/m^2-K]"
+q_dot=h_bar*W*L*(T_s-T_infinity) "total rate of heat transfer [W]"

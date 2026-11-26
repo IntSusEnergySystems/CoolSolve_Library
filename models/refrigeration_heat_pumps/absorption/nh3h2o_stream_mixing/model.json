@@ -1,0 +1,75 @@
+{
+  "id": "CSL-0402",
+  "name": "nh3h2o_stream_mixing",
+  "title": "Mixing of a pure-water and a pure-ammonia stream (Herold et al., Example 4.1 ammonia/water)",
+  "summary": "Adiabatic mixing of a pure-water stream and a pure-ammonia stream, each 1 kg/s at 20 C and at the saturation pressure of pure ammonia, so all states stay subcooled liquid (Herold et al., Example 4.1 ammonia/water version). Mass and ammonia balances give the mixed flow (2 kg/s) and composition (x = 0.5); the energy balance with the NH3H2O properties gives the mixed temperature T3, about 41 K above the inlets because of the heat of mixing.",
+  "kind": "steady",
+  "level": 1,
+  "status": "blocked",
+  "main_file": "nh3h2o_stream_mixing.eescode",
+  "fluids": [
+    "NH3H2O"
+  ],
+  "tags": [
+    "absorption",
+    "ammonia-water",
+    "NH3H2O",
+    "mixing",
+    "heat of mixing",
+    "equilibrium",
+    "textbook example",
+    "exercise"
+  ],
+  "language_features": [
+    "NH3H2O fluid (three of T, P, X, q)",
+    "arrays (state points)"
+  ],
+  "stats": {
+    "n_equations": 12,
+    "largest_block": 1
+  },
+  "origin": {
+    "type": "software_library",
+    "source": "ees_examples",
+    "source_path": "Case_Study/ex4_1_nh3h2o.ees",
+    "candidate_id": "EEX-093",
+    "authors": [
+      "S. A. Klein (F-Chart Software)"
+    ],
+    "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/ex4_1_nh3h2o.ees",
+    "license": "MIT",
+    "ees_version": "X11.925",
+    "language": "en",
+    "course": "",
+    "notes": "Example 4.1 ammonia/water version of Herold, Radermacher and Klein, Absorption Chillers and Heat Pumps, CRC Press, 2nd ed., 2015; EES example of F-Chart Software, distributed by the EES-Community/ees-examples repository (commit 5c703d0, folder Case_Study/). The .eez companion stores the binary .EES with the solution used as verification reference. Credit: (c) F-Chart Software / S. A. Klein, MIT via EES-Community/ees-examples."
+  },
+  "verification": {
+    "summary": "The runnable variant (native file blocked) was solved in CoolSolve and compared with the EES stored solution (compare_solution.py --ees-units, 12 common variables): mixed temperature T3 agrees within 1.43e-02, x[3], m_dot[3], P and T exactly; the absolute h[1..3] are excluded (EES stores J/g, and the NH3H2O reference state differs, +343.3 kJ/kg on pure ammonia).",
+    "checks": [
+      "ees-stored-solution",
+      "energy-balance",
+      "order-of-magnitude"
+    ],
+    "reference": "EES stored solution of the binary Ex4_1_NH3H2O.EES inside ex4_1_nh3h2o.eez (ees_variables.csv), compared with tools/compare_solution.py --ees-units",
+    "date": "2026-11-25",
+    "coolsolve_version": "0.5.0@b90fef3",
+    "max_rel_diff": 0.0143,
+    "notes": "max_rel_diff is the maximum over the comparable variables (T3, 1.43e-02); h[1..3] are excluded from the comparison (J/g unit in the EES file plus the reference-state difference of the two NH3H2O formulations), q[1]/q[2] are stale EES records of undefined variables. The energy balance (h[1]+h[2])/2 = h[3] closes exactly."
+  },
+  "missing_features": [
+    "CS-BUG-NH3H2O-PURE"
+  ],
+  "related": [],
+  "related_external": [
+    "EES-Community/ees-examples Case_Study ex4_1_h2olibr/ex4_1_nh3h2o/ex4_2_nh3h2o/ex4_6_nh3h2o (Herold chapter 4 mixing/property family)"
+  ],
+  "supersedes": [],
+  "previous_paths": [],
+  "history": [
+    {
+      "date": "2026-11-25",
+      "action": "added (native file blocked by CS-BUG-NH3H2O-PURE; runnable variant compared with the EES stored solution)",
+      "by": "GLM (zai) for S. Quoilin"
+    }
+  ]
+}

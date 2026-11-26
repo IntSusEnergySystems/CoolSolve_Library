@@ -1,0 +1,59 @@
+{
+  "id": "CSL-0451",
+  "name": "gas_turbine_diffuser",
+  "title": "Gas turbine diffuser with isentropic efficiency",
+  "summary": "Air decelerates in the diffuser at the inlet of a gas turbine engine (300 mph to 60 m/s, -5 °C, 85 kPa). The exit pressure follows from an isentropic efficiency (0.6) applied to the pressure recovery of a reversible diffuser; the model returns the exit state, the entropy generation, the area ratio and the pressure-recovery coefficient.",
+  "kind": "steady",
+  "level": 1,
+  "status": "blocked",
+  "main_file": "gas_turbine_diffuser.eescode",
+  "fluids": [
+    "Air"
+  ],
+  "tags": [
+    "diffuser",
+    "gas turbine",
+    "isentropic efficiency",
+    "pressure recovery",
+    "area ratio",
+    "exercise"
+  ],
+  "language_features": [
+    "Convert() with unquoted unit names",
+    "$IF directive (ParametricTable)",
+    "backtick in a variable name (not supported by CoolSolve)"
+  ],
+  "stats": {"n_equations": 18, "largest_block": 1},
+  "origin": {
+    "type": "textbook",
+    "source": "ees_examples",
+    "source_path": "Case_Study/example_6.6-6.ees",
+    "candidate_id": "EEX-259",
+    "authors": [
+      "S.A. Klein",
+      "G.F. Nellis"
+    ],
+    "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/example_6.6-6.ees",
+    "license": "MIT",
+    "ees_version": "X11.912",
+    "language": "en",
+    "course": "Klein & Nellis, Thermodynamics (Cambridge University Press, 2011), Example 6.6-6"
+  },
+  "verification": {
+    "summary": "The shipped default keeps Vel[2] = 60 m/s. The stored solution is a parametric run at Vel[2] = 125 m/s. A copy of the variant at that speed matches the stored pressures, area ratio and pressure-recovery coefficient; the largest relative difference is 4.9e-6 on the exit specific volume. Exit pressure agrees to 4.5e-8. Air enthalpy and entropy differ by the reference offsets 126083 J/kg and -1814.5 J/kg-K.",
+    "checks": ["ees-stored-solution", "order-of-magnitude"],
+    "reference": "EES stored solution of the source file example 6.6-6.eez (ees_extract.py ees_variables.csv, 22 variables); comparison with compare_solution.py and --ees-units",
+    "date": "2026-11-26",
+    "coolsolve_version": "0.5.0@b90fef3",
+    "max_rel_diff": 4.9e-06,
+    "notes": "At the shipped 60 m/s the exit pressure is 89.93 kPa. The stored 125 m/s point gives 85.79 kPa. The names h, P, s, T and T[2] are only in the EES reference; they belong to the inactive plot branch. The native file keeps the backtick and does not parse."
+  },
+  "missing_features": ["CS-GAP-NAME-PRIME"],
+  "related": [],
+  "related_external": [],
+  "supersedes": [],
+  "previous_paths": [],
+  "history": [
+    {"date": "2026-11-26", "action": "added (blocked native file, runnable _coolsolve variant)", "by": "GLM (zai-coding-plan) for S. Quoilin"}
+  ]
+}

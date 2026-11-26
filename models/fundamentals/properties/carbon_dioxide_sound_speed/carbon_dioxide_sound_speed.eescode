@@ -1,0 +1,48 @@
+{=============================================================================
+  Speed of sound of carbon dioxide from the Redlich-Kwong-Soave EOS
+  CoolSolve Library model CSL-0430
+ -----------------------------------------------------------------------------
+  The speed of sound of carbon dioxide at 350 K, 100 kPa is computed from the
+  Redlich-Kwong-Soave (RKS) equation of state and its derivatives,
+    P = R*T/(v - b) - a/(v*(v + b)),
+  with the Soave temperature function alpha (parameter m from the acentric
+  factor), with c_P/c_v taken from the built-in properties, and compared with
+  the built-in SoundSpeed function. Example 10.3-2 of "Thermodynamics",
+  S.A. Klein and G.F. Nellis, Cambridge University Press, 2011 - see README.md.
+
+  Inputs : T (350 K), P_kPa (100 kPa); F$ = 'carbondioxide'
+  Outputs: ss (RKS), ss_EES (built-in), v, c_P, c_v
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : fchartsoftware.com EES example (Example 10.3-2.EES) - see README.md
+  Status : blocked. CoolSolve reads -v^2 as (-v)^2 (CS-BUG-UNARY-POW), so the
+           ss equation evaluates to NaN; the runnable variant writes -(v^2).
+=============================================================================}
+
+"!EXAMPLE 10.3-2 Speed of sound of carbon dioxide"
+F$='carbondioxide'	"fluid"
+$ifnot ParametricTable
+  T=76.85	"temperature, 350 K in the original"
+  P_kPa=100	"pressure in kPa; remove when using Parametric table"
+$elseif
+  $ShowWindow Plot
+$endif
+P=P_kPa*Convert(kPa,Pa)	"pressure in Pa"
+
+"!RKS parameters"
+R=R#/MolarMass(F$)	"gas constant for fluid F$ [J/kg-K]"
+T_crit=T_crit(F$)	"critical temperature [°C]"
+P_crit=P_crit(F$)	"critical pressure [Pa]"
+omega=AcentricFactor(F$)	"acentric factor"
+
+T_r=(T+273.15)/(T_crit+273.15)	"reduced temperature"
+m=0.480+1.574*omega-0.176*omega^2	"parameter m used in alpha"
+alpha^0.5=1+m*(1-Sqrt(T_r))	"parameter alpha used in a"
+a=0.42747*alpha*R^2*(T_crit+273.15)^2/P_crit	"parameter a in equation of state [J-m^3/kg^2]"
+b=0.08664*R*(T_crit+273.15)/P_crit	"parameter b in equation of state [m^3/kg]"
+
+"!Speed of sound"
+P=R*(T+273.15)/(v-b)-a/(v*(v+b))	"RKS equation of state [Pa]"
+c_P=Cp(F$,T=T,P=P)	"c_P from the built-in properties [J/kg-K]"
+c_v=Cv(F$,T=T,P=P)	"c_v from the built-in properties [J/kg-K]"
+ss=Sqrt(-v^2*c_P*(-R*(T+273.15)/(v-b)^2+a/(v^2*(v+b))+a/(v*(v+b)^2))/c_v)	"speed of sound from the RKS equation of state [m/s]"
+ss_EES=SoundSpeed(F$,T=T,P=P)	"speed of sound from the built-in properties [m/s]"

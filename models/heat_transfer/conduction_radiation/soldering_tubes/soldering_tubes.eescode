@@ -1,0 +1,51 @@
+{=============================================================================
+  Soldering tubes: torch power to reach the melt temperature
+  CoolSolve Library model CSL-0457
+ -----------------------------------------------------------------------------
+  Two pipes are soldered together; the torch must bring the exposed pipe
+  wall (length L, annular cross-section) to the melt temperature T_m against
+  convection to ambient air. Each half of the joint is treated as a straight
+  fin of uniform cross-section with the efficiency eta_fin = Tanh(mL)/mL,
+  so the required torch power is q_dot = 2*(T_m - T_infinity)/R_fin.
+  Part b of the original (a partly insulated pipe; the insulated length is
+  solved from a fixed available torch power) is kept after the $elseif and
+  skipped: only the branch selected by D$ is compiled.
+  Example 1.6-1 of Nellis & Klein, "Heat Transfer" (Cambridge University
+  Press, 2009), from the EES example shipped with the book - see README.md
+=============================================================================}
+
+"Inputs"
+D_in = 4.0 [inch]*Convert(inch,m)	"Inner diameter [m]"
+th = 0.375 [inch]*Convert(inch,m)	"Pipe thickness [m]"
+k = 150 [W/m-K]	"Conductivity [W/m-K]"
+h_bar = 20 [W/m^2-K]	"Heat transfer coefficient [W/m^2-K]"
+T_infinity = 20	"Air temperature [°C] (stored in K in the original)"
+L = 2.5 [ft]*Convert(ft,m)	"Pipe length [m]"
+T_m = 230	"Melt temperature [°C] (stored in K in the original)"
+
+Bi = h_bar*th/k	"Biot number"
+
+A_c = pi*((D_in+2*th)^2-D_in^2)/4	"area for conduction [m^2]"
+per = pi*(D_in+2*th)	"perimeter [m]"
+AR_tip = A_c/(per*L)	"area ratio"
+
+D$='Part_a'		"change Part_a to Part_b to do calculations for part b"
+
+$if D$='Part_a' 
+"Part a"
+	mL=Sqrt(h_bar*per/(k*A_c))*L	"fin parameter"
+	eta_fin=Tanh(mL)/mL	"fin efficiency"
+	R_fin=1/(eta_fin*h_bar*per*L)	"fin resistance [K/W]"
+
+	q_dot=2*(T_m-T_infinity)/R_fin	"required torch heat transfer [W]"
+$elseif
+"Part b"
+	R_cond_ins=L_ins/(k*A_c)	"resistance of insulated portion of pipe [K/W]"
+
+	mL=sqrt(h_bar*per/(k*A_c))*(L-L_ins)	"fin parameter"
+	eta_fin=tanh(mL)/mL	"fin efficiency"
+	R_fin=1/(eta_fin*h_bar*per*(L-L_ins))	"fin resistance [K/W]"
+	q_dot=2*(T_m-T_infinity)/(R_fin+R_cond_ins)	"required propane torch heat transfer [W]"
+	q_dot=500	[W]	"available propane torch heat transfer"
+	L_ins_ft=L_ins*convert(m,ft)	"length of insulation in ft"
+$endif

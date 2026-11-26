@@ -1,0 +1,49 @@
+{=============================================================================
+  Composite wall with contact resistance and radiation
+  CoolSolve Library model CSL-0409
+ -----------------------------------------------------------------------------
+  Heat transfer through a composite wall (two layers A and B in series) with
+  convection on both sides, an area-specific contact resistance between the
+  layers and a linearised radiation resistance on the hot side evaluated at
+  the computed surface temperature (Nellis & Klein, Introduction to
+  Engineering Heat Transfer, Cambridge University Press, 2021, Example 2.6).
+
+   Inputs : L, k_A, k_B, A_c, R_c_spec, h_bar_H, h_bar_C, T_infinity_H,
+            T_infinity_C, e_H
+  Outputs: q_dot, R_eq, T_s_H, R_rad_H
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : EES example set of F-Chart Software (EES X11.917) - see README.md
+  Variant: runnable variant of the blocked native file composite_wall_contact.eescode,
+           which is blocked by CS-GAP-NAME-PRIME (the backticks of R``_c are
+           not accepted by CoolSolve). Only change: the variable R``_c of the
+           native file is renamed R_c_spec here. Valid EES, no CoolSolve-only
+           syntax.
+=============================================================================}
+
+"Given information"
+L=0.1 [m]	"length"
+k_A=10 [W/m-K]	"conductivity of material A"
+k_B=1 [W/m-K]	"conductivity of material B"
+A_c=1 [m^2]	"cross-sectional area"
+R_c_spec=1e-3 [K-m^2/W]	"area-specific contact resistance"
+h_bar_H=10 [W/m^2-K]	"heat transfer coefficient on hot side"
+T_infinity_H=26.85 [°C]	"fluid temperature on hot side (300 K in the original)"
+h_bar_C=100 [W/m^2-K]	"heat transfer coefficient on cold side"
+T_infinity_C=-173.15 [°C]	"fluid temperature on cold side (100 K in the original)"
+
+"Thermal resistances"
+R_conv_H=1/(h_bar_H*A_c)	"convection resistance on hot side [K/W]"
+R_conv_C=1/(h_bar_C*A_c)	"convection resistance on cold side [K/W]"
+R_pw_A=L/(k_A*A_c)	"resistance to conduction through material A [K/W]"
+R_pw_B=L/(k_B*A_c)	"resistance to conduction through material B [K/W]"
+R_c=R_c_spec/A_c	"contact resistance [K/W]"
+
+"Solution"
+R_eq=R_conv_H+R_pw_A+R_c+R_pw_B+R_conv_C	"equivalent resistance [K/W]"
+q_dot=(T_infinity_H - T_infinity_C)/R_eq	"heat transfer rate [W]"
+
+"Radiation on the hot side"
+e_H=0.2	"emissivity of hot side"
+T_s_H=T_infinity_H-q_dot*R_conv_H	"surface temperature on hot side [°C]"
+R_rad_H=1/(e_H*sigma#*A_c*((T_s_H+273.15)^2+(T_infinity_H+273.15)^2)*((T_s_H+273.15)+(T_infinity_H+273.15)))
+	"radiation resistance on hot side, evaluated at absolute temperature [K/W]"

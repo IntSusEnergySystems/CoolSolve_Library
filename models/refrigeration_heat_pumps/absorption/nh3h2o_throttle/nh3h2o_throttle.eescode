@@ -1,0 +1,55 @@
+{=============================================================================
+  Throttling of a liquid ammonia-water solution (Herold et al. example 4.9)
+  CoolSolve Library model CSL-0433
+ -----------------------------------------------------------------------------
+  Outlet state of a throttle valve expanding a liquid NH3/H2O solution from
+  1000 kPa to 500 kPa: the expansion is isenthalpic, so the outlet enthalpy
+  equals the inlet enthalpy. With the default inlet temperature T[1] = 90 °C
+  (below the saturation temperature 103.5 °C) the outlet state is two-phase;
+  the model computes the outlet temperature, quality and phase mass
+  fractions, checks the two-phase mixing rules and estimates the liquid
+  specific heat by finite difference. Example 4.9 of "Absorption Chillers
+  and Heat Pumps", K.E. Herold, R. Radermacher and S.A. Klein, CRC Press,
+  2nd edition, 2015.
+
+  Inputs : P[1] = 1000 kPa, P[2] = 500 kPa, x[1] = 0.3 (NH3 mass fraction), T[1] = 90 °C
+  Outputs: T[2], Q[2], x_l[2], x_v[2], cp
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : EES example ex4_9.eez of F-Chart Software (fchartsoftware.com) - see README.md
+  License: MIT (via the EES-Community/ees-examples collection)
+  Status : verified - compared with the EES stored solution (README, Verification)
+=============================================================================}
+
+$ifnot ParametricTable
+T[1]=90 [C]	"default inlet temperature (kept while no parametric table runs)"
+$endif
+
+P[1]=1000*Convert(kPa,Pa)	"high pressure [Pa] (1000 kPa in the original)"
+P[2]=500*Convert(kPa,Pa)	"low pressure [Pa] (500 kPa in the original)"
+
+"State 1"
+x[1]=0.3	"ammonia mass fraction"
+T_sat[1]=Temperature(NH3H2O,P=P[1],Q=0,x=x[1])	"saturated inlet temperature [C]"
+h[1]=Enthalpy(NH3H2O,P=P[1],T=T[1],x=x[1])	"inlet specific enthalpy [J/kg]"
+
+"State 2"
+x[2]=x[1]	"ammonia balance"
+h[2]=h[1]	"energy balance"
+T[2]=Temperature(NH3H2O,P=P[2],x=x[2],h=h[2])	"compute outlet temperature [C]"
+Q[2]=Quality(NH3H2O,P=P[2],x=x[2],h=h[2])	"compute outlet quality"
+x_l[2]=MassFraction(NH3H2O,T=T[2],P=P[2],Q=0)	"mass fraction of liquid at outlet"
+x_v[2]=MassFraction(NH3H2O,T=T[2],P=P[2],Q=1)	"mass fraction of vapor at outlet"
+
+"Check to demonstrate that the two-phase state is a mixture of the saturated vapor and liquid (as in the original)"
+h2_v=Enthalpy(NH3H2O,P=P[2],T=T[2],Q=1)	"saturated vapor enthalpy [J/kg]"
+h2_l=Enthalpy(NH3H2O,P=P[2],T=T[2],Q=0)	"saturated liquid enthalpy [J/kg]"
+h2_chk=Q[2]*h2_v+(1-Q[2])*h2_l	"enthalpy of two-phase state [J/kg]"
+
+"Check on mass balance relationship"
+Q_chk=(x[1]-x_l[2])/(x_v[2]-x_l[2])	"relationship between quality and mass fractions"
+
+"Estimate specific heat of liquid"
+dT=.01	"small temperature difference for the finite-difference estimate [K] (unchanged from the original)"
+hp=Enthalpy(NH3H2O,P=P[1],T=T[1]+dT/2,x=x[1])	"enthalpy of liquid at 1+ [J/kg]"
+hm=Enthalpy(NH3H2O,P=P[1],T=T[1]-dT/2,x=x[1])	"enthalpy of liquid at 1- [J/kg]"
+cp=(hp-hm)/dT	"estimate of specific heat of liquid [J/kg-K]"

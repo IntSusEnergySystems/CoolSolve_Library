@@ -1,0 +1,75 @@
+{
+  "id": "CSL-0406",
+  "name": "libr_stream_mixing",
+  "title": "Mixing of two LiBr-water solution streams (Herold et al., Example 4.1 water/LiBr)",
+  "summary": "Adiabatic mixing of two LiBr-water solution streams at the same temperature (50 C): 1.5 kg/s at x=0.5 and 7.5 kg/s at x=0.6 (LiBr mass fraction). Mass and LiBr balances give the mixed flow (9 kg/s) and composition (x=0.5833); the energy balance with the LiBrSSC enthalpy function gives the mixed temperature T[3], about 1.4 K above the inlets because of the heat of mixing.",
+  "kind": "steady",
+  "level": 1,
+  "status": "blocked",
+  "main_file": "libr_stream_mixing.eescode",
+  "fluids": [
+    "LiBrH2O"
+  ],
+  "tags": [
+    "absorption",
+    "LiBr-water",
+    "LiBrSSC",
+    "mixing",
+    "heat of mixing",
+    "textbook example",
+    "exercise"
+  ],
+  "language_features": [
+    "EES LiBrSSC library call in the native file (h_LiBrSSC)",
+    "EES built-in ASHRAE LiBr routine H_LIBR in the _coolsolve variant",
+    "arrays (state points)"
+  ],
+  "stats": {
+    "n_equations": 12,
+    "largest_block": 1
+  },
+  "origin": {
+    "type": "software_library",
+    "source": "ees_examples",
+    "source_path": "Case_Study/ex4_1_h2olibr.ees",
+    "candidate_id": "EEX-092",
+    "authors": [
+      "S. A. Klein (F-Chart Software)"
+    ],
+    "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/ex4_1_h2olibr.ees",
+    "license": "MIT",
+    "ees_version": "X11.925",
+    "language": "en",
+    "course": "",
+    "notes": "Example 4.1 water/lithium bromide version of Herold, Radermacher and Klein, Absorption Chillers and Heat Pumps, CRC Press, 2nd ed., 2015; EES example of F-Chart Software, distributed by the EES-Community/ees-examples repository (commit 5c703d0, folder Case_Study/). The .eez companion stores the binary .EES with the solution used as verification reference. Credit: (c) F-Chart Software / S. A. Klein, MIT via EES-Community/ees-examples."
+  },
+  "verification": {
+    "summary": "The runnable variant (native file blocked) was solved in CoolSolve and compared with the EES stored solution (compare_solution.py --ees-units, 12 common variables): mixed temperature T[3] agrees within 1.95e-04, x[3] and m_dot[3] exactly; the absolute h[1..3] are excluded (LiBrSSC vs ASHRAE/McNeely enthalpy formulation, printed rel. diffs 1.66e-02 to 3.15e-02).",
+    "checks": [
+      "ees-stored-solution",
+      "energy-balance",
+      "order-of-magnitude"
+    ],
+    "reference": "EES stored solution of the binary Ex4_1_H2OLiBr.EES inside ex4_1_h2olibr.eez (ees_variables.csv), compared with tools/compare_solution.py --ees-units",
+    "date": "2026-11-25",
+    "coolsolve_version": "0.5.0@b90fef3",
+    "max_rel_diff": 0.000195,
+    "notes": "max_rel_diff is the maximum over the compared physics results (T[3], 1.95e-04); h[1..3] are excluded from the comparison (absolute solution enthalpies, formulation difference LiBrSSC vs ASHRAE/McNeely as instructed by the card). The energy balance (1.5*h[1]+7.5*h[2])/9 = h[3] closes exactly."
+  },
+  "missing_features": [
+    "CS-GAP-LIBR-PK"
+  ],
+  "related": [],
+  "related_external": [
+    "EES-Community/ees-examples Case_Study ex4_1_h2olibr/ex4_1_nh3h2o (Herold chapter 4 mixing family)"
+  ],
+  "supersedes": [],
+  "previous_paths": [],
+  "history": [
+    {
+      "date": "2026-11-25",
+      "action": "added (native file blocked by CS-GAP-LIBR-PK; runnable variant compared with the EES stored solution)",
+      "by": "GLM (zai) for S. Quoilin"
+    }
+  ]
+}

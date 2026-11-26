@@ -1,0 +1,37 @@
+{=============================================================================
+  Energy generation in freshly-cut hay (Nellis & Klein, ITHT example 2.9)
+  CoolSolve Library model CSL-0396
+ -----------------------------------------------------------------------------
+  Analytical (parabolic) temperature profile of a hay layer with a uniform
+  volumetric heat generation g_dot``` (as in the original) and convection
+  (h_bar, T_infinity) at the surface; x_bar = x/L is the dimensionless
+  position. The default run evaluates the profile at x_bar = 0; T_max is
+  the maximum of the profile, to be compared with the self-ignition
+  temperature T_fire (the original leaves T_max = T_fire commented out).
+
+  Inputs : T_fire, T_infinity, h_bar, L, k, g_dot```, x_bar
+  Outputs: x, T, T_max
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : G.F. Nellis and S.A. Klein, "Introduction to Engineering Heat
+            Transfer", Cambridge University Press, 2021, example 2.9
+            (EES file example_2.9.ees, MIT-licensed ees-examples
+            repository) - see README.md
+  Status : blocked - the backticks of g_dot``` are refused by CoolSolve
+           (CS-GAP-NAME-PRIME); runnable variant hay_generation_coolsolve
+=============================================================================}
+
+"Inputs, in CoolSolve units (SI - °C, Pa, J)"
+T_fire = 76.6666666667    "self-ignition temperature [°C] (170 F in the original)"
+T_infinity = 20           "air temperature [°C]"
+h_bar = 5                 "heat transfer coefficient [W/m^2-K]"
+L = 1.0668                "thickness [m] (3.5 ft in the original)"
+k = 0.04                  "effective conductivity of hay [W/m-K]"
+g_dot``` = 2.5            "volumetric rate of thermal energy generation [W/m^3]"
+
+"Analytical solution"
+x_bar = 0                 "dimensionless position, x/L (default run of the original)"
+x = L*x_bar               "position [m]"
+T = -g_dot```*x^2/(2*k)+g_dot```*L/h_bar+g_dot```*L^2/(2*k)+T_infinity   "analytical solution [°C]"
+
+"Maximum temperature"
+T_max = g_dot```*L/h_bar+g_dot```*L^2/(2*k)+T_infinity   "maximum temperature [°C]"

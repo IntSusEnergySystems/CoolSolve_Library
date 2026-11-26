@@ -1,0 +1,52 @@
+{=============================================================================
+  Temperature of a blueberry in a flash freezer
+  CoolSolve Library model CSL-0440
+ -----------------------------------------------------------------------------
+  A blueberry (D = 1 cm) is dropped into a flash freezer whose air
+  temperature ramps down exponentially from T_ini = 20 °C towards
+  T_ini - DT = -80 °C with the activation time constant tau_ff = 3 min.
+  The closed-form response of the lumped-capacitance berry to this ramp is
+  evaluated at the time `time` (default 0 s: both the air and the berry are
+  still at 20 °C), next to the lumped time constant tau_lumped and the Biot
+  number Bi (Bi = 0.095 < 0.1, so the lumped treatment is valid, as in the
+  original).
+
+  Inputs : D, k, c, rho, h_bar, T_ini, DT, tau_ff, time (default 0 s)
+  Outputs: T (berry temperature), T_infinity (air temperature), tau_lumped, Bi
+  Units  : SI - temperatures in °C, time in s
+  Source : G. F. Nellis and S. A. Klein, "Introduction to Engineering Heat
+           Transfer", Cambridge University Press, 2021, Example 5.2
+           (F-Chart Software EES example) - see README.md
+=============================================================================}
+
+"Data of the blueberry and of the freezer"
+D=1 [cm]*Convert(cm,m)	"diameter [m]"
+k=0.63 [W/m-K]	"conductivity [W/m-K]"
+c=4200 [J/kg-K]	"specific heat capacity [J/kg-K]"
+rho=1000 [kg/m^3]	"density [kg/m^3]"
+h_bar=36 [W/m^2-K]	"heat transfer coefficient [W/m^2-K]"
+T_ini=20 [C]	"initial temperature [C]"
+DT=100 [C]	"change in temperature [C]"
+tau_ff=3 [min]*Convert(min,s)	"time constant for flash freezer activation [s]"
+
+"Geometric parameters and lumped time constant"
+Vol=4*pi*(D/2)^3/3	"volume [m^3]"
+A_s=4*pi*(D/2)^2	"surface area [m^2]"
+tau_lumped=Vol*c*rho/(h_bar*A_s)	"lumped capacitance time constant [s]"
+
+"Default run: one time instant; a parametric sweep of time shows the plot window, as in the original"
+$ifnot ParametricTable
+  time=0 [s]	"time [s]"
+$elseif
+  $ShowWindow Plot
+$endif
+T_infinity=T_ini-DT*(1-Exp(-time/tau_ff))	"air temperature [C]"
+T=DT*Exp(-time/tau_lumped)/(1-tau_ff/tau_lumped)+T_ini-DT+DT*exp(-time/tau_ff)/(1-tau_lumped/tau_ff)
+		"blueberry temperature [C]"
+
+"Lumped-capacitance validity check"
+L_cond=Vol/A_s	"conduction length [m]"
+A_c=A_s	"area for conduction [m^2]"
+R_cond=L_cond/(k*A_c)	"conduction resistance [K/W]"
+R_conv=1/(h_bar*A_s)	"convection resistance [K/W]"
+Bi=R_cond/R_conv	"Biot number"

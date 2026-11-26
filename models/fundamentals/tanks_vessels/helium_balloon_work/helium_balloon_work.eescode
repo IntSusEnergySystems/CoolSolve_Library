@@ -1,0 +1,49 @@
+{=============================================================================
+  Inflating a helium balloon (elastic boundary work)
+  CoolSolve Library model CSL-0408
+ -----------------------------------------------------------------------------
+  A helium balloon is inflated from diameter D_b_1 to D_b_2. The balloon
+  material stretches like a linear spring (balloon constant K): the internal
+  pressure is P = P_amb + 4*K*D, so the boundary work of the helium splits
+  between the atmosphere and the stretching of the balloon. The first law
+  gives the heat input Q_in = W_out_A + m*(u_2 - u_1). As in the original:
+  (a) mass of helium, (b) final temperature, (c,d) work split,
+  (e) heat input and net-work check.
+
+  Inputs : D_b_1, D_b_2, K, T_1, P_amb
+  Outputs: m, T_2, u_1, u_2, W_out_A, W_out_B, W_net, Q_in
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : Klein & Nellis, "Thermodynamics", Cambridge University Press, 2011,
+           example 3.5-2 (EES example file of F-Chart Software) - see README.md
+=============================================================================}
+
+"Inputs"
+D_b_1 = 0.08      "initial diameter of balloon [m] (8 cm in the original)"
+K = 5.2e4         "balloon constant [N/m^3]"
+T_1 = 20          "initial temperature [°C] (293.15 K in the original)"
+P_amb = 101325    "atmospheric pressure [Pa] (1 atm in the original)"
+D_b_2 = 0.09      "final diameter [m] (9 cm in the original)"
+
+"Initial state"
+P_1 = P_amb + 4*K*D_b_1              "initial pressure [Pa]"
+u_1 = IntEnergy(He, T=T_1, P=P_1)    "specific internal energy [J/kg]"
+v_1 = Volume(He, T=T_1, P=P_1)       "specific volume [m^3/kg]"
+
+Vol_1 = 4*pi*(D_b_1/2)^3/3           "initial volume [m^3]"
+m = Vol_1/v_1                        "mass of helium [kg]"
+
+"Final state"
+P_2 = P_amb + 4*K*D_b_2              "final pressure [Pa]"
+Vol_2 = 4*pi*(D_b_2/2)^3/3           "final volume [m^3]"
+v_2 = Vol_2/m                        "final specific volume [m^3/kg]"
+T_2 = Temperature(He, v=v_2, P=P_2)  "final temperature [°C]"
+u_2 = IntEnergy(He, v=v_2, P=P_2)    "specific internal energy [J/kg]"
+
+"Work and heat"
+W_out_A = P_amb*(Vol_2-Vol_1) + pi*K*(D_b_2^4-D_b_1^4)/2   "work done by helium on balloon [J]"
+Q_in = W_out_A + m*(u_2-u_1)                               "heat transfer to balloon [J]"
+
+W_out_B = P_amb*(Vol_2-Vol_1)                              "work done by balloon on atmosphere [J]"
+
+W_net = -pi*K*(D_b_2^4-D_b_1^4)/2                          "net work from the balloon [J]"
+W_net_check = W_out_B-W_out_A                              "check using results from (c) and (d) [J]"

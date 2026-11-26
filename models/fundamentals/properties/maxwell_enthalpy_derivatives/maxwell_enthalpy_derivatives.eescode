@@ -1,0 +1,38 @@
+{=============================================================================
+  Maxwell relations on steam: enthalpy derivatives by finite differences
+  CoolSolve Library model CSL-0429
+ -----------------------------------------------------------------------------
+  Numerical check of the Maxwell relations on a complete equation of state:
+  with h = h(s, P), the partial derivatives give the temperature and the
+  specific volume of the state,
+    (∂h/∂s)_P = T          and      (∂h/∂P)_s = v.
+  Both derivatives are estimated with a central finite difference of the
+  built-in enthalpy(s, P) function and compared with the temperature and
+  volume returned directly by the property functions. Steam at 1 MPa and
+  8000 J/kg-K (superheated, ~588 °C).
+
+  Inputs : s (specific entropy), P (pressure), F$ (fluid name)
+  Outputs: T, T_EES (temperature), v, v_EES (specific volume)
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : S.A. Klein and G.F. Nellis, "Thermodynamics", Cambridge University
+           Press, 2011, Example 10.2-1 (EES example file) - see README.md
+=============================================================================}
+
+"!Example 10.2-1: using a complete equation of state"
+F$='Steam'	"fluid"
+s=8000 [J/kg-K]	"specific entropy"
+P=1*Convert(MPa,Pa)	"pressure [Pa] (1 MPa in the original)"
+
+h=Enthalpy(F$,s=s,P=P)	"specific enthalpy [J/kg]"
+
+ds=0.001*s	"differential change in specific entropy [J/kg-K]"
+h_plus_s=Enthalpy(F$,s=s+ds,P=P)	"specific enthalpy at s+ds [J/kg]"
+h_minus_s=Enthalpy(F$,s=s-ds,P=P)	"specific enthalpy at s-ds [J/kg]"
+T=(h_plus_s-h_minus_s)/(2*ds)-273.15	"temperature from (∂h/∂s)_P, central difference (absolute T in K in the original) [°C]"
+T_EES=Temperature(F$,s=s,P=P)	"temperature from the property function [°C]"
+
+dP=0.001*P	"differential change in pressure [Pa]"
+h_plus_P=Enthalpy(F$,s=s,P=P+dP)	"specific enthalpy at P+dP [J/kg]"
+h_minus_P=Enthalpy(F$,s=s,P=P-dP)	"specific enthalpy at P-dP [J/kg]"
+v=(h_plus_P-h_minus_P)/(2*dP)	"specific volume from (∂h/∂P)_s, central difference [m^3/kg]"
+v_EES=Volume(F$,s=s,P=P)	"specific volume from the property function [m^3/kg]"

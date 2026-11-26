@@ -1,0 +1,45 @@
+{=============================================================================
+  Air in a rigid spherical tank equilibrating with its wall - CSL-0452
+ -----------------------------------------------------------------------------
+  Warm compressed air in a rigid spherical steel tank comes to thermal
+  equilibrium with the tank wall, treated as a solid thermal mass of constant
+  specific heat (as in the original). The rigid tank keeps the air specific
+  volume constant; the energy balance over air + wall and the thermal
+  equilibration T_a[2] = T_t[2] give the common final temperature, then the
+  final air pressure from the (T, v) state.
+
+  Inputs : c_s, rho_s, R_t, th_t (tank); T_t[1], T_a[1], P_a[1] (initial state)
+  Outputs: T_t[2] = T_a[2] final temperature, P_a[2], m_a, m_t
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : Klein & Nellis, "Thermodynamics", Cambridge University Press, 2011,
+           example 3.3-2 (F-Chart Software EES examples, chapter 3)
+  Status : verified against the EES stored solution
+=============================================================================}
+
+"Tank data"
+c_s = 471.9                          "specific heat capacity of the tank material [J/kg-K]"
+rho_s = 7902                         "density of the tank material [kg/m^3]"
+R_t = 10*Convert(cm, m)              "inner diameter of tank, used as the sphere radius in Vol_a and Vol_t, as in the original [m]"
+th_t = 0.35*Convert(mm, m)           "thickness of the tank wall [m]"
+
+"Initial state"
+T_t[1] = 20                          "initial tank temperature [°C]"
+T_a[1] = 200                         "initial air temperature [°C]"
+P_a[1] = 350*Convert(psi, Pa)        "initial air pressure [Pa]"
+
+"Masses of air and tank material"
+v_a[1] = Volume(Air, T=T_a[1], P=P_a[1])       "initial specific volume of air [m^3/kg]"
+u_a[1] = IntEnergy(Air, T=T_a[1])              "initial specific internal energy of air [J/kg]"
+Vol_a = 4*pi*(R_t)^3/3                         "volume of air [m^3]"
+m_a = Vol_a/v_a[1]                             "mass of air [kg]"
+Vol_t = 4*pi*((R_t+th_t)^3-R_t^3)/3            "volume of the tank material [m^3]"
+m_t = Vol_t*rho_s                              "mass of the tank material [kg]"
+
+"Final equilibrium"
+v_a[2] = v_a[1]                               "rigid tank: specific volume of air unchanged [m^3/kg]"
+0 = m_t*c_s*(T_t[2]-T_t[1])+m_a*(u_a[2]-u_a[1])  "energy balance on air + wall (temperature difference: °C = K)"
+T_a[2] = T_t[2]                               "thermal equilibration"
+u_a[2] = IntEnergy(Air, T=T_a[2])             "final specific internal energy of air [J/kg]"
+T_2_C = T_a[2]                                "final temperature, already in °C"
+P_a[2] = Pressure(Air, T=T_a[2], v=v_a[2])    "final air pressure [Pa]"
+P_a_2_psi = P_a[2]*Convert(Pa, psi)           "final air pressure [psi]"

@@ -1,0 +1,35 @@
+{=============================================================================
+  Water-heater pipe loss during a shower
+  CoolSolve Library model CSL-0424
+ -----------------------------------------------------------------------------
+  Convection and radiation heat losses of a hot-water pipe (0.5 inch diameter,
+  20 ft long, surface at 54.4 °C) to ambient air at 20 °C during a 10-min
+  shower; the model returns the loss rate and the total energy lost, to be
+  compared with the 22 000 Btu of hot water used by the shower (as in the
+  original example).
+
+  Inputs : D, L, T_s, T_infinity, h_bar, e, Q, time
+  Outputs: A_s, q_dot_conv, q_dot_rad, q_dot_loss, Q_loss
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : G.F. Nellis and S.A. Klein, "Introduction to Engineering Heat
+           Transfer", Cambridge University Press, 2021, example 1.2
+           (F-Chart Software EES example) - see README.md
+=============================================================================}
+
+"Input data"
+D = 0.5*Convert(inch, m)             "pipe diameter [m] (0.5 inch in the original)"
+L = 20*Convert(ft, m)                "pipe length [m] (20 ft in the original)"
+T_s = (130-32)*5/9                   "pipe surface temperature [°C] (130 °F in the original)"
+T_infinity = (68-32)*5/9             "ambient air temperature [°C] (68 °F in the original)"
+T_sur = T_infinity                   "surroundings temperature for radiation [°C]"
+h_bar = 6.8                          "heat transfer coefficient [W/m^2-K]"
+e = 0.62                             "emissivity"
+Q = 22000*Convert(Btu, J)            "energy associated with shower [J] (22 000 Btu in the original)"
+time = 10*Convert(min, s)            "time associated with shower [s] (10 min in the original)"
+
+"Convection and radiation losses"
+A_s = pi*D*L                         "surface area of tube [m^2]"
+q_dot_conv = h_bar*A_s*(T_s-T_infinity)                      "convection heat transfer rate [W]"
+q_dot_rad = sigma#*A_s*e*((T_s+273.15)^4-(T_sur+273.15)^4)   "radiation heat transfer rate [W]"
+q_dot_loss = q_dot_conv+q_dot_rad                            "total heat transfer rate [W]"
+Q_loss = q_dot_loss*time                                     "total energy lost by heat during shower [J]"

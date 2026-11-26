@@ -1,0 +1,55 @@
+{=============================================================================
+  Radiation shield between an object and an enclosure
+  CoolSolve Library model CSL-0453
+ -----------------------------------------------------------------------------
+  Example 10.5-1 of "Heat Transfer" (G.F. Nellis and S.A. Klein, Cambridge
+  University Press, 2009). Radiative heat transfer to a cryogenic object
+  inside a black enclosure, modelled as a radiation network of surface and
+  geometrical resistances. Part a: object alone, view factor 1 (two
+  resistances in series). Part b: a cylindrical radiation shield with the
+  same emissivity on both its surfaces is inserted between object and
+  enclosure (five resistances in series). Part$ selects the part: 'a'
+  (default) or 'b'; the inactive branch is skipped ($IF on the string).
+
+  Inputs : T_enc, T_p, D_p, e_p, D_s, e_s
+  Outputs: q_dot_p (heat transfer rate to the object [W])
+  Units  : SI - T_enc and T_p are ABSOLUTE TEMPERATURES IN KELVIN (they are
+           used in sigma#*T^4); areas in m^2, emissive powers in W/m^2
+  Source : EES example of Nellis & Klein, Heat Transfer ch. 10 - see README.md
+=============================================================================}
+
+Part$='a'  {Set to 'a' to solve part a and to 'b' to solve part b}
+
+"Inputs"
+T_enc = 300 [K]    "temperature of the enclosure (absolute, kelvin)"
+D_p = 0.3 [m]      "diameter of object"
+e_p = 0.3          "emissivity of object"
+T_p = 10 [K]       "temperature of object (absolute, kelvin)"
+D_s = 0.5 [m]      "shield diameter"
+e_s = 0.17         "shield emissivity"
+
+$IF Part$='a'
+F_p_enc = 1.0              "view factor between the object and the enclosure"
+A_p = pi*D_p^2             "surface area of object [m^2]"
+R_enc_p = 1/(A_p*F_p_enc)  "geometrical resistance between enclosure and object"
+R_s_p = (1-e_p)/(e_p*A_p)  "surface resistance of the package"
+
+E_b_p = sigma#*T_p^4       "black body emissive power of object [W/m^2]"
+E_b_enc = sigma#*T_enc^4   "black body emissive power of enclosure [W/m^2]"
+q_dot_p = (E_b_enc-E_b_p)/(R_s_p+R_enc_p)  "heat transfer to object [W]"
+$endif
+
+$IF Part$='b'
+A_p = pi*D_p^2             "surface area of electronics object [m^2]"
+R_s_p = (1-e_p)/(e_p*A_p)  "surface resistance of the object"
+A_s = pi*D_s^2             "surface area of the shield [m^2]"
+R_s_si = (1-e_s)/(e_s*A_s) "surface resistance of the shield - inner surface"
+R_s_si = R_s_so            "surface resistance of the shield - outer surface"
+F_p_si = 1.0               "view factor between the object and the inner surface of the shield"
+R_p_si = 1/(A_p*F_p_si)    "geometrical resistance between the object and the inner surface of shield"
+F_so_enc = 1.0             "view factor between the outer surface of the shield and the enclosure"
+R_enc_so = 1/(A_s*F_so_enc)  "geometrical resistance between the outer surface of the shield and enclosure"
+E_b_p = sigma#*T_p^4       "black body emissive power of object [W/m^2]"
+E_b_enc = sigma#*T_enc^4   "black body emissive power of enclosure [W/m^2]"
+q_dot_p = (E_b_enc-E_b_p)/(R_enc_so+R_s_si+R_s_so+R_p_si+R_s_p)  "heat transfer to object [W]"
+$endif

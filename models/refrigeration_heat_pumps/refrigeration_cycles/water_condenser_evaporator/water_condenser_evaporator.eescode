@@ -1,0 +1,46 @@
+{=============================================================================
+  Condenser, expansion valve and evaporator on water
+  CoolSolve Library model CSL-0420
+ -----------------------------------------------------------------------------
+  A condenser and an evaporator connected by an expansion valve (Example 4.6
+  of Herold, Radermacher and Klein, "Absorption Chillers and Heat Pumps",
+  CRC Press, 2nd edition, 2015). Given the refrigerant mass flow rate, the
+  condenser inlet temperature and the two pressures, the model computes the
+  heat rejected by the condenser and the heat absorbed by the evaporator.
+  The condenser outlet is saturated liquid and the evaporator outlet
+  saturated vapour, as in the original. Water is the refrigerant.
+
+  Inputs : m_dot[7], T[7], P_cond, P_evap
+  Outputs: Q_dot_cond, Q_dot_evap, quality Q[9] and state points 7-10
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : Herold, Radermacher & Klein 2015, Example 4.6 (EES example
+           ex4_6_h2o.eez of F-Chart Software) - see README.md
+=============================================================================}
+
+"Condenser inlet"
+m_dot[7] = 0.15                              "refrigerant mass flow rate [kg/s]"
+P_cond = 10000                               "condenser pressure [Pa] (10 kPa in the original)"
+T[7] = 50                                    "condenser inlet temperature [°C]"
+h[7] = Enthalpy(Water,T=T[7],P=P_cond)       "condenser inlet enthalpy [J/kg]"
+
+"Condenser outlet - assumed saturated liquid"
+m_dot[8] = m_dot[7]                          "mass balance"
+T[8] = Temperature(Water,x=0,P=P_cond)       "condenser outlet assumed saturated liquid"
+h[8] = Enthalpy(Water,T=T[8],x=0)            "enthalpy at outlet [J/kg]"
+
+{Energy balance on condenser}
+Q_dot_cond = m_dot[7]*(h[7]-h[8])            "rate of heat transfer in condenser [W]"
+
+P_evap = 1000                                "evaporator pressure [Pa] (1 kPa in the original)"
+
+"Expansion valve"
+m_dot[9] = m_dot[8]                          "mass balance"
+h[9] = h[8]                                  "energy balance (isenthalpic valve)"
+Q[9] = Quality(Water,h=h[9],P=P_evap)        "determine quality at valve outlet"
+T[9] = Temperature(Water,P=P_evap,x=Q[9])    "temperature at valve outlet [°C] (original: Temperature(Water,h=h[9],x=Q[9]), see README, CS-GAP-PROP-HQ)"
+
+"Evaporator"
+m_dot[10] = m_dot[9]                         "mass balance"
+T[10] = Temperature(Water,x=1.0,P=P_evap)    "evaporation temperature [°C]"
+h[10] = Enthalpy(Water,T=T[10],x=1.0)        "specific enthalpy at exit [J/kg]"
+Q_dot_evap = m_dot[9]*(h[10]-h[9])           "rate of heat transfer in evaporator [W]"

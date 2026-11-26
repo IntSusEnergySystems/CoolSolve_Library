@@ -1,0 +1,72 @@
+{
+  "id": "CSL-0461",
+  "name": "laser_ablation_particle",
+  "title": "Laser ablation of a particle (lumped, Gaussian pulse)",
+  "summary": "Explicit time-stepping (201 steps of 0.1 microsecond) of the lumped temperature of a small particle that loses heat by convection to an ambient at 20 °C and receives a Gaussian laser pulse (peak 0.2 W, 0.5 microsecond width, centred at 3 microseconds); the particle peaks at 1161 °C and relaxes back afterwards.",
+  "kind": "dynamic",
+  "level": 2,
+  "status": "blocked",
+  "main_file": "laser_ablation_particle.eescode",
+  "fluids": [],
+  "tags": [
+    "convection",
+    "lumped capacitance",
+    "laser",
+    "ablation",
+    "gaussian pulse",
+    "explicit time stepping",
+    "DUPLICATE",
+    "exercise"
+  ],
+  "language_features": [
+    "DUPLICATE",
+    "arrays",
+    "CONVERT (um)",
+    "$ShowWindow (warns: unknown directive)",
+    "line continuation & (not supported by CoolSolve)"
+  ],
+  "stats": {
+    "n_equations": 417,
+    "largest_block": 1
+  },
+  "origin": {
+    "type": "textbook",
+    "source": "ees_examples",
+    "source_path": "Case_Study/example_5.4.ees",
+    "candidate_id": "EEX-233",
+    "authors": [
+      "G. F. Nellis",
+      "S. A. Klein"
+    ],
+    "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/example_5.4.ees",
+    "license": "MIT",
+    "ees_version": "X11.917",
+    "language": "en",
+    "course": "Nellis & Klein, Introduction to Engineering Heat Transfer (Cambridge University Press, 2021), Example 5.4",
+    "notes": "Example 5.4 of Nellis & Klein, Introduction to Engineering Heat Transfer, Cambridge University Press, 2021, from the EES example set of F-Chart Software; the binary example (saved by EES X11.917) is the .eez companion of the inventory row. Plain-text mirror published under MIT by EES-Community/ees-examples (commit 5c703d0); the stored solution was extracted from ees-examples-raw/Case_Study/example_5.4.eez of the same repository."
+  },
+  "verification": {
+    "summary": "Runnable variant vs the EES stored solution of the .eez companion (ees-examples-raw/Case_Study/example_5.4.eez): 417 common variables, 0 differ (rtol=0.001) with compare_solution.py --ees-units (the EES file stores T in K, the model in °C); max rel diff 7.75e-12 on the highest temperature T[39] = 1161.42 °C and 3.58e-10 on the temperature at the last time T[201] = 58.94 °C.",
+    "checks": ["ees-stored-solution", "order-of-magnitude"],
+    "reference": "Stored solution of ees-examples-raw/Case_Study/example_5.4.eez (EES-Community/ees-examples)",
+    "date": "2026-11-26",
+    "coolsolve_version": "0.5.0@b90fef3",
+    "max_rel_diff": 2.3e-9,
+    "notes": "compare_solution.py --ees-units: 417 common variables, 0 differ (rtol=0.001); only in EES: 9 (the 8 variables of the commented radiation block, stored by an earlier uncommented run, and the DUPLICATE index j, stored value inf = stale); only in CoolSolve: pi. Without --ees-units 202 variables differ: every T[i] by the K->°C offset of 273.15 (EES stores K, the library model computes °C), so --ees-units is the temperature comparison. Plausibility: pulse energy q_dot_max*time_d*sqrt(2*pi) = 2.51e-7 J over rho*c*Vol = 1.72e-10 J/K gives an adiabatic rise of 1454 K; the computed peak rise is 1141 K (convection losses), consistent."
+  },
+  "missing_features": [
+    "CS-GAP-LINE-CONTINUATION",
+    "CS-BUG-UNARY-POW"
+  ],
+  "related": [],
+  "related_external": [],
+  "supersedes": [],
+  "previous_paths": [],
+  "history": [
+    {
+      "date": "2026-11-26",
+      "action": "added (T-IMPORT card, candidate EEX-233 of the ees_examples inventory); native file blocked by CS-GAP-LINE-CONTINUATION and CS-BUG-UNARY-POW, runnable variant laser_ablation_particle_coolsolve.eescode verified against the EES stored solution",
+      "by": "worker agent for S. Quoilin"
+    }
+  ]
+}

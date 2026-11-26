@@ -1,0 +1,27 @@
+{=============================================================================
+  Knudsen number of helium in a tube (rarefied-flow regime check)
+  CoolSolve Library model CSL-0407
+ -----------------------------------------------------------------------------
+  Example 9-1 of Barron & Nellis, "Cryogenic Heat Transfer", 2nd ed.,
+  CRC Press, 2016. Gaseous helium flows inside a tube of inner diameter
+  D = 40 mm at T = 290 K and p = 0.005 torr; the viscosity, the mean free
+  path and the Knudsen number are computed to determine the flow regime.
+
+  Inputs : D (tube inner diameter), T (gas temperature), p (gas pressure)
+  Outputs: mu (viscosity), lambda (mean free path), Kn (Knudsen number)
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : Barron & Nellis (textbook), EES example of F-Chart Software
+           - see README.md
+=============================================================================}
+
+"Inputs (unit-converted, original value in the comment)"
+D = 0.04 [m]           "diameter (40 mm in the original)"
+T = 16.85 [C]          "temperature (290 K in the original)"
+p = 0.66661184 [Pa]    "pressure (0.005 torr in the original)"
+F$ = 'Helium'          "fluid"
+
+"Properties and rarefied-flow indicators"
+mu = Viscosity(F$, T=T, P=p)                  "viscosity [Pa-s]"
+M = MolarMass(F$)                             "molar mass [kg/kmol]"
+lambda = mu*Sqrt(pi*R#*(T+273.15)/(2*M))/p    "mean free path [m]; absolute temperature in the original (T in K)"
+Kn = lambda/D                                 "Knudsen number"

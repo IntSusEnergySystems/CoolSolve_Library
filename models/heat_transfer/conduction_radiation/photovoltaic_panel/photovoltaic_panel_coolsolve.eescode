@@ -1,0 +1,38 @@
+{=============================================================================
+  Photovoltaic panel operating point (runnable variant)
+  CoolSolve Library model CSL-0437
+ -----------------------------------------------------------------------------
+  Same model as photovoltaic_panel.eescode. One change, forced by the gap
+  CS-GAP-NAME-PRIME: the backticked solar-flux name q``_dot_s (does not parse
+  in CoolSolve) is renamed q_flux_s; q_dot_s stays the total solar rate. The
+  file is still valid EES (no CoolSolve-only syntax). Details in README.md.
+
+  Inputs : geometry, e, T_sur, T_infinity, h_bar, eta_o, T_o, beta, q_flux_s
+  Outputs: T, eta, w_dot, q_dot_rad, q_dot_conv, q_dot_s
+  Units  : SI - temperatures in °C (original in K), energies in J
+  Source : F-Chart Software example collection; G.F. Nellis and S.A. Klein
+=============================================================================}
+
+"!EXAMPLE 1.3: Photovoltaic Panel"
+
+W=2 [ft]*Convert(ft,m)	"width of panel"
+L=4 [ft]*Convert(ft,m)	"length of panel"
+e=1	"emissivity (dimensionless)"
+T_sur=20 [C]	"external temperature (293.15 K in the original)"
+T_infinity=20 [C]	"free stream temperature (293.15 K in the original)"
+h_bar=12 [W/m^2-K]	"heat transfer coefficient"
+eta_o=0.18	"efficiency at T_o (dimensionless)"
+T_o=20 [C]	"nominal temperature (293.15 K in the original)"
+beta=0.0015 [1/K]	"temperature coefficient"
+$ifnot ParametricTable
+  q_flux_s=850 [W/m^2]	"solar flux"
+$elseif
+  $ShowWindow Plot 'Figure 3'
+$endif
+eta=eta_o-beta*(T-T_o)	"efficiency of panel (temperature difference, °C)"
+q_dot_s=w_dot+q_dot_rad+q_dot_conv	"energy balance on cell"
+A_s=W*L	"surface area of panel"
+q_dot_s=q_flux_s*A_s	"rate of solar energy hitting panel"
+w_dot=q_dot_s*eta	"rate of electrical energy produced by panel"
+q_dot_rad=A_s*sigma#*e*((T+273.15)^4-(T_sur+273.15)^4)	"rate of radiation from panel (T+273.15 converts °C to K for T^4, as in the original)"
+q_dot_conv=A_s*h_bar*(T-T_infinity)	"rate of convection from panel (temperature difference, °C)"

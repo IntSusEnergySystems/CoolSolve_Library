@@ -1,0 +1,47 @@
+{=============================================================================
+  Hot steam equilibrating with cold liquid water in a rigid tank
+  CoolSolve Library model CSL-0456
+ -----------------------------------------------------------------------------
+  A rigid 10 m3 tank contains 9 m3 of steam at 600 °C and 20 MPa in contact
+  with 1 m3 of liquid water at 40 °C. The tank is rigid and insulated: the
+  final equilibrium state follows from the mass, volume and energy balances,
+  and the water properties at the final state are evaluated with (u, v)
+  property calls (final pressure, temperature and quality).
+
+  Inputs : T_s[1], P[1], T_liq[1], Vol, Vol_liq[1]
+  Outputs: P[2], T[2], x[2], m[2] (final equilibrium state)
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : S.A. Klein and G.F. Nellis, "Thermodynamics", Cambridge University
+           Press, 2011, example 3.3-1 - see README.md
+=============================================================================}
+
+"!Initial state"
+T_s[1] = 600     "initial temperature of steam [°C]"
+P[1] = 20000 [kPa]*Convert(kPa,Pa)     "initial pressure [Pa]"
+T_liq[1] = 40    "initial temperature of liquid [°C]"
+Vol = 10         "volume of tank [m^3]"
+Vol_liq[1] = 1   "initial volume of liquid [m^3]"
+
+T_sat = T_sat(Water, P=P[1])           "saturation temperature at P[1] [°C]"
+T_sat_C = T_sat                        "saturation temperature in °C (as in the original)"
+
+u_s[1] = IntEnergy(Water, T=T_s[1], P=P[1])      "specific internal energy of the steam [J/kg]"
+v_s[1] = Volume(Water, T=T_s[1], P=P[1])         "specific volume of the steam [m^3/kg]"
+u_liq[1] = IntEnergy(Water, T=T_liq[1], P=P[1])  "specific internal energy of the liquid [J/kg]"
+v_liq[1] = Volume(Water, T=T_liq[1], P=P[1])     "specific volume of the liquid [m^3/kg]"
+
+m_liq[1] = Vol_liq[1]/v_liq[1]         "initial mass of liquid [kg]"
+Vol_s[1] = Vol - Vol_liq[1]            "initial volume of gas [m^3]"
+m_s[1] = Vol_s[1]/v_s[1]               "initial mass of gas [kg]"
+m[1] = m_s[1] + m_liq[1]               "total mass of water [kg]"
+
+"!Final equilibrium state"
+m[2] = m[1]                            "mass balance on the tank [kg]"
+v[2] = Vol/m[2]                        "final specific volume [m^3/kg]"
+0 = m[2]*u[2] - m_s[1]*u_s[1] - m_liq[1]*u_liq[1]  "energy balance - leads to the final specific internal energy"
+
+P[2] = Pressure(Water, u=u[2], v=v[2])         "final pressure [Pa]"
+P_2_kPa = P[2]*Convert(Pa,kPa)                 "final pressure in kPa"
+T[2] = Temperature(Water, u=u[2], v=v[2])      "final temperature [°C]"
+T_2_C = T[2]                                   "final temperature in °C (as in the original)"
+x[2] = Quality(Water, u=u[2], v=v[2])          "final quality"

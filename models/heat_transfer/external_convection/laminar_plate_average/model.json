@@ -1,0 +1,65 @@
+{
+  "id": "CSL-0436",
+  "name": "laminar_plate_average",
+  "title": "Local and average heat-transfer coefficients of a laminar flat plate",
+  "summary": "Nellis & Klein (2021) Example 7.5: constant-property laminar flow along a flat plate with the integral solution. The local (trailing-edge) and average Nusselt numbers give the local wall heat flux and the total heat rate transferred by the plate.",
+  "kind": "steady",
+  "level": 1,
+  "status": "blocked",
+  "main_file": "laminar_plate_average.eescode",
+  "fluids": [],
+  "tags": [
+    "external convection",
+    "flat plate",
+    "laminar",
+    "Nusselt number",
+    "heat transfer coefficient",
+    "textbook example"
+  ],
+  "language_features": [
+    "backtick in the variable name q``_dot (not supported by CoolSolve)"
+  ],
+  "stats": {"n_equations": 18, "largest_block": 1},
+  "origin": {
+    "type": "textbook",
+    "source": "ees_examples",
+    "source_path": "Case_Study/example_7.5.ees",
+    "candidate_id": "EEX-281",
+    "authors": [
+      "G. F. Nellis",
+      "S. A. Klein"
+    ],
+    "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/example_7.5.ees",
+    "license": "MIT",
+    "ees_version": "X11.917",
+    "language": "en",
+    "course": "Nellis & Klein, Introduction to Engineering Heat Transfer (Cambridge University Press, 2021), Example 7.5",
+    "notes": "Example 7.5 of Nellis & Klein, Introduction to Engineering Heat Transfer (Cambridge University Press, 2021), plain-text mirror published under MIT by EES-Community/ees-examples (commit 5c703d0); the original distribution file is the .eez (zip) containing the binary Example 7.5.EES, whose stored solution is the verification reference."
+  },
+  "verification": {
+    "summary": "Runnable variant vs the EES stored solution of Example 7.5.EES (extracted from the .eez) using tools/compare_solution.py --ees-units: 17 common variables, 0 differ (rtol=0.001), largest relative difference 2.07e-10 on q_dot. The backticked q``_dot is not decoded by the extractor; its value was matched by the surface-temperature difference, q_flux = h*(T_s - T_infinity) = 70007.155 W/m^2.",
+    "checks": [
+      "ees-stored-solution",
+      "analytical"
+    ],
+    "reference": "EES stored solution extracted from example_7.5.eez (ees_variables.csv, 17 variables); hand recomputation of the explicit equations (Re_s, Nusselt_s, q_dot) and of the skipped local-flux record q``_dot = h*(T_s - T_infinity)",
+    "date": "2026-11-26",
+    "coolsolve_version": "0.5.0@b90fef3",
+    "max_rel_diff": 2.07e-10,
+    "notes": "All equations explicit; the native file stops at the parse error on q``_dot (CS-GAP-NAME-PRIME), the variant renames it q_flux and leaves q_dot as the total heat rate; no other change."
+  },
+  "missing_features": [
+    "CS-GAP-NAME-PRIME"
+  ],
+  "related": [],
+  "related_external": [],
+  "supersedes": [],
+  "previous_paths": [],
+  "history": [
+    {
+      "date": "2026-11-26",
+      "action": "added (T-IMPORT card C-519, candidate EEX-281 of ees_examples); native file blocked by CS-GAP-NAME-PRIME, runnable variant laminar_plate_average_coolsolve.eescode verified against the EES stored solution",
+      "by": "opencode worker (t402) for S. Quoilin"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{=============================================================================
+  Thermoelectric cooler and battery mass
+  CoolSolve Library model CSL-0405
+ -----------------------------------------------------------------------------
+  Energy budget of a thermoelectric cooler operated at a fixed COP: the heat
+  rate pumped at the cold side follows from the thermal resistance between the
+  cold and hot sides and their temperature difference, the COP gives the
+  electrical power, and the battery mass needed to power the cooler for two
+  days follows from the battery specific energy. Example 1.1 of Nellis and
+  Klein, "Introduction to Engineering Heat Transfer" (2021).
+
+  Inputs : T_C, T_H, R, COP, ed, time
+  Outputs: q_dot_wall, q_dot_C, w_dot, q_dot_H, W, m
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : Nellis & Klein, Introduction to Engineering Heat Transfer,
+           Cambridge University Press, 2021, example 1.1 - see README.md
+=============================================================================}
+
+"Inputs (converted to SI by hand, see README)"
+T_C = -15            "cold-side temperature [°C] (-15 °C in the original)"
+T_H = 30             "hot-side temperature [°C] (30 °C in the original)"
+R = 5.3              "thermal resistance between the cold and hot sides [K/W]"
+COP = 0.5            "coefficient of performance, imposed in the original"
+ed = 432000          "battery specific energy [J/kg] (120 W-h/kg in the original)"
+time = 172800        "operating time [s] (2 days in the original)"
+
+"!Thermoelectric cooler"
+q_dot_wall = (T_H-T_C)/R     "heat rate across the wall [W]; a °C difference equals a K difference"
+q_dot_C = q_dot_wall         "heat rate absorbed at the cold side [W]"
+COP = q_dot_C/w_dot          "definition of the coefficient of performance"
+q_dot_H = q_dot_C+w_dot      "heat rate rejected at the hot side [W]"
+
+"!Battery mass"
+W = w_dot*time               "total electrical energy consumed [J]"
+m = W/ed                     "mass of batteries required [kg]"

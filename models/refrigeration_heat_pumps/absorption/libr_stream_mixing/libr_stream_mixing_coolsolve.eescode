@@ -1,0 +1,36 @@
+{=============================================================================
+  LiBr/H2O stream mixing (Herold et al., Example 4.1 water/lithium bromide)
+  CoolSolve Library model CSL-0406 - runnable _coolsolve variant
+ -----------------------------------------------------------------------------
+  Same equations as the native file libr_stream_mixing (blocked: the EES
+  LiBrSSC library of Yuan & Herold 2005 is not implemented in CoolSolve,
+  register CS-GAP-LIBR-PK). This variant changes only the three property
+  calls, each h_LiBrSSC(T,x) [kJ/kg] is replaced by
+  H_LIBR('SI',T,x*100)*1000  (ASHRAE/McNeely correlation, mass percent,
+  kJ/kg -> J/kg). Results differ from the EES stored solution by the
+  property formulation, see README.md. Valid EES syntax.
+  Inputs : T[1], T[2] [C], x[1], x[2] [kg/kg], m_dot[1], m_dot[2] [kg/s]
+  Outputs: m_dot[3] [kg/s], x[3] [kg/kg], h[1..3] [J/kg], T[3] [C]
+  Units  : SI - temperatures in °C, energies in J (kPa/kJ in the original)
+  Source : EES-Community/ees-examples Case_Study/ex4_1_h2olibr.ees
+           (F-Chart Software), textbook Herold et al. (CRC 2015) ex. 4.1
+=============================================================================}
+
+"Mixing of two streams at different concentration and same temperature, as in the original"
+T[1]=50 [C]	"temperature of stream 1"
+x[1]=0.5	"mass fraction of stream 1 [kg/kg]"
+m_dot[1]=1.5 [kg/s]	"mass flowrate of stream 1"
+
+T[2]=50 [C]	"temperature of stream 2"
+x[2]=0.6	"mass fraction of stream 2 [kg/kg]"
+m_dot[2]=7.5 [kg/s]	"mass flowrate of stream 2"
+
+"mass"
+m_dot[3]=m_dot[1]+m_dot[2]	"overall mass balance"
+m_dot[3]*x[3]=m_dot[1]*x[1]+m_dot[2]*x[2]	"LiBr balance"
+
+"energy"
+h[1]=H_LIBR('SI',T[1],x[1]*100)*1000	"specific enthalpy of stream 1 [J/kg] (h_LiBrSSC in the original)"
+h[2]=H_LIBR('SI',T[2],x[2]*100)*1000	"specific enthalpy of stream 2 [J/kg] (h_LiBrSSC in the original)"
+m_dot[3]*h[3]=h[1]*m_dot[1]+h[2]*m_dot[2]	"steady-state energy balance"
+h[3]=H_LIBR('SI',T[3],x[3]*100)*1000	"determine T[3] (h_LiBrSSC in the original)"

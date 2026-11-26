@@ -1,0 +1,50 @@
+{=============================================================================
+  Heating value of a producer gas (Klein & Nellis, Example 13.3-1)
+  CoolSolve Library model CSL-0443 - runnable CoolSolve variant
+ -----------------------------------------------------------------------------
+  LHV and HHV of a producer gas of given molar composition, computed from
+  tabulated formation enthalpies and hand stoichiometric balances of the
+  complete combustion with air, per kmol and per kg of gas (water vapour in
+  the products for the LHV, liquid water for the HHV).
+
+  Inputs : molar fractions y_CH4..y_CO of the producer gas
+  Outputs: LHV, HHV [J/kmol], LHV_m, HHV_m [J/kg], molar mass MW_f [kg/kmol]
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : EES example of THERMODYNAMICS, S.A. Klein and G.F. Nellis,
+           Cambridge University Press, 2011, Example 13.3-1 - see README.md
+  Variant: runnable variant of the blocked native file (CS-GAP-LINE-
+           CONTINUATION): each equation continued with a trailing & is joined
+           onto one line and the & dropped - the only change. The result is
+           valid EES (no CoolSolve-only syntax). Variables, equations and
+           comments are otherwise unchanged.
+=============================================================================}
+
+"!Mole fractions of the producer gas"
+y_CH4=0.038	"mole fraction of methane"
+y_C2H6=0.001	"mole fraction of ethane"
+y_CO2=0.048	"mole fraction of carbon dioxide"
+y_H2=0.117	"mole fraction of hydrogen"
+y_O2=0.006	"mole fraction of oxygen"
+y_CO=0.232	"mole fraction of carbon monoxide"
+y_N2=1-y_CH4-y_C2H6-y_CO2-y_H2-y_O2-y_CO	"mole fraction of nitrogen"
+
+"!Balance stoichiometric reaction"
+y_CH4+2*y_C2H6+y_CO2+y_CO=b_s	"carbon balance"
+4*y_CH4+6*y_C2H6+2*y_H2=2*c_s	"hydrogen balance"
+2*y_CO2+2*y_O2+y_CO+a_s*0.21*2=2*b_s+c_s	"oxygen balance"
+2*y_N2+a_s*0.79*2=2*d_s	"nitrogen balance"
+
+H_R=y_CH4*(-74595000 [J/kmol])+y_C2H6*(-83846000 [J/kmol])+y_CO2*(-393486000 [J/kmol])+y_H2*(0 [J/kmol])+y_O2*(0 [J/kmol])+y_CO*(-110528000 [J/kmol])+y_N2*(0 [J/kmol])+a_s*0.21*(0 [J/kmol])+a_s*0.79*(0 [J/kmol])   "enthalpy of reactants per mole of producer gas [J/kmol]"
+
+H_P=b_s*(-393486000 [J/kmol])+c_s*(-241811000 [J/kmol])+d_s*(0 [J/kmol])
+	"enthalpy of products per mole of producer gas, assuming water is vapor [J/kmol]"
+
+LHV=H_R-H_P	"lower heating value [J/kmol]"
+
+MW_f=y_CH4*MolarMass(CH4)+y_C2H6*MolarMass(C2H6)+y_CO2*MolarMass(CO2)+y_H2*MolarMass(H2)+y_O2*MolarMass(O2)+y_CO*MolarMass(CO)+y_N2*MolarMass(N2)	"molar mass of fuel [kg/kmol]"
+LHV_m=LHV/MW_f	"lower heating value on a mass basis [J/kg]"
+
+H_P_hhv=b_s*(-393486000 [J/kmol])+c_s*(-285813000 [J/kmol])+d_s*(0 [J/kmol])
+	"enthalpy of products per mole of producer gas, assuming water is liquid [J/kmol]"
+HHV=H_R-H_P_hhv	"higher heating value [J/kmol]"
+HHV_m=HHV/MW_f	"higher heating value on a mass basis [J/kg]"

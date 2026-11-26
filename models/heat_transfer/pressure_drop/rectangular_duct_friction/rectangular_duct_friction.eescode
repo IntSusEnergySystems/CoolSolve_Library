@@ -1,0 +1,38 @@
+{=============================================================================
+  Rectangular-duct average friction factor from a measured pressure drop
+  CoolSolve Library model CSL-0434
+ -----------------------------------------------------------------------------
+  Example 9.2 of Nellis & Klein, "Introduction to Engineering Heat
+  Transfer", Cambridge University Press, 2021. A gas of given constant
+  properties (rho = 0.1625 kg/m^3, mu = 19.93e-6 Pa-s) flows at
+  m_dot = 0.001 kg/s through a rectangular duct (W = 0.01 m, H = 0.008 m,
+  L = 10 m); from the measured pressure drop Dp = 17000 Pa the model
+  computes the hydraulic diameter, the Reynolds number and the average
+  friction factor implied by the pressure drop, as in the original.
+
+  Inputs : rho, mu, m_dot, W, H, L, Dp
+  Outputs: A_c, per, D_h, u_m, Re, L\D_h, f_bar
+  Units  : SI - lengths in m, pressures in Pa
+  Source : Nellis & Klein (textbook), EES example of F-Chart Software
+           - see README.md
+=============================================================================}
+
+"Inputs (as in the original)"
+rho = 0.1625 [kg/m^3]   "density"
+mu = 19.93e-6 [Pa-s]    "viscosity"
+m_dot = 0.001 [kg/s]    "mass flow rate"
+W = 0.01 [m]            "width"
+H = 0.008 [m]           "height"
+L = 10 [m]              "length"
+Dp = 17000 [Pa]         "pressure drop across duct"
+
+"Geometry and flow (as in the original)"
+A_c = W*H               "cross-sectional area [m^2]"
+per = 2*(W+H)           "perimeter [m]"
+D_h = 4*A_c/per         "hydraulic diameter [m]"
+u_m = m_dot/(rho*A_c)   "mean velocity [m/s]"
+Re = u_m*D_h*rho/mu     "Reynolds number"
+
+L\D_h = L/D_h           "length to diameter ratio"
+
+f_bar = (Dp/L)*2*D_h/(rho*u_m^2)  "average friction factor"

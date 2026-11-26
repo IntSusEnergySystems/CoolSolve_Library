@@ -1,0 +1,45 @@
+{=============================================================================
+  Platinum resistance thermometer: Biot number and time constant
+  CoolSolve Library model CSL-0438
+ -----------------------------------------------------------------------------
+  A cylindrical platinum thermometer bead (D = 5 mm, L = 20 mm) is immersed in
+  a fluid convecting at its surface (h_bar = 30 W/m^2-K). The lumped
+  capacitance treatment is assessed by comparing the internal conduction
+  resistance, estimated on the conduction length L_cond = Volume/A_surface,
+  with the surface convection resistance: this gives the Biot number Bi.
+  The product of the bead thermal capacity and of the convection resistance
+  is the lumped time constant tau. Here Bi = 4.57e-4 << 0.1, so the lumped
+  model is valid and tau = 105.6 s. (The commented-out transient part of the
+  original file, the cooling of the bead through a ramped fluid temperature,
+  is not part of this model.)
+
+  Inputs : h_bar, D, L, k, rho, c
+  Outputs: Bi (Biot number), tau (time constant)
+  Units  : SI - lengths in m, time in s
+  Source : G. F. Nellis and S. A. Klein, "Introduction to Engineering Heat
+           Transfer", Cambridge University Press, 2021, Example 5.1
+           (F-Chart Software EES example) - see README.md
+=============================================================================}
+
+"Thermometer and fluid data"
+h_bar = 30 [W/m^2-K]              "heat transfer coefficient at the surface"
+D = 5 [mm]*Convert(mm, m)         "diameter [m]"
+L = 20 [mm]*Convert(mm, m)        "length [m]"
+
+k = 73 [W/m-K]                    "thermal conductivity of platinum"
+rho = 21447 [kg/m^3]              "density of platinum"
+c = 132.9 [J/kg-K]                "specific heat capacity of platinum"
+
+"Lumped-capacitance parameters of the bead"
+A_s = 2*pi*D^2/4+pi*D*L           "surface area of the thermometer [m^2]"
+Vol = pi*D^2/4*L                  "volume of the thermometer [m^3]"
+L_cond = Vol/A_s                  "conduction length [m]"
+A_c = A_s                         "area for conduction [m^2]"
+
+R_cond_int = L_cond/(k*A_c)       "internal (conduction) resistance [K/W]"
+R_conv = 1/(h_bar*A_s)            "convective resistance [K/W]"
+Bi = R_cond_int/R_conv            "Biot number (dimensionless)"
+
+m = rho*Vol                       "mass of the thermometer [kg]"
+Cap = m*c                         "thermal capacity of the thermometer [J/K]"
+tau = Cap*R_conv                  "time constant [s]"

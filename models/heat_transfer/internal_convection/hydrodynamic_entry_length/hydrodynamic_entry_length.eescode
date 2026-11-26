@@ -1,0 +1,31 @@
+{=============================================================================
+  Hydrodynamic entry length of a pipe flow
+  CoolSolve Library model CSL-0421
+ -----------------------------------------------------------------------------
+  Example 9.1 of Nellis & Klein, "Introduction to Engineering Heat
+  Transfer", Cambridge University Press, 2021. Water flows in a pipe of
+  known diameter at a given volumetric flow rate; the mean velocity, the
+  Reynolds number and the hydrodynamic entry length x_fd_h = 0.063*Re*D
+  are computed. Water properties are constants, as in the original.
+
+  Inputs : V_dot, D, rho, mu
+  Outputs: u_m, Re, x_fd_h
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : Nellis & Klein (textbook), EES example of F-Chart Software
+           - see README.md
+=============================================================================}
+
+"Inputs (as in the original)"
+V_dot = 1.5 [gal/min]*Convert(gal/min, m^3/s)  "volumetric flowrate"
+D = 2 [inch]*Convert(inch, m)                  "pipe diameter"
+rho = 998.2 [kg/m^3]                           "fluid density"
+mu = 1.002e-3 [Pa-s]                           "viscosity"
+
+"Entry-length calculation (as in the original)"
+A_c = pi*D^2/4        "cross-sectional area [m^2]"
+per = pi*D            "pipe perimeter [m]"
+D_h = 4*A_c/per       "hydraulic diameter [m]"
+
+u_m = V_dot/A_c       "mean velocity [m/s]"
+Re = u_m*D_h*rho/mu   "Reynolds number"
+x_fd_h = 0.063*Re*D   "hydrodynamic entry length [m]"

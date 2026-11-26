@@ -1,0 +1,58 @@
+{=============================================================================
+  Near-critical hydrogen heating in a tube
+  CoolSolve Library model CSL-0459
+ -----------------------------------------------------------------------------
+  Hydrogen enters a tube at 30 K (-243.15 °C) and 1520 kPa and leaves at
+  50 K (-223.15 °C) with little pressure loss; the tube wall is at 90 K
+  (-183.15 °C), the mass flow rate is 3.15 g/s and the inner diameter is
+  18.9 mm. The required tube length follows from the rate equation
+  h_c*A_w/(m_dot*c_b) = Ln((T_in-T_w)/(T_out-T_w)), with the heat-transfer
+  coefficient from a Dittus-Boelter Nusselt number 0.0208*Re^0.8*Pr^0.4 at
+  the film temperature, multiplied by the near-critical region correction
+  NC = 1 + 0.01457*(nu_w/nu_b), the kinematic-viscosity ratio of wall and
+  bulk states (as in the original), and c_b evaluated at the bulk
+  temperature.
+
+  Inputs : T_in, T_out, T_w, P_in, m_dot, D, F$
+  Outputs: L (required tube length), h_c, Nusselt_f, Re_f
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : Barron & Nellis, Cryogenic Heat Transfer, 2nd ed., CRC Press
+           2016, example 6-9 (EES example file, F-Chart) - see README.md
+=============================================================================}
+
+"!Operating conditions"
+T_in=ConvertTemp(K, C, 30)   "inlet temperature (30 K in the original) [°C]"
+P_in=1520*Convert(kPa, Pa)   "inlet pressure [Pa]"
+T_out=ConvertTemp(K, C, 50)  "exit temperature (50 K in the original) [°C]"
+m_dot=0.00315                "mass flow rate [kg/s]"
+D=18.9*Convert(mm, m)        "tube inner diameter [m]"
+T_w=ConvertTemp(K, C, 90)    "tube-wall temperature (90 K in the original) [°C]"
+F$='Hydrogen'                "fluid"
+
+"!Fluid states"
+T_b=(T_in+T_out)/2           "average fluid bulk temperature [°C]"
+T_f=(T_b+T_w)/2              "average film temperature [°C]"
+
+"!Properties at the film temperature and at P_in"
+rho_f=Density(F$, T=T_f, P=P_in)         "density [kg/m^3]"
+mu_f=Viscosity(F$, T=T_f, P=P_in)        "viscosity [Pa-s]"
+k_f=Conductivity(F$, T=T_f, P=P_in)      "thermal conductivity [W/m-K]"
+Pr_f=Prandtl(F$, T=T_f, P=P_in)          "Prandtl number"
+
+"!Nusselt number"
+A_c=pi*D^2/4                             "cross-sectional area [m^2]"
+G=m_dot/A_c                              "mass flux [kg/m^2-s]"
+Re_f=D*G/mu_f                            "Reynolds number"
+Nusselt_0=0.0208*Re_f^0.8*Pr_f^0.4       "Nusselt number without considering near-critical effects"
+
+"!Near-critical region correction"
+nu_w=KinematicViscosity(F$, T=T_w, P=P_in)   "kinematic viscosity at wall temperature [m^2/s]"
+nu_b=KinematicViscosity(F$, T=T_b, P=P_in)   "kinematic viscosity at average bulk temperature [m^2/s]"
+NC=(1+0.01457*(nu_w/nu_b))                   "near-critical region correction"
+Nusselt_f=Nusselt_0*NC                       "Nusselt number considering near-critical effects"
+
+"!Heat transfer coefficient and tube length"
+h_c=Nusselt_f*k_f/D                                          "heat transfer coefficient [W/m^2-K]"
+c_b=Cp(F$, T=T_b, P=P_in)                                    "specific heat capacity at bulk temperature [J/kg-K]"
+h_c*A_w/(m_dot*c_b)=Ln((T_in-T_w)/(T_out-T_w))               "temperature differences unchanged by the K to °C conversion"
+A_w=pi*D*L                                                   "required wetted area [m^2]"

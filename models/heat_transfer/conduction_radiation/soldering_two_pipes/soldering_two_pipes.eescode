@@ -1,0 +1,43 @@
+{=============================================================================
+  Pipes being soldered together (straight-fin efficiency)
+  CoolSolve Library model CSL-0450
+ -----------------------------------------------------------------------------
+  Two pipe ends are brought to the melt temperature by a torch; each pipe is
+  treated as a straight fin of uniform cross-section, so the torch must supply
+  twice the heat rate of one fin (efficiency eta_fin = tanh(mL)/mL). The
+  exercise is repeated with an insulating sleeve covering part of one pipe:
+  the bare length becomes the fin and the sleeve adds a conduction resistance.
+  Inputs : D_in, th, k, h_bar, T_infinity, L, L_ins
+  Outputs: q_dot (bare pipes), q_dot2 (with insulating sleeve)
+  Units  : SI - temperatures in °C, heat rate in W
+  Source : "Introduction to Engineering Heat Transfer", G.F. Nellis and
+           S.A. Klein, Cambridge University Press, 2021, Example 3.5 (the
+           header of the original says "EXAMPLE 1.3") - see README.md
+  Status : verified - see README.md
+=============================================================================}
+
+"Inputs"
+D_in=4.0*Convert(inch,m)	"Inner diameter (4.0 inch in the original) [m]"
+th=0.375*Convert(inch,m)	"Pipe thickness (0.375 inch in the original) [m]"
+k = 150	"Conductivity [W/m-K]"
+h_bar = 20	"Heat transfer coefficient [W/m^2-K]"
+T_infinity=20	"Air temperature (293.15 K in the original) [°C]"
+L=2.5*Convert(ft,m)	"Pipe length (2.5 ft in the original) [m]"
+T_m=230	"Melt temperature (503.15 K in the original) [°C]"
+
+Bi=th*h_bar/k	"Biot number of the pipe wall"
+
+A_c=pi/4*((D_in+2*th)^2-D_in^2)	"cross-sectional area for conduction [m^2]"
+per=pi*(D_in+2*th)	"perimeter for convection [m]"
+
+mL=Sqrt(h_bar*per/(k*A_c))*L	"fin parameter"
+eta_fin=Tanh(mL)/mL	"fin efficiency"
+R_fin=1/(eta_fin*h_bar*per*L)	"fin resistance [K/W]"
+q_dot=2*(T_m-T_infinity)/R_fin	"required torch heat transfer rate [W]"
+
+L_ins=8*Convert(inch,m)	"insulating sleeve length (8 inch in the original) [m]"
+R_ins=L_ins/(k*A_c)	"insulating sleeve resistance [K/W]"
+mL2=Sqrt(h_bar*per/(k*A_c))*(L-L_ins)	"new mL"
+eta_fin2=Tanh(mL2)/mL2	"new eta"
+R_fin2=1/(eta_fin2*h_bar*per*(L-L_ins))	"fin resistance [K/W]"
+q_dot2=2*(T_m-T_infinity)/(R_ins+R_fin2)	"heat transfer rate [W]"

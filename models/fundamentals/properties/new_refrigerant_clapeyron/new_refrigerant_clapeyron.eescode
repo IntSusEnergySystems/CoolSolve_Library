@@ -1,0 +1,46 @@
+{=============================================================================
+  Evaluating a new refrigerant: fitted vapor-pressure curve (Klein & Nellis,
+  Example 10.5-1)
+  CoolSolve Library model CSL-0446
+ -----------------------------------------------------------------------------
+  A fictional refrigerant (MW 117 kg/kgmol, T_crit 477 K, P_crit 4250 kPa) is
+  described by a four-constant fit of its saturation curve. The fit gives the
+  saturation pressures at the condenser and evaporator temperatures (35 °C and
+  -10 °C); the Clapeyron equation then gives the latent heat at state 1 and
+  the evaporator heat transfer per unit mass. The saturation fit and the
+  Clapeyron derivative are written in kelvin: T_crit, T_cond, T_evap, T_4 and
+  T_1 hold absolute temperatures in K, as produced by 477 [K] and
+  ConvertTemp(C, K, ...). No built-in fluid is used.
+  Inputs : MW, P_crit, T_crit, c_f, v_f, a1..a4, T_cond, T_evap
+  Outputs: P_4, P_1, v_g, dPsatdT_1, Dh_fg_1, Q_dot_evap\m_dot
+  Units  : SI - pressures in Pa, energies in J, temperatures in K (see above)
+  Source : S.A. Klein and G.F. Nellis, THERMODYNAMICS, Cambridge University
+           Press, 2011, Example 10.5-1 (F-Chart Software file) - see README.md
+  License: MIT. Status: verified (agrees with the EES stored solution).
+=============================================================================}
+
+"Constants of the fitted refrigerant"
+MW=117 [kg/kgmol]	"molecular weight"
+P_crit=4250 [kPa]*Convert(kPa,Pa)	"critical pressure"
+T_crit=477 [K]	"critical temperature"
+c_f=1050 [J/kg-K]	"specific heat capacity of liquid"
+v_f=0.00077 [m^3/kg]	"specific volume of liquid"
+a1=4.0003e10 [Pa]	"constants for vapor pressure fit"
+a2= -4206.35 [K]
+a3= -0.00060 [1/K]
+a4= 4.9789	"constant of the vapor-pressure fit (dimensionless)"
+T_cond=ConvertTemp(C,K,35 [C])	"condenser temperature"
+T_evap=ConvertTemp(C,K,-10 [C])	"evaporator temperature"
+
+"Saturation pressures from the fit"
+T_4=T_cond	"temperature at state 4"
+Ln(P_4/a1)=a2/T_4+a3*T_4+a4*(1-T_4/T_crit)^1.5	"saturation pressure at state 4"
+T_1=T_evap	"temperature at state 1"
+Ln(P_1/a1)=a2/T_1+a3*T_1+a4*(1-T_1/T_crit)^1.5	"saturation pressure at state 1"
+
+"Clapeyron relation at state 1"
+R=R#/MW	"gas constant"
+v_g=R*T_1/P_1	"specific volume of saturated vapor"
+dPsatdT_1/P_1=-a2/T_1^2+a3-1.5*a4*(1-T_1/T_crit)/T_crit 	"partial derivative of P_sat w/respect to T at 1"
+dPsatdT_1=Dh_fg_1/(T_1*(v_g-v_f))	"latent heat at state 1"
+Q_dot_evap\m_dot=Dh_fg_1-c_f*(T_4-T_1)-v_f*(P_4-P_1)	"evaporator heat transfer per mass"

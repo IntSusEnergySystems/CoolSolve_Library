@@ -1,0 +1,51 @@
+{=============================================================================
+  Cylindrical mounting bracket with incident heat flux
+  CoolSolve Library model CSL-0444 (runnable variant)
+ -----------------------------------------------------------------------------
+  Example 3.2 of Nellis & Klein, Introduction to Engineering Heat Transfer
+  (Cambridge University Press, 2021): a cylindrical bracket of diameter D and
+  length L joins a wall at T_w to an object at T_o; it is exposed to a uniform
+  incident flux q_flux and convects to air at T_infinity. The constant-
+  coefficient fin equation is solved with the undetermined-coefficients
+  solution T = C_1*Cosh(m*x) + C_2*Sinh(m*x) + T_infinity + q_flux/h_bar;
+  q_dot_obj is the heat rate conducted to the object. With a Parametric table,
+  x is the sweep variable ($ifnot ParametricTable: default x = 0).
+  Inputs : q_flux, D, L, k, T_w, T_o, T_infinity, h_bar
+  Outputs: per, A_c, m, C_1, C_2, T, q_dot_obj
+  Units  : SI - temperatures in °C (kelvin values of the original converted:
+           the solution is linear in temperature), energies J, flux W/m^2
+  Source : Nellis & Klein, Introduction to Engineering Heat Transfer, 2021,
+           example 3.2 - MIT licence (F-Chart Software)
+  Variant: only what the gap forces (physics unchanged, valid EES): the flux
+           q``_dot of the original is renamed q_flux because CoolSolve refuses
+           the backtick in a variable name (CS-GAP-NAME-PRIME); q_dot_obj
+           keeps its name. Verification against the EES solution in README.md
+=============================================================================}
+
+"!EXAMPLE 3.2: Cylindrical Mounting Bracket"
+"Introduction to Engineering Heat Transfer
+G.F. Nellis and S.A. Klein
+Cambridge University Press, 2021"
+
+q_flux=4.5 [kW/m^2]*Convert(kW/m^2,W/m^2)	"incident heat flux"
+D=1.1 [cm]*Convert(cm,m)	"diameter of bracket"
+L=10.2 [cm]*Convert(cm,m)	"length of bracket"
+k=24 [W/m-K]	"conductivity"
+T_w=30 [C]	"wall temperature (the original called ConvertTemp(C,K,30 [C]))"
+T_o=400 [C]	"object temperature (400 C in the original)"
+T_infinity=50 [C]	"surrounding air temperature (50 C in the original)"
+h_bar=25 [W/m^2-K]	"heat transfer coefficient"
+
+per=pi*D	"perimeter"
+A_c=pi*D^2/4	"area"
+m=Sqrt(per*h_bar/(k*A_c))	"solution parameter"
+
+C_1=T_w-T_infinity-q_flux/h_bar	"solution constant 1"
+C_2=(T_o-T_infinity-q_flux/h_bar-C_1*Cosh(m*L))/Sinh(m*L) "solution constant 2"
+T=C_1*Cosh(m*x)+C_2*Sinh(m*x)+T_infinity+q_flux/h_bar "general solution"
+$ifnot ParametricTable
+  x=0 [m]
+$elseif
+  $ShowWindow Plot 'Plot 1'
+$endif
+q_dot_obj=k*A_c*(C_1*m*Sinh(m*L)+C_2*m*Cosh(m*L))	"heat transfer rate from object"

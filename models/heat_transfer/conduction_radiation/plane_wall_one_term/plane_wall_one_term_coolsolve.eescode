@@ -1,0 +1,43 @@
+{=============================================================================
+  Cooling a slab of iron: one-term transient conduction in a plane wall
+  CoolSolve Library model CSL-0458, runnable variant
+  The native file keeps Exp(-z1^2*Fo). This file writes Exp(-(z1^2*Fo))
+  because CS-BUG-UNARY-POW reads -z1^2 as (-z1)^2.
+ -----------------------------------------------------------------------------
+  Plane wall (iron, half-thickness L) initially at T_ini, cooled at t = 0 by
+  convection (h_bar, T_infinity). The separation-of-variables solution is
+  truncated after its first term, with the hand-set eigenvalue z1 = 1.047
+  (rad), as in the original example: the required center temperature gives
+  the Fourier number Fo and the cooling time t; the model returns the
+  surface temperature T_s and the energy removed per unit area Q.
+
+  Inputs : k, alpha, T_ini, T_infinity, L, h_bar, T_center, z1
+  Outputs: Fo, t, T_s, Q
+  Units  : SI - temperatures in °C, energy per area in J/m^2
+  Source : G.F. Nellis and S.A. Klein, "Introduction to Engineering Heat
+           Transfer", Cambridge University Press, 2021, Example 6.8
+           (F-Chart Software example file) - see README.md
+=============================================================================}
+
+"Material and process data"
+k = 80.5                                "conductivity of iron [W/m-K]"
+alpha = 23.2e-6                         "thermal diffusivity of iron [m^2/s]"
+T_ini = 1000                            "initial temperature [°C]"
+T_infinity = 20                         "fluid temperature [°C]"
+L = 10*Convert(cm, m)                   "half-width of slab [m] (10 cm in the original)"
+h_bar = 1500                            "heat transfer coefficient [W/m^2-K]"
+T_center = 300                          "required center temperature [°C]"
+
+"One-term approximation"
+Bi = h_bar*L/k                          "Biot number"
+theta_bar_center = (T_center-T_infinity)/(T_ini-T_infinity)   "dimensionless center temperature difference"
+z1 = 1.047                              "first eigenvalue [rad] (hand-set, as in the original)"
+constant = 2*Sin(z1*180/pi)/(z1+Cos(z1*180/pi)*Sin(z1*180/pi))
+zz = z1^2
+theta_bar_center = constant*Exp(-(z1^2*Fo))   "Fourier number at which the center reaches T_center"
+t = L^2*Fo/alpha                        "cooling time [s]"
+theta_bar_edge = constant*Exp(-(z1^2*Fo))*Cos(z1*180/pi)
+T_s = T_infinity+theta_bar_edge*(T_ini-T_infinity)   "surface temperature [°C]"
+Q_bar = 1-2*Sin(z1*180/pi)*(Sin(z1*180/pi))^2*Exp(-(z1^2*Fo))/(z1*(z1+Cos(z1*180/pi)*Sin(z1*180/pi)))
+Q_max = 3.4e8                           "maximum energy transfer per unit area [J/m^2]"
+Q = Q_max*Q_bar                         "energy transferred per unit area during the cooling [J/m^2]"

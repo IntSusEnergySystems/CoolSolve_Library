@@ -1,0 +1,71 @@
+{=============================================================================
+  Wire with periodic volumetric generation
+  CoolSolve Library model CSL-0415 (native file, blocked)
+ -----------------------------------------------------------------------------
+  Lumped-capacitance model of a wire (diameter D, length L) generating heat
+  volumetrically at a rate oscillating sinusoidally around its average
+  g_dot```_bar with amplitude Dg_dot``` at frequency f, and convecting to an
+  ambient at T_infinity (coefficient h_bar). The wire temperature at time
+  is obtained analytically with the method of undetermined coefficients
+  (constants C_1..C_4); T_periodic is the periodic regime reached after the
+  initial transient has decayed. A Biot number check confirms the lumped
+  assumption.
+  Status: blocked - the backtick names g_dot```_bar/Dg_dot``` (valid EES,
+  CS-GAP-NAME-PRIME) and the equation continued with & (valid EES,
+  CS-GAP-LINE-CONTINUATION) do not parse in CoolSolve; the runnable variant
+  wire_periodic_generation_coolsolve.eescode renames the two variables,
+  joins the line, and converts the sine and cosine arguments from radians
+  to degrees (changes logged in README.md).
+  Inputs : k, rho, c, D, L, h_bar, g_dot```_bar, Dg_dot```, f, T_infinity, time
+  Outputs: T, T_periodic, tau_lumped, Bi, C_1..C_4, R_cond_int, R_conv
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : Nellis & Klein, Introduction to Engineering Heat Transfer,
+           Cambridge University Press, 2021, example 5.3 (F-Chart Software)
+=============================================================================}
+
+"!EXAMPLE 5.3: Temperature of a Wire versus Time"
+
+k=24.3 [W/m-K]	"conductivity"
+rho=8200 [kg/m^3]	"density"
+c=387 [J/kg-K]	"specific heat capacity"
+D=0.0007 [m]	"diameter (0.7 mm in the original)"
+L=0.025 [m]	"length (25 mm in the original)"
+h_bar=100 [W/m^2-K]	"heat transfer coefficient"
+g_dot```_bar=4.8e6 [W/m^3]	"average rate of volumetric thermal energy generation"
+Dg_dot```=1.2e6 [W/m^3]	"amplitude of rate of volumetric thermal energy generation"
+f=0.2 [1/s]	"frequency of oscillation"
+T_infinity=20 [C]	"ambient temperature"
+time=35 [s]	"time of the stored run (time=0 [s] in the original comments)"
+
+A_s=pi*D*L	"surface area"
+Vol=pi*D^2/4*L	"volume"
+tau_lumped=rho*Vol*c/(h_bar*A_s)	"lumped time constant"
+
+{time=0 [s]}	"time"
+{T=(-g_dot```_bar*Vol/(h_bar*A_s)+&
+	Dg_dot```/(rho*c*(2*pi*f+1/(2*pi*f*tau_lumped^2))))*exp(-time/tau_lumped)+&
+	T_infinity+g_dot```_bar*Vol/(h_bar*A_s)+
+	Dg_dot```/(rho*c*((2*pi*f)^2*tau_lumped+1/tau_lumped))*sin(2*pi*f*time)-&
+	Dg_dot```/(rho*c*(2*pi*f+1/(2*pi*f*tau_lumped^2)))*cos(2*pi*f*time)
+		"temperature"}
+
+T_periodic=T_infinity+g_dot```_bar*Vol/(h_bar*A_s)+Dg_dot```/(rho*c*((2*pi*f)^2*tau_lumped+1/tau_lumped))*Sin(2*pi*f*time)-&
+	Dg_dot```/(rho*c*(2*pi*f+1/(2*pi*f*tau_lumped^2)))*Cos(2*pi*f*time)
+		"periodic temperature variation after initial conditions have decayed"
+
+"Equations from the method of undetermined coefficients"
+C_2/tau_lumped=T_infinity/tau_lumped+g_dot```_bar/(rho*c)
+-2*pi*f*C_4+C_3/tau_lumped=Dg_dot```/(rho*c)
+2*pi*f*C_3+C_4/tau_lumped=0
+
+"initial condition"
+T_infinity=C_1+C_2+C_4
+
+"temperature"
+T=C_1*Exp(-time/tau_lumped)+C_2+C_3*Sin(2*pi*f*time)+C_4*Cos(2*pi*f*time)
+
+L_cond=Vol/A_s	"conduction length"
+A_c=A_s	"conduction area"
+R_cond_int=L_cond/(k*A_c)	"internal resistance"
+R_conv=1/(h_bar*A_s)	"external resistance"
+Bi=R_cond_int/R_conv	"Biot number"

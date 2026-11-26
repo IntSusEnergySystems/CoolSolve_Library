@@ -1,0 +1,38 @@
+{=============================================================================
+  Developing-flow friction pressure drop of a drug-delivery micro-tube
+  CoolSolve Library model CSL-0422
+ -----------------------------------------------------------------------------
+  Example 9.5 of Nellis & Klein, "Introduction to Engineering Heat
+  Transfer", Cambridge University Press, 2021. A drug-delivery micro-tube
+  (D = 500 micron, L = 2.5 cm) carries a steady volumetric flow; the flow is
+  laminar but not fully developed over the whole tube, so the average
+  friction factor is corrected by an entrance-region ratio fratio(Ld) with
+  Ld = L/(Re*D) before the pressure drop. Fluid properties are constants,
+  as in the original.
+
+  Inputs : D, L, V_dot, mu, rho
+  Outputs: A_c, u_m, Re, x_fd_h_lam, f_fd, Ld, fratio, fbar, DELTAp
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : Nellis & Klein (textbook), EES example of F-Chart Software
+           - see README.md
+=============================================================================}
+
+"Inputs (as in the original)"
+D = 500*Convert(um, m)                          "diameter [m] (500 micron in the original)"
+L = 2.5 [cm]*Convert(cm, m)                     "length"
+V_dot = 24 [cm^3/min]*Convert(cm^3/min, m^3/s)  "volumetric flow rate"
+mu = 0.004 [Pa-s]                               "viscosity"
+rho = 1030 [kg/m^3]                             "density"
+
+"Flow in the tube (as in the original)"
+A_c = pi*D^2/4          "cross-sectional area [m^2]"
+u_m = V_dot/A_c         "fluid mean velocity [m/s]"
+Re = u_m*D*rho/mu       "Reynolds number"
+x_fd_h_lam = 0.063*Re*D "hydraulic entry length [m]"
+
+"Average friction factor corrected for the developing region (as in the original)"
+f_fd = 64/Re            "friction factor for laminar flow"
+Ld = L/(Re*D)           "dimensionless tube length"
+fratio = 0.215*Ld^(-0.5)+(0.01953125*Ld^(-1)+1-0.215*Ld^(-0.5))/(1+0.00021*Ld^(-2)) "ratio of average to fully-developed friction factor"
+fbar = f_fd*fratio      "average friction factor"
+DELTAp = fbar*L/D*rho*u_m^2/2  "pressure drop in tube [Pa]"

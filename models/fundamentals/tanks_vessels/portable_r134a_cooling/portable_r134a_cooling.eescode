@@ -1,0 +1,52 @@
+{=============================================================================
+  Portable cooling system: R134a charge versus ice
+  CoolSolve Library model CSL-0448
+ -----------------------------------------------------------------------------
+  A 2 L rigid tank holds a two-phase R134a charge (quality 0.05) at 20 °C.
+  Heated, the tank pressure rises until 30 °C, where a relief valve opens and
+  vents saturated vapour. The model computes the initial and final states,
+  the mass vented, the heat input and the "cooling density" (heat input per
+  kg of initial charge), compared with the cooling density of ice (latent
+  heat of fusion). Problem: Klein & Nellis, "Thermodynamics", Cambridge
+  University Press, 2011, example 4.3-1.
+
+  Inputs : Vol (2 L), x_charge (0.05), T_charge (20 °C), T_rv (30 °C)
+  Outputs: m[1], m[2], m_out, P[1], P[2], Q_in, CD, CD_ice_Whrpkg
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : S.A. Klein & G.F. Nellis, EES example file (F-Chart Software)
+           - see README.md
+=============================================================================}
+
+"Input data (the original file works in kelvin; CoolSolve property temperatures are °C)"
+Vol=2 [liter]*Convert(liter,m^3)	"tank volume [m^3]"
+x_charge=0.05	"initial quality of the charge (dimensionless)"
+T_charge=20 [C]	"initial temperature [°C] (20 [C] in the original)"
+T_rv=30 [C]	"temperature at which relief valve opens [°C] (30 [C] in the original)"
+F$='R134a'	"refrigerant"
+
+"state 1: initial charge, two-phase at T_charge"
+x[1]=x_charge	"quality (dimensionless)"
+T[1]=T_charge	"temperature [°C]"
+P[1]=Pressure(F$,x=x[1],T=T[1])	"pressure [Pa]"
+v[1]=Volume(F$,x=x[1],T=T[1])	"specific volume [m^3/kg]"
+u[1]=IntEnergy(F$,x=x[1],T=T[1])	"specific internal energy [J/kg]"
+
+"state 2: relief valve opens, only saturated vapour remains in the tank"
+T[2]=T_rv	"temperature [°C]"
+x[2]=1	"tank is empty of liquid (quality 1, dimensionless)"
+P[2]=Pressure(F$,T=T[2],x=x[2])	"pressure [Pa]"
+u[2]=IntEnergy(F$,P=P[2],x=x[2])	"specific internal energy [J/kg]"
+v[2]=Volume(F$,P=P[2],x=x[2])	"specific volume [m^3/kg]"
+
+m[1]=Vol/v[1]	"initial mass [kg]"
+m[2]=Vol/v[2]	"final mass [kg]"
+0=m_out+m[2]-m[1]	"mass balance [kg]"
+
+h_out=Enthalpy(F$,T=T_rv,x=1)	"saturated vapor leaves [J/kg]"
+Q_in=m_out*h_out+m[2]*u[2]-m[1]*u[1]	"energy balance [J]"
+
+CD=Q_in/m[1]	"cooling density of the R134a charge [J/kg]"
+
+"Ice"
+Dh_fus_ice=333.6 [J/g]*Convert(J/g,J/kg)	"latent heat of fusion [J/kg]"
+CD_ice_Whrpkg=Dh_fus_ice*Convert(J/kg,W-hr/kg)	"cooling density of ice [W-hr/kg]"

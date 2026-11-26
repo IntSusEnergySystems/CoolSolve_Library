@@ -1,0 +1,50 @@
+{=============================================================================
+  Air heater entropy generation (duct heater)
+  CoolSolve Library model CSL-0449
+ -----------------------------------------------------------------------------
+  Electric-resistance duct heater warming an air stream from 15 °C to 35 °C.
+  The heater power is i^2*R; an energy balance gives the heat lost by the
+  duct and entropy balances split the total entropy generation between the
+  heater surface and the duct.
+
+  Temperatures: T_in, T_out are in °C (fed to the Air property calls);
+  T_htr, T_sur are in kelvin (used only in the Q/T terms of the entropy
+  balances, which need absolute temperatures), as in the original.
+  Inputs : V_dot_in, T_in, T_out, i, R, T_htr, T_sur
+  Outputs: m_dot, W_dot_htr, Q_dot_htr, Q_dot_duct, S_dot_gen_htr,
+           S_dot_gen_duct, S_dot_gen_total
+  Units  : SI - temperatures in °C (T_in, T_out) and K (T_htr, T_sur),
+           pressures in Pa, energies in J
+  Source : Klein & Nellis, Thermodynamics (2011), Example 6.5-1,
+           F-Chart Software - see README.md
+=============================================================================}
+
+"!Example 6.5-1 Air heating system"
+
+V_dot_in = 0.27          "volumetric flow rate of air entering duct [m3/s]"
+T_in = 15                "inlet temperature [C] (288.15 K in the original)"
+T_out = 35               "outlet temperature [C] (308.15 K in the original)"
+i = 15                   "heater current [amp]"
+R = 30                   "heater resistance [ohm]"
+T_htr = ConvertTemp(C, K, 46)   "heater surface temperature [K]"
+T_sur = ConvertTemp(C, K, 15)   "temperature of the surroundings [K]"
+
+v_in = Volume(Air, T=T_in, P=Po#)     "specific volume of air at the inlet [m3/kg]"
+h_in = Enthalpy(Air, T=T_in)          "specific enthalpy [J/kg]"
+s_in = Entropy(Air, T=T_in, P=Po#)    "specific entropy [J/kg-K]"
+
+m_dot = V_dot_in/v_in      "mass flow rate [kg/s]"
+W_dot_htr = i^2*R          "electrical work [W]"
+
+h_out = Enthalpy(Air, T=T_out)        "specific enthalpy of air at the outlet [J/kg]"
+s_out = Entropy(Air, T=T_out, P=Po#)  "specific entropy [J/kg-K]"
+
+m_dot*h_in + W_dot_htr = m_dot*h_out + Q_dot_duct   "energy balance"
+
+W_dot_htr = Q_dot_htr                 "energy balance on heater"
+S_dot_gen_htr = Q_dot_htr/T_htr       "entropy balance on heater"
+
+m_dot*s_in + Q_dot_htr/T_htr + S_dot_gen_duct = m_dot*s_out + Q_dot_duct/T_sur   "entropy balance on duct, excluding heater"
+
+S_dot_gen_total_check = S_dot_gen_duct + S_dot_gen_htr   "check on total entropy generation"
+m_dot*s_in + S_dot_gen_total = m_dot*s_out + Q_dot_duct/T_sur   "entropy balance on duct and heater"

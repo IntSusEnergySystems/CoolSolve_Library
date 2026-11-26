@@ -1,0 +1,29 @@
+{=============================================================================
+  Road-load power of a car (rolling resistance and aerodynamic drag)
+  CoolSolve Library model CSL-0403
+ -----------------------------------------------------------------------------
+  Power required to drive a car at constant speed on a level road: the
+  rolling resistance of the tires (coefficient f times the vehicle weight)
+  plus the aerodynamic drag (frontal area, drag coefficient, air density,
+  speed squared), multiplied by the speed. Example 1.6-2 of the textbook:
+  a Toyota Prius at 65 mph (29.0576 m/s).
+
+  Inputs : rho, f, vel, C_d, A_f, W
+  Outputs: F_r, F_d, W_dot
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : Example 1.6-2, "THERMODYNAMICS", S.A. Klein and G.F. Nellis,
+           Cambridge University Press, 2011 - see README.md
+=============================================================================}
+
+"Vehicle and operating data (US units of the original converted to SI by hand)"
+rho = 1.201384753        "density of air [kg/m^3] (0.075 lbm/ft^3 in the original)"
+f = 0.02                 "rolling resistance coefficient, as in the original"
+vel = 29.0576            "velocity of car [m/s] (65 mph in the original)"
+C_d = 0.29               "drag coefficient of the Prius, as in the original"
+A_f = 1.969544448        "frontal area of the Prius [m^2] (21.2 ft^2 in the original)"
+W = 13033.2893327        "weight of the Prius [N] (2930 lbf in the original)"
+
+"Road load"
+F_r = f*W                        "rolling resistance of the tires [N]"
+F_d = A_f*C_d*rho*vel^2/2        "aerodynamic drag [N]"
+W_dot = (F_r+F_d)*vel            "power [W]"

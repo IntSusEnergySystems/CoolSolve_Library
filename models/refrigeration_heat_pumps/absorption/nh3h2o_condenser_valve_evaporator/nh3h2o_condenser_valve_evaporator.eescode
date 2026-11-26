@@ -1,0 +1,52 @@
+{=============================================================================
+  Ammonia/water condenser, expansion valve and evaporator (Herold ex. 4.6)
+  CoolSolve Library model CSL-0460
+ -----------------------------------------------------------------------------
+  High-pressure ammonia/water vapour (ammonia mass fraction x = 0.99,
+  0.15 kg/s) is condensed at 10 bar to a saturated liquid, expanded in a
+  valve to 1 bar at constant enthalpy and evaporated to a saturated vapour.
+  Saturation and flash property calls on NH3H2O give the outlet states;
+  energy balances give the two heat rates. This is the refrigerant-circuit
+  fragment of an absorption cycle, not a full absorption cycle.
+
+  Inputs : m_dot[7], P_cond, T[7], x[7] (condenser inlet), P_evap
+  Outputs: T[8], h[8], Q_dot_cond, Q[9], T[9], T[10], h[10], Q_dot_evap
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : Example 4.6 of "Absorption Chillers and Heat Pumps"
+           (K.E. Herold, R. Radermacher and S.A. Klein, CRC Press, 2nd
+           edition, 2015), ammonia/water version - see README.md
+=============================================================================}
+
+"condenser inlet"
+m_dot[7]=0.15 [kg/s]	"mass flow rate of vapor"
+P_cond=10*Convert(bar, Pa)	"pressure at condenser inlet (10 bar in the original)"
+T[7]=50 [C]	"temperature of vapor"
+x[7]=0.99	"ammonia mass fraction in vapor"
+h[7]=Enthalpy(NH3H2O,T=T[7],x=x[7],P=P_cond)	"enthalpy of vapor [J/kg]"
+
+"Condenser outlet - assumed saturated liquid"
+m_dot[8]=m_dot[7]	"overall mass balance"
+x[8]=x[7]	"ammonia mass balance"
+Q[8]=0	"assume saturated liquid at condenser exit"
+T[8]=Temperature(NH3H2O,x=x[8],Q=Q[8],P=P_cond)	"temperature at condenser outlet"
+h[8]=Enthalpy(NH3H2O,T=T[8],x=x[8],Q=Q[8])	"enthalpy at condenser outlet [J/kg]"
+
+{Energy balance on condenser}
+Q_dot_cond=m_dot[7]*(h[7]-h[8])	"rate of heat transfer in condenser [W]"
+
+P_evap=1*Convert(bar, Pa)	"evaporator pressure (1 bar in the original)"
+
+"Expansion valve"
+m_dot[9]=m_dot[8]	"overall mass balance"
+x[9]=x[8]	"ammonia mass balance"
+h[9]=h[8]	"energy balance"
+Q[9]=Quality(NH3H2O,h=h[9],x=x[9],P=P_evap)	"determine quality at valve outlet"
+T[9]=Temperature(NH3H2O,h=h[9],x=x[9],P=P_evap)	"determine temperature at valve outlet"
+
+"Evaporator"
+m_dot[10]=m_dot[9]	"overall mass balance"
+x[10]=x[9]	"ammonia mass balance"
+Q[10]=1	"assume saturated vapor at evaporator outlet"
+T[10]=Temperature(NH3H2O,x=x[10],Q=Q[10],P=P_evap)	"evaporator outlet temperature"
+h[10]=Enthalpy(NH3H2O,T=T[10],x=x[10],Q=Q[10])	"specific enthalpy at exit [J/kg]"
+Q_dot_evap=m_dot[9]*(h[10]-h[9])	"rate of heat transfer in evaporator [W]"

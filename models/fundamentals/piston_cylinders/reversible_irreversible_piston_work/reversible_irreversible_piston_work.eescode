@@ -1,0 +1,28 @@
+{=============================================================================
+  Reversible and irreversible piston work
+  CoolSolve Library model CSL-0393
+ -----------------------------------------------------------------------------
+  An ideal gas in a piston-cylinder device expands from V_1 to V_2 = 2*V_1
+  while the gas pressure stays on the reversible (isothermal) path of the
+  original. The model gives the reversible expansion work, the final pressure,
+  the piston mass that closes the force balance at that final pressure, and
+  the irreversible work spent against atmospheric pressure and the piston
+  weight (as in the original).
+
+  Inputs : P_atm, A_c, P_1, V_1  (V_2 = 2*V_1)
+  Outputs: W_rev, P_2, m_p, W_irrev
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : S.A. Klein & G.F. Nellis, Thermodynamics (2011), example 5.2-1 - see README.md
+=============================================================================}
+
+"!Example 5.2-1: reversible and irreversible work"
+P_atm = 100E3 [Pa]                "pressure in surroundings (100 kPa in the original)"
+A_c = 0.18 [m^2]                  "cross-sectional area of piston"
+P_1 = 450E3 [Pa]                  "initial pressure (450 kPa in the original)"
+V_1 = 0.45 [m^3]                  "initial volume"
+V_2 = 2*V_1                       "final volume"
+
+W_rev = P_1*V_1*Ln(V_2/V_1)       "work accomplished during reversible process [J]"
+P_2*V_2 = P_1*V_1                 "final pressure [Pa]"
+P_atm*A_c + m_p*g# = P_2*A_c      "mass of piston [kg]; g# is the built-in gravitational constant"
+W_irrev = P_atm*(V_2-V_1) + m_p*g#*(V_2-V_1)/A_c   "work accomplished during irreversible process [J]"

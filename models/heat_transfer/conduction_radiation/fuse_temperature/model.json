@@ -1,0 +1,67 @@
+{
+  "id": "CSL-0414",
+  "name": "fuse_temperature",
+  "title": "Fuse temperature profile",
+  "summary": "Eleven-node discretisation of a current-carrying fuse element: conduction along the wire, convection and radiation to ambient air (absolute temperatures in the radiation term), ohmic generation; returns the nodal temperature profile and its maximum against the melting temperature.",
+  "kind": "steady",
+  "level": 2,
+  "status": "blocked",
+  "main_file": "fuse_temperature.eescode",
+  "fluids": [],
+  "tags": [
+    "conduction",
+    "convection",
+    "radiation",
+    "Joule heating",
+    "finite differences",
+    "discretised",
+    "exercise"
+  ],
+  "language_features": [
+    "DUPLICATE",
+    "array ranges (Max(T[1..M]))",
+    "DUPLICATE bounds and array index from a variable (i=1,M, T[M]; not supported by CoolSolve)",
+    "line continuation & (not supported by CoolSolve)"
+  ],
+  "stats": {"n_equations": 35, "largest_block": 9},
+  "origin": {
+    "type": "textbook",
+    "source": "ees_examples",
+    "source_path": "Case_Study/example_3.7.ees",
+    "candidate_id": "EEX-208",
+    "authors": [
+      "G. F. Nellis",
+      "S. A. Klein"
+    ],
+    "url": "https://github.com/EES-Community/ees-examples/blob/5c703d0/Case_Study/example_3.7.ees",
+    "license": "MIT",
+    "ees_version": "X11.917",
+    "language": "en",
+    "course": "",
+    "notes": "Example 3.7 of Nellis & Klein, Introduction to Engineering Heat Transfer, Cambridge University Press, 2021, from the EES example set of F-Chart Software; the binary example was saved by EES X11.917. Plain-text mirror published under MIT by EES-Community/ees-examples (commit 5c703d0); the stored solution was extracted from the inner Example 3.7.EES of ees-examples-raw/Case_Study/example_3.7.eez (zip) of the same repository."
+  },
+  "verification": {
+    "summary": "Runnable variant compared with the solution stored in the inner Example 3.7.EES of the .eez of the source: 35 common variables, 0 differ (rtol=0.001) with --ees-units (K->C on the T names); only in CoolSolve: 2 (built-ins pi, sigma#); max rel diff 1.1e-08 (T[6]). The 981 only-in-EES records are stale finer-grid leftovers. The native file does not run (CS-GAP-INDEX-VAR, CS-GAP-LINE-CONTINUATION).",
+    "checks": ["ees-stored-solution"],
+    "reference": "EES stored solution of the inner Example 3.7.EES of ees-examples-raw/Case_Study/example_3.7.eez (1016 decoded records, stale finer-grid runs included)",
+    "date": "2026-11-25",
+    "coolsolve_version": "0.5.0@b90fef3",
+    "max_rel_diff": 1.1e-08,
+    "notes": "compare_solution.py --ees-units (K->C conversion of the T names, including T[i] and T_Max): 35 common variables, 0 differ (rtol=0.001); only in EES: 981 (stale records of earlier finer-grid runs T[12..500]/x[12..1014], the leftover variable 'current' absent from the equations, and the loop index i, stored as inf); only in CoolSolve: 2 (pi, sigma#). Max relative difference over the common variables: 1.05e-08 (T[6], 499.9481283 stored against 499.9481231 computed)."
+  },
+  "missing_features": [
+    "CS-GAP-INDEX-VAR",
+    "CS-GAP-LINE-CONTINUATION"
+  ],
+  "related": [],
+  "related_external": [],
+  "supersedes": [],
+  "previous_paths": [],
+  "history": [
+    {
+      "date": "2026-11-25",
+      "action": "added (T-IMPORT card C-519, candidate EEX-208 of the ees_examples inventory); native file blocked by CS-GAP-INDEX-VAR (DUPLICATE i=1,M, T[M], Max(T[1..M])) and CS-GAP-LINE-CONTINUATION (& of the node balance), runnable variant fuse_temperature_coolsolve.eescode verified against the EES stored solution",
+      "by": "opencode worker (t380) for S. Quoilin"
+    }
+  ]
+}

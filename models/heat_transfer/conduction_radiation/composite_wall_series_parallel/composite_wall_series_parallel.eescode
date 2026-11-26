@@ -1,0 +1,42 @@
+{=============================================================================
+  Composite wall in series or parallel
+  CoolSolve Library model CSL-0413
+ -----------------------------------------------------------------------------
+  Two wall layers (A and B) of equal thickness and cross-sectional area form
+  a thermal resistance network. The string Arrangement$ selects the topology:
+  'Series' (layers one after the other, resistances added, interface
+  temperature computed) or 'Parallel' (layers side by side, resistances
+  combined in parallel). Arrangement$ is set to 'Series': the $If condition
+  is a constant string, so the series branch is the one that executes (as in
+  the original, both branches are kept).
+
+  Inputs : L, k_A, k_B, A_c, T_H, T_C, Arrangement$
+  Outputs: R_eq, q_dot, T_int (series branch)
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : Example 2.4 of Nellis & Klein, "Introduction to Engineering Heat
+           Transfer", CUP 2021 (EES example, F-Chart Software) - see README.md
+=============================================================================}
+
+"Inputs (temperatures converted from K to °C, see README)"
+L = 0.1         "layer thickness of each material [m]"
+k_A = 10        "conductivity of material A [W/m-K]"
+k_B = 1         "conductivity of material B [W/m-K]"
+A_c = 1         "cross-sectional area [m^2]"
+T_H = 26.85     "temperature at one side [°C] (300 K in the original)"
+T_C = -173.15   "temperature at the other side [°C] (100 K in the original)"
+
+R_pw_A = L/(k_A*A_c)    "resistance to conduction through material A [K/W]"
+R_pw_B = L/(k_B*A_c)    "resistance to conduction through material B [K/W]"
+
+Arrangement$ = 'Series'         "network topology: 'Series' or 'Parallel'"
+
+$if Arrangement$='Series'
+   "Series arrangement"
+   R_eq = R_pw_A + R_pw_B               "equivalent resistance of network [K/W]"
+   q_dot = (T_H - T_C)/R_eq             "rate of heat transfer [W]"
+   T_int = T_H - q_dot*R_pw_A           "temperature at interface [°C]"
+$elseif
+   "Parallel arrangement"
+   R_eq = (1/R_pw_A + 1/R_pw_B)^(-1)    "equivalent resistance of network [K/W]"
+   q_dot = (T_H - T_C)/R_eq             "rate of heat transfer [W]"
+$endif

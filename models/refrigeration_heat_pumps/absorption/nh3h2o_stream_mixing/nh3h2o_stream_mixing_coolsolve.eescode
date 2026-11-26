@@ -1,0 +1,43 @@
+{=============================================================================
+  NH3/H2O stream mixing (Herold et al., Example 4.1 ammonia/water version)
+  CoolSolve Library model CSL-0402 - runnable variant
+ -----------------------------------------------------------------------------
+  Adiabatic mixing of two streams at the same temperature: a pure-water
+  stream (x[1] = 0) and a pure-ammonia stream (x[2] = 1), both at 20 C,
+  each 1 kg/s. The pressure is the saturation pressure of pure ammonia at
+  that temperature, so that all states stay subcooled liquid (as in the
+  original). Mass and ammonia balances give the mixed flow and composition;
+  the energy balance and the NH3H2O property relation give the mixed
+  temperature T3, well above 20 C because of the heat of mixing.
+  Properties: EES fluid NH3H2O (ammonia mass fraction x, quality q).
+  Inputs : T [C], x[1], x[2] [kg/kg], m_dot[1], m_dot[2] [kg/s]
+  Outputs: P [Pa], h[1..3] [J/kg], m_dot[3] [kg/s], x[3] [kg/kg], T3 [C]
+  Units  : SI - temperatures in °C, pressures in Pa (kPa in the original)
+  Source : EES example ex4_1_nh3h2o.ees (S. A. Klein, F-Chart Software),
+           textbook example of Herold et al. (2015) - see README.md
+  Variant: runnable variant of the blocked native file (CS-BUG-NH3H2O-PURE).
+           One change: the saturation call P = Pressure(NH3H2O,T=T,x=1,q=0)
+           is replaced by its original value as a constant input (hand
+           conversion 857.5143605 kPa x 1000). Every other equation
+           unchanged; valid EES syntax (CoolSolve-only constructs: none).
+=============================================================================}
+
+"Mixing of two streams at different concentration and same temperature, as in the original"
+T=20 [C]	"Specify temperature of both inlet streams"
+P=857514.3605 [Pa]	"saturation pressure of pure ammonia at 20 C: 857.5143605 kPa x 1000, as computed by the original (CS-BUG-NH3H2O-PURE)"
+                                                            	"Note: this choice of pressure guarantees that all states will be subcooled liquid"
+x[1]=0	"Mass fraction of state 1 [kg/kg]"
+x[2]=1	"Mass fraction of state 2 [kg/kg]"
+
+m_dot[1]=1 [kg/s]	"Mass flow rate of stream 1"
+m_dot[2]=1 [kg/s]	"Mass flow rate of stream 2"
+
+h[1]=Enthalpy(NH3H2O,T=T,x=x[1],P=P)	"Compute enthalpy of state 1 [J/kg]"
+h[2]=Enthalpy(NH3H2O,T=T,x=x[2],P=P)	"Compute enthalpy of state 2 [J/kg]"
+
+"mass balances"
+m_dot[3]=m_dot[1]+m_dot[2]	"Overall mass balance"
+m_dot[3]*x[3]=m_dot[1]*x[1]+m_dot[2]*x[2]	"Ammonia balance"
+
+h[3]=(m_dot[1]*h[1]+m_dot[2]*h[2])/m_dot[3]	"Energy balance [J/kg]"
+h[3]=Enthalpy(NH3H2O,T=T3,x=x[3],P=P)	"Property relation for state 3 to determine temperature from enthalpy"

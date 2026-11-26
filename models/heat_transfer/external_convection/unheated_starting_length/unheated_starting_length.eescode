@@ -1,0 +1,47 @@
+{=============================================================================
+  Heat transfer from a flat plate with an unheated starting length
+  CoolSolve Library model CSL-0441
+ -----------------------------------------------------------------------------
+  Nellis & Klein, Introduction to Engineering Heat Transfer (2021),
+  Example 8.4: a plate of length L at T_s preceded by an unheated starting
+  length L_uh, in a stream of Therminol 66 with constant properties given
+  as inputs (as in the original). The flat-plate correlation is corrected
+  for the unheated starting length to give the average Nusselt number, the
+  average heat-transfer coefficient and the total heat rate of the heated
+  section. The closing lines p, Lr and Nu_ratio are kept as in the
+  original. Temperatures are entered in °C; the equations use only their
+  difference T_infinity - T_s.
+
+  Inputs : L_uh, L, W, u_infinity, T_s, T_infinity, rho, mu, k, Pr, p, Lr
+  Outputs: Re, Nusselt_bar_L_uh0, Nusselt_bar_L, h_bar, q_dot, Nu_ratio
+  Units  : SI - temperatures in °C, heat rate in W
+  Source : EES example library of F-Chart Software / Nellis & Klein - MIT
+=============================================================================}
+
+"!EXAMPLE 8.4: Heat Transfer from a Flat Plate to Therminol 66"
+
+"Geometry and flow"
+L_uh=0.1 [m] "unheated length [m]"
+L=0.2 [m] "total length [m]"
+W=0.1 [m] "width [m]"
+u_infinity=3.2 [m/s] "free stream velocity [m/s]"
+T_s=15 [C] "heated plate temperature [°C]"
+T_infinity=60 [C] "free stream temperature [°C]"
+
+"Therminol 66"
+rho=1004 [kg/m^3] "density [kg/m^3]"
+mu=92.35e-3 [Pa-s] "viscosity [Pa-s]"
+k=0.1174 [W/m-K] "conductivity [W/m-K]"
+Pr=1239 "Prandtl number"
+
+"Average Nusselt number over the heated section"
+Re=rho*u_infinity*L/mu "Reynolds number"
+Nusselt_bar_L_uh0=0.6774*Pr^(1/3)*Re^(1/2)/(1+(0.0468/Pr)^(2/3))^(1/4) "average Nusselt number for the heated section (no unheated length, as in the original)"
+Nusselt_bar_L=Nusselt_bar_L_uh0*L*(1-(L_uh/L)^(3/4))^(2/3)/(L-L_uh) "average Nusselt number with the unheated-starting-length correction (as in the original)"
+h_bar=Nusselt_bar_L*k/L "average heat transfer coefficient [W/m^2-K]"
+q_dot=h_bar*W*(L-L_uh)*(T_infinity-T_s) "total heat transfer rate [W]"
+
+"Closing lines of the original"
+p=2
+Lr=0.5
+Nu_ratio=(1-(Lr)^((p+1)/(p+2)))^(p/(p+1))/(1-Lr)

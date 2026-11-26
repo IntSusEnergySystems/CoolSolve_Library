@@ -1,0 +1,28 @@
+{=============================================================================
+  Plane wall with temperature-dependent conductivity
+  CoolSolve Library model CSL-0392
+ -----------------------------------------------------------------------------
+  One-dimensional steady conduction through a plane wall whose thermal
+  conductivity is linear in absolute temperature (k = b*T). With the faces
+  held at T_H and T_C, the integrated solution is a quadratic absolute-
+  temperature profile and a heat rate q_dot = b*A_c*(T_H^2 - T_C^2)/(2*L).
+  As in the original, the profile is evaluated at the single point x = 0.
+
+  Inputs : b, L, T_H, T_C, A_c, x
+  Outputs: T_sq (squared absolute-temperature profile at x), q_dot
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : Nellis & Klein, Introduction to Engineering Heat Transfer
+           (Cambridge University Press, 2021), Example 2.3 - see README.md
+=============================================================================}
+
+"Inputs"
+b = 5 [W/m-K^2]	"constant in conductivity function"
+L = 0.5 [m]	"wall thickness"
+T_H = 26.85 [C]	"temperature at x=0 (300 K in the original)"
+T_C = -253.15 [C]	"temperature at x=L (20 K in the original)"
+A_c = 1 [m^2]	"cross-sectional area"
+x = 0 [m]	"single point kept from the original"
+
+"Solution"
+T_sq = (T_H+273.15)^2 - x*((T_H+273.15)^2 - (T_C+273.15)^2)/L	"solution: squared absolute-temperature profile at x (T^2 in the original) [K^2]"
+q_dot = b*A_c*((T_H+273.15)^2 - (T_C+273.15)^2)/(2*L)	"heat transfer rate [W]"

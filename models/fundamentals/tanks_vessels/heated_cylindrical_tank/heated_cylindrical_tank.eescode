@@ -1,0 +1,40 @@
+{=============================================================================
+  Heated cylindrical tank - instantaneous heating rate
+  CoolSolve Library model CSL-0442
+ -----------------------------------------------------------------------------
+  An air-filled rigid cylindrical tank (D = 3 inch, L = 6 inch) at 70 F and
+  1 atm stands in surroundings at 450 F (emissivity 0.74, convection
+  coefficient 5.4 W/m2-K). The tank is heated by convection and radiation;
+  the model computes the mass of air and the instantaneous heating rates
+  dT/dt (constant volume, ideal-gas air) and dP/dt.
+  Inputs : T, P, T_infinity, h_bar, e, D, L
+  Outputs: q_dot_conv, q_dot_rad, q_dot_in, dTdt, dPdt
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : G.F. Nellis and S.A. Klein, "Introduction to Engineering Heat
+           Transfer", Cambridge University Press, 2021, Example 1.4 (EES
+           example of F-Chart Software) - see README.md
+=============================================================================}
+
+"!Inputs (values of the original)"
+T = ConvertTemp(F, C, 70)              "initial air temperature: 70 F in the original [°C]"
+P = 1 [atm]*Convert(atm,Pa)            "tank pressure [Pa]"
+T_infinity = ConvertTemp(F, C, 450)    "temperature of the surroundings: 450 F in the original [°C]"
+h_bar = 5.4 [W/m^2-K]                  "convection heat-transfer coefficient [W/m^2-K]"
+T_ext = T_infinity                     "temperature for the radiation exchange [°C]"
+e = 0.74                               "emissivity of the tank surface"
+D = 3 [inch]*Convert(inch,m)           "tank diameter [m]"
+L = 6 [inch]*Convert(inch,m)           "tank length [m]"
+
+"!Air properties and geometry"
+R = 8314.3 [J/kmol-K]/28.965 [kg/kmol] "air gas constant [J/kg-K]"
+cv = 1007 [J/kg-K]-R                   "specific heat at constant volume [J/kg-K]"
+A_s = 2*pi*D^2/4+pi*D*L                "surface area of the tank (two ends + lateral) [m^2]"
+V = pi*D^2*L/4                         "tank volume [m^3]"
+
+"!Heating rates (as in the original, temperatures made absolute where needed)"
+m = V*P/(R*(T+273.15))                                       "mass of air in the tank (ideal-gas law, absolute temperature) [kg]"
+q_dot_conv = h_bar*A_s*(T_infinity-T)                        "convection heat transfer rate [W]"
+q_dot_rad = sigma#*e*A_s*((T_ext+273.15)^4-(T+273.15)^4)     "radiation heat transfer rate (absolute temperatures) [W]"
+q_dot_in = q_dot_conv+q_dot_rad                              "total heat transfer rate to the air [W]"
+dTdt = q_dot_in/(m*cv)                                       "instantaneous temperature rate of the air [K/s]"
+dPdt = P*dTdt/(T+273.15)                                     "instantaneous pressure rate (ideal gas, absolute temperature) [Pa/s]"

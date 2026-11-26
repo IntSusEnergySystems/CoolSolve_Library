@@ -1,0 +1,47 @@
+{=============================================================================
+  Shunt resistor with generation and contact resistance
+  CoolSolve Library model CSL-0411 (runnable variant)
+ -----------------------------------------------------------------------------
+  Same model as shunt_resistor.eescode, same inputs and same physics.
+  Three changes, all forced by the gaps blocking the native file:
+    - R``_c renamed R_c_spec and g```_dot renamed g_dot (backtick names,
+      CS-GAP-NAME-PRIME);
+    - the $Ifnot ParametricTable 'Figure 4' guard deleted and x = 0 set
+      directly (the default run of the original; CS-GAP-PARAMETRIC).
+  Everything else, including the two interface energy balances, is as in
+  the original. Verified against the EES stored solution of the .eez
+  companion (see README.md).
+
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : EES example of the F-Chart "Introduction to Engineering Heat
+           Transfer" collection (2021), (c) F-Chart Software, MIT via
+           ees-examples - see README.md
+=============================================================================}
+
+"Inputs"
+T_m=20 [C]	"electrode temperature (ConvertTemp(C,K,20) in the original)"
+R_c_spec=1.4e-3 [K-m^2/W]	"area specific contact resistance (R``_c in the original)"
+L=0.05 [m]	"length (5 cm in the original)"
+D=0.0045 [m]	"diameter (4.5 mm in the original)"
+I=53 [amp]	"current"
+rho_e=3.2e-8 [ohm-m]	"electrical resistivity"
+k=58 [W/m-K]	"thermal conductivity"
+
+"Generation and contact resistance"
+A_c=pi*D^2/4	"area"
+g_dot=I^2*rho_e/A_c^2	"volumetric rate of thermal energy generation [W/m^3]"
+R_c=R_c_spec/A_c	"thermal contact resistance [K/W]"
+
+"Interface energy balances (determine the coefficients C_1 and C_2)"
+(T_m-C_2)/R_c=-k*A_c*C_1	"interface energy balance at x=0"
+-k*A_c*(-g_dot*L/k+C_1)=(-g_dot*L^2/(2*k)+C_1*L+C_2-T_m)/R_c
+		"interface energy balance at x=L"
+
+x=0 [m]	"position (the $Ifnot ParametricTable 'Figure 4' default run of the original)"
+
+T=-g_dot*x^2/(2*k)+C_1*x+C_2	"temperature"
+
+"Approximate resistance and temperature rises"
+R_cond=(L/4)/(k*A_c)	"approximate resistance to conduction [K/W]"
+DT_cond=(g_dot*A_c*L/2)*R_cond	"approximate temperature rise due to conduction [K]"
+DT_c=(g_dot*A_c*L/2)*R_c	"approximate temperature rise due to contact resistance [K]"

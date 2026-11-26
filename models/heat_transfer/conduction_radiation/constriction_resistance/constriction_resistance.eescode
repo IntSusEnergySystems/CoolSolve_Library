@@ -1,0 +1,44 @@
+{=============================================================================
+  Constriction resistance of a strip of applied heat flux
+  CoolSolve Library model CSL-0445
+ -----------------------------------------------------------------------------
+  Steady conduction in a rectangular solid (cross-section a by b, insulated
+  surfaces) with a uniform heat flux q_dot_flux applied over a strip of
+  width c centred on one face. The temperature rise T at point (x, y) is
+  computed with the separation-of-variables series over N = 400 eigenvalues
+  (lambda[i] = i*pi/b) and compared with DeltaT_nc, the average temperature
+  rise obtained when the same flux is spread over the whole face (no
+  constriction).
+
+  Inputs : q_dot_flux [W/m^2], k [W/m-K], c, a, b [m], evaluation point
+           fractions x_bar, y_bar, number of terms N
+  Outputs: T [K], DeltaT_nc [K]
+  Units  : SI - temperature rises in K, lengths in m
+  Source : Nellis & Klein, "Heat Transfer" (Cambridge University Press,
+           2009), Example 2.2-2; EES example of F-Chart Software - README.md
+  Status : verified - trigonometric arguments converted from radians to
+           degrees (original $UnitSystem SI MASS RAD PA C J); series term
+           rewritten with Exp (README, conversion log)
+=============================================================================}
+
+"Inputs"
+q_dot_flux=10000       "heat flux [W/m^2]"
+k = 50                 "conductivity [W/m-K]"
+c=1.5*Convert(cm,m)    "width of applied flux (1.5 cm in the original) [m]"
+a=10*Convert(cm,m)     "length of object (10 cm in the original) [m]"
+b = 5.0*Convert(cm,m)  "width of object (5 cm in the original) [m]"
+
+$ifnot ParametricTable
+   x_bar=0.75
+   y_bar=1
+$endif
+x=x_bar*b
+y=y_bar*a
+
+N=400
+DUPLICATE i=1,N        "evaluate the terms of the series"
+  lambda[i]=i*pi/b
+  T[i]=(2*q_dot_flux*Sin(lambda[i]*c*180/pi)/(k*lambda[i]^2*b))*Cos(lambda[i]*x*180/pi)*Exp(lambda[i]*(y-a))*(1-Exp(-2*lambda[i]*y))/(1+Exp(-2*lambda[i]*a))
+END
+T=q_dot_flux*c*y/(k*b)+Sum(T[1..N])                              "temperature rise at (x, y) [K]"
+DeltaT_nc=a*q_dot_flux*c/(b*k)                                   "temperature rise without constriction [K]"

@@ -1,0 +1,59 @@
+{=============================================================================
+  Minimum work of separating CO2 from the atmosphere
+  CoolSolve Library model CSL-0410
+ -----------------------------------------------------------------------------
+  A reversible separator takes ambient air (50000 cfm at 20 °C, 1 atm) and
+  separates it into a pure CO2 stream and the remaining N2/O2 mixture, all
+  streams at ambient conditions. An entropy balance on the reversible
+  separator (ideal-gas entropy of mixing, molar basis) gives the heat rate
+  and, by energy balance, the minimum work per kmol of CO2, compared with
+  the work that a gasoline engine produces per kmol of CO2 it emits.
+  Example 11.2-2 of Klein & Nellis, Thermodynamics (Cambridge University
+  Press, 2011).
+
+  Inputs : T_amb, P_amb, V_dot[1], y_N2[1], y_CO2[1], HC_C8H18, MW_C8H18, eta_engine
+  Outputs: n_dot_N2, n_dot_O2, n_dot_CO2 [kmol/s]; Q_dot, W_dot [W];
+           W_separator\n_CO2, W_engine\n_CO2 [J/kmol]; fraction_separator
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J (molar basis)
+  Source : F-Chart Software EES example (EES-Community/ees-examples),
+           Example 11.2-2 of Klein & Nellis, Thermodynamics - see README.md
+=============================================================================}
+
+"Ambient conditions and feed composition"
+T_amb = 20                        "ambient temperature [°C]"
+P_amb = 101325                    "ambient pressure [Pa] (1 atm in the original)"
+V_dot[1] = 50000*4.71947443e-4    "volumetric flow rate entering separator [m^3/s] (50000 cfm in the original)"
+y_N2[1] = 0.7808                  "mole fraction of nitrogen entering separator"
+y_CO2[1] = 0.00038                "mole fraction of CO2 entering separator"
+
+"State 1"
+T[1] = T_amb                      "temperature [°C]"
+P[1] = P_amb                      "pressure [Pa]"
+y_O2[1] = 1-y_N2[1]-y_CO2[1]      "mole fraction of O2 entering separator"
+n_dot_N2 = V_dot[1]*y_N2[1]*P[1]/(R#*(T[1]+273.15))    "molar flow rate of N2 [kmol/s]"
+n_dot_O2 = V_dot[1]*y_O2[1]*P[1]/(R#*(T[1]+273.15))    "molar flow rate of O2 [kmol/s]"
+n_dot_CO2 = V_dot[1]*y_CO2[1]*P[1]/(R#*(T[1]+273.15))  "molar flow rate of CO2 [kmol/s]"
+
+"State 2"
+T[2] = T_amb                      "temperature [°C]"
+P[2] = P_amb                      "pressure [Pa]"
+y_N2[2] = n_dot_N2/(n_dot_N2+n_dot_O2)    "mole fraction of nitrogen"
+y_O2[2] = 1-y_N2[2]               "mole fraction of oxygen"
+
+"State 3"
+T[3] = T_amb                      "temperature [°C]"
+P[3] = P_amb                      "pressure [Pa]"
+
+"Reversible separator"
+0=Q_dot/(T_amb+273.15)-R#*n_dot_O2*Ln(y_O2[2]/y_O2[1])-R#*n_dot_N2*ln(y_N2[2]/y_N2[1])-R#*n_dot_CO2*Ln(1/y_CO2[1])    "entropy balance on reversible separator"
+W_dot = Q_dot                     "energy balance on reversible separator"
+
+W_separator\n_CO2 = W_dot/n_dot_CO2    "work required per kmol of CO2 [J/kmol]"
+
+"Gasoline engine"
+HC_C8H18 = 44.4e6                 "heat of combustion of gasoline [J/kg] (44.4 MJ/kg in the original)"
+MW_C8H18 = 114.2                  "molar mass of gasoline [kg/kmol]"
+eta_engine = 0.35                 "efficiency of engine"
+
+W_engine\n_CO2 = HC_C8H18*MW_C8H18*eta_engine/8    "work produced per kgmol of CO2 produced by burning gasoline in an engine [J/kmol]"
+fraction_separator = W_separator\n_CO2/W_engine\n_CO2    "fraction of work required for separation"

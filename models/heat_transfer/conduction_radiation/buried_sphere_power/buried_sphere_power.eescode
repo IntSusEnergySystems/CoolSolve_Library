@@ -1,0 +1,32 @@
+{=============================================================================
+  Buried-sphere power measurement (magnetic ablation)
+  CoolSolve Library model CSL-0397
+ -----------------------------------------------------------------------------
+  A small heated sphere is buried in agar (k = 0.35 W/m-K) with its centre at
+  depth w above an isothermal ice bath at 0 °C; the measured conduction power
+  follows from the isothermal sphere-to-plane conduction shape factor
+    S = 2*pi*D/(1 - D/(4*w))   with D = 2*R_sp,
+  the relation of the shape-factor catalogue CSL-0106 (the EES built-in SF_1
+  of the original gives the same value), then R = 1/(k*S) and
+  q_dot = (T_s - T_ice)/R, the power measurement of the magnetic-ablation
+  experiment.
+
+  Inputs : R_sp, w, k, T_ice, T_s
+  Outputs: S, R, q_dot
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : Nellis & Klein, "Heat Transfer", Cambridge University Press, 2009,
+           Example 2.1-1 (EES example file of F-Chart Software) - see README.md
+=============================================================================}
+
+"Inputs"
+R_sp = 0.001            "sphere radius [m] (1.0 mm in the original)"
+w = 0.05                "depth of the sphere [m] (5 cm in the original)"
+k = 0.35                "conductivity of agar [W/m-K]"
+T_ice = 0               "ice bath temperature [°C]"
+T_s = 95                "surface temperature [°C]"
+
+"Buried-sphere conduction"
+D = 2*R_sp                  "sphere diameter [m]"
+S = 2*pi*D/(1 - D/(4*w))    "shape factor for buried sphere, isothermal sphere to isothermal plane (relation of CSL-0106; EES built-in SF_1 in the original) [m]"
+R = 1/(k*S)                 "thermal resistance [K/W]"
+q_dot = (T_s - T_ice)/R     "heat transfer rate [W]"

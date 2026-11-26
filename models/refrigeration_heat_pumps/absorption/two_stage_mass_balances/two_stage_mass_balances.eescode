@@ -1,0 +1,59 @@
+{=============================================================================
+  Two-stage absorption cycle mass balances (Herold et al. 2015, ex. 10.1b)
+  CoolSolve Library model CSL-0419
+ -----------------------------------------------------------------------------
+  Overall and ammonia mass balances around the six components of the two-stage
+  NH3-H2O absorption cycle of example 10.1 (splitter, mixer, absorber 1,
+  desorber 1, desorber 2, absorber 2), written for 9 states with the mass flow
+  rate m_dot[i] and the ammonia mass fraction x[i]. Mass flows and mass
+  fractions only: no properties, temperatures, pressures or heat rates. The
+  absorber 2 balances carry the residuals DELTA_m and DELTA_a ("absorber 2
+  mass balances are redundant", as in the original).
+
+  Inputs : m_dot[1], m_dot[4] [kg/s]; x[1], x[2], x[3], x[4], x[5]
+  Outputs: m_dot[2]..m_dot[9], x[6]..x[9], DELTA_m, DELTA_a
+  Units  : SI - mass flow rates in kg/s
+  Source : EES example ex10_1_mass.ees (F-Chart Software), example 10.1b of
+           Herold, Radermacher and Klein, Absorption Chillers and Heat Pumps,
+           CRC Press, 2nd ed., 2015 - see README.md
+ =============================================================================}
+
+{Variables 9 x 2 = 18
+Mass fractions - 5 independent
+Flow rates - 2 pumps
+Components = 6 --> Thus there are (6-1)*2=10 non-redundant mass balances}
+
+"Inputs"
+m_dot[1]=1  "solution mass flow rate at state 1 [kg/s]"
+m_dot[4]=1  "solution mass flow rate at state 4 [kg/s]"
+
+x[1]=0.5   "ammonia mass fraction at state 1"
+x[2]=0.4   "ammonia mass fraction at state 2"
+x[4]=0.2   "ammonia mass fraction at state 4"
+x[5]=0.1   "ammonia mass fraction at state 5"
+x[3]=0.99  "ammonia mass fraction at state 3"
+
+"Splitter"
+m_dot[7]=m_dot[8]+m_dot[9]  "mass balance [kg/s]"
+x[8]=x[7]                   "same composition on both branches"
+x[9]=x[7]
+
+"Mixer"
+m_dot[6]+m_dot[3]=m_dot[7]                        "mass balance [kg/s]"
+m_dot[6]*x[6]+m_dot[3]*x[3]=m_dot[7]*x[7]         "ammonia balance [kg/s]"
+
+"Absorber 1"
+m_dot[8]+m_dot[2]=m_dot[1]                        "mass balance [kg/s]"
+m_dot[8]*x[8]+m_dot[2]*x[2]=m_dot[1]*x[1]         "ammonia balance [kg/s]"
+
+"Desorber 1"
+m_dot[3]+m_dot[2]=m_dot[1]                        "mass balance [kg/s]"
+m_dot[3]*x[3]+m_dot[2]*x[2]=m_dot[1]*x[1]         "ammonia balance [kg/s]"
+
+"Desorber 2"
+m_dot[6]+m_dot[5]=m_dot[4]                        "mass balance [kg/s]"
+m_dot[6]*x[6]+m_dot[5]*x[5]=m_dot[4]*x[4]         "ammonia balance [kg/s]"
+
+"Absorber 2"  "Absorber 2 mass balances are redundant"
+m_dot[9]+m_dot[5]=m_dot[4]+DELTA_m                "mass residual [kg/s]"
+m_dot[9]*x[9]+m_dot[5]*x[5]=m_dot[4]*x[4]+DELTA_a "ammonia residual [kg/s]"

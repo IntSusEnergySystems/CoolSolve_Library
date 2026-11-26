@@ -1,0 +1,48 @@
+{=============================================================================
+  Intercooled compression of air: compressor with aftercooler
+  CoolSolve Library model CSL-0455
+ -----------------------------------------------------------------------------
+  Air enters a compressor at ambient conditions and is compressed in one
+  stage with isentropic efficiency 0.74 to 1 MPa, then cooled back to the
+  ambient temperature in an aftercooler at constant pressure. The model
+  computes the compressor power, the aftercooler heat rate and the entropy
+  generated in each component (reversible and actual compressor states).
+  One compression stage plus an aftercooler, as in the original example
+  6.6-3 (a-d); the library also has a two-stage intercooling model (CSL-0010).
+
+  Inputs : T_amb, P_atm, P_out (discharge pressure), eta_c, m_dot
+  Outputs: W_dot_c, Q_dot, S_dot_gen_c, S_dot_gen_ac, states 1-3
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : Klein & Nellis, "Thermodynamics", Cambridge University Press,
+           2011, Example 6.6-3 (a-d) - see README.md
+=============================================================================}
+
+"Input data"
+F$='Air'				"fluid"
+P_atm=100 [kPa]*Convert(kPa,Pa)	"atmospheric pressure [Pa]"
+T_amb=20				"ambient temperature [°C] (293.15 K in the original)"
+P_out=1 [MPa]*Convert(MPa,Pa)	"discharge pressure [Pa]"
+eta_c=0.74		"isentropic efficiency"
+m_dot=0.5 [kg/s]	"mass flow rate [kg/s]"
+
+T[1]=T_amb		"inlet temperature [°C]"
+P[1]=P_atm		"inlet pressure [Pa]"
+h[1]=Enthalpy(F$,T=T[1])	"inlet specific enthalpy [J/kg]"
+s[1]=Entropy(F$,T=T[1],P=P[1])	"inlet specific entropy [J/kg-K]"
+s_s[2]=s[1]		"entropy balance on reversible compressor"
+P[2]=1 [MPa]*Convert(MPa,Pa)	"compressor exit pressure [Pa]"
+h_s[2]=Enthalpy(F$,P=P[2],s=s_s[2])	"specific enthalpy leaving reversible compressor [J/kg]"
+T_s[2]=Temperature(F$,P=P[2],s=s_s[2])	"temperature leaving reversible compressor [°C]"
+h[1]*m_dot+W_dot_s_c=h_s[2]*m_dot	"energy balance on reversible compressor"
+W_dot_c=W_dot_s_c/eta_c	"definition of isentropic efficiency"
+h[1]*m_dot+W_dot_c=h[2]*m_dot	"energy balance on actual compressor"
+T[2]=Temperature(F$,h=h[2])	"exit temperature [°C]"
+s[2]=Entropy(F$,h=h[2],P=P[2])	"exit specific entropy [J/kg-K]"
+m_dot*s[1]+S_dot_gen_c=m_dot*s[2]	"entropy balance on actual compressor"
+
+T[3]=T_amb		"aftercooler exit temperature [°C]"
+P[3]=P[2]		"aftercooler exit pressure [Pa]"
+s[3]=Entropy(Air,P=P[3],T=T[3])	"specific entropy leaving aftercooler [J/kg-K]"
+h[3]=Enthalpy(Air,T=T[3])	"specific enthalpy leaving aftercooler [J/kg]"
+Q_dot=m_dot*(h[2]-h[3])	"energy balance on aftercooler: heat rate [W]"
+m_dot*s[2]+S_dot_gen_ac=Q_dot/ConvertTemp(C,K,20)+m_dot*s[3]   "entropy balance on aftercooler (divides by the absolute ambient temperature)"

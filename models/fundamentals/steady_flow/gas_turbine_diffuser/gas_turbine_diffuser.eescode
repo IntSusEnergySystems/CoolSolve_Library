@@ -1,0 +1,54 @@
+{=============================================================================
+  Diffuser in a gas turbine engine (Klein & Nellis, Example 6.6-6)
+  CoolSolve Library model CSL-0451 - native file, BLOCKED
+ -----------------------------------------------------------------------------
+  Air decelerates from 300 mph to 60 m/s in the diffuser at the inlet of a
+  gas turbine engine. The exit pressure of the actual diffuser follows from
+  an isentropic efficiency applied to the pressure recovery of a reversible
+  diffuser (eta_d = 0.6). The model computes the exit state, the entropy
+  generation, the exit-to-inlet area ratio and the pressure-recovery
+  coefficient. As in the original, the exit velocity is 60 m/s unless the
+  model is run from a Parametric table ($ifnot ParametricTable='Table 1');
+  the inactive $if ParametricTable='Table 2' branch of the original is kept.
+
+  Inputs : Vel[1], T[1], P[1], Vel[2], eta_d
+  Outputs: P_s[2], P[2], s[2], v[2], S`_dot_gen, AR, K_P
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : S.A. Klein and G.F. Nellis, "Thermodynamics", Cambridge University
+           Press 2011, Example 6.6-6 (F-Chart Software example file) - see README.md
+  Status : blocked in CoolSolve by CS-GAP-NAME-PRIME (backtick in S`_dot_gen);
+           runnable variant gas_turbine_diffuser_coolsolve.eescode
+=============================================================================}
+
+Vel[1]=300 [mph]*Convert(mph,m/s)	"inlet velocity [m/s]"
+T[1]=-5 [C]	"inlet temperature"
+P[1]=85 [kPa]*Convert(kPa,Pa)	"inlet pressure [Pa]"
+$ifnot ParametricTable='Table 1'
+Vel[2]=60 [m/s]	"exit velocity"
+$endif
+eta_d=0.6	"diffuser isentropic efficiency"
+
+h[1]=Enthalpy(Air,T=T[1])	"inlet enthalpy [J/kg]"
+s[1]=Entropy(Air,T=T[1],P=P[1])	"inlet entropy [J/kg-K]"
+v[1]=Volume(Air,T=T[1],P=P[1])	"inlet specific volume [m^3/kg]"
+
+s_s[2]=s[1]	"entropy balance on reversible diffuser"
+h[1]+Vel[1]^2/2=h_s[2]+Vel[2]^2/2	"energy balance on reversible diffuser"
+P_s[2]=Pressure(Air,s=s_s[2],h=h_s[2])	"pressure at the exit of a reversible diffuser [Pa]"
+P[2]=P[1]+eta_d*(P_s[2]-P[1])	"pressure at the exit of the actual diffuser [Pa]"
+
+h[1]+Vel[1]^2/2=h[2]+Vel[2]^2/2	"energy balance on the actual diffuser"
+s[2]=Entropy(Air,P=P[2],h=h[2])	"entropy leaving actual diffuser [J/kg-K]"
+v[2]=Volume(Air,P=P[2],h=h[2])	"specific volume leaving actual diffuser [m^3/kg]"
+S`_dot_gen=s[2]-s[1]	"entropy balance on the actual diffuser [J/kg-K]"
+
+AR=v[2]*Vel[1]/(v[1]*Vel[2])	"area ratio, ratio of exit-to-inlet areas"
+K_P=(P[2]-P[1])/(Vel[1]^2/(2*v[1]))	"coefficient of pressure recovery"
+
+$if ParametricTable='Table 2'
+   P=P_s[2]
+   s=Entropy(Air,P=P,T=T)
+   h=Enthalpy(Air,T=T)
+$Elseif
+  $ShowWindow Plot 'Figure 3'
+$endif

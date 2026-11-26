@@ -1,0 +1,53 @@
+{=============================================================================
+  Fuse temperature profile (analysis of a fuse)
+  CoolSolve Library model CSL-0414
+ -----------------------------------------------------------------------------
+  Eleven-node discretisation of a current-carrying fuse element: conduction
+  along the wire, convection and radiation to ambient air, ohmic generation;
+  the model returns the nodal temperature profile and its maximum, to be
+  compared with the melting temperature (Nellis & Klein, Introduction to
+  Engineering Heat Transfer, Cambridge University Press, 2021, Example 3.7).
+
+  Inputs : L, D, T_infinity, T_end, h_bar, e, k, rho_e, T_melt, I_c, M
+  Outputs: x[i], DELTAx, T[i], T_Max
+  Units  : SI - temperatures in °C, pressures in Pa, energies in J
+  Source : EES example set of F-Chart Software (EES X11.917) - see README.md
+  Variant: runnable variant of the blocked native file
+           fuse_temperature.eescode, blocked by CS-GAP-INDEX-VAR (DUPLICATE
+           bounds i=1,M, index T[M], array range T[1..M]) and
+           CS-GAP-LINE-CONTINUATION (trailing & of the node balance). Only
+           changes: DUPLICATE i=1,M -> i=1,11 and i=2,(M-1) -> i=2,10,
+           T[M] -> T[11], Max(T[1..M]) -> Max(T[1..11]) (M stays 11), and
+           the node balance written on one line (the & joined). Valid EES,
+           no CoolSolve-only syntax.
+=============================================================================}
+
+"Inputs"
+L=0.025 [m]	"length (2.5 cm in the original)"
+D=0.001136 [m]	"diameter (1.136 mm in the original)"
+T_infinity=20 [°C]	"air temperature (293.15 K in the original)"
+T_end=20 [°C]	"end temperature (293.15 K in the original)"
+h_bar=5.0 [W/m^2-K]	"heat transfer coefficient"
+e=0.9	"emissivity"
+k=150 [W/m-K]	"conductivity"
+rho_e=1e-7 [ohm-m]	"electrical resistivity"
+T_melt=500 [°C]	"melting temperature (773.15 K in the original)"
+I_c=100 [amp]	"current"
+
+"Distribute nodes"
+M=11	"number of nodes"
+DUPLICATE i=1,11
+ 	x[i]=(i-1)*L/(M-1)	"location of each node"
+END
+DELTAx=L/(M-1)	"distance between adjacent nodes"
+
+"System of algebraic equations"
+T[1]=T_end	"specified temperature at x=0"
+DUPLICATE i=2,10
+	k*pi*D^2*(T[i-1]-T[i])/(4*DELTAx)+k*pi*D^2*(T[i+1]-T[i])/(4*DELTAx)+h_bar*pi*D*DELTAx*(T_infinity-T[i])+e*sigma#*pi*D*DELTAx*((T_infinity+273.15)^4-(T[i]+273.15)^4)+4*rho_e*DELTAx*I_c^2/(pi*D^2)=0
+		"energy balance on each node (temperatures absolute in the radiation term)"
+END
+T[11]=T_end	"specified temperature at x=L"
+
+T_Max=Max(T[1..11])	"maximum temperature in the fuse [°C]"
+{T_max=T_melt}	"force the maximum temperature to be equal to T_melt (as in the original, commented)"

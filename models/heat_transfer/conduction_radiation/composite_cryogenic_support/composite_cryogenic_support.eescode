@@ -1,0 +1,76 @@
+{=============================================================================
+  Composite cryogenic support link (Barron & Nellis, Example 2-4)
+  CoolSolve Library model CSL-0454
+ -----------------------------------------------------------------------------
+  Steady conduction through the composite support of a cryogenic fluid
+  storage vessel (Figure 2-11(a)): a schedule-5 stainless steel pipe section
+  (D_1 = 33.4 mm, th_1 = 1.65 mm, L_1 = 914 mm) in series with a fiberglass
+  tube (D_2 = 38.1 mm, th_2 = 3.18 mm, L_2 = 152.4 mm), between a warm end at
+  T_H and a cold end at T_C. The temperature-dependent conductivity of each
+  material is integrated analytically (FUNCTIONs K_1, K_2); the mean
+  conductivity of a section is k_m = (K(T_hot) - K(T_cold))/(T_hot - T_cold)
+  and the sections act as series resistances, Q_dot = (T_H-T_C)/(R_1+R_2),
+  with the interface temperature from T_int_c = T_H - R_1*Q_dot (arrangement
+  a of the original; the arrangement-b equations stay commented).
+  Inputs : geometry D_1, th_1, L_1, D_2, th_2, L_2; end temperatures T_H, T_C
+  Outputs: Q_dot, T_int, mean conductivities k_m_1, k_m_2, resistances R_1, R_2
+  Units  : SI - lengths in m, heat rate in W; T_H, T_C and
+           T_int are absolute temperatures in kelvin (the conductivity
+           integrals need absolute K, including Ln(T/T_0)), kept in K as in
+           the original - they are NOT converted to °C
+  Source : R.F. Barron and G.F. Nellis, "Cryogenic Heat Transfer", 2nd ed.,
+           CRC Press 2016, Example 2-4 (F-Chart example file) - see README.md
+ =============================================================================}
+
+FUNCTION K_1(T)
+	"Integrated thermal conductivity of stainless"
+	k_0=5.08 [W/m-K]	"empirical fit for stainless conductivity"
+	T_0=15.65 [K]	"reference temperature of the stainless fit"
+	K_1=k_0*(T*Ln(T/T_0)-(T-T_0))
+END
+
+FUNCTION K_2(T)
+	"Integrated thermal conductivity of fiberglass"
+	a=0.2726 [W/m-K]	"empirical fit for fiberglass conductivity"
+	b=0.6354e-3 [1/K]
+	K_2=a*(1+b*T/2)*T
+END
+
+"Geometry and boundary temperatures"
+D_1=33.4 [mm]*Convert(mm,m)	"outer diameter of stainless pipe"
+th_1=1.65 [mm]*Convert(mm,m)	"thickness of stainless pipe"
+L_1=914 [mm]*Convert(mm,m)	"length of stainless pipe"
+D_2=38.1 [mm]*Convert(mm,m)	"outer diameter of fiberglass tube"
+th_2=3.18 [mm]*Convert(mm,m)	"thickness of fiberglass tube"
+L_2=152.4 [mm]*Convert(mm,m)	"length of fiberglass tube"
+T_H=300 [K]	"hot end temperature (absolute)"
+$ifnot ParametricTable
+  T_C=80 [K]	"cold end temperature (absolute), default run"
+$elseif
+  $ShowWindow Plot
+$endif
+
+"Areas and shape factors"
+A_1=pi*(D_1^2-(D_1-2*th_1)^2)/4	"cross sectional area of stainless pipe"
+A_2=pi*(D_2^2-(D_2-2*th_2)^2)/4	"cross sectional area of fiberglass tube"
+
+S_1=A_1/L_1	"shape factor for stainless pipe"
+S_2=A_2/L_2	"shape factor for fiberglass tube"
+
+{T_int=150 [K]}	"guess value for the interface temperature"
+
+"Series resistances with integrated conductivities (arrangement a)"
+k_m_1=(K_1(T_H)-K_1(T_int))/(T_H-T_int)	"int avg k_t of stainless, arrangement a"
+{k_m_1=(K_1(T_int)-K_1(T_C))/(T_int-T_C)	"int avg k_t of stainless, arrangement b"}
+R_1=1/(S_1*k_m_1)	"thermal resistance of stainless pipe"
+
+k_m_2=(K_2(T_int)-K_2(T_C))/(T_int-T_C)	"int avg k_t of fiberglass, arrangement a"
+{k_m_2=(K_2(T_H)-K_2(T_int))/(T_H-T_int)	"int avg k_t of fiberglass, arrangement b"}
+R_2=1/(S_2*k_m_2)	"thermal resistance of fiberglass tube"
+
+"Heat transfer rate and interface temperature"
+Q_dot=(T_H-T_C)/(R_1+R_2)	"heat transfer rate"
+
+T_int_c=T_H-R_1*Q_dot	"interface temperature, arrangement a"
+{T_int_c=T_H-R_2*Q_dot	"interface temperature, arrangement b"}
+T_int=T_int_c	"close up equation set"
