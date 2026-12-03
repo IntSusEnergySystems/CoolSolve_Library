@@ -1,0 +1,241 @@
+{=============================================================================
+  Transcritical R1234ze(Z) high-temperature heat pump at the pinch-limited design
+  point: superheated steam drying (steam 116 -> 197 C from condensing excess steam)
+  CoolSolve Library model CSL-0465
+ -----------------------------------------------------------------------------
+  Single-stage vapour-compression heat pump with the boundary conditions of the
+  "superheated steam drying" case of Abedini et al. (2023). The heat sink is
+  superheated steam and the heat source is the excess steam of the dryer, which
+  is condensed: its mass flow is a result. The high pressure lies above the
+  critical pressure, so the condenser is a gas cooler whose outlet state is
+  defined by the critical temperature minus the subcooling (definition of the
+  source for transcritical cycles), and the refrigerant stays single-phase on
+  that side. The minimum temperature approach (pinch) is imposed in both
+  exchangers and searched on the composite T-h profiles (nodes, kinks, golden-
+  section refinement); the evaporation and gas-cooler pressures are the unknowns
+  of the design problem (two of the variables that the source optimises).
+  Inputs : sink/source streams, DELTAT_sh, DELTAT_sc, eta_is, PPTD_ev, PPTD_cd
+  Outputs: P_ev, P_cd, M_dot, M_dot_so, W_dot, COP, VHC, state points
+  Units  : SI - temperatures in degC, pressures in Pa, energies in J
+  Source : Abedini et al., Energy Conversion and Management 277 (2023) 116652,
+           doi:10.1016/j.enconman.2022.116652 (KU Leuven et al.) - see README.md
+  Status : verified (publication + re-run of the source code); needs .initials and coolsolve.conf
+=============================================================================}
+
+"!Functions"
+"Enthalpy of the refrigerant leaving the evaporator [J/kg]: saturated vapour if DELTAT_sh = 0, otherwise superheated by DELTAT_sh [K] above the dew temperature at P [Pa] (definition of the source)"
+FUNCTION h_evap_out(fl$, P, DELTAT_sh)
+  IF (DELTAT_sh > 0) THEN
+    h_evap_out = ENTHALPY(fl$, P=P, T=TEMPERATURE(fl$, P=P, x=1) + DELTAT_sh)
+  ELSE
+    h_evap_out = ENTHALPY(fl$, P=P, x=1)
+  ENDIF
+END
+
+"Temperature of the refrigerant leaving the gas cooler [C] when the high pressure is above the critical pressure: critical temperature minus DELTAT_sc [K] (definition of the source for transcritical cycles)"
+FUNCTION T_gc_out(fl$, DELTAT_sc)
+  T_gc_out = T_crit(fl$) - DELTAT_sc
+END
+
+"Temperature difference between the refrigerant and the secondary fluid [K] at the refrigerant enthalpy h [J/kg] of a counter-flow exchanger. h_a and h_sf_a are the enthalpies [J/kg] of the two streams at the refrigerant-inlet end, r = M_dot/M_dot_sf; sgn = +1 for a condenser (refrigerant minus secondary fluid), -1 for an evaporator"
+FUNCTION dT_hx(fl$, P, h, h_a, sf$, P_sf, h_sf_a, r, sgn)
+  dT_hx = sgn*(TEMPERATURE(fl$, P=P, h=h) - TEMPERATURE(sf$, P=P_sf, h=h_sf_a + r*(h - h_a)))
+END
+
+"Smallest temperature difference [K] between the refrigerant enthalpies h_lo and h_hi [J/kg]: golden-section search (20 steps, the interval keeps 0.618 of its width at each step)"
+FUNCTION GS_min(fl$, P, h_lo, h_hi, h_a, sf$, P_sf, h_sf_a, r, sgn)
+  gr = (sqrt(5) - 1)/2
+  a = h_lo
+  b = h_hi
+  c = b - gr*(b - a)
+  d = a + gr*(b - a)
+  fc = dT_hx(fl$, P, c, h_a, sf$, P_sf, h_sf_a, r, sgn)
+  fd = dT_hx(fl$, P, d, h_a, sf$, P_sf, h_sf_a, r, sgn)
+  n = 0
+  REPEAT
+    IF (fc < fd) THEN
+      b = d
+      d = c
+      fd = fc
+      c = b - gr*(b - a)
+      fc = dT_hx(fl$, P, c, h_a, sf$, P_sf, h_sf_a, r, sgn)
+    ELSE
+      a = c
+      c = d
+      fc = fd
+      d = a + gr*(b - a)
+      fd = dT_hx(fl$, P, d, h_a, sf$, P_sf, h_sf_a, r, sgn)
+    ENDIF
+    n = n + 1
+  UNTIL (n >= 20)
+  GS_min = MIN(fc, fd)
+END
+
+"Temperature difference [K] at a candidate point of the exchanger if 0 <= f <= 1 (the point lies inside the exchanger), otherwise dT_end; the property calls are made only for a point inside the exchanger"
+FUNCTION Cand_dT_hx(f, fl$, P, h, h_a, sf$, P_sf, h_sf_a, r, sgn, dT_end)
+  IF ((f >= 0) AND (f <= 1)) THEN
+    Cand_dT_hx = dT_hx(fl$, P, h, h_a, sf$, P_sf, h_sf_a, r, sgn)
+  ELSE
+    Cand_dT_hx = dT_end
+  ENDIF
+END
+
+"Node number i if x equals xmin, otherwise -1 (locates the node holding the smallest value, with MAX)"
+FUNCTION IdxEq(x, xmin, i)
+  IF (x = xmin) THEN
+    IdxEq = i
+  ELSE
+    IdxEq = -1
+  ENDIF
+END
+
+"!Inputs: process boundary conditions (superheated steam drying, Table 1 of the publication)"
+T_si_in = 116        "heat sink inlet temperature: superheated steam returning from the dryer [C]"
+T_si_out = 197       "heat sink outlet temperature: drying steam delivered [C]"
+P_si = 1.018E5       "heat sink pressure [Pa]"
+M_dot_si = 2.27      "heat sink mass flow rate [kg/s]"
+T_so_in = 115        "heat source inlet temperature: excess superheated steam of the dryer [C]"
+P_so = 1.008E5       "heat source pressure [Pa]"
+M_dot_so_avail = 0.13  "excess steam available from the dryer [kg/s] (the flow actually condensed is a result)"
+
+"!Inputs: cycle (superheating and subcooling at the published optimum, Table 4)"
+fluid$ = 'R1234ze(Z)' "working fluid"
+eta_is = 0.75        "compressor isentropic efficiency [-]"
+eta_drive = 1        "drive (motor) efficiency: electrical power = shaft power / eta_drive [-]"
+DELTAT_sh = 3.1      "superheating above the dew temperature at the evaporator outlet [K]"
+DELTAT_sc = 29.1     "subcooling of the gas-cooler outlet below the critical temperature [K]"
+PPTD_ev = 5          "imposed minimum temperature approach in the evaporator [K]"
+PPTD_cd = 5          "imposed minimum temperature approach in the gas cooler [K]"
+N = 40               "nodes of the pinch search in each exchanger [-]"
+
+"!Evaporator outlet (state 1). No internal heat exchanger: the compressor inlet (state 2) is state 1"
+T_dew_ev = TEMPERATURE(fluid$, P=P_ev, x=1)        "dew temperature at the evaporation pressure [C]"
+T_bub_ev = TEMPERATURE(fluid$, P=P_ev, x=0)        "bubble temperature at the evaporation pressure [C]"
+h_1 = h_evap_out(fluid$, P_ev, DELTAT_sh)          "evaporator outlet enthalpy [J/kg]"
+T_1 = TEMPERATURE(fluid$, P=P_ev, h=h_1)           "evaporator outlet temperature [C]"
+s_1 = ENTROPY(fluid$, P=P_ev, h=h_1)               "evaporator outlet entropy [J/kg-K]"
+rho_1 = DENSITY(fluid$, P=P_ev, h=h_1)             "compressor suction density [kg/m3]"
+h_2 = h_1                                           "compressor inlet enthalpy [J/kg]"
+s_2 = s_1                                           "compressor inlet entropy [J/kg-K]"
+
+"!Compressor: 2 -> 3"
+h_3s = ENTHALPY(fluid$, P=P_cd, s=s_2)             "isentropic compressor outlet enthalpy [J/kg]"
+h_3 = h_2 + (h_3s - h_2)/eta_is                    "compressor outlet enthalpy [J/kg]"
+T_3 = TEMPERATURE(fluid$, P=P_cd, h=h_3)           "compressor outlet temperature [C]"
+r_p = P_cd/P_ev                                    "compression ratio [-]"
+
+"!Gas cooler (high pressure above the critical one): 3 -> 4, heating the drying steam from T_si_in to T_si_out"
+T_crit_fluid = T_crit(fluid$)                      "critical temperature of the working fluid [C]"
+P_crit_fluid = P_crit(fluid$)                      "critical pressure of the working fluid [Pa]"
+T_4 = T_gc_out(fluid$, DELTAT_sc)                  "gas-cooler outlet temperature [C]"
+h_4 = ENTHALPY(fluid$, P=P_cd, T=T_4)              "gas-cooler outlet enthalpy [J/kg]"
+h_si_in = ENTHALPY('Water', T=T_si_in, P=P_si)     "sink inlet enthalpy [J/kg]"
+h_si_out = ENTHALPY('Water', T=T_si_out, P=P_si)   "sink outlet enthalpy [J/kg]"
+Q_dot_cd = M_dot_si*(h_si_out - h_si_in)           "gas-cooler duty, fixed by the process [W]"
+Q_dot_cd = M_dot*(h_3 - h_4)                       "gas-cooler duty, refrigerant side (sizes the mass flow) [W]"
+
+"!Valve: 4 -> 6, isenthalpic"
+h_6 = h_4                                           "valve outlet enthalpy [J/kg]"
+T_6 = TEMPERATURE(fluid$, P=P_ev, h=h_6)           "valve outlet temperature [C]"
+x_6 = QUALITY(fluid$, P=P_ev, h=h_6)               "vapour quality after the valve [-]"
+
+"!Evaporator: 6 -> 1, condensing the excess steam from T_so_in down to saturated liquid"
+h_so_in = ENTHALPY('Water', T=T_so_in, P=P_so)     "source inlet enthalpy [J/kg]"
+h_so_out = ENTHALPY('Water', P=P_so, x=0)          "source outlet enthalpy: saturated liquid [J/kg]"
+T_so_out = TEMPERATURE('Water', P=P_so, x=0)       "source outlet temperature [C]"
+Q_dot_ev = M_dot*(h_1 - h_6)                       "evaporator duty, refrigerant side [W]"
+Q_dot_ev = M_dot_so*(h_so_in - h_so_out)           "evaporator duty, source side: the condensed steam flow is the result [W]"
+f_so_avail = M_dot_so/M_dot_so_avail               "share of the available excess steam that is condensed [-] (must stay below 1)"
+
+"!Performance"
+W_dot = M_dot*(h_3 - h_2)/eta_drive                "compressor electrical power [W]"
+COP = Q_dot_cd/W_dot                               "heating coefficient of performance [-]"
+V_dot_2 = M_dot/rho_1                              "compressor suction volume flow rate [m3/s]"
+VHC = rho_1*(h_3 - h_4)                            "volumetric heating capacity at the compressor suction [J/m3]"
+T_glide_cd = 0                                     "temperature glide in the gas cooler [K]: no phase change (source convention)"
+T_glide_ev = T_dew_ev - T_6                        "temperature glide during evaporation [K]"
+
+"!Pinches. Counter-flow exchangers: the secondary-fluid enthalpy at any point follows from the energy balance
+  between the refrigerant-inlet end (working fluid at h_a, secondary fluid at h_sf_a) and that point. The minimum
+  temperature approach is the smallest of the N nodal values, of the kink candidates (dew and bubble points of the
+  refrigerant, saturation point of the secondary fluid, when they lie inside the exchanger) and of a golden-section
+  search (20 steps) in the two node intervals around the smallest node"
+r_cd = M_dot/M_dot_si                              "refrigerant-to-sink mass flow ratio [-]"
+r_ev = M_dot/M_dot_so                              "refrigerant-to-source mass flow ratio [-]"
+
+"Gas cooler: composite profiles on N nodes of equal refrigerant enthalpy step (node 1 at the refrigerant outlet 4, node N at the inlet 3)" the refrigerant has no kink there""
+DELTAT_h_cd = (h_3 - h_4)/(N - 1)                  "enthalpy step of the grid [J/kg]"
+DUPLICATE i=1,N
+  h_cd[i] = h_4 + (i-1)*DELTAT_h_cd                "refrigerant enthalpy at node i [J/kg]"
+  dT_cd[i] = dT_hx(fluid$, P_cd, h_cd[i], h_3, 'Water', P_si, h_si_out, r_cd, 1)   "refrigerant minus sink temperature at node i [K]"
+END
+dT_cd_min = MIN(dT_cd[1..N])                       "smallest nodal value [K]"
+DUPLICATE i=1,N
+  k_cd[i] = IdxEq(dT_cd[i], dT_cd_min, i)          "node number if node i holds the smallest value, else -1"
+END
+i_cd = MAX(k_cd[1..N])                             "node holding the smallest nodal value"
+h_cd_lo = h_4 + MAX(0, i_cd - 3)*DELTAT_h_cd       "refinement interval: two node steps below that node [J/kg]"
+h_cd_hi = h_4 + MIN(N - 1, i_cd + 1)*DELTAT_h_cd   "two node steps above it [J/kg]"
+dT_cd_ref = GS_min(fluid$, P_cd, h_cd_lo, h_cd_hi, h_3, 'Water', P_si, h_si_out, r_cd, 1)   "minimum inside the refinement interval [K]"
+h_cd_sf_sat = ENTHALPY('Water', P=P_si, x=1)       "sink enthalpy at its saturation point (kink of the sink profile if it lies inside the exchanger) [J/kg]"
+h_cd_kink = h_3 + (h_cd_sf_sat - h_si_out)/r_cd    "refrigerant enthalpy facing that sink point [J/kg]"
+f_cd_kink = (h_cd_kink - h_4)/(h_3 - h_4)          "heat fraction of that point from the cold end [-]"
+dT_cd_kink = Cand_dT_hx(f_cd_kink, fluid$, P_cd, h_cd_kink, h_3, 'Water', P_si, h_si_out, r_cd, 1, 1E6)   "temperature difference there [K]"
+MTA_cd = MIN(dT_cd_min, dT_cd_ref, dT_cd_kink)     "minimum temperature approach of the gas cooler [K]"
+PPTD_cd = MTA_cd                                   "the imposed pinch closes the gas-cooler pressure"
+
+"Evaporator: composite profiles (node 1 at the refrigerant inlet 6, node N at the outlet 1)"
+DELTAT_h_ev = (h_1 - h_6)/(N - 1)                  "enthalpy step of the grid [J/kg]"
+DUPLICATE i=1,N
+  h_ev[i] = h_6 + (i-1)*DELTAT_h_ev                "refrigerant enthalpy at node i [J/kg]"
+  dT_ev[i] = dT_hx(fluid$, P_ev, h_ev[i], h_6, 'Water', P_so, h_so_out, r_ev, -1)   "source minus refrigerant temperature at node i [K]"
+END
+dT_ev_min = MIN(dT_ev[1..N])                       "smallest nodal value [K]"
+DUPLICATE i=1,N
+  k_ev[i] = IdxEq(dT_ev[i], dT_ev_min, i)          "node number if node i holds the smallest value, else -1"
+END
+i_ev = MAX(k_ev[1..N])                             "node holding the smallest nodal value"
+h_ev_lo = h_6 + MAX(0, i_ev - 3)*DELTAT_h_ev       "refinement interval: two node steps below that node [J/kg]"
+h_ev_hi = h_6 + MIN(N - 1, i_ev + 1)*DELTAT_h_ev   "two node steps above it [J/kg]"
+dT_ev_ref = GS_min(fluid$, P_ev, h_ev_lo, h_ev_hi, h_6, 'Water', P_so, h_so_out, r_ev, -1)   "minimum inside the refinement interval [K]"
+h_ev_dew = ENTHALPY(fluid$, P=P_ev, x=1)           "refrigerant enthalpy at the dew point (kink of the profile) [J/kg]"
+h_ev_bub = ENTHALPY(fluid$, P=P_ev, x=0)           "refrigerant enthalpy at the bubble point (kink of the profile) [J/kg]"
+f_ev_dew = (h_ev_dew - h_6)/(h_1 - h_6)            "heat fraction of the dew point from the refrigerant inlet [-]"
+f_ev_bub = (h_ev_bub - h_6)/(h_1 - h_6)            "heat fraction of the bubble point from the refrigerant inlet [-]"
+dT_ev_dew = Cand_dT_hx(f_ev_dew, fluid$, P_ev, h_ev_dew, h_6, 'Water', P_so, h_so_out, r_ev, -1, 1E6)   "temperature difference at the dew point [K]"
+dT_ev_bub = Cand_dT_hx(f_ev_bub, fluid$, P_ev, h_ev_bub, h_6, 'Water', P_so, h_so_out, r_ev, -1, 1E6)   "temperature difference at the bubble point [K]"
+h_ev_so_sat = ENTHALPY('Water', P=P_so, x=1)       "source enthalpy at its saturation point (kink of the source profile if it lies inside the exchanger) [J/kg]"
+h_ev_kink = h_6 + (h_ev_so_sat - h_so_out)/r_ev    "refrigerant enthalpy facing that source point [J/kg]"
+f_ev_kink = (h_ev_kink - h_6)/(h_1 - h_6)          "heat fraction of that point from the refrigerant inlet [-]"
+dT_ev_kink = Cand_dT_hx(f_ev_kink, fluid$, P_ev, h_ev_kink, h_6, 'Water', P_so, h_so_out, r_ev, -1, 1E6)   "temperature difference there [K]"
+MTA_ev = MIN(dT_ev_min, dT_ev_ref, dT_ev_dew, dT_ev_bub, dT_ev_kink)   "minimum temperature approach of the evaporator [K]"
+PPTD_ev = MTA_ev                                   "the imposed pinch closes the evaporation pressure"
+
+"!State points for the thermodynamic diagrams (post-processing, no effect on the results). Numbering of the source:
+  1 evaporator outlet, 2 compressor inlet, 3 compressor outlet, 4 gas-cooler outlet, 5 valve inlet, 6 valve outlet
+  (2 = 1 and 5 = 4 without internal heat exchanger). Use the arrays h[i]/P[i] or s[i]/T[i] with the array
+  overlay of the CoolSolve Diagram tab"
+P[1] = P_ev
+h[1] = h_1
+T[1] = T_1
+s[1] = s_1
+P[2] = P_ev
+h[2] = h_2
+T[2] = T_1
+s[2] = s_2
+P[3] = P_cd
+h[3] = h_3
+T[3] = T_3
+s[3] = ENTROPY(fluid$, P=P_cd, h=h_3)
+P[4] = P_cd
+h[4] = h_4
+T[4] = T_4
+s[4] = ENTROPY(fluid$, P=P_cd, h=h_4)
+P[5] = P_cd
+h[5] = h_4
+T[5] = T_4
+s[5] = s[4]
+P[6] = P_ev
+h[6] = h_6
+T[6] = T_6
+s[6] = ENTROPY(fluid$, P=P_ev, h=h_6)

@@ -1,0 +1,80 @@
+{
+  "id": "CSL-0463",
+  "name": "hthp_water_hot_water",
+  "title": "Water (R718) high-temperature heat pump at the pinch-limited design point: pressurized hot water 140-200 C from 110 C waste water",
+  "summary": "Single-stage subcritical heat pump on water (and methanol, variant) with the process streams of the pressurized-hot-water case of Abedini et al. (2023): superheating and subcooling imposed at the published optimum, 5 K pinch imposed at the dew point of the condenser and at the evaporator inlet, so that CoolSolve solves the two pressures; the composite-profile pinch search checks the result. COP 3.10 (water), 3.26 (methanol) against 3.10 and 3.28 in the publication.",
+  "kind": "optimization",
+  "level": 3,
+  "status": "verified",
+  "main_file": "hthp_water_hot_water.eescode",
+  "fluids": [
+    "Water",
+    "Methanol"
+  ],
+  "tags": [
+    "heat pump",
+    "high-temperature",
+    "water",
+    "R718",
+    "methanol",
+    "pinch",
+    "composite profiles",
+    "design point",
+    "process integration",
+    "optimization",
+    "pressurized hot water",
+    "published reference"
+  ],
+  "language_features": [
+    "property functions",
+    "FUNCTION",
+    "REPEAT UNTIL",
+    "IF THEN ELSE",
+    "DUPLICATE arrays",
+    "array aggregates (MIN, MAX)",
+    "QUALITY"
+  ],
+  "stats": {
+    "n_equations": 350,
+    "largest_block": 16
+  },
+  "origin": {
+    "type": "research",
+    "source": "upheat_hthp",
+    "source_path": "~/Nextcloud/thermo_models/zetropic_HTHP_ahmed_github/heat_pumps/single_stage.py",
+    "candidate_id": "UHP-003",
+    "authors": [
+      "Hamed Abedini",
+      "Elias Vieren",
+      "Toon Demeester",
+      "Wim Beyne",
+      "Steven Lecompte",
+      "Sylvain Quoilin",
+      "Alessia Arteconi"
+    ],
+    "url": "https://hdl.handle.net/2268/298552",
+    "license": "MIT",
+    "ees_version": "",
+    "language": "en",
+    "course": "Publication: H. Abedini et al., Energy Conversion and Management 277 (2023) 116652, doi:10.1016/j.enconman.2022.116652 (Upheat-INES WP1, KU Leuven / Ghent University / Universita Politecnica delle Marche)"
+  },
+  "verification": {
+    "summary": "Design point compared with Table 6 of Abedini et al. (2023) (COP 3.0985 vs 3.10, VHC 1111 vs 1112 kJ/m3) and with a re-run of the source code (CoolProp 8.1.0, the commit of the CoolSolve build) at the solved pressures: all 29 compared quantities agree to 1.8e-9 relative; the composite-profile search confirms the imposed pinch locations (5.000 K).",
+    "checks": ["publication", "source-rerun", "energy-balance", "order-of-magnitude"],
+    "reference": "Abedini et al. (2023) Table 6 (water and methanol rows); re-run of hthp.heat_pumps.single_stage.HeatPump with the CoolProp HEOS back end (8.1.0, 4e195377) at the pressures solved by the model",
+    "date": "2026-12-03",
+    "coolsolve_version": "0.5.0@9dc4e70",
+    "max_rel_diff": 1.8e-09,
+    "notes": "Publication values are rounded (pressures to 0.1 bar): the design formulation with the 5 K pinches imposed reproduces the published COP within 0.05 % (water) and 0.6 % (methanol). The paper's compressor outlet temperature for water (232 C) is not reproducible (557 C at a pressure ratio of 19.4); the source re-run gives 557 C too."
+  },
+  "missing_features": [
+    "CS-GAP-OPTIM"
+  ],
+  "related": ["CSL-0464", "CSL-0465", "CSL-0251", "CSL-0253", "CSL-0133"],
+  "related_external": [],
+  "supersedes": [],
+  "previous_paths": [],
+  "history": [
+    {"date": "2026-12-03", "action": "added (T-TRANSLATE of the Upheat-INES WP1 heat pump model of Abedini et al. 2023 at the pinch-limited design point, card C-527; main file water, variant methanol)", "by": "opencode (GLM-5.4) for S. Quoilin"}
+  ]
+}

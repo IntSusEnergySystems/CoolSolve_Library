@@ -1,10 +1,10 @@
 {
  "snapshot": {
-  "content_hash": "sha256:d3e50fa802d59996",
-  "files": 2195,
-  "bytes": 16199304,
-  "models": 431,
-  "functions": 641,
+  "content_hash": "sha256:6a0ba184ef7ef122",
+  "files": 2222,
+  "bytes": 16469867,
+  "models": 434,
+  "functions": 659,
   "taxonomy_version": "0.3"
  },
  "models": [
@@ -19557,7 +19557,9 @@
     "CSL-0251",
     "CSL-0252",
     "CSL-0253",
-    "CSL-0313"
+    "CSL-0313",
+    "CSL-0463",
+    "CSL-0464"
    ],
    "coolsolve_version": "0.3.0@4c80b25",
    "verified_on": "2026-10-12",
@@ -20111,7 +20113,9 @@
    "related": [
     "CSL-0253",
     "CSL-0013",
-    "CSL-0250"
+    "CSL-0250",
+    "CSL-0464",
+    "CSL-0465"
    ],
    "coolsolve_version": "0.4.0@9768373",
    "verified_on": "2026-10-31",
@@ -20275,7 +20279,8 @@
     "CSL-0014",
     "CSL-0039",
     "CSL-0133",
-    "CSL-0138"
+    "CSL-0138",
+    "CSL-0463"
    ],
    "coolsolve_version": "0.4.0@9768373",
    "verified_on": "2026-10-21",
@@ -20324,7 +20329,10 @@
     "CSL-0014",
     "CSL-0133",
     "CSL-0145",
-    "CSL-0324"
+    "CSL-0324",
+    "CSL-0464",
+    "CSL-0465",
+    "CSL-0463"
    ],
    "coolsolve_version": "0.4.0@9768373",
    "verified_on": "2026-10-21",
@@ -20448,6 +20456,219 @@
    "path": "models/refrigeration_heat_pumps/high_temperature/heat_pump_nh3_two_stage_flooded",
    "main_file": "heat_pump_nh3_two_stage_flooded.eescode",
    "figures": 0
+  },
+  {
+   "id": "CSL-0463",
+   "name": "hthp_water_hot_water",
+   "title": "Water (R718) high-temperature heat pump at the pinch-limited design point: pressurized hot water 140-200 C from 110 C waste water",
+   "category": "refrigeration_heat_pumps/high_temperature",
+   "kind": "optimization",
+   "level": 3,
+   "status": "verified",
+   "summary": "Single-stage subcritical heat pump on water (and methanol, variant) with the process streams of the pressurized-hot-water case of Abedini et al. (2023): superheating and subcooling imposed at the published optimum, 5 K pinch imposed at the dew point of the condenser and at the evaporator inlet, so that CoolSolve solves the two pressures; the composite-profile pinch search checks the result. COP 3.10 (water), 3.26 (methanol) against 3.10 and 3.28 in the publication.",
+   "fluids": [
+    "Water",
+    "Methanol"
+   ],
+   "tags": [
+    "heat pump",
+    "high-temperature",
+    "water",
+    "R718",
+    "methanol",
+    "pinch",
+    "composite profiles",
+    "design point",
+    "process integration",
+    "optimization",
+    "pressurized hot water",
+    "published reference"
+   ],
+   "n_equations": 350,
+   "largest_block": 16,
+   "origin_type": "research",
+   "source": "upheat_hthp",
+   "source_path": "~/Nextcloud/thermo_models/zetropic_HTHP_ahmed_github/heat_pumps/single_stage.py",
+   "authors": [
+    "Hamed Abedini",
+    "Elias Vieren",
+    "Toon Demeester",
+    "Wim Beyne",
+    "Steven Lecompte",
+    "Sylvain Quoilin",
+    "Alessia Arteconi"
+   ],
+   "license": "MIT",
+   "url": "https://hdl.handle.net/2268/298552",
+   "missing_features": [
+    "CS-GAP-OPTIM"
+   ],
+   "related": [
+    "CSL-0464",
+    "CSL-0465",
+    "CSL-0251",
+    "CSL-0253",
+    "CSL-0133"
+   ],
+   "coolsolve_version": "0.5.0@9dc4e70",
+   "verified_on": "2026-12-03",
+   "verification_summary": "Design point compared with Table 6 of Abedini et al. (2023) (COP 3.0985 vs 3.10, VHC 1111 vs 1112 kJ/m3) and with a re-run of the source code (CoolProp 8.1.0, the commit of the CoolSolve build) at the solved pressures: all 29 compared quantities agree to 1.8e-9 relative; the composite-profile search confirms the imposed pinch locations (5.000 K).",
+   "verification_checks": [
+    "publication",
+    "source-rerun",
+    "energy-balance",
+    "order-of-magnitude"
+   ],
+   "path": "models/refrigeration_heat_pumps/high_temperature/hthp_water_hot_water",
+   "main_file": "hthp_water_hot_water.eescode",
+   "figures": 0,
+   "variants": [
+    "hthp_water_hot_water_methanol.eescode"
+   ]
+  },
+  {
+   "id": "CSL-0464",
+   "name": "hthp_zeotropic_hot_water",
+   "title": "Zeotropic toluene/ethanol high-temperature heat pump with internal heat exchanger at the pinch-limited design point (hot water 140-200 C)",
+   "category": "refrigeration_heat_pumps/high_temperature",
+   "kind": "optimization",
+   "level": 3,
+   "status": "verified",
+   "summary": "Single-stage heat pump on a CoolProp binary mixture with the process streams of the pressurized-hot-water case of Abedini et al. (2023): counter-flow internal heat exchanger of effectiveness 0.75, superheating, subcooling and composition at the published optimum, 5 K pinch imposed through a search on the composite T-h profiles (nodes, kinks, golden-section refinement) so that CoolSolve solves the two pressures. COP 3.885 against 3.89 in the publication; variant without IHX (COP 3.57 published).",
+   "fluids": [
+    "Toluene&Ethanol",
+    "Water"
+   ],
+   "tags": [
+    "heat pump",
+    "high-temperature",
+    "zeotropic mixture",
+    "temperature glide",
+    "glide matching",
+    "internal heat exchanger",
+    "pinch",
+    "composite profiles",
+    "design point",
+    "process integration",
+    "optimization",
+    "pressurized hot water",
+    "published reference",
+    "CoolProp mixture"
+   ],
+   "n_equations": 239,
+   "largest_block": 171,
+   "origin_type": "research",
+   "source": "upheat_hthp",
+   "source_path": "~/Nextcloud/thermo_models/zetropic_HTHP_ahmed_github/heat_pumps/single_stage.py",
+   "authors": [
+    "Hamed Abedini",
+    "Elias Vieren",
+    "Toon Demeester",
+    "Wim Beyne",
+    "Steven Lecompte",
+    "Sylvain Quoilin",
+    "Alessia Arteconi"
+   ],
+   "license": "MIT",
+   "url": "https://hdl.handle.net/2268/298552",
+   "missing_features": [
+    "CS-GAP-OPTIM"
+   ],
+   "related": [
+    "CSL-0463",
+    "CSL-0465",
+    "CSL-0324",
+    "CSL-0253",
+    "CSL-0133"
+   ],
+   "coolsolve_version": "0.5.0@9dc4e70",
+   "verified_on": "2026-12-03",
+   "verification_summary": "Design point compared with Tables 6 and 7 of Abedini et al. (2023) (COP 3.885 vs 3.89 with IHX, 3.578 vs 3.57 without) and with a re-run of the source code (CoolProp 8.1.0, the commit of the CoolSolve build) at the solved pressures: states, mass flow, IHX duty and COP agree to 5.2e-10 relative, the pinches to 2e-8 K.",
+   "verification_checks": [
+    "publication",
+    "source-rerun",
+    "energy-balance",
+    "order-of-magnitude"
+   ],
+   "path": "models/refrigeration_heat_pumps/high_temperature/hthp_zeotropic_hot_water",
+   "main_file": "hthp_zeotropic_hot_water.eescode",
+   "figures": 0,
+   "variants": [
+    "hthp_zeotropic_hot_water_noihx.eescode"
+   ]
+  },
+  {
+   "id": "CSL-0465",
+   "name": "hthp_transcritical_steam_drying",
+   "title": "Transcritical R1234ze(Z) high-temperature heat pump at the pinch-limited design point: superheated steam drying (steam 116-197 C)",
+   "category": "refrigeration_heat_pumps/high_temperature",
+   "kind": "optimization",
+   "level": 3,
+   "status": "verified",
+   "summary": "Single-stage transcritical heat pump (gas cooler at 71 bar, above the 35.3 bar critical pressure) with the streams of the superheated-steam-drying case of Abedini et al. (2023): superheated-steam sink, condensing-steam source whose flow is a result, outlet defined from the critical temperature, 5 K pinch found by a search on the composite T-h profiles that solves the two pressures. COP 3.885 against 3.88 in the publication; variant: R1336mzz(Z) with internal heat exchanger for hot water (Table 7).",
+   "fluids": [
+    "R1234ze(Z)",
+    "R1336mzz(Z)",
+    "Water"
+   ],
+   "tags": [
+    "heat pump",
+    "high-temperature",
+    "transcritical",
+    "gas cooler",
+    "critical point",
+    "R1234ze(Z)",
+    "R1336mzz(Z)",
+    "steam",
+    "superheated steam drying",
+    "pinch",
+    "composite profiles",
+    "design point",
+    "process integration",
+    "optimization",
+    "published reference"
+   ],
+   "n_equations": 346,
+   "largest_block": 279,
+   "origin_type": "research",
+   "source": "upheat_hthp",
+   "source_path": "~/Nextcloud/thermo_models/zetropic_HTHP_ahmed_github/heat_pumps/single_stage.py",
+   "authors": [
+    "Hamed Abedini",
+    "Elias Vieren",
+    "Toon Demeester",
+    "Wim Beyne",
+    "Steven Lecompte",
+    "Sylvain Quoilin",
+    "Alessia Arteconi"
+   ],
+   "license": "MIT",
+   "url": "https://hdl.handle.net/2268/298552",
+   "missing_features": [
+    "CS-GAP-OPTIM"
+   ],
+   "related": [
+    "CSL-0463",
+    "CSL-0464",
+    "CSL-0253",
+    "CSL-0324",
+    "CSL-0145"
+   ],
+   "coolsolve_version": "0.5.0@9dc4e70",
+   "verified_on": "2026-12-03",
+   "verification_summary": "Design point compared with Tables 4 and 7 of Abedini et al. (2023) (COP 3.885 vs 3.88, compressor outlet 202.0 vs 202 C, VHC 8875 vs 8871 kJ/m3) and with a re-run of the source code (CoolProp 8.1.0, the commit of the CoolSolve build) at the solved pressures: states, mass flows, duties and COP agree to 2.7e-13 relative; the evaporator pinch (5.000 K) lies where the steam starts to condense.",
+   "verification_checks": [
+    "publication",
+    "source-rerun",
+    "energy-balance",
+    "order-of-magnitude"
+   ],
+   "path": "models/refrigeration_heat_pumps/high_temperature/hthp_transcritical_steam_drying",
+   "main_file": "hthp_transcritical_steam_drying.eescode",
+   "figures": 0,
+   "variants": [
+    "hthp_transcritical_steam_drying_r1336mzz_hot_water_ihx.eescode"
+   ]
   },
   {
    "id": "CSL-0001",
@@ -20988,7 +21209,8 @@
     "CSL-0014",
     "CSL-0250",
     "CSL-0253",
-    "CSL-0313"
+    "CSL-0313",
+    "CSL-0465"
    ],
    "coolsolve_version": "0.3.0@e635c85",
    "verified_on": "2026-10-15",
@@ -21849,6 +22071,27 @@
    "path": "models/refrigeration_heat_pumps/heat_pump_systems/zeotropic_hp_propane_isobutane/zeotropic_hp_propane_isobutane.eescode"
   },
   {
+   "function": "Cand_dT_hx",
+   "type": "FUNCTION",
+   "signature": "(f, fl$, P, h, h_a, sf$, P_sf, h_sf_a, r, sgn, dT_end)",
+   "model_id": "CSL-0465",
+   "path": "models/refrigeration_heat_pumps/high_temperature/hthp_transcritical_steam_drying/hthp_transcritical_steam_drying.eescode"
+  },
+  {
+   "function": "Cand_dT_hx",
+   "type": "FUNCTION",
+   "signature": "(f, fl$, P, h, h_a, sf$, P_sf, h_sf_a, r, sgn, dT_end)",
+   "model_id": "CSL-0463",
+   "path": "models/refrigeration_heat_pumps/high_temperature/hthp_water_hot_water/hthp_water_hot_water.eescode"
+  },
+  {
+   "function": "Cand_dT_hx",
+   "type": "FUNCTION",
+   "signature": "(f, fl$, P, h, h_a, sf$, P_sf, h_sf_a, r, sgn, dT_end)",
+   "model_id": "CSL-0464",
+   "path": "models/refrigeration_heat_pumps/high_temperature/hthp_zeotropic_hot_water/hthp_zeotropic_hot_water.eescode"
+  },
+  {
    "function": "CD_eps_ntu",
    "type": "PROCEDURE",
    "signature": "(cf$, R$, P_cf_su, P_cf_ex, t_cf_su, t_cf_ex, t_cd, M_dot_r, M_dot_cf, C_cf, C_r, n_cf, n_r, alpha : Q_dot, epsilon, NTU, AU, P_cd_out, P_crit_cdz)",
@@ -22409,6 +22652,27 @@
    "path": "models/heat_transfer/pressure_drop/pipe_pressure_drop_correlations/pipe_pressure_drop_correlations.eescode"
   },
   {
+   "function": "dT_hx",
+   "type": "FUNCTION",
+   "signature": "(fl$, P, h, h_a, sf$, P_sf, h_sf_a, r, sgn)",
+   "model_id": "CSL-0465",
+   "path": "models/refrigeration_heat_pumps/high_temperature/hthp_transcritical_steam_drying/hthp_transcritical_steam_drying.eescode"
+  },
+  {
+   "function": "dT_hx",
+   "type": "FUNCTION",
+   "signature": "(fl$, P, h, h_a, sf$, P_sf, h_sf_a, r, sgn)",
+   "model_id": "CSL-0463",
+   "path": "models/refrigeration_heat_pumps/high_temperature/hthp_water_hot_water/hthp_water_hot_water.eescode"
+  },
+  {
+   "function": "dT_hx",
+   "type": "FUNCTION",
+   "signature": "(fl$, P, h, h_a, sf$, P_sf, h_sf_a, r, sgn)",
+   "model_id": "CSL-0464",
+   "path": "models/refrigeration_heat_pumps/high_temperature/hthp_zeotropic_hot_water/hthp_zeotropic_hot_water.eescode"
+  },
+  {
    "function": "e_NTU",
    "type": "FUNCTION",
    "signature": "(NTU, C_r, Flow_Type$, n_shell_pass)",
@@ -22892,6 +23156,27 @@
    "path": "models/heat_transfer/conduction_radiation/radiation_heat_flux/radiation_heat_flux.eescode"
   },
   {
+   "function": "GS_min",
+   "type": "FUNCTION",
+   "signature": "(fl$, P, h_lo, h_hi, h_a, sf$, P_sf, h_sf_a, r, sgn)",
+   "model_id": "CSL-0465",
+   "path": "models/refrigeration_heat_pumps/high_temperature/hthp_transcritical_steam_drying/hthp_transcritical_steam_drying.eescode"
+  },
+  {
+   "function": "GS_min",
+   "type": "FUNCTION",
+   "signature": "(fl$, P, h_lo, h_hi, h_a, sf$, P_sf, h_sf_a, r, sgn)",
+   "model_id": "CSL-0463",
+   "path": "models/refrigeration_heat_pumps/high_temperature/hthp_water_hot_water/hthp_water_hot_water.eescode"
+  },
+  {
+   "function": "GS_min",
+   "type": "FUNCTION",
+   "signature": "(fl$, P, h_lo, h_hi, h_a, sf$, P_sf, h_sf_a, r, sgn)",
+   "model_id": "CSL-0464",
+   "path": "models/refrigeration_heat_pumps/high_temperature/hthp_zeotropic_hot_water/hthp_zeotropic_hot_water.eescode"
+  },
+  {
    "function": "h",
    "type": "FUNCTION",
    "signature": "(x)",
@@ -22969,6 +23254,20 @@
    "path": "models/heat_transfer/two_phase/flow_boiling_in_tubes/flow_boiling_in_tubes.eescode"
   },
   {
+   "function": "h_cond_out",
+   "type": "FUNCTION",
+   "signature": "(fl$, P, DELTAT_sc)",
+   "model_id": "CSL-0463",
+   "path": "models/refrigeration_heat_pumps/high_temperature/hthp_water_hot_water/hthp_water_hot_water.eescode"
+  },
+  {
+   "function": "h_cond_out",
+   "type": "FUNCTION",
+   "signature": "(fl$, P, DELTAT_sc)",
+   "model_id": "CSL-0464",
+   "path": "models/refrigeration_heat_pumps/high_temperature/hthp_zeotropic_hot_water/hthp_zeotropic_hot_water.eescode"
+  },
+  {
    "function": "h_conv_pipe_htc",
    "type": "FUNCTION",
    "signature": "(mu, Pr, mu_w, k_f, G, Dh, L)",
@@ -23023,6 +23322,27 @@
    "signature": "(m, A, A_min, A_increase, A_fin, A_tube_showing, tube_diameter, fin_diameter, fin_thickness, bare_length, pitch_parallel, pitch_normal, tube_rows, rho, Cp, mu, k, k_fin, Pr_wall)",
    "model_id": "CSL-0099",
    "path": "models/heat_transfer/external_convection/air_cooler_air_side/air_cooler_air_side.eescode"
+  },
+  {
+   "function": "h_evap_out",
+   "type": "FUNCTION",
+   "signature": "(fl$, P, DELTAT_sh)",
+   "model_id": "CSL-0465",
+   "path": "models/refrigeration_heat_pumps/high_temperature/hthp_transcritical_steam_drying/hthp_transcritical_steam_drying.eescode"
+  },
+  {
+   "function": "h_evap_out",
+   "type": "FUNCTION",
+   "signature": "(fl$, P, DELTAT_sh)",
+   "model_id": "CSL-0463",
+   "path": "models/refrigeration_heat_pumps/high_temperature/hthp_water_hot_water/hthp_water_hot_water.eescode"
+  },
+  {
+   "function": "h_evap_out",
+   "type": "FUNCTION",
+   "signature": "(fl$, P, DELTAT_sh)",
+   "model_id": "CSL-0464",
+   "path": "models/refrigeration_heat_pumps/high_temperature/hthp_zeotropic_hot_water/hthp_zeotropic_hot_water.eescode"
   },
   {
    "function": "h_Forster_Zuber",
@@ -23506,6 +23826,27 @@
    "signature": "(t_c_ev_wet)",
    "model_id": "CSL-0155",
    "path": "models/refrigeration_heat_pumps/heat_pump_systems/inverter_air_water_heat_pump/inverter_air_water_heat_pump.eescode"
+  },
+  {
+   "function": "IdxEq",
+   "type": "FUNCTION",
+   "signature": "(x, xmin, i)",
+   "model_id": "CSL-0465",
+   "path": "models/refrigeration_heat_pumps/high_temperature/hthp_transcritical_steam_drying/hthp_transcritical_steam_drying.eescode"
+  },
+  {
+   "function": "IdxEq",
+   "type": "FUNCTION",
+   "signature": "(x, xmin, i)",
+   "model_id": "CSL-0463",
+   "path": "models/refrigeration_heat_pumps/high_temperature/hthp_water_hot_water/hthp_water_hot_water.eescode"
+  },
+  {
+   "function": "IdxEq",
+   "type": "FUNCTION",
+   "signature": "(x, xmin, i)",
+   "model_id": "CSL-0464",
+   "path": "models/refrigeration_heat_pumps/high_temperature/hthp_zeotropic_hot_water/hthp_zeotropic_hot_water.eescode"
   },
   {
    "function": "INSULATIONDATA",
@@ -25615,6 +25956,13 @@
    "path": "models/renewables/vertical_ghes_refsim/vertical_ghes_refsim.eescode"
   },
   {
+   "function": "T_gc_out",
+   "type": "FUNCTION",
+   "signature": "(fl$, DELTAT_sc)",
+   "model_id": "CSL-0465",
+   "path": "models/refrigeration_heat_pumps/high_temperature/hthp_transcritical_steam_drying/hthp_transcritical_steam_drying.eescode"
+  },
+  {
    "function": "T_pc_CO2_Yang",
    "type": "FUNCTION",
    "signature": "(P)",
@@ -26218,7 +26566,7 @@
    "kind": "gap",
    "state": "open",
    "priority": "P3",
-   "text": "The remaining routines of the EES **ASHRAE** LiBr-H2O library (the four of §7, `X_LIBR`, `H_LIBR`, `T_LIBR` and `P_LIBR`, are implemented): `V_LIBR` (Herold fit to Uemura & Hasaba 1964, coefficients not published; used only by the variant files …",
+   "text": "The remaining routines of the EES **ASHRAE** LiBr-H2O library (the six of §7, `X_LIBR`, `H_LIBR`, `T_LIBR`, `P_LIBR`, `VISC_LIBR` and `COND_LIBR`, are implemented): `V_LIBR` (Herold fit to Uemura & Hasaba 1964, coefficients not published; used only by the …",
    "detail": "Evaluation error *\"<NAME>: EES LiBr-H2O routine not implemented in CoolSolve yet (register CS-GAP-FLUIDS-ABS); the ASHRAE routines X_LIBR, H_LIBR, T_LIBR, P_LIBR are available\"* (it was *Unknown or …",
    "fixed_in": "",
    "anchor": "4-gap-register-ees-features-missing-or-different"
@@ -26292,24 +26640,6 @@
    "priority": "P3",
    "text": "Saturated-state temperature of humid air at given humidity ratio: `TEMPERATURE(AirH2O, P=…, w=…, R=1)` (valid EES: used by `EES_ok/humidair2.EES` — VL050429, repetition 10, exercise 3 — with stored solution `T_c = 7.117 °C` for `w_c = 0.006346`)",
    "detail": "Evaluation error *\"CoolProp HumidAir cannot accept both R (relative humidity) and W (humidity ratio) as inputs\"* (block of 1 fails to converge).",
-   "fixed_in": "",
-   "anchor": "4-gap-register-ees-features-missing-or-different"
-  },
-  "CS-GAP-FLUIDS-ALIAS": {
-   "kind": "gap",
-   "state": "open",
-   "priority": "P3",
-   "text": "The EES **real-fluid** substance `CarbonMonoxide` in `molarmass(CarbonMonoxide)` / `enthalpy(CarbonMonoxide,T=…,P=…)` (valid EES: the source file of `CSL-0058`, `thermo_models/thermodynamique appliquee/2022-2023/R11/R11_E03_2022.EES`, TM-0395, calls …",
-   "detail": "*\"Unknown fluid: 'CarbonMonoxide'.",
-   "fixed_in": "",
-   "anchor": "4-gap-register-ees-features-missing-or-different"
-  },
-  "CS-GAP-FLUIDS-R1336MZZ": {
-   "kind": "gap",
-   "state": "open",
-   "priority": "P3",
-   "text": "The refrigerant **R1336mzz(Z)** (cis-CF3CH=CHCF3, the default fluid of the HTHP model `CSL-0253`).",
-   "detail": "Evaluation error *\"Unknown fluid: 'R1336mzz(Z)'.",
    "fixed_in": "",
    "anchor": "4-gap-register-ees-features-missing-or-different"
   },
@@ -26463,15 +26793,6 @@
    "priority": "P3",
    "text": "The EES property function **`FreezingPt(fluid, C=…)`**: the freezing point of a solution (the concentration in mass %) or of an incompressible substance (no concentration); a `T` input is accepted and ignored.",
    "detail": "The name is recognised by the parser but not evaluated: `T_1 = FreezingPt(CaCl2, C=20)` → *\"FreezingPt requires exactly 2 input properties (e.g.",
-   "fixed_in": "",
-   "anchor": "4-gap-register-ees-features-missing-or-different"
-  },
-  "CS-GAP-INCOMP-EES-NAMES": {
-   "kind": "gap",
-   "state": "open",
-   "priority": "P3",
-   "text": "The **EES names of its brine solutions** (EES help, *Brine properties*, `hs612`: `CACL2`, `EA`, `EG`, `GLYC`, `K2CO3`, `KAC`, `KFO`, `KOH`, `LICL`, `MA`, `MGCL2`, `NACL`, `NaOH`, `NH3W`, `PG`), e.g.",
-   "detail": "`CACL2`, `EG`, `LICL`, `NACL`, `PG` are read (CoolProp `MCA`, `MEG`, `MLI`, `MNA`, `MPG`); the ten others are *\"Unknown fluid\"*.",
    "fixed_in": "",
    "anchor": "4-gap-register-ees-features-missing-or-different"
   },
@@ -27886,6 +28207,87 @@
    "text": "A string variable is written once, as its string, in the `.sol` and `.initials` files, the JSON result and the variable table of the GUI (it was also written as the number 0: `fluid$ = 0.0`; `SolveResult::isStringVariable`); GitHub issue #4, case 1.",
    "detail": "",
    "fixed_in": "2026-11-21, `fix/github-issues`",
+   "anchor": "7-closed-gaps-and-bugs"
+  },
+  "CS-BUG-MIX-AZEOTROPE-FLASH": {
+   "kind": "bug",
+   "state": "closed",
+   "priority": "",
+   "text": "The (T,P) flash of a near-azeotropic CoolProp mixture (R410A, R404A, R507A written as R32/R125, R125/R143a/…) called most two-phase states single-phase with the CoolProp pin `8eb3b778` (CoolProp #3427): quality ±100 and enthalpies up to 179 kJ/kg off without …",
+   "detail": "",
+   "fixed_in": "2026-11-23, CoolProp pin 8.1.0",
+   "anchor": "7-closed-gaps-and-bugs"
+  },
+  "CS-BUG-ANCILLARY-NOSUPERANC": {
+   "kind": "bug",
+   "state": "closed",
+   "priority": "",
+   "text": "With the superancillaries off (`--no-superancillary`, `coolpropEnableSuperancillaries = false`) a wrong exponent of the R1234yf saturation ancillary put subcooled liquid on the vapour branch (41.5 kg/m³ instead of 1085 at 26.85 °C, 7.4 bar), silently; …",
+   "detail": "",
+   "fixed_in": "2026-11-23, CoolProp pin 8.1.0",
+   "anchor": "7-closed-gaps-and-bugs"
+  },
+  "CS-GAP-FLUIDS-COOLPROP": {
+   "kind": "gap",
+   "state": "closed",
+   "priority": "",
+   "text": "Every pure fluid of CoolProp (its `FluidsList`, 125 in 8.1.0) is a real fluid under its CoolProp name: 41 were missing from the registry of `src/fluids.cpp` (R1132a, R1123, R1130(E), R1132(E), R1224yd(Z) — CoolProp's name `R1224YDZ` —, R1336mzz(E), Ethanol, …",
+   "detail": "",
+   "fixed_in": "2026-11-23",
+   "anchor": "7-closed-gaps-and-bugs"
+  },
+  "CS-BUG-FLUIDS-UNSUPPORTED": {
+   "kind": "bug",
+   "state": "closed",
+   "priority": "",
+   "text": "`Chlorine`, `Chloroethene` (VinylChloride), `EthyleneOxide` and `IsoHexane` were refused as *\"not in CoolProp standard fluids\"*: CoolProp has them (IsoHexane was registered, then overwritten by the unsupported entry).",
+   "detail": "",
+   "fixed_in": "2026-11-23",
+   "anchor": "7-closed-gaps-and-bugs"
+  },
+  "CS-GAP-FLUIDS-ALIAS": {
+   "kind": "gap",
+   "state": "closed",
+   "priority": "",
+   "text": "`CarbonMonoxide` is EES's real fluid (CoolProp's), next to the ideal gas `CO` (`CSL-0058`, `CSL-0266` may drop their `_coolsolve` substitution)",
+   "detail": "",
+   "fixed_in": "2026-11-23, with `CS-GAP-FLUIDS-COOLPROP`",
+   "anchor": "7-closed-gaps-and-bugs"
+  },
+  "CS-GAP-FLUIDS-R1336MZZ": {
+   "kind": "gap",
+   "state": "closed",
+   "priority": "",
+   "text": "`R1336mzz(Z)` (and `R1336mzz(E)`) are real fluids (`CSL-0253` may run its native file)",
+   "detail": "",
+   "fixed_in": "2026-11-23, with `CS-GAP-FLUIDS-COOLPROP`",
+   "anchor": "7-closed-gaps-and-bugs"
+  },
+  "CS-GAP-INCOMP-EES-NAMES": {
+   "kind": "gap",
+   "state": "closed",
+   "priority": "",
+   "text": "The EES brine names `EA`, `MA`, `GLYC`, `K2CO3`, `KAC`, `KFO`, `MGCL2`, `NH3W` are CoolProp's Melinder solutions `MEA`, `MMA`, `MGL`, `MKC`, `MKA`, `MKF`, `MMG`, `MAM`; `KOH` and `NaOH` (no CoolProp counterpart) are unsupported fluids naming the register.",
+   "detail": "",
+   "fixed_in": "2026-11-23",
+   "anchor": "7-closed-gaps-and-bugs"
+  },
+  "CS-BUG-INCOMP-MOLARMASS": {
+   "kind": "bug",
+   "state": "closed",
+   "priority": "",
+   "text": "`MOLARMASS` of an incompressible (`MEG`, `LiBr`, `INCOMP::TVP1`, …) was NaN: SUCCESS, then a failed verification.",
+   "detail": "",
+   "fixed_in": "2026-11-23",
+   "anchor": "7-closed-gaps-and-bugs"
+  },
+  "CS-GAP-FLUIDS-GERG": {
+   "kind": "gap",
+   "state": "closed",
+   "priority": "",
+   "text": "The mixture prefixes `GERG2008::` and `GERG2004::` select CoolProp's strict natural-gas models (CoolProp 8.1; `MixtureFluid::getBackend`, always that backend), with their own warning `C003`; a GERG string with one component left is an error (CoolProp's pure …",
+   "detail": "",
+   "fixed_in": "2026-11-23",
    "anchor": "7-closed-gaps-and-bugs"
   }
  }

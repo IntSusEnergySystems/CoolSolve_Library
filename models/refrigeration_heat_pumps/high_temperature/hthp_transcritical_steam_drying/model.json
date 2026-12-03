@@ -1,0 +1,86 @@
+{
+  "id": "CSL-0465",
+  "name": "hthp_transcritical_steam_drying",
+  "title": "Transcritical R1234ze(Z) high-temperature heat pump at the pinch-limited design point: superheated steam drying (steam 116-197 C)",
+  "summary": "Single-stage transcritical heat pump (gas cooler at 71 bar, above the 35.3 bar critical pressure) with the streams of the superheated-steam-drying case of Abedini et al. (2023): superheated-steam sink, condensing-steam source whose flow is a result, outlet defined from the critical temperature, 5 K pinch found by a search on the composite T-h profiles that solves the two pressures. COP 3.885 against 3.88 in the publication; variant: R1336mzz(Z) with internal heat exchanger for hot water (Table 7).",
+  "kind": "optimization",
+  "level": 3,
+  "status": "verified",
+  "main_file": "hthp_transcritical_steam_drying.eescode",
+  "fluids": [
+    "R1234ze(Z)",
+    "R1336mzz(Z)",
+    "Water"
+  ],
+  "tags": [
+    "heat pump",
+    "high-temperature",
+    "transcritical",
+    "gas cooler",
+    "critical point",
+    "R1234ze(Z)",
+    "R1336mzz(Z)",
+    "steam",
+    "superheated steam drying",
+    "pinch",
+    "composite profiles",
+    "design point",
+    "process integration",
+    "optimization",
+    "published reference"
+  ],
+  "language_features": [
+    "property functions",
+    "T_crit",
+    "P_crit",
+    "FUNCTION",
+    "REPEAT UNTIL",
+    "IF THEN ELSE",
+    "DUPLICATE arrays",
+    "array aggregates (MIN, MAX)",
+    "QUALITY"
+  ],
+  "stats": {
+    "n_equations": 346,
+    "largest_block": 279
+  },
+  "origin": {
+    "type": "research",
+    "source": "upheat_hthp",
+    "source_path": "~/Nextcloud/thermo_models/zetropic_HTHP_ahmed_github/heat_pumps/single_stage.py",
+    "candidate_id": "UHP-002",
+    "authors": [
+      "Hamed Abedini",
+      "Elias Vieren",
+      "Toon Demeester",
+      "Wim Beyne",
+      "Steven Lecompte",
+      "Sylvain Quoilin",
+      "Alessia Arteconi"
+    ],
+    "url": "https://hdl.handle.net/2268/298552",
+    "license": "MIT",
+    "ees_version": "",
+    "language": "en",
+    "course": "Publication: H. Abedini et al., Energy Conversion and Management 277 (2023) 116652, doi:10.1016/j.enconman.2022.116652 (Upheat-INES WP1, KU Leuven / Ghent University / Universita Politecnica delle Marche)"
+  },
+  "verification": {
+    "summary": "Design point compared with Tables 4 and 7 of Abedini et al. (2023) (COP 3.885 vs 3.88, compressor outlet 202.0 vs 202 C, VHC 8875 vs 8871 kJ/m3) and with a re-run of the source code (CoolProp 8.1.0, the commit of the CoolSolve build) at the solved pressures: states, mass flows, duties and COP agree to 2.7e-13 relative; the evaporator pinch (5.000 K) lies where the steam starts to condense.",
+    "checks": ["publication", "source-rerun", "energy-balance", "order-of-magnitude"],
+    "reference": "Abedini et al. (2023) Tables 4 and 7; re-run of hthp.heat_pumps.single_stage.HeatPump with the CoolProp HEOS back end (8.1.0, 4e195377) at the pressures solved by the model",
+    "date": "2026-12-03",
+    "coolsolve_version": "0.5.0@9dc4e70",
+    "max_rel_diff": 2.7e-13,
+    "notes": "Cyclobutene, the best fluid of this case in the publication, is not a CoolProp fluid. The publication's R1234ze(Z) row with internal heat exchanger (Table 5) is infeasible with the source code itself (gas-cooler outlet 100 C below the 116 C steam inlet) and was not used; the variant is the R1336mzz(Z) row of Table 7 (hot-water case). The source's own pinch search reports the evaporator pinch of the main file 0.02 K too high (mis-scaled bound of the secondary-fluid saturation point); the model evaluates that point exactly."
+  },
+  "missing_features": [
+    "CS-GAP-OPTIM"
+  ],
+  "related": ["CSL-0463", "CSL-0464", "CSL-0253", "CSL-0324", "CSL-0145"],
+  "related_external": [],
+  "supersedes": [],
+  "previous_paths": [],
+  "history": [
+    {"date": "2026-12-03", "action": "added (T-TRANSLATE of the Upheat-INES WP1 heat pump model of Abedini et al. 2023 at the pinch-limited design point, card C-526; main file R1234ze(Z) for steam drying, variant R1336mzz(Z) with internal heat exchanger for hot water, Table 7)", "by": "opencode (GLM-5.4) for S. Quoilin"}
+  ]
+}

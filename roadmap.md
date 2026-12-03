@@ -7,7 +7,7 @@ each tested and marked done. *How* each step is executed is described in
 [docs/model_workflow.md](docs/model_workflow.md); the classification rules are
 in [docs/taxonomy.md](docs/taxonomy.md).
 
-*Last update: 2026-11-26 (session stopped). CSL-0461 is the last merge, blocked, peak temperature within 7.8e-12. Two imports were left unfinished and were stopped while paused: EEX-211 fluid rise, reserved as CSL-0427, no model written; EEX-260 argon Joule-Thomson, reserved as CSL-0462, draft only. Index 431 models, 641 functions, 0 errors. Nothing committed.*
+*Last update: 2026-12-03. New source `upheat_hthp` (Abedini et al. 2023, binary mixtures in HTHPs; the maintainer's co-authored paper and code): three design models CSL-0463 (water/methanol), CSL-0464 (zeotropic toluene/ethanol with IHX), CSL-0465 (transcritical R1234ze(Z)), all verified against the publication and a source re-run — batch B-24, nothing committed. CSL-0462 stays reserved for EEX-260 (draft only, 2026-11-26). Previous state (2026-11-26): CSL-0461 last merge; index 431 models, 0 errors. CoolSolve was rebuilt from `main` @9dc4e70 (0.5.0, CoolProp pin 4e195377 = 8.1.0): the library `.sol` baselines of the other models were made with CoolProp 8eb3b778, see the B-24 note.*
 
 ---
 
@@ -1386,6 +1386,39 @@ Without that step RK4 is above the air/cover stability limit and diverges; BDF (
 1e-4 / 1e-6) does not need the step and stays within 0.03 K (the models' Solving time). Case-insensitive EES names bit twice (`c_cov`/`C_cov`, `C_w` wind coefficient vs water
 capacitance).
 
+### B-24 — Abedini et al. (2023): high-temperature heat pumps on pure fluids, zeotropic mixtures and transcritical cycles (T-TRANSLATE, new source `upheat_hthp`)
+
+Added by the maintainer on 2026-12-02: `~/Nextcloud/thermo_models/zetropic_HTHP_ahmed_github` (copy of the authors' GitHub
+repository, Upheat-INES WP1 "VHT-HP system" comparison framework; no git metadata, no LICENSE) with the publication
+H. Abedini, E. Vieren, T. Demeester, W. Beyne, S. Lecompte, S. Quoilin, A. Arteconi, *A comprehensive analysis of binary
+mixtures as working fluid in high temperature heat pumps*, Energy Conversion and Management 277 (2023) 116652,
+doi:10.1016/j.enconman.2022.116652 (ORBi hdl.handle.net/2268/298552). Inventory [sources/upheat_hthp](sources/upheat_hthp/README.md)
+(ids `UHP-nnn`, 8 rows). The maintainer asked for three typical models — one zeotropic, one transcritical, one single-fluid —
+with a duplicate check (replacement of an existing model not required) and for a demonstration of CoolSolve on advanced
+HTHPs rather than literal faithfulness; CoolSolve was rebuilt from `main` for the new CoolProp mixture capabilities.
+
+```
+[x] C-524  T-TRIAGE     upheat_hthp (8 rows)              → sources/upheat_hthp/                      — 3 added, 1 duplicate (distillation case = other streams of CSL-0463), 1 merged (R1336mzz(Z)+IHX = variant of CSL-0465), 2 discarded (cyclobutene is not a CoolProp fluid; screening tools), 1 todo (double-stage cycle with flash tank, not in the paper)
+[x] C-525  T-TRANSLATE  UHP-001                           → refrigeration_heat_pumps/high_temperature/hthp_zeotropic_hot_water — zeotropic toluene/ethanol 0.67 with internal heat exchanger at the pinch-limited design point (hot water 140-200 C from 110 C waste water): the 5 K pinch is found by a search on the composite T-h profiles (20 nodes, kink candidates, golden-section refinement) inside the loop and closes the two pressures; COP 3.885 vs 3.89 (Table 7); variant without IHX (3.578 vs 3.57, Table 6); verified vs publication + source re-run (max rel diff 5.2e-10) — CSL-0464
+[x] C-526  T-TRANSLATE  UHP-002, UHP-006                  → refrigeration_heat_pumps/high_temperature/hthp_transcritical_steam_drying — transcritical R1234ze(Z) (gas cooler 71 bar > 35.3 bar, outlet from T_crit), superheated-steam sink 116-197 C, condensing-steam source (flow a result), interior pinch found by the search: COP 3.885 vs 3.88 (Table 4); variant R1336mzz(Z) with IHX for hot water (35.3 bar, 3.346 vs 3.36, Table 7); verified vs publication + source re-run (2.7e-13) — CSL-0465
+[x] C-527  T-TRANSLATE  UHP-003                           → refrigeration_heat_pumps/high_temperature/hthp_water_hot_water — water (R718) at 0.63/12.2 bar for 200 C hot water, pinch imposed at the dew point / evaporator inlet (pure fluid between single-phase streams) so that the pressures are solved; composite-profile search kept as a check: COP 3.0985 vs 3.10 (Table 6); variant methanol (3.259 vs 3.28); verified vs publication + source re-run (1.8e-9) — CSL-0463
+```
+
+Duplicate check (novelty rule): nearest models `CSL-0251` (own R245fa notebook, imposed duty), `CSL-0253` (own script,
+R1336mzz(Z), imposed pressures, blocked), `CSL-0324` (TESPy propane/isobutane, imposed pinch, low temperature). None is
+replaced: the new models bring the process integration, the transcritical gas cooler, the HTHP mixtures and a publication
+as reference; whether `CSL-0251` is still needed is left to the maintainer. Not translatable: cyclobutene (best SSD fluid),
+water/ammonia and water/toluene (CoolProp cannot initialise them). Paper inconsistencies documented in the READMEs: the
+water compressor outlet (232 C printed, 557 C computed), the R1234ze(Z)+IHX row (infeasible with the source code itself).
+CoolSolve notes of the session (for the register's pending list, no gap): a search-based pinch inside the implicit loop
+gives Newton an inconsistent Jacobian far from the solution (`MIN`/`IF` switching between nodes and kinks) — pure-fluid
+models impose the pinch at kink/end and keep the search downstream, mixture/transcritical models keep the search in the
+loop (converges in 8–34 iterations from the paper's point, except ethanol/p-xylene); `enableEquationScaling = true` divides
+the iteration count by 5–10 on these blocks; `tolerance = 1e-6` needed (residual floor of the search 1e-7); `pi` is a
+built-in constant (`r_p` used). **CoolProp pin:** the new `.sol` baselines were produced with CoolProp 4e195377 (8.1.0),
+`COOLPROP_BASELINE` of `tools/test_models.py` is still 8eb3b778: the full regression with the rebuilt binary reports the
+warning (property-library differences, not model regressions); re-baseline per workflow §6 when the pin is made deliberate.
+
 ## 7. Dispatching a batch to agents
 
 Prompt for a worker agent (one card per agent; several agents in parallel only
@@ -2035,3 +2068,7 @@ and adds the log line in §8.
 | 2026-11-26 | C-519 `CSL-0459` | Added *hydrogen_tube_near_critical* (EEX-242, Barron & Nellis ex. 6-9, steady, level 2, verified). Hydrogen at 1520 kPa is heated from 30 K to 50 K in a tube with a wall at 90 K. The required length is 1.023 m against a stored 1.018 m, a relative difference of 4.52e-3. The heat-transfer coefficient differs by the same amount. Conductivity and Prandtl number differ by 7.7e-3 and 7.6e-3, which is the hydrogen formulation near the critical point. Property calls see Celsius. The file solves from a zero start. Worker glm (t425, 13 min). |
 | 2026-11-26 | C-519 `CSL-0460` | Added *nh3h2o_condenser_valve_evaporator* (EEX-099, Herold et al. ex. 4.6, steady, level 1, verified). Ammonia-water vapour at a mass fraction of 0.99 is condensed at 10 bar, expanded to 1 bar and evaporated. Condenser heat rate 183.7 kW against a stored 184.0 kW. Evaporator heat rate 185.0 kW against 185.7 kW. Valve-outlet quality differs by 5.48e-3. The absolute enthalpies differ by about 337 kJ/kg, the mixture reference state, and that offset largely cancels in the heat rates. Pressures are converted from bar. The file solves from a zero start. Worker glm (t426, 14 min). |
 | 2026-11-26 | C-519 `CSL-0461` | Added *laser_ablation_particle* (EEX-233, Nellis & Klein ex. 5.4, dynamic, level 2, blocked). A lumped particle under a Gaussian laser pulse, 201 time steps. The runnable variant peaks at 1161.42 °C and ends at 58.94 °C. 417 common variables, 0 differ. The peak agrees to 7.8e-12 and the final temperature to 3.6e-10. The largest relative difference is 2.3e-9 on an early temperature near 20 °C. The native file keeps the line continuation and the unparenthesized Gaussian and does not parse (`CS-GAP-LINE-CONTINUATION`, `CS-BUG-UNARY-POW`). The radius is 7 µm. Temperatures are a difference and are stored in °C. Worker glm (t427, 6 min). |
+| 2026-12-03 | C-524 `upheat_hthp` | New source (Abedini et al. 2023, ECM 277:116652; copy of the authors' code added by the maintainer): inventory `sources/upheat_hthp/` with 8 rows — 3 added, 1 duplicate, 1 merged, 2 discarded, 1 todo. |
+| 2026-12-03 | C-525 `CSL-0464` | Added *hthp_zeotropic_hot_water* (UHP-001, optimization, level 3, verified): toluene/ethanol 0.67 with IHX at the pinch-limited design point, pinch found by a composite-profile search inside the loop. COP 3.8849 against 3.89 (Table 7), VHC 1427.8 against 1416 kJ/m3, compressor outlet 223.8 against 224 C. Source re-run (CoolProp 8.1.0) at the solved pressures: max rel. diff 5.2e-10. Variant without IHX (toluene/ethanol 0.60): COP 3.578 against 3.57. 239 equations, block 171, 17 iterations from the paper's point. |
+| 2026-12-03 | C-526 `CSL-0465` | Added *hthp_transcritical_steam_drying* (UHP-002/UHP-006, optimization, level 3, verified): transcritical R1234ze(Z), gas cooler 71.10 bar against 71.1, steam 116-197 C, 91 % of the excess steam condensed. COP 3.8848 against 3.88 (Table 4), compressor outlet 202.0 against 202 C, VHC 8875 against 8871 kJ/m3; source re-run max rel. diff 2.7e-13 (the source's own pinch search is 0.02 K off at the steam-condensation kink). Variant R1336mzz(Z) with IHX for hot water (35.27 bar, COP 3.346 against 3.36). 346 equations, block 279, 8 iterations. |
+| 2026-12-03 | C-527 `CSL-0463` | Added *hthp_water_hot_water* (UHP-003, optimization, level 3, verified): water at 0.626/12.16 bar for 140-200 C hot water, pinch imposed at the dew point and the evaporator inlet (pure fluid), composite-profile search as a check. COP 3.0985 against 3.10 (Table 6), VHC 1111.4 against 1112 kJ/m3; the paper's compressor outlet (232 C) is a misprint (557 C in the source code too). Source re-run max rel. diff 1.8e-9. Variant methanol: COP 3.259 against 3.28. 350 equations, block 16. |

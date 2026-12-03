@@ -1,0 +1,83 @@
+{
+  "id": "CSL-0464",
+  "name": "hthp_zeotropic_hot_water",
+  "title": "Zeotropic toluene/ethanol high-temperature heat pump with internal heat exchanger at the pinch-limited design point (hot water 140-200 C)",
+  "summary": "Single-stage heat pump on a CoolProp binary mixture with the process streams of the pressurized-hot-water case of Abedini et al. (2023): counter-flow internal heat exchanger of effectiveness 0.75, superheating, subcooling and composition at the published optimum, 5 K pinch imposed through a search on the composite T-h profiles (nodes, kinks, golden-section refinement) so that CoolSolve solves the two pressures. COP 3.885 against 3.89 in the publication; variant without IHX (COP 3.57 published).",
+  "kind": "optimization",
+  "level": 3,
+  "status": "verified",
+  "main_file": "hthp_zeotropic_hot_water.eescode",
+  "fluids": [
+    "Toluene&Ethanol",
+    "Water"
+  ],
+  "tags": [
+    "heat pump",
+    "high-temperature",
+    "zeotropic mixture",
+    "temperature glide",
+    "glide matching",
+    "internal heat exchanger",
+    "pinch",
+    "composite profiles",
+    "design point",
+    "process integration",
+    "optimization",
+    "pressurized hot water",
+    "published reference",
+    "CoolProp mixture"
+  ],
+  "language_features": [
+    "property functions",
+    "FUNCTION",
+    "REPEAT UNTIL",
+    "IF THEN ELSE",
+    "DUPLICATE arrays",
+    "array aggregates (MIN, MAX)",
+    "CoolProp mixture A[x]&B[y] in a string variable",
+    "QUALITY"
+  ],
+  "stats": {
+    "n_equations": 239,
+    "largest_block": 171
+  },
+  "origin": {
+    "type": "research",
+    "source": "upheat_hthp",
+    "source_path": "~/Nextcloud/thermo_models/zetropic_HTHP_ahmed_github/heat_pumps/single_stage.py",
+    "candidate_id": "UHP-001",
+    "authors": [
+      "Hamed Abedini",
+      "Elias Vieren",
+      "Toon Demeester",
+      "Wim Beyne",
+      "Steven Lecompte",
+      "Sylvain Quoilin",
+      "Alessia Arteconi"
+    ],
+    "url": "https://hdl.handle.net/2268/298552",
+    "license": "MIT",
+    "ees_version": "",
+    "language": "en",
+    "course": "Publication: H. Abedini et al., Energy Conversion and Management 277 (2023) 116652, doi:10.1016/j.enconman.2022.116652 (Upheat-INES WP1, KU Leuven / Ghent University / Universita Politecnica delle Marche)"
+  },
+  "verification": {
+    "summary": "Design point compared with Tables 6 and 7 of Abedini et al. (2023) (COP 3.885 vs 3.89 with IHX, 3.578 vs 3.57 without) and with a re-run of the source code (CoolProp 8.1.0, the commit of the CoolSolve build) at the solved pressures: states, mass flow, IHX duty and COP agree to 5.2e-10 relative, the pinches to 2e-8 K.",
+    "checks": ["publication", "source-rerun", "energy-balance", "order-of-magnitude"],
+    "reference": "Abedini et al. (2023) Tables 6-7 (rows toluene/ethanol with and without IHX); re-run of hthp.heat_pumps.single_stage.HeatPump with the CoolProp HEOS mixture backend (8.1.0, 4e195377) at the pressures solved by the model",
+    "date": "2026-12-03",
+    "coolsolve_version": "0.5.0@9dc4e70",
+    "max_rel_diff": 5.2e-10,
+    "notes": "CoolProp's mixture model is predictive (binary interaction parameters of its database; CoolSolve prints a warning): with CoolProp 8.1.0 the glide and the optimum agree with the REFPROP 10.0 results of the publication within the rounding of the tables. REFPROP itself was not available for the re-run."
+  },
+  "missing_features": [
+    "CS-GAP-OPTIM"
+  ],
+  "related": ["CSL-0463", "CSL-0465", "CSL-0324", "CSL-0253", "CSL-0133"],
+  "related_external": [],
+  "supersedes": [],
+  "previous_paths": [],
+  "history": [
+    {"date": "2026-12-03", "action": "added (T-TRANSLATE of the Upheat-INES WP1 heat pump model of Abedini et al. 2023 at the pinch-limited design point, card C-525; main file with internal heat exchanger, variant without IHX: toluene/ethanol 0.60)", "by": "opencode (GLM-5.4) for S. Quoilin"}
+  ]
+}
