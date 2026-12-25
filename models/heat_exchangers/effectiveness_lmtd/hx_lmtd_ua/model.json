@@ -34,7 +34,7 @@
     "arrays for the diagram state points"
   ],
   "stats": {
-    "n_equations": 70,
+    "n_equations": 73,
     "largest_block": 8
   },
   "origin": {
@@ -54,13 +54,13 @@
     "notes": "TESPy commit 19425523; also src/tespy/data/char_lines.json (DEFAULT UA characteristic lines, shipped as the lookup tables). The condenser variant is the _condenser variant of the same card (TSP-009). Translation published under the CoolSolve_Library MIT licence (decision D3)."
   },
   "verification": {
-    "summary": "Compared with the TESPy HeatExchanger and Condenser class doctests re-run (design and off-design): main file 22 common variables, 0 differ at rtol=0.001, max 3.30e-07; condenser 21 common variables, 0 differ, max 4.28e-05 (M_dot_c_2), due to the air density.",
+    "summary": "Compared with the TESPy HeatExchanger and Condenser class doctests re-run (design and off-design): duties and UA within 1.6e-3, worst 4.1e-3 on a 4.4 K terminal difference; explained by the ideal-gas Air of CoolSolve and EES against the real-gas air of TESPy.",
     "checks": ["source-rerun"],
-    "reference": "the HeatExchanger and Condenser class doctests of TESPy re-run from the local clone (commit 19425523) in a throw-away virtual environment (pip install -e ~/git/tespy, CoolProp 8.1.0dev): design and off-design run of each, 22 + 21 compared quantities via tools/compare_solution.py",
-    "date": "2026-10-13",
-    "coolsolve_version": "0.3.0@4c80b25",
-    "max_rel_diff": 4.3e-05,
-    "notes": "compare_solution.py --all: main file 22 common variables, 0 differ (rtol=0.001), max 3.30e-07 (T_h_ex_2); condenser 21 common variables, 0 differ, max 4.28e-05 (M_dot_c_2). The residual deviation is the air density: EES Air is the ideal-gas substance, TESPy uses the CoolProp air mixture (4e-05 at 30 C, 1.001 bar). Absolute enthalpies/entropies are excluded (different reference states, same offsets in numerator and denominator so duties and effectivenesses still agree)."
+    "reference": "the HeatExchanger and Condenser class doctests of TESPy re-run from the local clone (commit 19425523) in a throw-away virtual environment (pip install -e ~/git/tespy, CoolProp 8.1.0dev): design and off-design run of each; the HeatExchanger run repeated on 2026-12-25 (same values)",
+    "date": "2026-12-25",
+    "coolsolve_version": "0.6.0@bfe459d",
+    "max_rel_diff": 4.1e-03,
+    "notes": "Main file: max 4.1e-3 (ttd_l_2, 0.018 K), 1.6e-3 on Q_dot_1, UA_1 and M_dot_c_1. Condenser: max 1.5e-3 (M_dot_c_1). Cause: CoolProp gives the TESPy duty (2031.598 W) with real-gas air and that of the model (2028.401 W) with its ideal-gas part. Same solution without guesses and with guesses x0.9, x1.05, x1.1. Absolute enthalpies/entropies are excluded (different reference states)."
   },
   "missing_features": [],
   "related": [
@@ -82,6 +82,11 @@
       "date": "2026-10-13",
       "action": "added (T-TRANSLATE card C-182, batch B-12: TESPy TSP-008 HeatExchanger and TSP-009 Condenser)",
       "by": "opencode worker for S. Quoilin"
+    },
+    {
+      "date": "2026-12-25",
+      "action": "corrected (main file): hot outlet temperature T_h_ex_1 = 17.5 C of the doctest added (h_h_ex_1, M_dot_c_1 and Q_dot_1 of case 1 were determined by no equation and kept their guesses), repeated equation s[4] replaced by s[1] to s[3]; .sol and comparison tables renewed with CoolSolve 0.6.0",
+      "by": "Claude for S. Quoilin"
     }
   ]
 }

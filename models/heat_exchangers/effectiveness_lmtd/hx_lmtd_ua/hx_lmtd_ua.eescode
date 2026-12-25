@@ -8,7 +8,8 @@
   Q = m_h*(h_h,ex - h_h,su) between two streams; the duty is closed either by
   the heat transfer coefficient UA through the smoothed LMTD (Quoilin 2011),
   by a terminal temperature difference (ttd_u, ttd_l, pinch) or by Q itself.
-  Case 1 is the design case of the TESPy doctest (air/water, ttd_u = 5 K),
+  Case 1 is the design case of the TESPy doctest (air/water, ttd_u = 5 K, hot
+  outlet at 17.5 C: the water flow, the duty and UA are results),
   case 2 its off-design run (UA = UA_design*f_UA from the characteristic lines).
 
   Source: TESPy, Witte & Tuschy (MIT, commit 19425523),
@@ -62,6 +63,7 @@ P_c_su_1 = 3E5           "cold supply pressure [Pa] (doctest p = 3 bar)"
 T_c_su_1 = 10            "cold supply temperature [C]"
 dp_2_1 = 6000            "cold-side pressure drop over the exchanger [Pa] (TESPy dp2 of the run)"
 ttd_u_1 = 5              "upper terminal temperature difference, design specification [K]"
+T_h_ex_1 = 17.5          "hot outlet temperature, design specification [C] (doctest T = 17.5)"
 
 "!Case 2 - off-design run of the same doctest (air volumetric flow reduced to 0.075 m3/s)"
 V_dot_h_2 = 0.075        "hot-side volumetric flow at the inlet [m3/s] (doctest v = 0.075)"
@@ -72,18 +74,18 @@ P_c_su_2 = 3E5           "cold supply pressure [Pa]"
 T_c_su_2 = 10            "cold supply temperature [C]"
 dp_2_2 = 5997.805        "cold-side pressure drop over the exchanger [Pa] (TESPy dp2 of the run)"
 M_dot_c_2 = 0.024276570  "cold mass flow rate, held at its design value [kg/s] (TESPy offdesign ['m'])"
-UA_design = 329.4968929  "design heat transfer coefficient of case 1 [W/K]"
-M_dot_h_design = 0.11538841  "hot design mass flow rate of case 1 [kg/s] (value of the design run, as TESPy design_path)"
-M_dot_c_design = 0.024276570 "cold design mass flow rate of case 1 [kg/s] (value of the design run, as TESPy design_path)"
+UA_design = 329.4968929  "design heat transfer coefficient [W/K] (value of the TESPy design run, as TESPy design_path)"
+M_dot_h_design = 0.11538841  "hot design mass flow rate [kg/s] (value of the TESPy design run)"
+M_dot_c_design = 0.024276570 "cold design mass flow rate [kg/s] (value of the TESPy design run)"
 
 "!Hot side of case 1: air, the supply pressure follows from the specified outlet pressure and dp1"
 P_h_su_1 = P_h_ex_1 + dp_1_1                                  "hot supply pressure [Pa]"
 h_h_su_1 = ENTHALPY(Air, T=T_h_su_1, P=P_h_su_1)              "hot supply enthalpy [J/kg]"
 M_dot_h_1 = V_dot_h_1/VOLUME(Air, T=T_h_su_1, P=P_h_su_1)     "hot mass flow rate [kg/s]"
+h_h_ex_1 = ENTHALPY(Air, T=T_h_ex_1, P=P_h_ex_1)              "hot outlet enthalpy [J/kg]"
 M_dot_h_1*(h_h_ex_1 - h_h_su_1) = Q_dot_1                     "heat transfer from the hot side [W]"
-T_h_ex_1 = TEMPERATURE(Air, H=h_h_ex_1, P=P_h_ex_1)           "hot outlet temperature [C]"
 
-"!Cold side of case 1: water; the outlet temperature closes the ttd_u specification"
+"!Cold side of case 1: water; the outlet temperature follows from ttd_u, the mass flow rate from the energy balance"
 T_c_ex_1 = T_h_su_1 - ttd_u_1                                 "cold outlet temperature [C]"
 h_c_ex_1 = ENTHALPY(Water, T=T_c_ex_1, P=P_c_ex_1)            "cold outlet enthalpy [J/kg]"
 P_c_ex_1 = P_c_su_1 - dp_2_1                                  "cold outlet pressure [Pa]"
@@ -138,5 +140,7 @@ T[3] = T_c_su_2
 P[4] = P_c_ex_2
 h[4] = h_c_ex_2
 T[4] = T_c_ex_2
-s[4] = ENTROPY(Water, H=h_c_ex_2, P=P_c_ex_2)
+s[1] = ENTROPY(Water, T=T_c_su_1, P=P_c_su_1)
+s[2] = ENTROPY(Water, T=T_c_ex_1, P=P_c_ex_1)
+s[3] = ENTROPY(Water, T=T_c_su_2, P=P_c_su_2)
 s[4] = ENTROPY(Water, H=h_c_ex_2, P=P_c_ex_2)

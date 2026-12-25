@@ -7,7 +7,7 @@ each tested and marked done. *How* each step is executed is described in
 [docs/model_workflow.md](docs/model_workflow.md); the classification rules are
 in [docs/taxonomy.md](docs/taxonomy.md).
 
-*Last update: 2026-12-24. `CSL-0137` and `CSL-0260` have an equation missing and are refused by CoolSolve 0.6: see "TO CORRECT" in §1. Previous state (2026-12-03): new source `upheat_hthp` (Abedini et al. 2023, binary mixtures in HTHPs; the maintainer's co-authored paper and code): three design models CSL-0463 (water/methanol), CSL-0464 (zeotropic toluene/ethanol with IHX), CSL-0465 (transcritical R1234ze(Z)), all verified against the publication and a source re-run — batch B-24, nothing committed. CSL-0462 stays reserved for EEX-260 (draft only, 2026-11-26). Previous state (2026-11-26): CSL-0461 last merge; index 431 models, 0 errors. CoolSolve was rebuilt from `main` @9dc4e70 (0.5.0, CoolProp pin 4e195377 = 8.1.0): the library `.sol` baselines of the other models were made with CoolProp 8eb3b778, see the B-24 note.*
+*Last update: 2026-12-25. `CSL-0137` and `CSL-0260` corrected (an equation was missing, see §1). Previous state (2026-12-03): new source `upheat_hthp` (Abedini et al. 2023, binary mixtures in HTHPs; the maintainer's co-authored paper and code): three design models CSL-0463 (water/methanol), CSL-0464 (zeotropic toluene/ethanol with IHX), CSL-0465 (transcritical R1234ze(Z)), all verified against the publication and a source re-run — batch B-24, nothing committed. CSL-0462 stays reserved for EEX-260 (draft only, 2026-11-26). Previous state (2026-11-26): CSL-0461 last merge; index 431 models, 0 errors. CoolSolve was rebuilt from `main` @9dc4e70 (0.5.0, CoolProp pin 4e195377 = 8.1.0): the library `.sol` baselines of the other models were made with CoolProp 8eb3b778, see the B-24 note.*
 
 ---
 
@@ -60,24 +60,17 @@ TESPy 8 / 8 / 23 / 13 / 0 · EES example library 0 / 5 / 13 / 20 / 84.
 Refresh with `python3 tools/build_index.py` (models) and
 `python3 tools/backlog_stats.py` (candidates).
 
-### TO CORRECT — two models with an equation missing (found 2026-12-24, not corrected yet)
+### CORRECTED (2026-12-25) — two models with an equation missing
 
-`CSL-0137` and `CSL-0260` have as many equations as unknowns, but one equation repeats what others already say and
-another one is missing. Some unknowns are therefore determined by nothing. CoolSolve up to 0.5 left them at the guess of
-the `.initials` file and reported a solution: the "verified" values of these unknowns are the reference values that the
-import wrote as guesses. **CoolSolve 0.6 refuses both models** and names the variables without an equation, so they are
-the two expected failures of `tools/test_models.py` and of `[library-regression]` until they are corrected. Their
-`.sol` holds the right numbers; the model files are wrong.
+`CSL-0137` *hx_lmtd_ua* and `CSL-0260` *scroll_compressor_reed_valve* had as many equations as unknowns, but one equation
+repeated what others already said and an input was missing. Some unknowns were determined by nothing: CoolSolve up to 0.5
+left them at the guess of the `.initials` file, which was the reference value, so both models looked verified. CoolSolve
+0.6 refuses such a model and names the variables. Corrected: the hot outlet temperature of the TESPy doctest in `CSL-0137`
+(`T_h_ex_1 = 17.5`), the swept volume of the EES diagram window in `CSL-0260` (`V_dot_s_cp_m3h = 17.74`), and the repeated
+equation removed in both. Details in the conversion logs of the two READMEs.
 
-| Model | What is wrong | Proof | Correction (tried on a copy with 0.6) |
-|---|---|---|---|
-| `CSL-0137` *hx_lmtd_ua* (`models/heat_exchangers/effectiveness_lmtd/hx_lmtd_ua`), main file only | Case 1 lacks an input: nothing determines `h_h_ex_1`, `M_dot_c_1` and `Q_dot_1`. The TESPy doctest also imposes the hot outlet, `he_ex.set_attr(T=17.5, p=1, design=['T'])`, which was not translated. The count looks right because the last line, `s[4] = ENTROPY(Water, H=h_c_ex_2, P=P_c_ex_2)`, is written twice | With the guess `UA_1 = 500`, 0.5 answers `UA_1 = 500` (reference: 329.5) | Add `T_h_ex_1 = 17.5 "hot outlet temperature [C]"` to the inputs of case 1, delete the second `s[4]` line. The model then solves without any guess: `UA_1` 328.98 W/K, `Q_dot_1` −2028.4 W, `M_dot_c_1` 0.024238 kg/s. Compare again with the doctest (`UA_1` 329.50, `Q_dot_1` −2029.8, `M_dot_c_1` 0.024255 in the current `.sol`): the 0.07–0.16 % left were hidden by the free unknowns, probably ideal-gas Air against the CoolProp mixture |
-| `CSL-0260` *scroll_compressor_reed_valve* (`models/machines/rotary_compressors/scroll_compressor_reed_valve`) | The compressor has no displacement: `V_dot_s_cp_m3h` is an input of the EES diagram window (17.74 m³/h in the stored run; the commented line of the source says 17.06) that the import did not restore. The import then closed the count with `t_sat_ex_cp = t_sat_su_cd` ("structural equation of the import"), which repeats what `p_ex_cp = PRESSURE(fluid$,t=t_sat_ex_cp,x=1)`, `P_ex_cp = P_cd` and `t_sat_su_cd = temperature(fluid$,P=P_cd,x=1)` say | With the guesses × 1.05, 0.5 answers a displacement of 18.63 m³/h and 105 of the 162 variables change, by up to 10 % | Add `V_dot_s_cp_m3h = 17.74 "swept volume flow rate [m3/h]"` to the parameters, delete `t_sat_ex_cp = t_sat_su_cd`. The model then gives the values of the current `.sol` (all within 1e-10), also from guesses × 1.05 and × 1.10 |
-
-To do for both: correct the `.eescode`, solve, renew the `.sol`, compare with the reference again, update the
-README (inputs, conversion log) and `model.json` (`verification`, `history`), run `tools/test_models.py` on them and
-their neighbours. When a model is imported, a check worth making: solve it once more with all the guesses multiplied
-by 1.05 (`pi` excepted), the solution must not move.
+**Check to make at each import**: solve once more with all the guesses multiplied by 1.05 (`pi` excepted); the solution must
+not move.
 
 ### SESSION 2026-11-21 → 22 — CoolSolve 0.5 re-baseline + B-22 imports 
 
@@ -2091,4 +2084,6 @@ and adds the log line in §8.
 | 2026-12-03 | C-525 `CSL-0464` | Added *hthp_zeotropic_hot_water* (UHP-001, optimization, level 3, verified): toluene/ethanol 0.67 with IHX at the pinch-limited design point, pinch found by a composite-profile search inside the loop. COP 3.8849 against 3.89 (Table 7), VHC 1427.8 against 1416 kJ/m3, compressor outlet 223.8 against 224 C. Source re-run (CoolProp 8.1.0) at the solved pressures: max rel. diff 5.2e-10. Variant without IHX (toluene/ethanol 0.60): COP 3.578 against 3.57. 239 equations, block 171, 17 iterations from the paper's point. |
 | 2026-12-03 | C-526 `CSL-0465` | Added *hthp_transcritical_steam_drying* (UHP-002/UHP-006, optimization, level 3, verified): transcritical R1234ze(Z), gas cooler 71.10 bar against 71.1, steam 116-197 C, 91 % of the excess steam condensed. COP 3.8848 against 3.88 (Table 4), compressor outlet 202.0 against 202 C, VHC 8875 against 8871 kJ/m3; source re-run max rel. diff 2.7e-13 (the source's own pinch search is 0.02 K off at the steam-condensation kink). Variant R1336mzz(Z) with IHX for hot water (35.27 bar, COP 3.346 against 3.36). 346 equations, block 279, 8 iterations. |
 | 2026-12-03 | C-527 `CSL-0463` | Added *hthp_water_hot_water* (UHP-003, optimization, level 3, verified): water at 0.626/12.16 bar for 140-200 C hot water, pinch imposed at the dew point and the evaporator inlet (pure fluid), composite-profile search as a check. COP 3.0985 against 3.10 (Table 6), VHC 1111.4 against 1112 kJ/m3; the paper's compressor outlet (232 C) is a misprint (557 C in the source code too). Source re-run max rel. diff 1.8e-9. Variant methanol: COP 3.259 against 3.28. 350 equations, block 16. |
-| 2026-12-24 | `CSL-0137`, `CSL-0260` | Found to have an equation missing (unknowns left at their guesses) with the check of CoolSolve 0.6 for variables that no equation determines. Cause, proof and tried correction in §1, "TO CORRECT". Models not changed yet. |
+| 2026-12-24 | `CSL-0137`, `CSL-0260` | Found to have an equation missing (unknowns left at their guesses) with the check of CoolSolve 0.6 for variables that no equation determines. Models not changed on that day. |
+| 2026-12-25 | T-FIX `CSL-0137` | Hot outlet temperature of the design case added (`T_h_ex_1 = 17.5`, `T=17.5` of the TESPy doctest), repeated line `s[4]` replaced by `s[1]` to `s[3]`. Same solution without guesses. The duty and `UA_1` are now 1.6e-3 from TESPy: ideal-gas `Air` against real gas (CoolProp gives both values exactly). Tables of the condenser file renewed. CoolSolve 0.6.0@bfe459d. |
+| 2026-12-25 | T-FIX `CSL-0260` | Swept volume of the EES diagram window restored (`V_dot_s_cp_m3h = 17.74`), repeated equation `t_sat_ex_cp = t_sat_su_cd` removed; results unchanged. The parametric table of the source was computed with 17.06 m3/h: with this value the model moves as EES does (M_dot_r −3.9 %, W_dot_cp −4.5 %). CoolSolve 0.6.0@bfe459d. |

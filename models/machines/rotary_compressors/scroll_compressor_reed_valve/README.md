@@ -21,7 +21,7 @@ condenser at imposed saturation temperatures close the refrigerant cycle (R407C)
 | **Source** | `~/Nextcloud/thermo_models/Model data bank/Compressors/SCROLLCOMPRESSORWITHREEDVALVE_REFSIM_MODEL_VL080229.zip!/scrollCompressorWithReedValve_RefSim_EES_Model_VL080229.EES` (EES 7.888) |
 | **Authors** | Vincent Lemort (ULiège Thermodynamics Laboratory), 2008-02-19; model of Winandy, Saavedra & Lebrun (2002) |
 | **License** | MIT |
-| **CoolSolve** | 0.4.0@9768373 — verified against the EES stored solution (see Verification) |
+| **CoolSolve** | 0.6.0@bfe459d — verified against the EES stored solution (see Verification) |
 
 ## Problem statement
 
@@ -64,7 +64,7 @@ at imposed `t_ev`, `t_cd` (mid-quality saturation pressures, manufacturer conven
 |---|---|
 | `fluid$`, `t_ev`, `t_cd`, `DELTAt_oh_ev`, `DELTAt_sc_cd`, `t_amb` | `M_dot_r`, `W_dot_cp`, `t_ex_cp` |
 | `AU_amb_cp`, `AU_su_cp_n`, `AU_ex_cp_n`, `A_leak_cp`, `W_dot_loss0_cp`, `alpha_cp` | `Q_dot_ev`, `Q_dot_cd`, `t_w_cp`, `M_dot_leak_cp` |
-| `d_ex`, `C`, `corr`, `r_v_in_cp`, `M_dot_r_cp_n`, `N_rot` | `epsilon_v_cp`, `epsilon_s_cp`, `r_p_cp`, `r_p_ex`, `V_s_cp`, `V_dot_s_cp_m3h`, state points `P[i]`, `h[i]`, `T[i]`, `s[i]` |
+| `d_ex`, `C`, `corr`, `r_v_in_cp`, `M_dot_r_cp_n`, `N_rot`, `V_dot_s_cp_m3h` | `epsilon_v_cp`, `epsilon_s_cp`, `r_p_cp`, `r_p_ex`, `V_s_cp`, state points `P[i]`, `h[i]`, `T[i]`, `s[i]` |
 
 ## How to run
 
@@ -118,9 +118,20 @@ Reference: the **EES stored solution** of the source file (its last run, 1227 st
 The source file also contains a parametric table `Table 1` (80 runs x 41 columns: `t_cd`
 20-50 °C, `t_ev` -25-10 °C, model results and Copeland catalogue data). Its row 70
 (`t_ev = 10 °C`, `t_cd = 50 °C`) differs from the stored solution by 0.9-8 % on the thermal
-quantities (e.g. `M_dot_r` 0.1288 vs 0.1340 kg/s): the table was apparently computed with
-slightly different identified parameters than the last single run; the stored solution is the
-reference used here.
+quantities (e.g. `M_dot_r` 0.1288 vs 0.1340 kg/s): the table was computed with the commented swept
+volume of the source, 17.06 m^3/h, and the last single run with 17.74 m^3/h. With
+`V_dot_s_cp_m3h = 17.06` the model moves as the table does:
+
+| From 17.74 to 17.06 m^3/h | EES (stored run → row 70) | CoolSolve |
+|---|---:|---:|
+| `M_dot_r` | −3.9 % | −3.9 % |
+| `Q_dot_ev` | −3.9 % | −3.9 % |
+| `W_dot_cp` | −4.5 % | −4.5 % |
+| `t_w_cp` | −0.50 K | −0.49 K |
+| `epsilon_s_cp` | +0.0043 | +0.0044 |
+
+The results do not depend on the guess values: guesses multiplied by 1.05 and 1.1 give the same
+solution (the block does not converge from guesses 10 % too low, nor without guesses).
 
 ## Source and attribution
 
@@ -137,7 +148,7 @@ reference used here.
 ## Conversion log
 
 - **2026-10-22 - import**: `tools/ees_extract.py` (EES 7.888); unit system already
-  `SI MASS DEG PA C J`, no conversion needed. The 13 diagram-window inputs of the original
+  `SI MASS DEG PA C J`, no conversion needed. The diagram-window inputs of the original
   (commented equations with `!! in diagram`) are restored as assignments with the values of
   the last EES run (`t_ev = 10` - the commented defaults were -25/20 °C; all identified
   parameters equal their commented values). French/English comments kept, nomenclature and
@@ -165,13 +176,14 @@ reference used here.
   - `W_dot_loss_cp = Q_dot_su_cp + Q_dot_ex_cp + Q_dot_amb_cp`: the original writes the same
     equation as `0 = W_dot_loss_cp - ...`, which CoolSolve classifies as a check equation
     that does not join the solved system; same equation, standard form.
-- **2026-10-22 - structural equation of the import**: `t_sat_ex_cp = t_sat_su_cd`. In the
-  original, `t_sat_ex_cp` is determined through the composition
-  `p_ex_cp = pressure(fluid$,t=t_sat_ex_cp,x=1)` with `P_ex_cp = P_cd`, i.e. both saturation
-  temperatures are the dew temperature at the condensing pressure. Both equations are kept;
-  the identity (exact within one property backend) keeps CoolSolve's system square - without
-  it the structural analysis counts one equation short. The condenser-side glide of R407C
-  remains visible through `t_sat_su_cd - t_sat_ex_cd` ≈ 4.6 K.
+- **2026-12-25 - correction: the swept volume is an input**. The import had left out one input of
+  the diagram window, `V_dot_s_cp_m3h` (17.74 m^3/h in the last EES run; the commented line of the
+  source says 17.06), and had made the system square with `t_sat_ex_cp = t_sat_su_cd`, which only
+  repeats what `p_ex_cp = pressure(fluid$,t=t_sat_ex_cp,x=1)`, `P_ex_cp = P_cd` and
+  `t_sat_su_cd = temperature(fluid$,P=P_cd,x=1)` already say. Nothing determined the swept volume:
+  it stayed at its guess, the value of the EES run. CoolSolve 0.6 refused the model. The input is
+  restored and the repeated equation removed; the results are unchanged. The condenser-side glide
+  of R407C remains visible through `t_sat_su_cd - t_sat_ex_cd` ≈ 4.6 K.
 - **2026-10-22 - inputs of the solver**: `.initials` = solution of the default operating
   point plus hand-computed guesses for the "star" block (EES does not store the `|star`
   variables); without them the 66-variable block does not converge.

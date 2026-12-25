@@ -1,8 +1,8 @@
 {
  "snapshot": {
-  "content_hash": "sha256:6a0ba184ef7ef122",
+  "content_hash": "sha256:bf9353a10a86412f",
   "files": 2222,
-  "bytes": 16469867,
+  "bytes": 16473080,
   "models": 434,
   "functions": 659,
   "taxonomy_version": "0.3"
@@ -7188,7 +7188,7 @@
     "saturation state",
     "reference model"
    ],
-   "n_equations": 70,
+   "n_equations": 73,
    "largest_block": 8,
    "origin_type": "software_library",
    "source": "tespy",
@@ -7209,9 +7209,9 @@
     "CSL-0315",
     "CSL-0313"
    ],
-   "coolsolve_version": "0.3.0@4c80b25",
-   "verified_on": "2026-10-13",
-   "verification_summary": "Compared with the TESPy HeatExchanger and Condenser class doctests re-run (design and off-design): main file 22 common variables, 0 differ at rtol=0.001, max 3.30e-07; condenser 21 common variables, 0 differ, max 4.28e-05 (M_dot_c_2), due to the air density.",
+   "coolsolve_version": "0.6.0@bfe459d",
+   "verified_on": "2026-12-25",
+   "verification_summary": "Compared with the TESPy HeatExchanger and Condenser class doctests re-run (design and off-design): duties and UA within 1.6e-3, worst 4.1e-3 on a 4.4 K terminal difference; explained by the ideal-gas Air of CoolSolve and EES against the real-gas air of TESPy.",
    "verification_checks": [
     "source-rerun"
    ],
@@ -15361,8 +15361,8 @@
     "CSL-0068",
     "CSL-0319"
    ],
-   "coolsolve_version": "0.4.0@9768373",
-   "verified_on": "2026-10-22",
+   "coolsolve_version": "0.6.0@bfe459d",
+   "verified_on": "2026-12-25",
    "verification_summary": "Compared with the EES stored solution of the source file (121 common variables): derived results agree within 1.1e-3 (isentropic efficiency), 1.8e-2 (pressures), 3.1e-2 (mass flow) and 5.3e-2 (duties); absolute h/s/u differ by the EES/CoolProp R407C reference-state offset (about 143 kJ/kg and 763 J/kg-K).",
    "verification_checks": [
     "ees-stored-solution"
@@ -26499,6 +26499,15 @@
    "fixed_in": "",
    "anchor": "3-features-and-implementation-plan"
   },
+  "CS-FEAT-DASHBOARD": {
+   "kind": "feature",
+   "state": "open",
+   "priority": "P2",
+   "text": "HTML dashboards (`dashboards/*.html`, `dashboards/assets/*`, `plots.json`, `diagrams.json`): custom elements, schematic stage, inputs (scalars, constant-index arrays, strings), GUI actions & presets, saved diagrams & plots as bottom tabs, …",
+   "detail": "",
+   "fixed_in": "",
+   "anchor": "3-features-and-implementation-plan"
+  },
   "CS-GAP-INTERP-CUBIC": {
    "kind": "gap",
    "state": "open",
@@ -26622,15 +26631,6 @@
    "priority": "P2",
    "text": "An `INTEGRAL` call inside a **`DUPLICATE` loop** (`DUPLICATE i=1,N` ⏎ `y[i] = y0[i] + INTEGRAL(dydt[i], t, 0, 10)` ⏎ `END`), valid EES",
    "detail": "*\"INTEGRAL() calls inside a DUPLICATE loop are not supported: write the equations one by one\"* (was *\"INTEGRAL() must appear on the right-hand side of a scalar variable equation\"* for an array …",
-   "fixed_in": "",
-   "anchor": "4-gap-register-ees-features-missing-or-different"
-  },
-  "CS-GAP-INTEGRAL-BASE-CALL": {
-   "kind": "gap",
-   "state": "open",
-   "priority": "P3",
-   "text": "A **call to anything but an elementary math function in the base of a state**, `y = enthalpy(Water, T=T_0, P=P_0) + INTEGRAL(dydt, t, 0, 10)` or `y = LOOKUP('c', 1, 1) + INTEGRAL(…)` (valid EES).",
-   "detail": "*\"Initial value of a state: Unknown or unsupported function: lookup with 3 arguments\"* (`enthalpy with 1 arguments`, `f with 1 arguments` for a user function): the base of the plain additive form is …",
    "fixed_in": "",
    "anchor": "4-gap-register-ees-features-missing-or-different"
   },
@@ -27334,6 +27334,15 @@
    "text": "Lookup tables in `INTEGRAL` models",
    "detail": "",
    "fixed_in": "post-v0.3.0, `fix/library-gaps-2` `d5d6b37`",
+   "anchor": "7-closed-gaps-and-bugs"
+  },
+  "CS-GAP-INTEGRAL-BASE-CALL": {
+   "kind": "gap",
+   "state": "closed",
+   "priority": "",
+   "text": "A call to anything but an elementary math function in the base of a state (`y = LOOKUP('c', 1, 1) + INTEGRAL(…)`)",
+   "detail": "",
+   "fixed_in": "post-v0.5, `feat/solver-strategy` `a0828ec`",
    "anchor": "7-closed-gaps-and-bugs"
   },
   "CS-BUG-LOOKUP-COL-ARG": {

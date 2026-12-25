@@ -16,21 +16,21 @@ and the off-design `UA` characteristic lines are all exercised.
 |---|---|
 | **Category** | Components › Heat exchangers |
 | **Fluids** | Air (hot side of the main file), Water (cold side of the main file; condensing hot side of the condenser file), Air (cold side of the condenser file) |
-| **Size** | main file: 70 equations after analysis (largest block 8) + 1 `FUNCTION`; condenser: 68 equations (largest block 8) |
+| **Size** | main file: 73 equations after analysis (largest block 8) + 1 `FUNCTION`; condenser: 68 equations (largest block 8) |
 | **Source** | [`TESPy`](https://github.com/oemof/tespy) commit `19425523`, files `src/tespy/components/heat_exchangers/base.py`, `.../condenser.py`, `src/tespy/data/char_lines.json`; inventory rows `TSP-008` and `TSP-009` of `sources/tespy/inventory.csv` |
 | **Authors** | Francesco Witte, Malte Fritz and the TESPy contributors; the LMTD smoothing is from S. Quoilin, PhD thesis, University of Liège, 2011 |
 | **License** | MIT |
-| **CoolSolve** | 0.3.0 — **verified** against the two TESPy class doctests (43 compared values, max deviation 4.3·10⁻⁵) |
+| **CoolSolve** | 0.6.0 — **verified** against the two TESPy class doctests (max deviation 4.1·10⁻³, on a 4.4 K temperature difference; explained by the ideal-gas `Air`) |
 
 ## Problem statement
 
 **Main file (`hx_lmtd_ua.eescode`).** A water-cooled exhaust-air heat
 exchanger (the example of the TESPy `HeatExchanger` docstring): 0.100 m³/s of
-air at 35 °C enters the hot side and is cooled to 17.5 °C, 0.1 bar; cooling
-water enters the cold side at 10 °C, 3 bar. The component is **designed** for
-an upper terminal temperature difference `ttd_u` = 5 K, which fixes the water
-outlet temperature (30 °C) and the duty; the heat-transfer coefficient `UA`
-then follows from the duty and the LMTD. In the **off-design** run the air
+air at 35 °C enters the hot side and is cooled to 17.5 °C, 1 bar, which fixes
+the duty; cooling water enters the cold side at 10 °C, 3 bar. The component is
+**designed** for an upper terminal temperature difference `ttd_u` = 5 K, which
+fixes the water outlet temperature (30 °C) and, with the duty, the water flow;
+the heat-transfer coefficient `UA` then follows from the duty and the LMTD. In the **off-design** run the air
 flow drops to 0.075 m³/s, the water flow is held at its design value and
 `UA` follows the characteristic line `f_UA(m/m_design)`.
 
@@ -65,9 +65,10 @@ parameters `pr1`, `pr2`, `ttd_u` and the connection design values become
 unknowns) and in an `offdesign` phase (the design state is read back from
 `design_path`). In EES the two phases are two sets of equations in one file:
 
-* **case 1 — design**: the duty is closed by the ttd specification
-  (`ttd_u = 5 K`, `T_c_ex = 40 °C`), `UA` is an output
-  (`UA = -Q_dot/lmtd`);
+* **case 1 — design**: the temperatures are specified (`ttd_u = 5 K` and
+  `T_h_ex = 17.5 °C` in the main file, `ttd_u = 15 K` and `T_c_ex = 40 °C` in
+  the condenser file); the duty, the cold mass flow rate and
+  `UA = -Q_dot/lmtd` are outputs;
 * **case 2 — off design**: the duty is closed by the `UA` equation,
   `UA = UA_design·f_UA` from the characteristic lines, and the ttd's are
   outputs (the pinch of an off-design point).
@@ -86,40 +87,40 @@ case 2 = off design), all values in SI:
 
 | Quantity | TESPy | CoolSolve | rel. diff |
 |---|---:|---:|---|
-| `Q_dot_1` [W] | −2 031.598 | −2 031.598 | 1.4e−09 |
-| `UA_1` [W/K] | 329.497 | 329.497 | 0 |
-| `lmtd_1` [K] | 6.1658 | 6.1658 | 5.8e−08 |
-| `ttd_u_1` / `ttd_l_1` / `ttd_min_1` [K] | 5.0 / 7.5 / 5.0 | 5.0 / 7.5 / 5.0 | ≤ 3.7e−09 |
-| `eff_hot_1` / `eff_cold_1` / `eff_max_1` [−] | 0.700031 / 0.800203 / 0.800203 | idem | ≤ 6.0e−09 |
-| `M_dot_h_1` / `M_dot_c_1` [kg/s] | 0.115388 / 0.0242766 | idem | ≤ 2.4e−08 |
-| `T_h_ex_1` / `T_c_ex_1` [°C] | 17.5 / 30.0 | idem | ≤ 1.6e−09 |
-| `Q_dot_2` [W] | −1 778.054 | −1 778.054 | 6.7e−09 |
-| `UA_2` [W/K] | 306.044 | 306.044 | 2.0e−09 |
-| `lmtd_2` [K] | 5.8098 | 5.8098 | 8.6e−08 |
-| `ttd_u_2` / `ttd_l_2` / `ttd_min_2` [K] | 7.4988 / 4.3957 / 4.3957 | idem | ≤ 8.6e−08 |
-| `M_dot_h_2` [kg/s] | 0.0857659 | idem | 1.6e−08 |
-| `T_h_ex_2` / `T_c_ex_2` [°C] | 14.4 / 27.5 | 14.396 / 27.501 | ≤ 3.3e−07 |
+| `Q_dot_1` [W] | −2 031.598 | −2 028.401 | 1.6e−03 |
+| `UA_1` [W/K] | 329.497 | 328.978 | 1.6e−03 |
+| `lmtd_1` [K] | 6.16576 | 6.16576 | 1.4e−12 |
+| `ttd_l_1` / `ttd_min_1` [K] | 7.5 / 5.0 | 7.5 / 5.0 | 0 (from the inputs) |
+| `eff_hot_1` / `eff_cold_1` [−] | 0.700031 / 0.800203 | 0.700118 / 0.800203 | 1.3e−04 / 1.5e−12 |
+| `M_dot_h_1` / `M_dot_c_1` [kg/s] | 0.115388 / 0.0242766 | 0.115360 / 0.0242384 | 2.5e−04 / 1.6e−03 |
+| `T_h_ex_1` / `T_c_ex_1` [°C] | 17.5 / 30.0 | 17.5 / 30.0 | 0 (inputs: `T`, `ttd_u`) |
+| `Q_dot_2` [W] | −1 778.054 | −1 776.540 | 8.5e−04 |
+| `UA_2` [W/K] | 306.044 | 306.024 | 6.6e−05 |
+| `lmtd_2` [K] | 5.80980 | 5.80523 | 7.9e−04 |
+| `ttd_u_2` / `ttd_l_2` / `ttd_min_2` [K] | 7.4988 / 4.3957 / 4.3957 | 7.5137 / 4.3777 / 4.3777 | 2.0e−03 / 4.1e−03 / 4.1e−03 |
+| `M_dot_h_2` [kg/s] | 0.0857659 | 0.0857450 | 2.4e−04 |
+| `T_h_ex_2` / `T_c_ex_2` [°C] | 14.396 / 27.501 | 14.378 / 27.486 | 0.018 K / 0.015 K |
 
 The doctest itself prints `round(ex_he.T − he_cw.T, 0) = 5.0` (design),
 `round(he_cw.T, 1) = 27.5` and `round(he_ex.T, 1) = 14.4` (off design), all
-reproduced.
+reproduced. The deviations come from the air properties (see *Verification*).
 
 `hx_lmtd_ua_condenser.eescode` vs the TESPy `Condenser` doctest:
 
 | Quantity | TESPy | CoolSolve | rel. diff |
 |---|---:|---:|---|
-| `Q_dot_1` [W] | −2 471 505.34 | −2 471 505.34 | 1.1e−09 |
-| `UA_1` [W/K] | 105 429.00 | 105 429.00 | 4.7e−08 |
-| `lmtd_1` [K] | 23.4424 | 23.4424 | 6.3e−08 |
-| `ttd_l_1` / `ttd_min_1` [K] | 34.5789 / 15.0 | idem | ≤ 2.8e−08 |
-| `eff_hot_1` / `eff_cold_1` [−] | 0.944738 / 0.229637 | idem | ≤ 1.3e−08 |
-| `M_dot_c_1` [kg/s] | 122.7776 | 122.7776 | 1.1e−09 |
-| `T_dew_1` / `T_h_ex_1` [°C] | 55.0 / 54.5789 | idem | ≤ 3.8e−08 |
-| `Q_dot_2` [W] | −1 727 731.46 | −1 727 731.44 | 1.0e−08 |
-| `UA_2` [W/K] | 99 158.20 | 99 159.31 | 1.1e−05 |
-| `lmtd_2` [K] | 17.4240 | 17.4238 | 1.1e−05 |
-| `ttd_u_2` / `ttd_l_2` / `ttd_min_2` [K] | 11.3395 / 25.3719 / 11.3395 | 11.3392 / 25.3719 / 11.3392 | ≤ 2.6e−05 |
-| `M_dot_c_2` [kg/s] | 118.7117 | 118.7168 | 4.3e−05 |
+| `Q_dot_1` [W] | −2 471 505.34 | −2 471 505.34 | 1.4e−09 |
+| `UA_1` [W/K] | 105 429.00 | 105 429.00 | 3.1e−08 |
+| `lmtd_1` [K] | 23.4424 | 23.4424 | 1.4e−06 |
+| `ttd_l_1` / `ttd_min_1` [K] | 34.5789 / 15.0 | idem | ≤ 1.1e−06 |
+| `eff_hot_1` / `eff_cold_1` [−] | 0.944738 / 0.229637 | 0.944738 / 0.229563 | 5.1e−07 / 3.2e−04 |
+| `M_dot_c_1` [kg/s] | 122.7776 | 122.9672 | 1.5e−03 |
+| `T_dew_1` / `T_h_ex_1` [°C] | 55.0 / 54.5789 | idem | ≤ 7.1e−07 |
+| `Q_dot_2` [W] | −1 727 731.46 | −1 727 731.44 | 9.8e−09 |
+| `UA_2` [W/K] | 99 158.20 | 99 152.01 | 6.2e−05 |
+| `lmtd_2` [K] | 17.4240 | 17.4251 | 6.2e−05 |
+| `ttd_u_2` / `ttd_l_2` / `ttd_min_2` [K] | 11.3395 / 25.3719 / 11.3395 | 11.3412 / 25.3719 / 11.3412 | ≤ 1.5e−04 |
+| `M_dot_c_2` [kg/s] | 118.7117 | 118.6834 | 2.4e−04 |
 
 The doctest prints `round(amb_he.v, 2) = 103.17`, `round(ws_he.T − he_amb.T, 1)
 = 66.9`, `T_sat − he_amb.T = 15.0` (design) and 62.5 / 11.3 (off design).
@@ -146,10 +147,19 @@ python3 ../CoolSolve/tools/compare_solution.py hx_lmtd_ua.sol reference_hx.csv -
 python3 ../CoolSolve/tools/compare_solution.py hx_lmtd_ua_condenser.sol reference_cd.csv --all
 ```
 
-* main file: *22 common variables, 0 differ (rtol=0.001)*, largest relative
-  deviation **3.30e−07** (`T_h_ex_2`);
-* condenser: *21 common variables, 0 differ (rtol=0.001)*, largest relative
-  deviation **4.28e−05** (`M_dot_c_2`).
+* main file: largest relative deviation **4.1e−03**, on `ttd_l_2` (4.3777 K
+  against 4.3957 K); 1.6e−03 on the design duty, `UA_1` and `M_dot_c_1`;
+* condenser: largest relative deviation **1.5e−03** (`M_dot_c_1`).
+
+The TESPy run of the main file was repeated on 2026-12-25 (same commit, CoolProp
+8.1): same reference values. All the deviations of the main file come from the air:
+since CoolSolve 0.5, `Air` is exactly an ideal gas, as in EES, and TESPy uses the
+real-gas mixture. With the flow and the temperatures of case 1, CoolProp gives a
+duty of 2 031.598 W with its real-gas air, TESPy's value, and 2 028.401 W with the
+ideal-gas part alone, the value of this model.
+
+The results do not depend on the guess values: both files give the same solution
+without `.initials` and with guesses multiplied by 0.9, 1.05 and 1.1.
 
 Absolute enthalpies and entropies are **not** compared: EES `Air` is an
 ideal-gas substance and TESPy calls the CoolProp `air` mixture, so the two
@@ -158,11 +168,10 @@ reference states differ by an additive constant (the same convention as
 effectivenesses, agree (the effectiveness denominators are built from the same
 fluid and the offset cancels).
 
-The two residual deviations of the condenser off-design case come from the
-same source: the air density of the EES ideal-gas substance `Air` differs from
-the CoolProp `air` mixture by 4·10⁻⁵ at 30 °C, 1.001 bar, which moves the air
-mass flow deduced from the fixed volumetric flow; the condensing pressure
-(an unknown closed by the `UA` equation) moves with it by 5·10⁻⁵.
+The deviations of the condenser file come from the same source: the specific heat
+of the air moves the air flow of the design case (`M_dot_c_1`), and its density
+the air mass flow deduced from the fixed volumetric flow of the off-design case;
+the condensing pressure (an unknown closed by the `UA` equation) moves with them.
 
 ## Source and attribution
 
@@ -194,9 +203,10 @@ D3), with credit to the authors of the original model.
 2. **Design state.** In TESPy the off-design phase reads the frozen design
    state from `design_path`; the three design quantities the characteristic
    lines need (`UA_design`, `M_dot_h_design`, `M_dot_c_design`) are therefore
-   **inputs** of the off-design case, with the values of the design run of the
-   same file (identical to the values case 1 computes; they are written as
-   constants because the off-design case must not depend on case 1).
+   **inputs** of the off-design case, with the values of the design run (written as
+   constants because the off-design case must not depend on case 1). They are the
+   values of the TESPy run; those of case 1 differ by up to 1.6·10⁻³ (ideal-gas
+   `Air`, see *Verification*).
 3. **Pressure drops are inputs.** TESPy's `dp1`/`dp2` are computed from
    `zeta1_d4`/`zeta2_d4`, the design geometry (diameter, length) and the
    Reynolds and mass flux of the run — a pipe-friction model outside the scope
@@ -239,12 +249,10 @@ D3), with credit to the authors of the original model.
    `Q = m*(h_out - h_in)` on both sides) are written as
    `M_dot*(h_ex - h_h_su) = Q_dot`, which the structural analysis of CoolSolve
    accepts (one equation per variable).
-10. **`.initials` for the main file.** The off-design block (8 variables) does
-    not converge from the default guesses (all 1); `hx_lmtd_ua.initials`
-    carries the values of the TESPy run, as the debugging guide prescribes.
-    The condenser file converges from the default guesses (71 iterations,
-    no `.initials`).
-11. **Level.** Score of `docs/taxonomy.md` §3: 70 equations (1), largest block
+10. **`.initials` for the main file.** `hx_lmtd_ua.initials` carries the values
+    of the TESPy run. It was needed by the first versions; both files now also
+    converge from the default guesses.
+11. **Level.** Score of `docs/taxonomy.md` §3: 73 equations (1), largest block
     8 (1), one `FUNCTION` and the diagram arrays (1), off-design physics
     (1), curated guesses (1) = 5 → level 3, lowered by one to **level 2**:
     the physics is a single explicit set of correlations of one component,
@@ -252,6 +260,15 @@ D3), with credit to the authors of the original model.
 12. **State arrays.** `P[i]`, `h[i]`, `T[i]`, `s[i]` are pure post-processing
     (the results are unchanged); the file ends with a newline, without it
     CoolSolve drops the last equation (see the register row).
+13. **Correction of 2026-12-25 (main file).** The hot outlet temperature of the
+    design case, `he_ex.set_attr(T=17.5, design=['T'])` in the doctest, had not
+    been translated: nothing determined `h_h_ex_1`, `M_dot_c_1` and `Q_dot_1`,
+    which stayed at the TESPy values written in the `.initials` file and looked
+    verified to 1e-9. The last line, `s[4] = …`, was written twice, so the number
+    of equations looked right. `T_h_ex_1 = 17.5` is now an input, `h_h_ex_1` follows
+    from it, and `s[1]` to `s[3]` replace the repeated line. CoolSolve 0.6 refused
+    the former file. The tables above were computed again, those of the condenser too
+    (they were older than the ideal-gas `Air` of CoolSolve 0.5; its file is unchanged).
 
 ## Limitations and CoolSolve gaps
 
@@ -263,10 +280,8 @@ D3), with credit to the authors of the original model.
   node; on the shipped tables the two agree on the whole range (see
   *Conversion log*).
 - EES `Air` is the ideal-gas substance while TESPy uses the CoolProp `air`
-  mixture: absolute enthalpies/entropies are not compared and the condenser
-  off-design case keeps residual deviations of ~4·10⁻⁵ (see *Verification*).
-- The off-design block of the main file needs the shipped `.initials`
-  (see *Conversion log*).
+  mixture: absolute enthalpies/entropies are not compared, and the results keep
+  deviations of up to 0.2 %, or 0.02 K (see *Verification*).
 
 ## Related models
 
