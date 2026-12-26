@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Cooling coil – condensate ratio</title>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+
+<header class="cs-header">
+  <h1>Cooling coil – condensate ratio</h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+
+  <section class="cs-card cs-two-thirds">
+    <h2>Coil performance</h2>
+    <div class="cs-kpis">
+      <cs-value name="ratio" label="Condensate ratio" unit="%" decimals="2"></cs-value>
+      <cs-value name="m_dot_a" label="Dry-air mass flow" unit="kg/s" decimals="4"></cs-value>
+      <cs-value name="m_dot_cond" label="Condensate flow" unit="kg/s" decimals="5"></cs-value>
+    </div>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Inputs</h2>
+    <div class="cs-inputs">
+      <cs-input name="T_a_su" label="Inlet temperature" min="24" max="40" step="0.5" unit="°C"></cs-input>
+      <cs-input name="T_a_ex" label="Outlet temperature" min="5" max="20" step="0.5" unit="°C"></cs-input>
+    </div>
+    <div class="cs-buttons">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+  </section>
+
+  <section class="cs-card">
+    <h2>Cooling coil</h2>
+    <cs-schematic>
+      <cs-unit id="in" type="source" at="1,1" label="Humid air inlet"></cs-unit>
+      <cs-unit id="coil" type="coil" at="2,1" label="Cooling coil EV1" values="Q_dot"></cs-unit>
+      <cs-unit id="out" type="sink" at="3,1" label="Air outlet + condensate"></cs-unit>
+
+      <cs-pipe from="in" to="coil" color="air" values="T_a_su, RH: R_su*100 in %, omega_su in g/kg, h_a_su"></cs-pipe>
+      <cs-pipe from="coil" to="out" color="air" values="T_a_ex, RH: R_ex*100 in %, omega_ex in g/kg, h_a_ex"></cs-pipe>
+    </cs-schematic>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Humid air – inlet</h2>
+    <cs-list>
+      <cs-value name="T_a_su" label="Dry-bulb temperature" unit="°C" decimals="1"></cs-value>
+      <cs-value name="R_su" label="Relative humidity" decimals="2"></cs-value>
+      <cs-value name="omega_su" label="Specific humidity" unit="kg/kg" decimals="5"></cs-value>
+      <cs-value name="h_a_su" label="Humid-air enthalpy" unit="kJ/kg" decimals="2"></cs-value>
+      <cs-value name="m_dot_w_su" label="Water vapour flow" unit="kg/s" decimals="5"></cs-value>
+      <cs-value name="P_eau_su" label="Water partial pressure" unit="Pa" decimals="1"></cs-value>
+    </cs-list>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Humid air – outlet</h2>
+    <cs-list>
+      <cs-value name="T_a_ex" label="Dry-bulb temperature" unit="°C" decimals="1"></cs-value>
+      <cs-value name="R_ex" label="Relative humidity" decimals="2"></cs-value>
+      <cs-value name="omega_ex" label="Specific humidity" unit="kg/kg" decimals="5"></cs-value>
+      <cs-value name="h_a_ex" label="Humid-air enthalpy" unit="kJ/kg" decimals="2"></cs-value>
+      <cs-value name="m_dot_w_ex" label="Water vapour flow" unit="kg/s" decimals="5"></cs-value>
+      <cs-value name="P_eau_ex" label="Water partial pressure" unit="Pa" decimals="1"></cs-value>
+    </cs-list>
+  </section>
+
+  <section class="cs-card">
+    <h2>Condensate</h2>
+    <cs-list>
+      <cs-value name="m_dot_cond" label="Condensate mass flow" unit="kg/s" decimals="5"></cs-value>
+      <cs-value name="ratio" label="Condensate ratio" unit="%" decimals="2"></cs-value>
+      <cs-value name="T_w_ex" label="Condensate temperature" unit="°C" decimals="1"></cs-value>
+      <cs-value name="h_cond" label="Condensate enthalpy" unit="kJ/kg" decimals="2"></cs-value>
+    </cs-list>
+  </section>
+
+</main>
+<script src="coolsolve-dashboard.js"></script>
+</body>
+</html>

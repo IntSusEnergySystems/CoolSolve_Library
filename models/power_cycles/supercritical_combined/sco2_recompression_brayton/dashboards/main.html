@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>sCO2 Recompression Brayton Cycle</title>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+
+<header class="cs-header">
+  <h1>sCO₂ Recompression Brayton Cycle</h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+
+  <section class="cs-card cs-two-thirds">
+    <h2>Performance</h2>
+    <div class="cs-kpis">
+      <cs-value name="eta_th" label="Thermal efficiency" unit="%" decimals="2"></cs-value>
+      <cs-value name="W_net" label="Net power" unit="MW" decimals="1"></cs-value>
+      <cs-value name="Q_heater" label="Heat input" unit="MW" decimals="1"></cs-value>
+    </div>
+    <div class="cs-list">
+      <cs-value name="W_turb" label="Turbine power" unit="MW" decimals="1"></cs-value>
+      <cs-value name="W_cp1" label="Compressor 1 power" unit="MW" decimals="1"></cs-value>
+      <cs-value name="W_cp2" label="Recompressor power" unit="MW" decimals="1"></cs-value>
+      <cs-value name="Q_cooler" label="Cooler duty" unit="MW" decimals="1"></cs-value>
+      <cs-value name="y_split" label="Split fraction to recompressor" unit="%" decimals="1"></cs-value>
+    </div>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Inputs</h2>
+    <div class="cs-inputs">
+      <cs-input name="T_1" label="Compressor 1 inlet temperature" min="32" max="45" step="1" unit="°C"></cs-input>
+      <cs-input name="T_4" label="Turbine inlet temperature" min="500" max="700" step="10" unit="°C"></cs-input>
+      <cs-input name="eta_s_t" label="Turbine isentropic efficiency" min="0.8" max="0.95" step="0.01"></cs-input>
+      <cs-input name="eta_s_c1" label="Compressor 1 isentropic efficiency" min="0.7" max="0.9" step="0.01"></cs-input>
+    </div>
+    <div class="cs-buttons">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+  </section>
+
+  <section class="cs-card">
+    <h2>Cycle</h2>
+    <cs-schematic>
+      <cs-unit id="cp1" type="compressor" at="2,1" label="Compressor 1" values="W_cp1"></cs-unit>
+      <cs-unit id="rec1" type="recuperator" at="3,1" label="Recuperator 1" values="Q_rec1"></cs-unit>
+      <cs-unit id="merge" type="mixer" at="4,1" label="Merge"></cs-unit>
+      <cs-unit id="rec2" type="recuperator" at="5,1" label="Recuperator 2" values="Q_rec2"></cs-unit>
+      <cs-unit id="heater" type="boiler" at="5,2" label="Heater" values="Q_heater"></cs-unit>
+      <cs-unit id="turb" type="turbine" at="4,2" label="Turbine" values="W_turb"></cs-unit>
+      <cs-unit id="split" type="splitter" at="3,2" label="Splitter"></cs-unit>
+      <cs-unit id="cooler" type="condenser" at="2,2" label="Cooler" values="Q_cooler"></cs-unit>
+      <cs-unit id="cp2" type="compressor" at="3,3" label="Recompressor" values="W_cp2"></cs-unit>
+
+      <cs-pipe from="cooler" to="cp1" state="1" values="T[1], P[1]"></cs-pipe>
+      <cs-pipe from="cp1" to="rec1" state="2" values="T[2], P[2]"></cs-pipe>
+      <cs-pipe from="rec1" to="merge" state="12" values="T[12], P[12]"></cs-pipe>
+      <cs-pipe from="cp2" to="merge" state="11" values="T[11], P[11]"></cs-pipe>
+      <cs-pipe from="merge" to="rec2" state="13" values="T[13], P[13]"></cs-pipe>
+      <cs-pipe from="rec2" to="heater" state="3" values="T[3], P[3]"></cs-pipe>
+      <cs-pipe from="heater" to="turb" state="4" values="T[4], P[4]"></cs-pipe>
+      <cs-pipe from="turb" to="rec2" state="5" values="T[5], P[5]"></cs-pipe>
+      <cs-pipe from="rec2" to="rec1" state="14" values="T[14], P[14]"></cs-pipe>
+      <cs-pipe from="rec1" to="split" state="15" values="T[15], P[15]"></cs-pipe>
+      <cs-pipe from="split" to="cooler" state="6" values="T[6], P[6]"></cs-pipe>
+      <cs-pipe from="split" to="cp2" state="10" values="T[10], P[10]"></cs-pipe>
+    </cs-schematic>
+  </section>
+
+  <section class="cs-card">
+    <h2>State points</h2>
+    <cs-table rows="1..6, 10..15" columns="T[i], P[i], h[i], s[i]"></cs-table>
+  </section>
+
+</main>
+<script src="coolsolve-dashboard.js"></script>
+</body>
+</html>

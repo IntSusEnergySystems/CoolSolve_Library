@@ -74,8 +74,10 @@ FIGURE_EXT = {".png", ".svg", ".jpg", ".jpeg", ".gif", ".webp"}
 FIGURE_MAX_BYTES = 100_000
 # Files of a model folder that CoolSolve embeds in its binary (CoolSolve
 # docs/model_library_support.md, section 2.1); everything else stays out.
-EMBED_FILES = re.compile(r"^(README\.md|model\.json|coolsolve\.conf|[^/]+\.(eescode|initials|sol)|[^/]+-[^/]+\.csv|"
-                         r"figures/[^/]+\.(png|svg|jpg|jpeg|webp))$", re.I)
+EMBED_FILES = re.compile(r"^(README\.md|model\.json|coolsolve\.conf|diagrams\.json|plots\.json|"
+                         r"[^/]+\.(eescode|initials|sol)|[^/]+-[^/]+\.csv|"
+                         r"figures/[^/]+\.(png|svg|jpg|jpeg|webp)|"
+                         r"dashboards/[a-z0-9_-]+\.html|dashboards/assets/[^/]+\.(svg|png|jpg|jpeg|webp))$", re.I)
 
 
 def embedded_files(folder):

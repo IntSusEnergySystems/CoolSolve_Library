@@ -131,6 +131,7 @@ Sources (not copied into the library):
   without CoolProp properties and the model uses a single water cp call, so a
   thermodynamic-diagram overlay is not meaningful. The figure will be a
   parametric sweep (see placeholder above).
+- **2026-12-26 — dashboard** `dashboards/main.html`: schematic of the two streams, power, effectiveness and NTU, sliders for the six main inputs. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

@@ -185,6 +185,7 @@ comes from its reference-state choice, not from the cycle model.
   design point: the turbine runs at its design isentropic efficiency (Stodola
   cone law of C-180/CSL for off-design, not used), and the heater is a simple
   heat source (no combustion, C-184/`cpbar` not used).
+- **2026-12-26 — dashboard** `dashboards/main.html`: schematic with temperature and pressure at each state, powers and efficiency, table of the states, four sliders. The model is unchanged. Needs a CoolSolve newer than 0.6.
 - **Level**: equations 486 → 2, largest block 8 → 1, functions/`DUPLICATE` → 1,
   ≥ 3 coupled components (cycle) → 1, no off-design/calibration → 0, no
   curated guesses → 0; score 5 → **level 3** (matches the inventory guess).

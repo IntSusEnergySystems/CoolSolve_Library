@@ -151,6 +151,7 @@ Source file (EES X10.836, comments in French), collection of S. Quoilin:
   `IF` schedules. The stored main solution is stale (`T_tank = 1`,
   `T_out_tank = 31.07` from an older equation set; `M_tank`, `v_tank`,
   `tau = 18 000` valid).
+- **2026-12-26 — dashboard** `dashboards/main.html`: animated tank whose colour follows the temperature, temperature and powers over time, sliders for the temperatures and the loss coefficient. The model is unchanged. Needs a CoolSolve newer than 0.6.
 - **Level 1** (score 1: only the *dynamics* criterion; in line with the
   inventory guess).
 

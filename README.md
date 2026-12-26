@@ -44,7 +44,8 @@ function-library models — each clearly labelled.
 
 ```
 CoolSolve_Library/
-├── models/                 one folder per model, organised by category (see below)
+├── models/                 one folder per model, organised by category (see below);
+│                           some have an HTML dashboard in `dashboards/`
 ├── sources/                inventories of the source collections (the backlog)
 ├── docs/
 │   ├── taxonomy.md         categories, kinds, complexity levels, status, naming rules

@@ -144,6 +144,7 @@ was found in the source folder.
   enthalpies evaluated at saturation (`x=0`, a difference below 0.1 % on
   `h_w`) and the bonus heat rate written positive (`h_w_su - h_w_ex`). Not
   imported as a separate file; described here only.
+- **2026-12-26 — dashboard** `dashboards/main.html`: schematic of the water and air streams, air flow, make-up water and rejected heat, sliders for six inputs. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>ORC with intermediate extraction – R134a</title>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+
+<header class="cs-header">
+  <h1>ORC with intermediate extraction – R134a</h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+
+  <section class="cs-card cs-two-thirds">
+    <h2>Performance</h2>
+    <div class="cs-kpis">
+      <cs-value name="eta" label="Cycle efficiency" unit="%" decimals="2"></cs-value>
+      <cs-value name="Q_dot_ev" label="Boiler heat input" unit="kW" decimals="2"></cs-value>
+      <cs-value name="W_dot_exp" label="Expander power" unit="kW" decimals="2"></cs-value>
+      <cs-value name="W_dot_pp" label="Pump power" unit="kW" decimals="3"></cs-value>
+    </div>
+    <div class="cs-list">
+      <cs-value name="M_dot_f_ev" label="Evaporator flow rate" unit="kg/s" decimals="4"></cs-value>
+      <cs-value name="P_ev" label="Evaporation pressure" unit="bar" decimals="2"></cs-value>
+      <cs-value name="P_cd" label="Condensation pressure" unit="bar" decimals="2"></cs-value>
+      <cs-value name="P_int" label="Intermediate pressure" unit="bar" decimals="2"></cs-value>
+      <cs-value name="epsilon_s_exp" label="Expander isentropic efficiency" decimals="4"></cs-value>
+    </div>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Inputs</h2>
+    <div class="cs-inputs">
+      <cs-input name="T_ev" label="Evaporation temperature" min="60" max="95" step="1"></cs-input>
+    </div>
+    <div class="cs-buttons">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+  </section>
+
+  <section class="cs-card">
+    <h2>Cycle</h2>
+    <cs-schematic>
+      <cs-unit id="ev" type="boiler" at="2,1" label="Boiler" values="Q_dot_ev"></cs-unit>
+      <cs-unit id="exp" type="expander" at="3,1" label="Expander" values="W_dot_exp"></cs-unit>
+      <cs-unit id="mix" type="mixer" at="4,1" label="Mixing"></cs-unit>
+      <cs-unit id="cd" type="condenser" at="4,2" label="Condenser" values="Q_dot_cd"></cs-unit>
+      <cs-unit id="pp" type="pump" at="3,2" label="Pump" values="W_dot_pp"></cs-unit>
+      <cs-unit id="hex" type="recuperator" at="2,2" label="Internal heat exchanger" values="Q_dot_hex"></cs-unit>
+
+      <cs-pipe from="ev" to="exp" state="1" values="T[1], P[1], h[1]"></cs-pipe>
+      <cs-pipe from="exp" to="mix" state="3" values="T[3], P[3], h[3]"></cs-pipe>
+      <cs-pipe from="mix" to="cd" state="4" values="T[4], P[4], h[4]"></cs-pipe>
+      <cs-pipe from="cd" to="pp" state="7" values="T[7], P[7], h[7]"></cs-pipe>
+      <cs-pipe from="pp" to="hex" state="9" values="T[9], P[9], h[9]"></cs-pipe>
+      <cs-pipe from="hex" to="ev" state="10" values="T[10], P[10], h[10]"></cs-pipe>
+      <cs-pipe from="exp" to="hex" state="2" values="T[2], P[2], h[2]"></cs-pipe>
+      <cs-pipe from="hex" to="mix" values="T_f_ex_hex_h, P_int"></cs-pipe>
+    </cs-schematic>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>T-s diagram</h2>
+    <cs-plot ref="Ts"></cs-plot>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>p-h diagram</h2>
+    <cs-plot ref="ph"></cs-plot>
+  </section>
+
+</main>
+<script src="coolsolve-dashboard.js"></script>
+</body>
+</html>

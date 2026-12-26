@@ -46,6 +46,7 @@ Companion documents in the CoolSolve repository (cloned next to this one, as
 | `T-RECHECK` | A CoolSolve gap closed in a new release | Re-tested blocked models, statuses updated | §6 |
 | `T-GAP` | A CoolSolve limitation met during a task | A row in the CoolSolve gap register | §6 |
 | `T-FIGURE` | A runnable model without figure | A diagram or plot in `figures/`, shown in the README (maintainer) | §7 |
+| `T-DASHBOARD` | A runnable model | An HTML page `dashboards/main.html`, checked against the equations (optional) | §7 |
 | `T-TAXO` | Taxonomy review | Updated `taxonomy.json`, moved folders | [taxonomy.md §6](taxonomy.md#6-changing-the-taxonomy-without-breaking-anything) |
 | `T-TOOL` | Tooling need | Script/doc update | – |
 | `T-REVIEW` | A finished batch | Checks run (index, regression with variants, inventories), workflow/templates/taxonomy refined, roadmap updated | roadmap §2 |
@@ -540,6 +541,30 @@ included (`tools/build_index.py` lists the runnable models without figure):
 Workers prepare this step: the README contains the placeholder and the model
 contains the state-point arrays (§3, step 5). This procedure was tested on
 `CSL-0001` (R22 cycle on the P-h diagram, PNG export) on 2026-10-04.
+
+### Dashboards (`T-DASHBOARD`, optional)
+
+A model can have an HTML dashboard, `dashboards/main.html`: schematic, sliders,
+results, diagrams, opened from the *Dashboards* menu of CoolSolve (CoolSolve
+`docs/dashboards.md`). It reads the model and never changes it.
+
+1. In the CoolSolve GUI, on a **copy** of the model folder: solve, save the
+   diagrams the page must show (*Diagrams* tab; they go to `diagrams.json`), then
+   *Dashboards* → *Add dashboard*, copy the prompt into a chatbot and paste the
+   answer back. When the check reports something, send the fix-up prompt.
+2. Compare the page with the equations: the check knows the names, the units and
+   the number of pipes of each component, not whether the drawing is the machine
+   of the model. Look at the direction of each pipe, the names of the states and
+   the sign of the powers.
+3. Move each slider to both ends of its range and solve. Narrow the range of a
+   slider until every step solves; remove the slider of an input that the model
+   does not use everywhere.
+4. Copy `dashboards/main.html` (and `diagrams.json`, `plots.json` when the page
+   shows them) into the model folder, add a line to the conversion log, run
+   `python3 tools/build_index.py`.
+
+Only runnable main files get a dashboard: a blocked model does not solve in the
+page. The models that have one are listed in the roadmap (§1).
 
 ---
 

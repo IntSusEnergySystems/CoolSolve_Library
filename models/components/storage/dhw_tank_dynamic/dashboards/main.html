@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Domestic hot-water tank</title>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+
+<header class="cs-header">
+  <h1>Domestic hot-water tank</h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+
+  <section class="cs-card">
+    <cs-player duration="10"></cs-player>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Tank temperature</h2>
+    <cs-plot x="tau" y="T_tank, T_amb" x-unit="h" cursor></cs-plot>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Powers</h2>
+    <cs-plot x="tau" y="Q_dot_res, Q_dot_tap, Q_dot_amb" x-unit="h" y-unit="kW" cursor></cs-plot>
+  </section>
+
+  <section class="cs-card">
+    <h2>Tank</h2>
+    <cs-schematic>
+      <cs-unit id="city" type="source" at="1,1" label="City water"></cs-unit>
+      <cs-unit id="heater" type="box" at="1,2" label="Electric heater"></cs-unit>
+      <cs-unit id="tank" type="tank" at="2,1" label="Tank" values="T_tank" data-cs-fill="T_tank" data-cs-colormap="20:#2563eb,80:#dc2626"></cs-unit>
+      <cs-unit id="draw" type="sink" at="3,1" label="Hot water draw"></cs-unit>
+      <cs-unit id="amb" type="sink" at="3,2" label="Ambient"></cs-unit>
+
+      <cs-pipe from="city" to="tank" color="cold" values="T_in_tank, M_dot_in_tank"></cs-pipe>
+      <cs-pipe from="tank" to="draw" color="hot" values="T_tank, M_dot_in_tank"></cs-pipe>
+      <cs-pipe from="heater" to="tank" color="heat" values="Q_dot_res"></cs-pipe>
+      <cs-pipe from="tank" to="amb" color="heat" values="Losses: -Q_dot_amb/1000 in kW"></cs-pipe>
+    </cs-schematic>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Inputs</h2>
+    <div class="cs-inputs">
+      <cs-input name="T_tank_0" label="Initial tank temperature" min="30" max="80" step="1" unit="C"></cs-input>
+      <cs-input name="T_in_tank" label="City water temperature" min="5" max="25" step="1" unit="C"></cs-input>
+      <cs-input name="T_amb" label="Ambient temperature" min="5" max="35" step="1" unit="C"></cs-input>
+      <cs-input name="AU_amb" label="Loss coefficient" min="5" max="50" step="1" unit="W/K"></cs-input>
+    </div>
+    <div class="cs-buttons">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Key results</h2>
+    <div class="cs-kpis">
+      <cs-value name="T_tank" label="Tank temperature" unit="C" decimals="1"></cs-value>
+      <cs-value name="M_tank" label="Water mass" unit="kg" decimals="0"></cs-value>
+      <cs-value name="DELTAu" label="Energy change" unit="MJ" decimals="1"></cs-value>
+    </div>
+  </section>
+
+</main>
+<script src="coolsolve-dashboard.js"></script>
+</body>
+</html>

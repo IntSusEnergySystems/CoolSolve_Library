@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Cooling tower</title>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+
+<header class="cs-header">
+  <h1>Cooling tower</h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+
+  <section class="cs-card cs-two-thirds">
+    <h2>Results</h2>
+    <div class="cs-kpis">
+      <cs-value name="V_dot_a_su" label="Air volume flow" unit="m^3/h" decimals="0"></cs-value>
+      <cs-value name="m_dot_add" label="Make-up water" unit="kg/s" decimals="3"></cs-value>
+      <cs-value expr="-Q_dot_cd" label="Heat rejected by the condenser" units="W" unit="kW" decimals="1"></cs-value>
+    </div>
+    <div class="cs-list">
+      <cs-value name="m_dot_a_su" label="Dry air mass flow" unit="kg/s" decimals="2"></cs-value>
+      <cs-value name="phi_a_su" label="Inlet relative humidity" unit="%" decimals="0"></cs-value>
+      <cs-value name="w_su" label="Inlet humidity ratio" decimals="4"></cs-value>
+      <cs-value name="w_ex" label="Outlet humidity ratio" decimals="4"></cs-value>
+      <cs-value name="h_a_su" label="Inlet air enthalpy" unit="kJ/kg" decimals="1"></cs-value>
+      <cs-value name="h_a_ex" label="Outlet air enthalpy" unit="kJ/kg" decimals="1"></cs-value>
+    </div>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Inputs</h2>
+    <div class="cs-inputs">
+      <cs-input name="T_w_su" label="Water inlet temperature" min="40" max="80" step="1"></cs-input>
+      <cs-input name="m_dot_w_su" label="Water mass flow" min="1" max="6" step="0.02"></cs-input>
+      <cs-input name="T_w_ex" label="Water outlet temperature" min="15" max="40" step="1"></cs-input>
+      <cs-input name="T_a_su" label="Air inlet temperature" min="-5" max="35" step="1"></cs-input>
+      <cs-input name="T_a_ex" label="Air outlet temperature" min="20" max="50" step="1"></cs-input>
+      <cs-input name="T_w_add" label="Make-up water temperature" min="5" max="25" step="1"></cs-input>
+    </div>
+    <div class="cs-buttons">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+  </section>
+
+  <section class="cs-card">
+    <h2>Schematic</h2>
+    <cs-schematic>
+      <cs-unit id="tower" type="box" at="2,2" label="Cooling tower"></cs-unit>
+      <cs-unit id="hot_water" type="source" at="1,1" label="From condenser"></cs-unit>
+      <cs-unit id="cold_water" type="sink" at="3,2" label="To condenser"></cs-unit>
+      <cs-unit id="makeup" type="source" at="1,3" label="Make-up water"></cs-unit>
+      <cs-unit id="air_in" type="source" at="1,2" label="Ambient air"></cs-unit>
+      <cs-unit id="air_out" type="sink" at="3,1" label="Exhaust air"></cs-unit>
+
+      <cs-pipe from="hot_water" to="tower" color="hot" values="T_w_su, m_dot_w_su"></cs-pipe>
+      <cs-pipe from="tower" to="cold_water" color="water" values="T_w_ex, m_dot_w_ex"></cs-pipe>
+      <cs-pipe from="makeup" to="tower" color="water" values="T_w_add, m_dot_add"></cs-pipe>
+      <cs-pipe from="air_in" to="tower" color="air" values="T_a_su, m_dot_a_su"></cs-pipe>
+      <cs-pipe from="tower" to="air_out" color="air" values="T_a_ex, m_dot_a_ex"></cs-pipe>
+    </cs-schematic>
+  </section>
+
+</main>
+<script src="coolsolve-dashboard.js"></script>
+</body>
+</html>

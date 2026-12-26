@@ -230,6 +230,7 @@ involved.
 - **2026-10-12 — curated initials**: the shipped `.initials` holds the two
   pressure guesses of the original script (`PropsSI('P','T',T_CS−5,'Q',0.5)` and
   `PropsSI('P','T',T_HS,'Q',0.5)`); the block fails from default guesses.
+- **2026-12-26 — dashboard** `dashboards/main.html`: schematic with T, P and h at each state, COP, table of the states and p-h diagram (new `diagrams.json`), four sliders. The ranges of the supply temperatures are narrow (`T_HS` 60 to 65 °C, `T_CS` 12 to 20 °C): every step inside them solves, while the plain *Solve* stops at many values outside (`T_HS` = 55 needs *Try Harder*). The model is unchanged. Needs a CoolSolve newer than 0.6.
 - **Level**: rubric score 6 (83 equations = 1, largest block 38 = 2, arrays = 1,
   multi-component cycle = 1, curated guesses = 1, no semi-empirical/off-design
   physics = 0) → level 3, lowered by one: the cycle adds only a compressor and a

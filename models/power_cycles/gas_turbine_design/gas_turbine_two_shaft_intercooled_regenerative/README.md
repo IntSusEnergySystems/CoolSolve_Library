@@ -215,6 +215,7 @@ could not be re-run here.
   are kept as they are (EES and CoolSolve both keep the whole set).
 - `m`, `cp`, `R` and `n` are entries of the EES variable list used by no
   equation; they were left out of the `.initials`.
+- **2026-12-26 — dashboard** `dashboards/main.html`: schematic of the ten states, powers, fuel flows and efficiency, table of the states, six sliders. The model is unchanged. Needs a CoolSolve newer than 0.6.
 - **Level**: taxonomy score 4 (93 equations → 1; largest block 20 → 1; arrays →
   1; three or more coupled components → 1; no off-design or dynamics → 0;
   converges from the stored values without tuning → 0), which gives level 3;

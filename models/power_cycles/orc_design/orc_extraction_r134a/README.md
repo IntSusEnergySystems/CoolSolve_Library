@@ -281,6 +281,7 @@ test case; this curated model supersedes it in the library.
 - **Curated `.initials`**: the 76 reference-independent values stored by EES
   (the 52 `h`, `u`, `s` entries, the three quality sentinels and `res`
   dropped); required, see *How to run*.
+- **2026-12-26 — dashboard** `dashboards/main.html`: schematic of the cycle with the extraction and the internal heat exchanger, efficiency, slider for the evaporation temperature (60 to 95 °C), T-s and p-h diagrams (new `diagrams.json`). The model is unchanged. Needs a CoolSolve newer than 0.6.
 - **Level** (docs/taxonomy.md §3): 1 (163 equations) + 1 (largest block 21) +
   1 (state arrays) + 1 (seven coupled components) + 1 (semi-empirical expander
   described by volume ratios) + 1 (curated guesses needed) = 6 → level 3.

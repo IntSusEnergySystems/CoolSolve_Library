@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Two-shaft gas turbine with intercooling and regeneration</title>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+
+<header class="cs-header">
+  <h1>Two-shaft gas turbine with intercooling and regeneration</h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+
+  <section class="cs-card cs-two-thirds">
+    <h2>Performance</h2>
+    <div class="cs-kpis">
+      <cs-value name="eta_tg" label="Overall efficiency" unit="%" decimals="2"></cs-value>
+      <cs-value name="W_dot_el" label="Electrical power" unit="MW" decimals="2"></cs-value>
+      <cs-value name="m_dot_f" label="Fuel flow (main)" unit="kg/s" decimals="3"></cs-value>
+      <cs-value name="m_dot_f2" label="Fuel flow (reheat)" unit="kg/s" decimals="3"></cs-value>
+    </div>
+    <div class="cs-list">
+      <cs-value name="W_dot_c1" label="LP compressor power" unit="kW" decimals="0"></cs-value>
+      <cs-value name="W_dot_c2" label="HP compressor power" unit="kW" decimals="0"></cs-value>
+      <cs-value name="W_dot_t1" label="HP turbine power" unit="kW" decimals="0"></cs-value>
+      <cs-value name="W_dot_t2" label="LP turbine power" unit="kW" decimals="0"></cs-value>
+      <cs-value name="Q_dot_b" label="Heat input (main)" unit="kW" decimals="0"></cs-value>
+      <cs-value name="Q_dot_b2" label="Heat input (reheat)" unit="kW" decimals="0"></cs-value>
+    </div>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Inputs</h2>
+    <div class="cs-inputs">
+      <cs-input name="T_amb" label="Ambient temperature" min="-20" max="50" step="1"></cs-input>
+      <cs-input name="m_dot_a" label="Air flow rate" min="20" max="300" step="5"></cs-input>
+      <cs-input name="pi_c" label="Compressor pressure ratio" min="2" max="10" step="0.5"></cs-input>
+      <cs-input name="TET" label="Turbine entry temperature" min="800" max="1600" step="10"></cs-input>
+      <cs-input name="eta_is_c" label="Compressor isentropic efficiency" min="0.70" max="0.95" step="0.01"></cs-input>
+      <cs-input name="eta_is_t" label="Turbine isentropic efficiency" min="0.70" max="0.95" step="0.01"></cs-input>
+    </div>
+    <div class="cs-buttons">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+  </section>
+
+  <section class="cs-card">
+    <h2>Cycle</h2>
+    <cs-schematic>
+      <cs-unit id="amb" type="source" at="1,1" label="Ambient air"></cs-unit>
+      <cs-unit id="c1" type="compressor" at="2,1" label="LP Compressor" values="W_dot_c1"></cs-unit>
+      <cs-unit id="ic" type="exchanger" at="3,1" label="Intercooler" values="Q_dot_intercooler"></cs-unit>
+      <cs-unit id="c2" type="compressor" at="4,1" label="HP Compressor" values="W_dot_c2"></cs-unit>
+      <cs-unit id="reg" type="recuperator" at="4,2" label="Regenerator" values="Q_dot_reg"></cs-unit>
+      <cs-unit id="cc1" type="boiler" at="3,2" label="Main Combustion Chamber" values="Q_dot_b"></cs-unit>
+      <cs-unit id="t1" type="turbine" at="2,2" label="HP Turbine" values="W_dot_t1"></cs-unit>
+      <cs-unit id="cc2" type="boiler" at="1,2" label="Reheat Chamber" values="Q_dot_b2"></cs-unit>
+      <cs-unit id="t2" type="turbine" at="5,1" label="LP Turbine" values="W_dot_t2"></cs-unit>
+      <cs-unit id="exh" type="sink" at="5,2" label="Exhaust"></cs-unit>
+      <cs-unit id="w_in" type="source" at="2,3" label="Cooling water"></cs-unit>
+      <cs-unit id="w_out" type="sink" at="4,3" label="Water outlet"></cs-unit>
+
+      <cs-pipe from="amb" to="c1" state="1" values="T[1], P[1]"></cs-pipe>
+      <cs-pipe from="c1" to="ic" state="2" values="T[2], P[2]"></cs-pipe>
+      <cs-pipe from="ic" to="c2" state="3" values="T[3], P[3]"></cs-pipe>
+      <cs-pipe from="c2" to="reg" state="4" values="T[4], P[4]"></cs-pipe>
+      <cs-pipe from="reg" to="cc1" state="5" values="T[5], P[5]"></cs-pipe>
+      <cs-pipe from="cc1" to="t1" state="6" values="T[6], P[6]"></cs-pipe>
+      <cs-pipe from="t1" to="cc2" state="7" values="T[7], P[7]"></cs-pipe>
+      <cs-pipe from="cc2" to="t2" state="8" values="T[8], P[8]"></cs-pipe>
+      <cs-pipe from="t2" to="reg" state="9" values="T[9], P[9]"></cs-pipe>
+      <cs-pipe from="reg" to="exh" state="10" values="T[10], P[10]"></cs-pipe>
+      <cs-pipe from="w_in" to="ic" color="water" values="T_su_ref"></cs-pipe>
+      <cs-pipe from="ic" to="w_out" color="water" values="T_ex_ref"></cs-pipe>
+    </cs-schematic>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>State points</h2>
+    <cs-table rows="1..10" columns="T[i], P[i], h[i], s[i]"></cs-table>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Heat exchangers</h2>
+    <div class="cs-list">
+      <cs-value name="Q_dot_intercooler" label="Intercooler duty" unit="kW" decimals="0"></cs-value>
+      <cs-value name="Q_dot_ref_max" label="Intercooler max exchange" unit="kW" decimals="0"></cs-value>
+      <cs-value name="eta_ref" label="Intercooler effectiveness" decimals="2"></cs-value>
+      <cs-value name="Q_dot_reg" label="Regenerator duty" unit="kW" decimals="0"></cs-value>
+      <cs-value name="Q_dot_reg_max" label="Regenerator max exchange" unit="kW" decimals="0"></cs-value>
+      <cs-value name="eta_reg" label="Regenerator effectiveness" decimals="2"></cs-value>
+      <cs-value name="m_dot_p" label="Products flow (HP)" unit="kg/s" decimals="1"></cs-value>
+      <cs-value name="m_dot_p2" label="Products flow (LP)" unit="kg/s" decimals="1"></cs-value>
+    </div>
+  </section>
+
+</main>
+<script src="coolsolve-dashboard.js"></script>
+</body>
+</html>

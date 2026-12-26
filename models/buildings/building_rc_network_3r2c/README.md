@@ -171,6 +171,7 @@ week.
   functions/procedures/arrays (0), three coupled
   capacitances → multi-zone (1), dynamics (1), no curated guesses needed (0)
   = **3 → level 2**.
+- **2026-12-26 — dashboard** `dashboards/main.html`: temperatures and heat flows over the week with a time cursor, sliders for the ventilation, the shading and the initial temperatures. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations
 

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Counterflow heat exchanger – oil cooled by water</title>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+
+<header class="cs-header">
+  <h1>Counterflow heat exchanger – oil cooled by water</h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+
+  <section class="cs-card cs-two-thirds">
+    <h2>Performance</h2>
+    <div class="cs-kpis">
+      <cs-value name="Q_dot" label="Transferred power" unit="kW" decimals="1"></cs-value>
+      <cs-value name="epsilon" label="Effectiveness" decimals="4"></cs-value>
+      <cs-value name="NTU" label="NTU" decimals="3"></cs-value>
+    </div>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Inputs</h2>
+    <div class="cs-inputs">
+      <cs-input name="T_oil_su" label="Oil inlet temperature" min="60" max="150" step="1" unit="°C"></cs-input>
+      <cs-input name="T_w_su" label="Water inlet temperature" min="5" max="40" step="1" unit="°C"></cs-input>
+      <cs-input name="M_dot_oil" label="Oil mass flow rate" min="0.5" max="5" step="0.1" unit="kg/s"></cs-input>
+      <cs-input name="M_dot_w" label="Water mass flow rate" min="0.1" max="2" step="0.01" unit="kg/s"></cs-input>
+      <cs-input name="U" label="Heat transfer coefficient" min="100" max="1000" step="10" unit="W/m^2-K"></cs-input>
+      <cs-input name="A" label="Heat transfer area" min="5" max="30" step="0.5" unit="m^2"></cs-input>
+    </div>
+    <div class="cs-buttons">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+  </section>
+
+  <section class="cs-card">
+    <h2>Schematic</h2>
+    <cs-schematic>
+      <cs-unit id="hx" type="exchanger" at="2,2" label="Counterflow HX" values="Q_dot, epsilon, NTU"></cs-unit>
+      <cs-unit id="oil_in" type="source" at="1,1" label="Oil inlet"></cs-unit>
+      <cs-unit id="oil_out" type="sink" at="3,3" label="Oil outlet"></cs-unit>
+      <cs-unit id="water_in" type="source" at="3,1" label="Water inlet"></cs-unit>
+      <cs-unit id="water_out" type="sink" at="1,3" label="Water outlet"></cs-unit>
+
+      <cs-pipe from="oil_in" to="hx" color="hot" values="T_oil_su, M_dot_oil"></cs-pipe>
+      <cs-pipe from="hx" to="oil_out" color="hot" values="T_oil_ex"></cs-pipe>
+      <cs-pipe from="water_in" to="hx" color="water" values="T_w_su, M_dot_w"></cs-pipe>
+      <cs-pipe from="hx" to="water_out" color="water" values="T_w_ex"></cs-pipe>
+    </cs-schematic>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Capacity rates</h2>
+    <cs-list>
+      <cs-value name="C_dot_oil" label="Oil capacity rate" unit="W/K" decimals="1"></cs-value>
+      <cs-value name="C_dot_w" label="Water capacity rate" unit="W/K" decimals="1"></cs-value>
+      <cs-value name="omega" label="Capacity rate ratio" decimals="4"></cs-value>
+      <cs-value name="AU" label="Overall conductance" unit="W/K" decimals="0"></cs-value>
+    </cs-list>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Outlet temperatures</h2>
+    <cs-list>
+      <cs-value name="T_oil_ex" label="Oil outlet temperature" unit="°C" decimals="1"></cs-value>
+      <cs-value name="T_w_ex" label="Water outlet temperature" unit="°C" decimals="1"></cs-value>
+    </cs-list>
+  </section>
+
+</main>
+<script src="coolsolve-dashboard.js"></script>
+</body>
+</html>
