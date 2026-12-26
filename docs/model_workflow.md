@@ -557,8 +557,8 @@ results, diagrams, opened from the *Dashboards* menu of CoolSolve (CoolSolve
    of the model. Look at the direction of each pipe, the names of the states and
    the sign of the powers.
 3. Move each slider to both ends of its range and solve. Narrow the range of a
-   slider until every step solves; remove the slider of an input that the model
-   does not use everywhere.
+   slider until every step solves and gives a physical result; remove the slider
+   of an input that the model does not use everywhere.
 4. Copy `dashboards/main.html` (and `diagrams.json`, `plots.json` when the page
    shows them) into the model folder, add a line to the conversion log, run
    `python3 tools/build_index.py`.

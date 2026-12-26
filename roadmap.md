@@ -7,7 +7,7 @@ each tested and marked done. *How* each step is executed is described in
 [docs/model_workflow.md](docs/model_workflow.md); the classification rules are
 in [docs/taxonomy.md](docs/taxonomy.md).
 
-*Last update: 2026-12-26. First HTML dashboards: nine models (see §1). Previous state (2026-12-25): `CSL-0137` and `CSL-0260` corrected (an equation was missing, see §1). Previous state (2026-12-03): new source `upheat_hthp` (Abedini et al. 2023, binary mixtures in HTHPs; the maintainer's co-authored paper and code): three design models CSL-0463 (water/methanol), CSL-0464 (zeotropic toluene/ethanol with IHX), CSL-0465 (transcritical R1234ze(Z)), all verified against the publication and a source re-run — batch B-24, nothing committed. CSL-0462 stays reserved for EEX-260 (draft only, 2026-11-26). Previous state (2026-11-26): CSL-0461 last merge; index 431 models, 0 errors. CoolSolve was rebuilt from `main` @9dc4e70 (0.5.0, CoolProp pin 4e195377 = 8.1.0): the library `.sol` baselines of the other models were made with CoolProp 8eb3b778, see the B-24 note.*
+*Last update: 2026-12-26. First HTML dashboards: ten models (see §1). Previous state (2026-12-25): `CSL-0137` and `CSL-0260` corrected (an equation was missing, see §1). Previous state (2026-12-03): new source `upheat_hthp` (Abedini et al. 2023, binary mixtures in HTHPs; the maintainer's co-authored paper and code): three design models CSL-0463 (water/methanol), CSL-0464 (zeotropic toluene/ethanol with IHX), CSL-0465 (transcritical R1234ze(Z)), all verified against the publication and a source re-run — batch B-24, nothing committed. CSL-0462 stays reserved for EEX-260 (draft only, 2026-11-26). Previous state (2026-11-26): CSL-0461 last merge; index 431 models, 0 errors. CoolSolve was rebuilt from `main` @9dc4e70 (0.5.0, CoolProp pin 4e195377 = 8.1.0): the library `.sol` baselines of the other models were made with CoolProp 8eb3b778, see the B-24 note.*
 
 ---
 
@@ -60,7 +60,7 @@ TESPy 8 / 8 / 23 / 13 / 0 · EES example library 0 / 5 / 13 / 20 / 84.
 Refresh with `python3 tools/build_index.py` (models) and
 `python3 tools/backlog_stats.py` (candidates).
 
-### DASHBOARDS (2026-12-26) — nine models have an HTML dashboard
+### DASHBOARDS (2026-12-26) — ten models have an HTML dashboard
 
 `dashboards/main.html` in the model folder, opened from the *Dashboards* menu of CoolSolve. The pages were written in one
 shot by a small local model (Qwen 35B) from the prompt of CoolSolve, then reviewed against the equations and corrected by
@@ -74,6 +74,7 @@ ends of its range; the supply temperatures of `CSL-0133` at every degree. **They
 | `CSL-0009` *dhw_tank_dynamic* | animated tank, temperature and powers over time, 4 sliders | loss arrow, heater, time axis in h, colours |
 | `CSL-0036` *orc_extraction_r134a* | cycle, efficiency, T-s and p-h diagrams, 1 slider | range of the slider, limits of the diagrams |
 | `CSL-0042` *building_rc_network_3r2c* | temperatures and heat flows over the week, 6 sliders | – |
+| `CSL-0043` *libr_water_absorption_chiller* | refrigerant and solution loops, COP, concentrations, table of the states, 4 sliders | ranges (the COP is not physical at `T_gen` = 80 °C) |
 | `CSL-0050` *gas_turbine_two_shaft_intercooled_regenerative* | ten states, powers, table of the states, 6 sliders | names of the states (one off), colours, one range |
 | `CSL-0062` *cooling_coil_condensate_ratio* | humid-air states, condensate, 2 sliders | humidity slider removed (see below), units |
 | `CSL-0065` *cooling_tower_condenser_water* | water and air streams, make-up water, 6 sliders | sign of the rejected heat, humidity in %, air flows |
@@ -84,7 +85,6 @@ Tried and left out:
 
 - `CSL-0385` (regenerative Rankine) and `CSL-0028` (air-handling unit): blocked, the main file does not solve in the page.
 - `CSL-0160` (PV module): the page was correct but only a list of numbers; it needs the I-V curve.
-- `CSL-0043` (LiBr absorption chiller): the evaporator vapour was drawn to the generator instead of the absorber.
 
 To correct (found while writing the pages; models not changed):
 
@@ -92,6 +92,9 @@ To correct (found while writing the pages; models not changed):
   changes only `P_eau_su`. Use `R_su`, then put the humidity slider back.
 - [ ] `CSL-0133`: the plain *Solve* stops at many supply temperatures outside 60–65 °C / 12–20 °C (line search, block of
   38 equations); better guesses or bounds would allow wider sliders.
+- [ ] `.sol` baselines written before CoolSolve 0.6 hold a line `fluid$ = 0` next to `fluid$ = 'R134a'`; CoolSolve 0.6 writes only the
+  second, so `test_models.py` reports `fluid$ missing` (seen on 5 of the first 9 models with a dashboard; all numbers agree). Skip string variables in the
+  comparison, or renew the baselines.
 
 ### CORRECTED (2026-12-25) — two models with an equation missing
 
@@ -687,7 +690,7 @@ replace the copied function blocks of library models by `$INCLUDE` lines
 **Dashboards** (`CS-FEAT-DASHBOARD`):
 
 - [x] The index counts the dashboards, `diagrams.json` and `plots.json` among the embedded files (`EMBED_FILES` of `tools/build_index.py`, 2026-12-26)
-- [x] First nine dashboards (list in §1, 2026-12-26)
+- [x] First ten dashboards (list in §1, 2026-12-26)
 - [ ] Merge the branch `feat/dashboards` together with the next CoolSolve release: a build of CoolSolve 0.6 would embed pages it cannot draw
 - [ ] More models, one per category first (workflow §7, *Dashboards*); start with the verified cycles that have state arrays
 
@@ -2127,4 +2130,4 @@ and adds the log line in §8.
 | 2026-12-24 | `CSL-0137`, `CSL-0260` | Found to have an equation missing (unknowns left at their guesses) with the check of CoolSolve 0.6 for variables that no equation determines. Models not changed on that day. |
 | 2026-12-25 | T-FIX `CSL-0137` | Hot outlet temperature of the design case added (`T_h_ex_1 = 17.5`, `T=17.5` of the TESPy doctest), repeated line `s[4]` replaced by `s[1]` to `s[3]`. Same solution without guesses. The duty and `UA_1` are now 1.6e-3 from TESPy: ideal-gas `Air` against real gas (CoolProp gives both values exactly). Tables of the condenser file renewed. CoolSolve 0.6.0@bfe459d. |
 | 2026-12-25 | T-FIX `CSL-0260` | Swept volume of the EES diagram window restored (`V_dot_s_cp_m3h = 17.74`), repeated equation `t_sat_ex_cp = t_sat_su_cd` removed; results unchanged. The parametric table of the source was computed with 17.06 m3/h: with this value the model moves as EES does (M_dot_r −3.9 %, W_dot_cp −4.5 %). CoolSolve 0.6.0@bfe459d. |
-| 2026-12-26 | T-DASHBOARD | First HTML dashboards, nine models: `CSL-0002`, `CSL-0009`, `CSL-0036`, `CSL-0042`, `CSL-0050`, `CSL-0062`, `CSL-0065`, `CSL-0133`, `CSL-0144`. Written in one shot by Qwen 35B from the CoolSolve prompt, reviewed against the equations, sliders solved in the GUI (table and models left out: §1). New `diagrams.json` for `CSL-0036` and `CSL-0133`. `EMBED_FILES` of `build_index.py` extended, workflow §7 has the procedure. Branch `feat/dashboards`; needs a CoolSolve newer than 0.6. |
+| 2026-12-26 | T-DASHBOARD | First HTML dashboards, ten models: `CSL-0002`, `CSL-0009`, `CSL-0036`, `CSL-0042`, `CSL-0043`, `CSL-0050`, `CSL-0062`, `CSL-0065`, `CSL-0133`, `CSL-0144`. Written in one shot by Qwen 35B from the CoolSolve prompt, reviewed against the equations, sliders solved in the GUI (table and models left out: §1). New `diagrams.json` for `CSL-0036` and `CSL-0133`. `EMBED_FILES` of `build_index.py` extended, workflow §7 has the procedure. Branch `feat/dashboards`; needs a CoolSolve newer than 0.6. |

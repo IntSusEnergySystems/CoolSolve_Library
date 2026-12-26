@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>LiBr-water absorption chiller</title>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+
+<header class="cs-header">
+  <h1>LiBr-water absorption chiller</h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+
+  <section class="cs-card cs-two-thirds">
+    <h2>Performance</h2>
+    <div class="cs-kpis">
+      <cs-value name="COP" label="COP" decimals="3"></cs-value>
+      <cs-value name="Q_dot_ev" label="Cooling capacity" unit="kW" decimals="1"></cs-value>
+      <cs-value name="Q_dot_gen" label="Generator heat input" unit="kW" decimals="1"></cs-value>
+      <cs-value name="Q_dot_cd" label="Condenser heat rejection" unit="kW" decimals="1"></cs-value>
+    </div>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Inputs</h2>
+    <div class="cs-inputs">
+      <cs-input name="T_ev" label="Evaporation temperature" min="1" max="15" step="1" unit="°C"></cs-input>
+      <cs-input name="T_abs" label="Absorber temperature" min="25" max="45" step="1" unit="°C"></cs-input>
+      <cs-input name="T_cd" label="Condensation temperature" min="30" max="50" step="1" unit="°C"></cs-input>
+      <cs-input name="T_gen" label="Generator temperature" min="110" max="150" step="1" unit="°C"></cs-input>
+    </div>
+    <div class="cs-buttons">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+  </section>
+
+  <section class="cs-card">
+    <h2>Cycle</h2>
+    <cs-schematic>
+      <cs-unit id="ev" type="evaporator" at="1,1" label="Evaporator" values="Q_dot_ev"></cs-unit>
+      <cs-unit id="abs" type="absorber" at="2,1" label="Absorber" values="x_abs"></cs-unit>
+      <cs-unit id="gen" type="generator" at="3,1" label="Generator" values="Q_dot_gen, x_gen"></cs-unit>
+      <cs-unit id="cd" type="condenser" at="4,1" label="Condenser" values="Q_dot_cd"></cs-unit>
+      <cs-unit id="xv" type="valve" at="1,2" label="Expansion valve"></cs-unit>
+      <cs-unit id="hex" type="recuperator" at="2,2" label="Solution heat exchanger" values="Q_dot_HEX, epsilon_HEX"></cs-unit>
+
+      <!-- Refrigerant vapour: Evaporator → Absorber -->
+      <cs-pipe from="ev" to="abs" state="1" values="T[1], P[1]"></cs-pipe>
+      <!-- Refrigerant vapour: Generator → Condenser -->
+      <cs-pipe from="gen" to="cd" state="2" values="T[2], P[2]"></cs-pipe>
+      <!-- Refrigerant liquid: Condenser → Expansion valve -->
+      <cs-pipe from="cd" to="xv" state="3" values="T[3], P[3]"></cs-pipe>
+      <!-- Refrigerant after expansion: Valve → Evaporator -->
+      <cs-pipe from="xv" to="ev" state="4" values="T[4], P[4]"></cs-pipe>
+      <!-- Weak solution: Absorber → HEX -->
+      <cs-pipe from="abs" to="hex" values="M_dot_weak, T_abs"></cs-pipe>
+      <!-- Weak solution preheated: HEX → Generator -->
+      <cs-pipe from="hex" to="gen" values="M_dot_weak"></cs-pipe>
+      <!-- Rich solution hot: Generator → HEX -->
+      <cs-pipe from="gen" to="hex" values="M_dot_rich, T_gen"></cs-pipe>
+      <!-- Rich solution cooled: HEX → Absorber -->
+      <cs-pipe from="hex" to="abs" values="M_dot_rich"></cs-pipe>
+    </cs-schematic>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Refrigerant state points</h2>
+    <cs-table rows="1..4" columns="T[i], P[i], h[i], s[i]"
+              names="Evaporator outlet; Generator outlet; Condenser outlet; Valve outlet"></cs-table>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Solution</h2>
+    <div class="cs-list">
+      <cs-value name="x_abs" label="Weak concentration" unit="%" decimals="1"></cs-value>
+      <cs-value name="x_gen" label="Rich concentration" unit="%" decimals="1"></cs-value>
+      <cs-value name="M_dot_rich" label="Rich solution flow" unit="kg/s" decimals="2"></cs-value>
+      <cs-value name="M_dot_weak" label="Weak solution flow" unit="kg/s" decimals="2"></cs-value>
+      <cs-value name="Q_dot_HEX" label="Heat recovered in HEX" unit="kW" decimals="1"></cs-value>
+    </div>
+  </section>
+
+</main>
+<script src="coolsolve-dashboard.js"></script>
+</body>
+</html>

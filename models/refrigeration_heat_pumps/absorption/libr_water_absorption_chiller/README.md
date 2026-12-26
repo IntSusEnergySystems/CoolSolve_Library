@@ -114,6 +114,7 @@ in the CoolSolve repository as an example.
   (water-loop state arrays `P[i]`, `h[i]`, `T[i]`, `s[i]`) added at the end;
   pure post-processing on existing variables, results unchanged by
   construction.
+- **2026-12-26 — dashboard** `dashboards/main.html`: schematic of the refrigerant and solution loops, COP, powers, concentrations, table of the states, sliders for the four temperatures. The generator slider starts at 110 °C: at 80 °C the model solves but the COP (0.98) is not physical. The model is unchanged. Needs a CoolSolve newer than 0.6.
 - **Level justification** (taxonomy.md §3): 46 equations (<50 → 1), largest
   block 3 (≤5 → 0), no procedures/arrays (0), ≥3 coupled components (0/1 →
   1), no calibration/off-design (0), no curated guesses needed (0); score 2 →
