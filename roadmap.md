@@ -691,7 +691,7 @@ replace the copied function blocks of library models by `$INCLUDE` lines
 
 - [x] The index counts the dashboards, `diagrams.json` and `plots.json` among the embedded files (`EMBED_FILES` of `tools/build_index.py`, 2026-12-26)
 - [x] First ten dashboards (list in §1, 2026-12-26)
-- [ ] Merge the branch `feat/dashboards` together with the next CoolSolve release: a build of CoolSolve 0.6 would embed pages it cannot draw
+- [x] Merged into `main` with the dashboard rework of CoolSolve (2026-12-26). A CoolSolve 0.6 built from source embeds this `main` by default and cannot draw the pages: configure it with `-DCOOLSOLVE_LIBRARY_TAG=v0.6`
 - [ ] More models, one per category first (workflow §7, *Dashboards*); start with the verified cycles that have state arrays
 
 Library-side contract, already in place: `library.json` carries the snapshot
@@ -2130,4 +2130,4 @@ and adds the log line in §8.
 | 2026-12-24 | `CSL-0137`, `CSL-0260` | Found to have an equation missing (unknowns left at their guesses) with the check of CoolSolve 0.6 for variables that no equation determines. Models not changed on that day. |
 | 2026-12-25 | T-FIX `CSL-0137` | Hot outlet temperature of the design case added (`T_h_ex_1 = 17.5`, `T=17.5` of the TESPy doctest), repeated line `s[4]` replaced by `s[1]` to `s[3]`. Same solution without guesses. The duty and `UA_1` are now 1.6e-3 from TESPy: ideal-gas `Air` against real gas (CoolProp gives both values exactly). Tables of the condenser file renewed. CoolSolve 0.6.0@bfe459d. |
 | 2026-12-25 | T-FIX `CSL-0260` | Swept volume of the EES diagram window restored (`V_dot_s_cp_m3h = 17.74`), repeated equation `t_sat_ex_cp = t_sat_su_cd` removed; results unchanged. The parametric table of the source was computed with 17.06 m3/h: with this value the model moves as EES does (M_dot_r −3.9 %, W_dot_cp −4.5 %). CoolSolve 0.6.0@bfe459d. |
-| 2026-12-26 | T-DASHBOARD | First HTML dashboards, ten models: `CSL-0002`, `CSL-0009`, `CSL-0036`, `CSL-0042`, `CSL-0043`, `CSL-0050`, `CSL-0062`, `CSL-0065`, `CSL-0133`, `CSL-0144`. Written in one shot by Qwen 35B from the CoolSolve prompt, reviewed against the equations, sliders solved in the GUI (table and models left out: §1). New `diagrams.json` for `CSL-0036` and `CSL-0133`. `EMBED_FILES` of `build_index.py` extended, workflow §7 has the procedure. Branch `feat/dashboards`; needs a CoolSolve newer than 0.6. |
+| 2026-12-26 | T-DASHBOARD | First HTML dashboards, ten models: `CSL-0002`, `CSL-0009`, `CSL-0036`, `CSL-0042`, `CSL-0043`, `CSL-0050`, `CSL-0062`, `CSL-0065`, `CSL-0133`, `CSL-0144`. Written in one shot by Qwen 35B from the CoolSolve prompt, reviewed against the equations, sliders solved in the GUI (table and models left out: §1). New `diagrams.json` for `CSL-0036` and `CSL-0133`. `EMBED_FILES` of `build_index.py` extended, workflow §7 has the procedure. Merged into `main` on the same day; needs a CoolSolve newer than 0.6. |
