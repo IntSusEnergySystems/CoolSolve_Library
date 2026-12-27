@@ -191,6 +191,7 @@ Source: `~/Nextcloud/thermo_models/thermodynamique appliquee/2022-2023/R4/R04_E6
   - No pressure in the file
 - **2026-10-15 — statement**: question (b) in the pasted statement says “température extérieure de 25 °C”. The equation window holds the house at 25 °C and solves for the outdoor temperature. The equations were kept.
 - **Level**: equations 17 → 0 (< 50); largest block 4 → 0 (≤ 5); no procedure, function, array or `DUPLICATE` → 0; one loss and one Carnot machine → 0; no calibration, off-design or dynamics → 0; converges from the default guesses (24 iterations), no `coolsolve.conf` → 0. Score 0 → level 1. Four of the 17 equations are the kelvin conversions; the equation window has 13.
+- **2026-12-27 — dashboard** `dashboards/main.html`: house and Carnot heat pump in winter and summer side by side, COP and electric power needed against outdoor temperature. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

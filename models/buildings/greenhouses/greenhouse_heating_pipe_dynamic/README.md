@@ -218,6 +218,7 @@ BDF's step follows the tolerance.
   two air–floor coefficients as in `CSL-0333` (error of the translation),
   corrected in the `.eescode` and in the `_ref.py`; trajectory renewed and
   compared again. The floor is up to 0.5 K colder, the air moves by up to 0.4 K.
+- **2026-12-27 — dashboard** `dashboards/main.html`: animated greenhouse with the five water cells coloured by temperature and the heat of each cell, temperatures and rail heat over the six days with the player. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

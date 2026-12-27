@@ -329,6 +329,8 @@ this file; they are separate candidates.
   equations: above level 2 (several sub-models and closures, moist air,
   ideal-gas chemistry), below level 4 (no optimisation, no
   distribution/discretisation, no dynamic behaviour) → **level 3**.
+- **2026-12-27 — dashboard** `dashboards/main.html`: boiler drawn with its counterflow water and gas paths and condensate drain, heat on the higher heating value, flue gas temperature against dew point. The model is unchanged. Needs a CoolSolve newer than 0.6.
+
 ## Limitations and CoolSolve gaps
 
 - **`CS-BUG-MULTILINE-COMMENT-START`** is worked around by a comment-only edit

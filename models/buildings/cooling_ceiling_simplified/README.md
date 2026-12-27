@@ -159,6 +159,7 @@ Source:
   the temperature-difference ratio and `X_ceiling` is a part-load law, so
   the off-design criterion scores 1, solves from the default guesses (0)
   → score 1 → level 1.
+- **2026-12-27 — dashboard** `dashboards/main.html`: drawing of the ceiling panel with valve opening and cooling power, control characteristic against room air temperature and output against water capacity rate. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

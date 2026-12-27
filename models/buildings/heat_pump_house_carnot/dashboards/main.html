@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Carnot heat pump for a house</title>
+  <style>
+    #hp text { fill: var(--cs-fg); font: 14px system-ui, sans-serif; }
+    #hp .note { fill: var(--cs-muted); font-size: 13px; }
+    #hp .big { font-weight: 700; font-size: 16px; }
+    #hp .t { font-weight: 700; font-size: 18px; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+<header class="cs-header"><h1>Carnot heat pump: heating in winter, cooling in summer with the same power</h1><cs-status></cs-status></header>
+
+<main class="cs-page">
+  <section class="cs-card">
+    <h2>The same machine in both seasons (arrow width follows the power)</h2>
+    <svg id="hp" viewBox="0 0 960 320" role="img" aria-label="Winter: the heat pump takes heat from outdoors and gives it to the house. Summer: it takes heat from the house and rejects it outdoors.">
+      <defs>
+        <marker id="ao" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="18" markerHeight="18" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z" fill="#f97316"/></marker>
+        <marker id="ad" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="16" markerHeight="16" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z" fill="#dc2626"/></marker>
+      </defs>
+      <rect x="4" y="4" width="470" height="312" rx="12" fill="#2563eb" opacity=".08"/>
+      <rect x="486" y="4" width="470" height="312" rx="12" fill="#dc2626" opacity=".08"/>
+      <g fill="var(--cs-card)" stroke="var(--cs-muted)" stroke-width="3"><path d="M270 92L360 30L450 92V280H270Z"/><path d="M510 92L600 30L690 92V280H510Z"/></g>
+      <text x="20" y="32" class="big">Winter</text><text x="502" y="32" class="big">Summer</text>
+      <text x="20" y="56" class="note">outdoor air</text><text x="20" y="78" class="t" data-cs-value="T_ext_w" data-cs-unit="°C" data-cs-decimals="1"></text>
+      <text x="940" y="56" text-anchor="end" class="note">outdoor air, highest</text><text x="940" y="78" text-anchor="end" class="t" data-cs-value="T_ext_s_MAX" data-cs-unit="°C" data-cs-decimals="1"></text>
+      <text x="360" y="118" text-anchor="middle" class="note">indoor air</text><text x="360" y="140" text-anchor="middle" class="t" data-cs-value="T_h_w" data-cs-unit="°C" data-cs-decimals="1"></text>
+      <text x="600" y="118" text-anchor="middle" class="note">indoor air</text><text x="600" y="140" text-anchor="middle" class="t" data-cs-value="T_h_s" data-cs-unit="°C" data-cs-decimals="1"></text>
+      <g fill="var(--cs-card)" stroke="var(--cs-fg)" stroke-width="2"><circle cx="140" cy="200" r="34"/><circle cx="820" cy="200" r="34"/></g>
+      <text x="140" y="205" text-anchor="middle" class="big">HP</text><text x="820" y="205" text-anchor="middle" class="big">HP</text>
+      <g id="arr" fill="none"></g>
+      <text x="68" y="160" text-anchor="middle" class="note">from outdoors</text><text x="68" y="180" text-anchor="middle" class="big" id="qcw"></text>
+      <text x="221" y="160" text-anchor="middle" class="note">to the house</text><text x="221" y="180" text-anchor="middle" class="big" data-cs-value="Q_dot_C" data-cs-unit="kW" data-cs-decimals="2"></text>
+      <text x="750" y="160" text-anchor="middle" class="note">from the house</text><text x="750" y="180" text-anchor="middle" class="big" data-cs-value="Q_dot_F" data-cs-unit="kW" data-cs-decimals="2"></text>
+      <text x="900" y="160" text-anchor="middle" class="note">to outdoors</text><text x="900" y="180" text-anchor="middle" class="big" id="qhs"></text>
+      <text x="140" y="304" text-anchor="middle">electricity <tspan class="big" data-cs-value="W_dot" data-cs-unit="kW" data-cs-decimals="3"></tspan></text>
+      <text x="820" y="304" text-anchor="middle">same electricity <tspan class="big" data-cs-value="W_dot" data-cs-unit="kW" data-cs-decimals="3"></tspan></text>
+      <text x="360" y="174" text-anchor="middle" class="note">walls lose</text><text x="360" y="192" text-anchor="middle" data-cs-value="Q_dot_loss" data-cs-unit="kW" data-cs-decimals="2"></text>
+      <text x="600" y="174" text-anchor="middle" class="note">walls gain</text><text x="600" y="192" text-anchor="middle" data-cs-value="Q_dot_F" data-cs-unit="kW" data-cs-decimals="2"></text>
+    </svg>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Performance</h2>
+    <div class="cs-kpis">
+      <cs-value name="W_dot" label="Minimum electric power" unit="kW" decimals="3"></cs-value>
+      <cs-value name="COP_a" label="Heating COP" decimals="2"></cs-value>
+      <cs-value name="COP_b" label="Cooling COP" decimals="2"></cs-value>
+      <cs-value name="T_ext_s_MAX" label="Summer limit" unit="°C" decimals="1"></cs-value>
+    </div>
+    <div class="cs-inputs" style="margin-top:14px">
+      <cs-input name="T_ext_w" label="Winter outdoors" min="-20" max="14" step="1"></cs-input>
+      <cs-input name="T_h_w" label="Winter indoors" min="16" max="24" step="0.5"></cs-input>
+      <cs-input name="T_h_s" label="Summer indoors" min="20" max="28" step="0.5"></cs-input>
+    </div>
+    <div class="cs-buttons"><cs-button action="solve"></cs-button><cs-button action="reset-inputs"></cs-button></div>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Carnot COP against outdoor temperature</h2>
+    <div id="c1"></div>
+    <p class="cs-muted">The COP rises without limit as outdoors approaches indoors (scale cut at 50).</p>
+  </section>
+  <section class="cs-card cs-third">
+    <h2>Electric power needed</h2>
+    <div id="c2"></div>
+    <p class="cs-muted">The summer curve reaches the winter power at the limit temperature.</p>
+  </section>
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script data-csl="draw">
+/* csl-draw 2fbaf8cafe: minified copy of templates/dashboard/csl-draw.js, see docs/dashboards.md */
+const CSL={colors:["var(--cs-s0)","var(--cs-cycle)","#9333ea","var(--cs-ok)"],v:(n,k=1)=>CoolSolve.value(n)*k,arr(n,a,b,k=1,o=0){const r=[];for(let i=a;i<=b;i++)r.push(CoolSolve.value(`${n}[${i}]`)*k+o);return r},zip:(x,y)=>x.map((v,i)=>[v,y[i]]),fn:(f,a,b,n=80)=>Array.from({length:n+1},(_,i)=>{const x=a+(b-a)*i/n;return[x,f(x)]}),num:v=>isFinite(v)?v===0?"0":Math.abs(v)>=1e5||Math.abs(v)<.001?v.toExponential(2):String(+v.toPrecision(4)):"–",tick:(t,l)=>l&&(t>9e4||t<9e-4)?"10"+String(Math.round(Math.log10(t))).replace(/./g,c=>"⁻⁰¹²³⁴⁵⁶⁷⁸⁹"["-0123456789".indexOf(c)]):CSL.num(t),ticks(a,b,n){const r=(b-a)/n,p=10**Math.floor(Math.log10(r)),s=[1,2,2.5,5,10].find(m=>m*p>=r*.999)*p,t=[];for(let v=Math.ceil(a/s-1e-9)*s;v<=b+s*1e-9;v+=s)t.push(+v.toPrecision(10));return t},chart(id,o){const el=document.getElementById(id),W=o.width||560,H=o.height||300,C=CSL.colors,S=o.series.map((s,i)=>({...s,color:s.color||C[i%4],pts:s.pts.filter(p=>isFinite(p[0])&&isFinite(p[1]))})),M=(o.marks||[]).filter(m=>isFinite(m.x)&&isFinite(m.y)),all=S.flatMap(s=>s.pts).concat(M.map(m=>[m.x,m.y]));if(!all.length){el.innerHTML='<p class="cs-muted">Solve the model to see this chart.</p>';return}const lim=(k,ax)=>{const v=all.map(p=>p[k]).filter(u=>!ax.log||u>0),r=ax.range||[];let a=r[0]??Math.min(...v),b=r[1]??Math.max(...v);if(ax.log)return[Math.log10(a),Math.log10(b)>Math.log10(a)?Math.log10(b):Math.log10(a)+1];const d=b-a||Math.abs(b)||1;return k&&r[0]==null&&(a=a>=0&&a<.25*d?0:a-.06*d),k&&r[1]==null&&(b+=.08*d),b>a?[a,b]:[a-d/2,a+d/2]},X=o.x||{},Y=o.y||{},[x0,x1]=lim(0,X),[y0,y1]=lim(1,Y),tk=(a,b,l,n)=>l?Array.from({length:Math.floor(b+1e-9)-Math.ceil(a-1e-9)+1},(_,i)=>10**(Math.ceil(a-1e-9)+i)):CSL.ticks(a,b,n),tx=tk(x0,x1,X.log,7),ty=tk(y0,y1,Y.log,5),N=S.filter(s=>s.name),lg=N.length>1?20:4,L=28+7*Math.max(...ty.map(t=>CSL.tick(t,Y.log).length))+4,R=18,T=lg+6,B=40,px=v=>L+((X.log?Math.log10(v):v)-x0)/(x1-x0)*(W-L-R),py=v=>H-B-((Y.log?Math.log10(v):v)-y0)/(y1-y0)*(H-T-B),f=v=>v.toFixed(1),clip=`${id}-c`,esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");let g=`<defs><clipPath id="${clip}"><rect x="${L-6}" y="${T-6}" width="${W-L-R+12}" height="${H-T-B+12}"/></clipPath></defs>`;for(const b of o.bands||[]){const a=px(b.from),c=px(b.to);g+=`<rect x="${f(Math.min(a,c))}" y="${T}" width="${f(Math.abs(c-a))}" height="${H-T-B}" fill="${b.color||"var(--cs-muted)"}" opacity=".12"/><text class="cs-tick" x="${f((a+c)/2)}" y="${T+13}" text-anchor="middle">${esc(b.label||"")}</text>`}for(const t of tx)g+=`<path class="cs-grid" d="M${f(px(t))} ${T}V${H-B}"/><text class="cs-tick" x="${f(px(t))}" y="${H-B+15}" text-anchor="middle">${CSL.tick(t,X.log)}</text>`;for(const t of ty)g+=`<path class="cs-grid" d="M${L} ${f(py(t))}H${W-R}"/><text class="cs-tick" x="${L-6}" y="${f(py(t)+4)}" text-anchor="end">${CSL.tick(t,Y.log)}</text>`;g+=`<path class="cs-frame" d="M${L} ${T}V${H-B}H${W-R}"/><text class="cs-axis" x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle">${esc(X.label||"")}</text><text class="cs-axis" transform="translate(15 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle">${esc(Y.label||"")}</text><g clip-path="url(#${clip})">`;for(const h of o.hlines||[])g+=`<path d="M${L} ${f(py(h.y))}H${W-R}" stroke="var(--cs-muted)" stroke-dasharray="5 4"/><text class="cs-tick" x="${W-R-4}" y="${f(py(h.y)-5)}" text-anchor="end">${esc(h.label||"")}</text>`;for(const h of o.vlines||[])g+=`<path d="M${f(px(h.x))} ${T}V${H-B}" stroke="var(--cs-muted)" stroke-dasharray="5 4"/><text class="cs-tick" x="${f(px(h.x)+5)}" y="${T+13}">${esc(h.label||"")}</text>`;for(const s of S)s.line!==!1&&(g+=`<path fill="none" stroke="${s.color}" stroke-width="${s.width||2}" stroke-linejoin="round" ${s.dash?'stroke-dasharray="6 4"':""} d="${s.pts.map((p,i)=>i&&s.step?`H${f(px(p[0]))}V${f(py(p[1]))}`:`${i?"L":"M"}${f(px(p[0]))} ${f(py(p[1]))}`).join("")}"/>`),s.dots&&(g+=s.pts.map(p=>`<circle cx="${f(px(p[0]))}" cy="${f(py(p[1]))}" r="4" fill="${s.color}" stroke="var(--cs-card)" stroke-width="1.5"/>`).join(""));g+="</g>";const dots=S.filter(s=>s.line!==!1).flatMap(s=>s.pts.slice(1).flatMap((p,i)=>{const q=s.pts[i],n=Math.min(60,Math.ceil(Math.abs(px(p[0])-px(q[0]))/4)+1);return Array.from({length:n},(_,k)=>[px(q[0])+(px(p[0])-px(q[0]))*k/n,py(q[1])+(py(p[1])-py(q[1]))*k/n])})).concat(M.map(m=>[px(m.x),py(m.y)]),(o.hlines||[]).flatMap(h=>CSL.fn(()=>py(h.y),L,W,99)));for(const m of M){const t=String(m.label||""),w=6.8*t.length,cx=px(m.x),cy=py(m.y),c=[[10,-8],[-10-w,-8],[10,18],[-10-w,18],[-w/2,-13],[-w/2,23]].map(([a,b],i)=>{const l=cx+a,y=cy+b;return[dots.filter(p=>p[0]>l-3&&p[0]<l+w+3&&p[1]>y-13&&p[1]<y+4).length+(l<L+2||l+w>W||y-12<T||y>H-B-2?1e3:0)+i/10,l,y]}).sort((a,b)=>a[0]-b[0])[0];g+=`<circle cx="${f(cx)}" cy="${f(cy)}" r="5.5" fill="${m.color||"var(--cs-fg)"}" stroke="var(--cs-card)" stroke-width="2"/><text class="cs-axis" x="${f(c[1]+w/2)}" y="${f(c[2])}" text-anchor="middle">${esc(t)}</text>`,dots.push([c[1]+w/4,c[2]-5],[c[1]+w/2,c[2]-5],[c[1]+3*w/4,c[2]-5])}if(N.length>1){let u=L;for(const s of N)g+=`<path d="M${u} 11h18" stroke="${s.color}" stroke-width="3" ${s.dash?'stroke-dasharray="6 4"':""}/><text class="cs-axis" x="${u+23}" y="15">${esc(s.name)}</text>`,u+=40+6.4*s.name.length}el.innerHTML=`<svg class="cs-plot-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.title||Y.label||"")}">${g}<path class="cs-cursor-line" d=""/><g></g><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/></svg>`;const svg=el.firstChild,box=svg.lastChild,tip=box.previousSibling,cur=tip.previousSibling;return box.onpointerleave=()=>{tip.innerHTML="",cur.setAttribute("d","")},box.onpointermove=e=>{const q=svg.getBoundingClientRect(),mx=(e.clientX-q.left)*W/q.width,hit=S.filter(s=>s.pts.length).map(s=>[s,s.pts.reduce((a,p)=>Math.abs(px(p[0])-mx)<Math.abs(px(a[0])-mx)?p:a)]),cx=px(hit[0][1][0]),rows=[`${X.label||"x"}: ${CSL.num(hit[0][1][0])}`,...hit.map(([s,p])=>`${s.name||Y.label||"y"}: ${CSL.num(p[1])}`)],w=14+6.3*Math.max(...rows.map(r=>r.length)),bx=cx+w+12>W?cx-w-8:cx+8;cur.setAttribute("d",`M${f(cx)} ${T}V${H-B}`),tip.innerHTML=`<rect x="${f(bx)}" y="${T+4}" width="${f(w)}" height="${rows.length*15+8}" rx="5" fill="var(--cs-card)" stroke="var(--cs-line)"/>`+rows.map((r,i)=>`<text class="cs-axis" x="${f(bx+7)}" y="${T+19+15*i}">${esc(r)}</text>`).join("")+hit.map(([s,p])=>`<circle cx="${f(px(p[0]))}" cy="${f(py(p[1]))}" r="4" fill="${s.color}"/>`).join("")},{svg,px,py}},trail(ref,pts,n=pts.length,color="var(--cs-cycle)"){const s=document.querySelector(`cs-plot[ref="${ref}"] svg.cs-diagram`),b=s&&s.querySelector(".cp-background");if(!b)return;const a=k=>+b.getAttribute(k),at=(z,v,p,w)=>{const[l,h]=s.getAttribute(`data-${z}-limits`).split(" ").map(Number);return p+w*(s.getAttribute(`data-${z}-log`)==="1"?Math.log(v/l)/Math.log(h/l):(v-l)/(h-l))},d=P=>P.length?"M"+P.map(([x,y])=>`${at("x",x,a("x"),a("width")).toFixed(1)} ${at("y",y,a("y")+a("height"),-a("height")).toFixed(1)}`).join("L"):"";let g=s.querySelector(".csl-trail");g||((s.querySelector(".cs-diagram-overlay")||s.lastChild).insertAdjacentHTML("beforebegin",`<g class="csl-trail" fill="none" stroke="${color}" stroke-width="3"><path opacity=".3"/><path/><circle r="6.5" fill="${color}" stroke="#fff" stroke-width="2"/></g>`),g=s.querySelector(".csl-trail"));const c=d(pts.slice(0,n)),e=(n?c:"M-9 -9").split(/[ML ]/).slice(-2);g.children[0].setAttribute("d",d(pts)),g.children[1].setAttribute("d",c),g.children[2].setAttribute("cx",e[0]),g.children[2].setAttribute("cy",e[1])}};
+</script>
+<script>
+  CoolSolve.onData(() => {
+    const v = CSL.v, W = v('W_dot'), Qc = v('Q_dot_C'), Qf = v('Q_dot_F'), K = v('K_loss'), Tw = v('T_h_w'), Ts = v('T_h_s'), To = v('T_ext_w'), Tm = v('T_ext_s_MAX');
+    if (!isFinite(W)) return;
+    const $ = (i) => document.getElementById(i), kW = (q) => `${(q / 1000).toFixed(2)} kW`;
+    $('qcw').textContent = kW(Qc - W); $('qhs').textContent = kW(Qf + W);
+    const w = (q) => Math.max(2, Math.min(16, q / 1100));
+    const tip = (x, y, dx, dy, c) => `<path d="M${x - dx} ${y - dy}L${x} ${y}" stroke="none" marker-end="url(#${c})"/>`;
+    const line = (d, q, c) => `<path d="${d}" stroke="${c}" stroke-width="${w(q)}"/>`;
+    $('arr').innerHTML = line('M20 200H88', Qc - W, '#f97316') + tip(88, 200, 4, 0, 'ao') + line('M174 200H286', Qc, '#dc2626') + tip(286, 200, 4, 0, 'ad')
+      + line('M690 200H768', Qf, '#f97316') + tip(768, 200, 4, 0, 'ao') + line('M854 200H920', Qf + W, '#dc2626') + tip(920, 200, 4, 0, 'ad')
+      + line('M140 282V250', W, '#9333ea') + line('M820 282V250', W, '#9333ea') + '<path d="M132 252L140 236L148 252ZM812 252L820 236L828 252Z" fill="#9333ea"/>';
+    const K0 = 273.15, cw = (t) => (Tw + K0) / (Tw - t), cs = (t) => (Ts + K0) / (t - Ts);
+    CSL.chart('c1', { height: 320, width: 420, x: { label: 'Outdoor temperature [°C]' }, y: { label: 'COP [-]', range: [0, 50] },
+      series: [{ name: 'heating', pts: CSL.fn(cw, -20, Tw - 2, 80) }, { name: 'cooling', pts: CSL.fn(cs, Ts + 2, Math.max(50, Tm + 5), 80) }],
+      marks: [{ x: To, y: cw(To), label: cw(To).toFixed(1) }, { x: Tm, y: cs(Tm), label: cs(Tm).toFixed(1) }] });
+    const pw = (t) => K * (Tw - t) ** 2 / (Tw + K0) / 1000, ps = (t) => K * (t - Ts) ** 2 / (Ts + K0) / 1000;
+    CSL.chart('c2', { height: 320, width: 420, x: { label: 'Outdoor temperature [°C]' }, y: { label: 'Power [kW]', range: [0, Math.max(2.5, W / 1000 * 1.8)] },
+      series: [{ name: 'heating', pts: CSL.fn(pw, -20, Tw, 80) }, { name: 'cooling', pts: CSL.fn(ps, Ts, Math.max(55, Tm + 5), 80) }],
+      hlines: [{ y: W / 1000 }], marks: [{ x: To, y: W / 1000, label: `${To.toFixed(0)} °C` }, { x: Tm, y: W / 1000, label: `${Tm.toFixed(1)} °C` }] });
+  });
+</script>
+</body>
+</html>

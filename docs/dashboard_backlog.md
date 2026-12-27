@@ -57,16 +57,16 @@ A small exercise deserves a small page: a drawing, two or three results, two sli
 
 ### Buildings and greenhouses
 
-- [ ] `CSL-0168` radiator_refsim · **G** · radiator in a room: water in and out, room air, heat output; curve of output against mean water excess temperature
-- [ ] `CSL-0175` cooling_ceiling_simplified · **G** · ceiling panel with its water pipe above a room, cooling power; output against water flow
-- [ ] `CSL-0184` heat_pump_house_carnot · **E** · house with a Carnot heat pump, winter and summer side by side: heat, power, COP; COP against outdoor temperature
-- [ ] `CSL-0239` heat_pump_house_seasonal_power · **E** · house, heat pump, powers of the season; bars heat supplied against electricity
-- [ ] `CSL-0335` greenhouse_heating_pipe_dynamic · **D** ★ · dynamic: pipe rail in cells coloured by their temperature, moving with the player; outlet temperature over time
+- [x] `CSL-0168` radiator_refsim · **G** · radiator in a room: water in and out, room air, heat output; curve of output against mean water excess temperature
+- [x] `CSL-0175` cooling_ceiling_simplified · **G** · ceiling panel with its water pipe above a room, cooling power; output against water flow
+- [x] `CSL-0184` heat_pump_house_carnot · **E** · house with a Carnot heat pump, winter and summer side by side: heat, power, COP; COP against outdoor temperature
+- [x] `CSL-0239` heat_pump_house_seasonal_power · **E** · house, heat pump, powers of the season; bars heat supplied against electricity
+- [x] `CSL-0335` greenhouse_heating_pipe_dynamic · **D** ★ · dynamic: pipe rail in cells coloured by their temperature, moving with the player; outlet temperature over time
 
 ### Boilers, nozzles, pipes
 
-- [ ] `CSL-0006` boiler_mean_specific_heat · **G** · boiler with fuel, air, flue gas, water; bars useful heat, flue-gas loss, ambient loss
-- [ ] `CSL-0080` condensing_boiler_refsim · **G** · condensing boiler: burner, exchanger, condensate drain, flue temperature against dew point; efficiency
+- [x] `CSL-0006` boiler_mean_specific_heat · **G** · boiler with fuel, air, flue gas, water; bars useful heat, flue-gas loss, ambient loss
+- [x] `CSL-0080` condensing_boiler_refsim · **G** · condensing boiler: burner, exchanger, condensate drain, flue temperature against dew point; efficiency
 - [ ] `CSL-0219` boiler_full_load_chamber · **G** · combustion chamber followed by the two fictitious exchangers, gas temperature falling along them
 - [ ] `CSL-0263` fuel_oil_boiler_onoff_setpoint · **G** · boiler with on/off cycles drawn as a time strip (share theta), losses on and off
 - [ ] `CSL-0265` boiler_param_identification · **F** · nominal point given, parameters found; bars of the losses

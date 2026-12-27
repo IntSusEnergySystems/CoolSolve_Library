@@ -217,6 +217,7 @@ Sources (never copied into the library):
   boiler changed since the import.
 - **Level 2** (score 2: 49 equations, largest block 13, procedure present —
   in line with the inventory guess and the level-2 ε-NTU boiler exercises).
+- **2026-12-27 — dashboard** `dashboards/main.html`: boiler drawn with flame, gas and water passes, split of the fuel power and temperatures of the gas-to-water exchanger. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 - **Needs CoolSolve with the fixes of the branch `fix/library-gaps`**

@@ -131,6 +131,7 @@ Source:
   (0), one component (0), the conductance uses an empirical exponent on
   the temperature-difference ratio, so the off-design criterion scores 1,
   solves from the default guesses (0) → score 1 → level 1.
+- **2026-12-27 — dashboard** `dashboards/main.html`: drawing of the radiator with its water and air temperatures, output against mean water excess temperature and against water flow. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

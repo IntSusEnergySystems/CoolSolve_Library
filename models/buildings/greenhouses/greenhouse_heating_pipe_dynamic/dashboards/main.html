@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Greenhouse pipe rail</title>
+  <style>
+    #gh text { fill: var(--cs-fg); font: 14px system-ui, sans-serif; }
+    #gh .note { fill: var(--cs-muted); font-size: 13px; }
+    #gh .big { font-weight: 700; font-size: 16px; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+<header class="cs-header"><h1>Greenhouse pipe rail heating, six December days</h1><cs-status></cs-status></header>
+
+<main class="cs-page">
+  <section class="cs-card">
+    <cs-player duration="24"></cs-player>
+  </section>
+
+  <section class="cs-card cs-two-thirds">
+    <h2>Hot water cools along five cells and heats the house (arrows: heat of each cell, W per m² of floor)</h2>
+    <svg id="gh" viewBox="0 0 640 410" role="img" aria-label="Greenhouse with canopy, roof vent and the heating pipe rail split into five water cells coloured by temperature">
+      <defs><marker id="up" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="12" markerHeight="12" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z" fill="#f97316"/></marker></defs>
+      <text x="8" y="20" class="note">outdoor</text><text x="8" y="40" class="big" id="tout"></text>
+      <text x="632" y="20" text-anchor="end" class="note">sun on the cover</text><text x="632" y="40" text-anchor="end" class="big" id="sun"></text>
+      <circle id="disc" cx="520" cy="28" r="12" fill="#f59e0b"/>
+      <path id="roof" d="M50 110L320 40L590 110" fill="none" stroke-width="7"/>
+      <path d="M50 110V330H590V110" fill="none" stroke="var(--cs-muted)" stroke-width="3"/>
+      <path id="vent" d="M400 61L470 79" stroke="var(--cs-fg)" stroke-width="5" fill="none"/>
+      <text x="475" y="62" class="note" id="vt"></text>
+      <text x="250" y="88" class="note" text-anchor="middle">cover</text><text x="250" y="108" class="big" text-anchor="middle" id="tcov"></text>
+      <text x="390" y="112" class="note" text-anchor="middle">indoor air</text><text x="390" y="134" class="big" text-anchor="middle" id="tair"></text>
+      <g fill="#16a34a" stroke="#15803d" stroke-width="3" opacity=".6" id="plants"></g>
+      <text x="320" y="192" text-anchor="middle" class="note">tomato canopy <tspan class="big" id="tcan" style="fill:var(--cs-fg)"></tspan></text>
+      <g id="heat" stroke="#f97316" fill="none"></g>
+      <g id="cells"></g>
+      <path id="flow" d="M10 296H630" stroke="#fff" stroke-width="2" fill="none" data-cs-flow="M_dot_pip" data-cs-flow-ref="0.0018"/>
+      <path d="M50 330H590" stroke="var(--cs-muted)" stroke-width="3"/>
+      <text x="320" y="348" text-anchor="middle" class="note">floor <tspan id="tflr"></tspan></text>
+      <text x="8" y="366" class="note">supply</text><text x="8" y="386" class="big" id="tsu"></text><text x="8" y="404" class="note" id="md"></text>
+      <text x="632" y="366" text-anchor="end" class="note">return</text><text x="632" y="386" text-anchor="end" class="big" id="tre"></text>
+      <text x="320" y="392" text-anchor="middle">rail gives <tspan class="big" id="qp"></tspan></text>
+    </svg>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>At the time of the player</h2>
+    <div class="cs-kpis">
+      <cs-value name="T_air" label="Indoor air" unit="°C" decimals="1"></cs-value>
+      <cs-value name="T_w[5]" label="Return water" unit="°C" decimals="1"></cs-value>
+      <cs-value name="Q_pip" label="Heat from the rail (W/m²)" decimals="0"></cs-value>
+      <cs-value name="RH_air" label="Humidity (%)" hide-unit decimals="0"></cs-value>
+    </div>
+    <div class="cs-inputs" style="margin-top:14px">
+      <cs-input name="l_pip" label="Rail length per m²" min="1.2" max="3.2" step="0.1"></cs-input>
+      <cs-input name="eps_pip" label="Pipe emissivity" min="0.3" max="0.95" step="0.05"></cs-input>
+      <cs-input name="LAI" label="Leaf area index" min="0.5" max="3" step="0.1"></cs-input>
+      <cs-input name="DELTAT_ven" label="Vent dead band" min="0" max="4" step="0.5"></cs-input>
+    </div>
+    <div class="cs-buttons"><cs-button action="solve"></cs-button><cs-button action="reset-inputs"></cs-button></div>
+    <p class="cs-muted" style="margin:14px 0 4px">Over the six days (after the first hour)</p>
+    <table id="range" style="width:100%;border-collapse:collapse;text-align:right"></table>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Water and air temperatures</h2>
+    <cs-plot x="tau_hour" y="T_su_pip, T_w[1], T_w[5], T_air" height="280" cursor></cs-plot>
+  </section>
+  <section class="cs-card cs-half">
+    <h2>Heat from the rail and sun on the roof</h2>
+    <cs-plot x="tau_hour" y="Q_pip, I_glob" height="280" cursor></cs-plot>
+  </section>
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script>
+  CoolSolve.onData((data) => {
+    const c = data.integral && data.integral.columns;
+    if (!c || !c.T_air) return;
+    const row = (a, b, d) => `<tr style="border-bottom:1px solid var(--cs-line)"><td style="text-align:left">${a}</td><td>${b}</td><td>${d}</td></tr>`;
+    const mm = (n, dec) => { const a = c[n].slice(1); return [Math.min(...a).toFixed(dec), Math.max(...a).toFixed(dec)]; };
+    document.getElementById('range').innerHTML = row('', 'min', 'max') + [['Outdoor (°C)', 'T_out', 1], ['Indoor air (°C)', 'T_air', 1], ['Supply water (°C)', 'T_su_pip', 1], ['Return water (°C)', 'T_w[5]', 1], ['Rail heat (W/m²)', 'Q_pip', 0]].map(([l, n, k]) => row(l, ...mm(n, k))).join('');
+  });
+  CoolSolve.onFrame((ctx) => {
+    const g = ctx.get, $ = (i) => document.getElementById(i), f = (v, d) => (+v).toFixed(d);
+    const Ta = g('T_air'), Tc = g('T_can'), Tv = g('T_cov'), Tf = g('T_flr'), u = g('u_ven'), I = g('I_glob');
+    if (!isFinite(Ta)) return;
+    const col = (T) => { const s = [[5, [37, 99, 235]], [40, [249, 115, 22]], [72, [220, 38, 38]]]; const i = T < 40 ? 0 : 1, a = s[i], b = s[i + 1], k = Math.max(0, Math.min(1, (T - a[0]) / (b[0] - a[0]))); return `rgb(${a[1].map((x, j) => Math.round(x + (b[1][j] - x) * k))})`; };
+    /* heat of each cell, equations of the model */
+    const v = (n) => CoolSolve.value(n), l = v('l_pip'), d = v('d_pip'), ep = v('eps_pip'), N = v('N_cell'), s = v('sigma'), K = 273.15;
+    const FFp = Math.PI * d * l * v('c_pipFF'), FFc = 1 - Math.exp(-0.94 * v('LAI')), k4 = (a, b) => (a + K) ** 4 - (b + K) ** 4;
+    const q = (T) => (1.99 * ((T - Ta) ** 2 + 1e-8) ** 0.16 * Math.PI * d * l * (T - Ta) + ep * s * FFp * (v('eps_can') * FFc * k4(T, Tc) + v('eps_flr') * (1 - FFc) * k4(T, Tf) + v('eps_cov') * (1 - FFc) * k4(T, Tv))) / N;
+    let cells = '', heat = '';
+    for (let i = 0; i < 5; i++) {
+      const T = g(`T_w[${i + 1}]`), x = 70 + 100 * i, Q = q(T);
+      cells += `<rect x="${x}" y="282" width="100" height="28" fill="${col(T)}" stroke="var(--cs-card)" stroke-width="2"/><text x="${x + 50}" y="326" text-anchor="middle">${f(T, 1)} °C</text>`;
+      if (Q > 1) heat += `<path stroke-width="${Math.max(1.5, Math.min(12, Q / 3))}" d="M${x + 50} 278V${278 - Math.max(8, Math.min(56, Q * 1.8))}" marker-end="url(#up)"/><text x="${x + 58}" y="260" class="note" stroke="none">${f(Q, 0)}</text>`;
+    }
+    const su = g('T_su_pip'), re = g('T_w[5]');
+    $('cells').innerHTML = `<path d="M10 296H70" stroke="${col(su)}" stroke-width="14"/><path d="M570 296H630" stroke="${col(re)}" stroke-width="14"/>` + cells;
+    $('heat').innerHTML = heat;
+    let p = '';
+    for (let i = 0; i < 7; i++) { const x = 110 + 70 * i; const r = 9 + 4 * Math.min(3, v('LAI')); p += `<path d="M${x} 176V150"/><ellipse cx="${x}" cy="156" rx="${r}" ry="${r * 0.75}"/>`; }
+    $('plants').innerHTML = p;
+    $('roof').setAttribute('stroke', col(Tv));
+    $('vent').setAttribute('transform', `rotate(${-Math.min(35, u * 800)} 400 61)`);
+    $('vt').textContent = `vents ${f(100 * u, 1)} %`;
+    $('disc').setAttribute('opacity', Math.max(0.08, Math.min(1, I / 150)));
+    $('tout').textContent = `${f(g('T_out'), 1)} °C`;
+    $('sun').textContent = `${f(I, 0)} W/m²`;
+    $('tcov').textContent = `${f(Tv, 1)} °C`;
+    $('tair').textContent = `${f(Ta, 1)} °C`;
+    $('tcan').textContent = `${f(Tc, 1)} °C`;
+    $('tflr').textContent = `${f(Tf, 1)} °C`;
+    $('tsu').textContent = `${f(su, 1)} °C`;
+    $('tre').textContent = `${f(re, 1)} °C`;
+    $('md').textContent = `${f(1000 * g('M_dot_pip'), 2)} g/(m²·s)`;
+    $('qp').textContent = `${f(g('Q_pip'), 0)} W/m²`;
+  });
+</script>
+</body>
+</html>

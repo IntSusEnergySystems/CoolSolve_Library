@@ -36,10 +36,11 @@ The helper `CSL` costs 7 kB more: use it only for a curve or a profile that expl
 - Scope the styles of `svg text` to your own drawing. Labels do not touch lines, curves, other labels or the border of the drawing.
 - `sweep` says ok when the solver converges: read the values, they must be physical at both ends. Keep two `cs-value` at least.
 - An input that is an expression (`x = 1200+273`) cannot have a slider.
-- Do not use a function name of the page as proof: look at the picture.
+- If `check` says *old copy of csl-draw.js*, the helper was improved meanwhile: run `sync` on your models again.
+- On a log axis, `x: { log: true }`; a series without `name` stays out of the legend.
 
 **Limits**: create only `dashboards/main.html` and `diagrams.json` in the folders of your models, plus the one line in their README. Never edit
 `.eescode`, `.sol`, `.initials`, `model.json`, the tools, the guides, or other models. Do not run `tools/build_index.py`. No git command that changes
-something. Other agents work on other models at the same time. Temporary files go in `work/<batch>/`. Do not start sub-agents.
+something. Other agents work on other models at the same time. Temporary files, scripts included, go in `work/<batch>/`, never in a shared scratch folder. Do not start sub-agents.
 
 **Final report**, short: models finished, models not finished and why, errors found in the models (with evidence), what cost you time and is not in the guide.

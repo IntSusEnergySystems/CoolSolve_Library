@@ -168,6 +168,7 @@ Source: `~/Nextcloud/thermo_models/thermodynamique appliquee/2017-2018/THD10_R04
 - **2026-10-16 — import**: `ees_extract.py` on `THD09_R04_Ex03.EES` (EES X7.888). Unit system `$UnitSystem SI MASS DEG PA C J`, already pascal, Celsius and joule, so no number was scaled. The directive was deleted. The file contains no `$TABSTOPS` and no `$Export`. No lookup table and no parametric table. 11 equations in the window, 15 stored names. CoolSolve reports `System square: Yes`, so no stored unknown was added. Comments translated to English. `AU_pertes = 2400E3/3600`, `COP_pac_hiver = (t_in_hiver+273.15)/(t_in_hiver-t_out_hiver)` and `COP_frigo = (t_in_ete+273.15)/(t_out_ete-t_in_ete)` are unchanged. Both equations for `Q_dot_ete` are kept.
 - **2026-10-16 — initials**: the shipped guesses are the stored values of the eleven equation-window names, including `t_out_ete = 45.16984002`. That selects the root above 25 °C. Without those guesses the solver returns 4.830160123477 °C.
 - **Level**: equations 11 → 0 (< 50); largest block 3 → 0 (≤ 5); no procedure, function, array or `DUPLICATE` → 0; one building balance, so not three coupled components → 0; no calibration, off-design or dynamics → 0; the stored guesses are required to select the outdoor temperature above 25 °C → 1. Score 1 → level 1.
+- **2026-12-27 — dashboard** `dashboards/main.html`: bars of heating, cooling and electricity of both seasons, and the summer capacity of the machine against the envelope gain. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 
