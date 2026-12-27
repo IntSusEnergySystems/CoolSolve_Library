@@ -152,6 +152,7 @@ of the window: French.
 
 - **2026-10-15 — import**: `ees_extract.py` on `MSTH051213 EXERCICE 2.EES` (EES X7.458, plain text, 15 stored variables, no tables, no warnings). The equation window has no `$UnitSystem` line; the extractor prepended `$UnitSystem SI MASS DEG PA C J` from the stored unit settings, and that line was deleted. The window has no `$TABSTOPS` and no `$Export`. Units were already pascal, Celsius and joule, so no number was scaled. With the directive removed, CoolSolve reports the window square: 17 equations, 17 variables, largest block 1. No stored unknown was added. Comments were translated to English. `Q_dot_capté_nov` and `Q_dot_capté_dec` keep the accent. The notes `on trouve: pente=34.89`, `intersection: 350` and `intersection: 200` stay comments; 350 and 200 are not written a second time. December backup energy keeps 30 days. `t_nov` and `t_dec` stay. No diagram-state array.
 - **Level**: equations 17 → 0; largest block 1 → 0; no function, procedure, array or `DUPLICATE` → 0; one balance, not a multi-zone or discretised model → 0; no calibration, off-design, part-load or dynamics → 0; explicit, 0 iterations with or without guesses → 0. Score 0 → level 1.
+- **2026-12-27 — dashboard** `dashboards/main.html`: captured and backup heat for November and December, captured heat rate against A. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

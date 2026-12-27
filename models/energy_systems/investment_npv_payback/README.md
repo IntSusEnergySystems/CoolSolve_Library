@@ -166,6 +166,7 @@ published here under the library license (MIT).
   1 (≤ 5) → 0; arrays/`DUPLICATE` → 1; no multi-zone, no semi-empirical
   calibration, no curated guesses → 0. Score 2 → level 2, lowered by 1 to
   level 1 (all equations explicit and elementary): **level 1**.
+- **2026-12-27 — dashboard** `dashboards/main.html`: payback times and net present value, accumulated discounted and simple cash flow crossing zero, yearly benefit, cost and discounted flow. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

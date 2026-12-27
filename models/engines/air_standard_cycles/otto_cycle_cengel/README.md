@@ -239,6 +239,7 @@ Published under the library licence (MIT).
   → 0; constant specific heats, no calibration, off-design, part-load or
   dynamics → 0; the compression block does not converge without the stored
   guesses → 1. Score 1 → **level 1**.
+- **2026-12-27 — dashboard** `dashboards/main.html`: cylinder at both dead centres, p-V diagram of the cycle with the model exponent, efficiency against compression ratio, states and energy per cycle. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

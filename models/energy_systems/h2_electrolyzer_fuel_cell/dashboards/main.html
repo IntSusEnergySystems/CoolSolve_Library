@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Power to hydrogen to power</title>
+  <style>
+    #plant text, #split text { font-size: 13px; fill: var(--cs-fg); }
+    #plant .b { font-weight: 600; font-size: 15px; }
+    #plant .m, #split .m { fill: var(--cs-muted); }
+    #split .w { fill: #fff; font-weight: 600; }
+    #cases { border-collapse: collapse; width: 100%; }
+    #cases td, #cases th { padding: 3px 8px; border-bottom: 1px solid var(--cs-line); text-align: right; }
+    #cases td:first-child, #cases th:first-child { text-align: left; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+<header class="cs-header">
+  <h1>Water electrolyser and H₂/O₂ fuel cell</h1>
+  <cs-status></cs-status>
+</header>
+<main class="cs-page">
+
+  <section class="cs-card cs-two-thirds">
+    <h2>Round trip: the gases of electrolyser case 1 feed fuel cell case 3</h2>
+    <svg id="plant" viewBox="0 0 700 330" width="100%" role="img" aria-label="Electrolyser producing hydrogen and oxygen for a fuel cell, with water, electric power and cooling heat">
+      <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="context-stroke"/></marker></defs>
+      <g fill="var(--cs-card)" stroke="var(--cs-fg)" stroke-width="2">
+        <rect x="130" y="100" width="130" height="120" rx="8"/><rect x="440" y="100" width="130" height="120" rx="8"/>
+      </g>
+      <g fill="none" stroke-width="4" marker-end="url(#a)">
+        <path d="M260 135H437" stroke="#dc2626"/><path d="M260 190H437" stroke="#64748b"/>
+        <path d="M20 160H127" stroke="#2563eb"/><path d="M570 160H680" stroke="#60a5fa"/>
+        <path d="M195 30V97" stroke="#d97706"/><path d="M505 100V33" stroke="#d97706"/>
+        <path d="M195 220V288" stroke="#f97316"/><path d="M505 220V288" stroke="#f97316"/>
+      </g>
+      <text class="b" x="195" y="135" text-anchor="middle">Electrolyser</text>
+      <text class="b" x="505" y="135" text-anchor="middle">Fuel cell</text>
+      <text class="m" x="195" y="165" text-anchor="middle">efficiency (HHV)</text>
+      <text x="195" y="190" text-anchor="middle" data-cs-value="eta_el[1]" data-cs-unit="%" data-cs-decimals="1"></text>
+      <text class="m" x="505" y="165" text-anchor="middle">efficiency (HHV)</text>
+      <text x="505" y="190" text-anchor="middle" data-cs-value="eta_fc[3]" data-cs-unit="%" data-cs-decimals="1"></text>
+      <text x="350" y="112" text-anchor="middle">H₂</text><text x="350" y="127" text-anchor="middle" data-cs-value="M_dot_H2_el[1]" data-cs-decimals="4"></text>
+      <text x="350" y="212" text-anchor="middle">O₂</text><text x="350" y="228" text-anchor="middle" data-cs-value="M_dot_O2_el[1]" data-cs-decimals="3"></text>
+      <text class="m" x="350" y="160" text-anchor="middle" id="gas"></text>
+      <text x="20" y="145">Feed water</text><text x="20" y="183" data-cs-value="M_dot_w_el[1]" data-cs-decimals="3"></text><text class="m" x="20" y="200" data-cs-value="T_w_el[1]"></text>
+      <text x="680" y="145" text-anchor="end">Water</text><text x="680" y="183" text-anchor="end" data-cs-value="M_dot_w_fc[3]" data-cs-decimals="3"></text><text class="m" x="680" y="200" text-anchor="end" data-cs-value="T_w_fc[3]"></text>
+      <text x="205" y="45">Electricity in</text><text class="b" x="205" y="66" data-cs-value="P_el[1]" data-cs-unit="MW" data-cs-decimals="2"></text>
+      <text x="495" y="45" text-anchor="end">Electricity out</text><text class="b" x="495" y="66" text-anchor="end" data-cs-value="P_fc[3]" data-cs-unit="MW" data-cs-decimals="2"></text>
+      <text x="205" y="250">Heat to cooling water</text><text x="205" y="268" data-cs-value="Q_dot_cw_el[1]" data-cs-unit="MW" data-cs-decimals="2"></text>
+      <text class="m" x="205" y="286" id="cw1"></text>
+      <text x="495" y="250" text-anchor="end">Heat to cooling water</text><text x="495" y="268" text-anchor="end" data-cs-value="Q_dot_cw_fc[3]" data-cs-unit="MW" data-cs-decimals="2"></text>
+      <text class="m" x="495" y="286" text-anchor="end" id="cw2"></text>
+    </svg>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Result</h2>
+    <div class="cs-kpis">
+      <cs-value expr="eta_rt*100" units="-" label="Power-to-power efficiency [%]" decimals="1"></cs-value>
+      <cs-value name="e_el[1]" label="Electricity per kg of H2 [kWh]" scale="2.7777778e-7" decimals="1" hide-unit></cs-value>
+    </div>
+    <h2 style="margin-top:14px">Inputs</h2>
+    <div class="cs-inputs">
+      <cs-input name="eta_el[1]" label="Electrolyser efficiency" min="0.6" max="0.94" step="0.02"></cs-input>
+      <cs-input name="eta_fc[3]" label="Fuel cell efficiency" min="0.3" max="0.8" step="0.02"></cs-input>
+      <cs-input name="V_dot_H2_1" label="H₂ flow [m³/s]" min="0.02" max="0.3" step="0.01"></cs-input>
+      <cs-input name="P_w_el[1]" label="Reactor pressure" unit="bar" min="2" max="30" step="1"></cs-input>
+      <cs-input name="T_g_el[1]" label="Gas temperature" min="30" max="80" step="5"></cs-input>
+    </div>
+    <div class="cs-buttons">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+  </section>
+
+  <section class="cs-card">
+    <h2>What remains of the electricity [MW, HHV basis]</h2>
+    <div id="split"></div>
+  </section>
+
+  <section class="cs-card">
+    <h2>All cases of the file</h2>
+    <table id="cases"></table>
+    <p style="color:var(--cs-muted)">EL 1: design point. EL 2: the same electrolyser at 20 % of the design power (efficiency from its load characteristic). EL 3 and 4, FC 1 and 2: reference test cases. EL 1 and FC 3: the round trip above.</p>
+  </section>
+
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script>
+CoolSolve.onData(() => {
+  const v = (n) => CoolSolve.value(n);
+  const pe = v('P_el[1]') / 1e6, h2 = v('M_dot_H2_el[1]') * v('e0') / 1e6, qe = v('Q_dot_cw_el[1]') / 1e6, pf = v('P_fc[3]') / 1e6, qf = v('Q_dot_cw_fc[3]') / 1e6;
+  if (!(pe > 0)) return;
+  document.getElementById('gas').textContent = `${(v('P_g_el[1]') / 1e5).toFixed(0)} bar, ${v('T_g_el[1]').toFixed(0)} °C`;
+  document.getElementById('cw1').textContent = `${v('M_dot_cw_el[1]').toFixed(1)} kg/s, ${v('T_cwi_el[1]')} → ${v('T_cwo_el[1]')} °C`;
+  document.getElementById('cw2').textContent = `${v('M_dot_cw_fc[3]').toFixed(1)} kg/s, ${v('T_cwi_fc[3]')} → ${v('T_cwo_fc[3]')} °C`;
+  const k = 900 / Math.max(pe, h2);
+  const row = (y, title, parts) => {
+    let x = 0, g = `<text x="0" y="${y}">${title}</text>`, small = [];
+    for (const [n, q, c] of parts) {
+      const w = Math.max(0, q) * k, t = `${n} ${q.toFixed(2)}`;
+      g += `<rect x="${x}" y="${y + 7}" width="${w}" height="26" fill="${c}"/>`;
+      if (w > 7.2 * t.length + 8) g += `<text class="w" x="${x + w / 2}" y="${y + 25}" text-anchor="middle">${t}</text>`;
+      else small.push(t);
+      x += w;
+    }
+    if (small.length) g += `<text class="m" x="900" y="${y}" text-anchor="end">${small.join(' · ')}</text>`;
+    return g;
+  };
+  document.getElementById('split').innerHTML = `<svg viewBox="0 0 900 110" width="100%" role="img" aria-label="Energy split of the electrolyser and of the fuel cell">` +
+    row(14, `Electrolyser: ${pe.toFixed(2)} MW of electricity`, [['stored in H₂', h2, '#dc2626'], ['cooling heat', qe, '#f97316'], ['sensible heat of the streams', pe - h2 - qe, '#64748b']]) +
+    row(68, `Fuel cell: ${h2.toFixed(2)} MW in the H₂`, [['electricity', pf, '#2563eb'], ['cooling heat', qf, '#f97316'], ['sensible heat of the streams', h2 - pf - qf, '#64748b']]) + '</svg>';
+  const rows = [];
+  for (const [n, s, i] of [['EL 1', 'el', 1], ['EL 2', 'el', 2], ['EL 3', 'el', 3], ['EL 4', 'el', 4], ['FC 1', 'fc', 1], ['FC 2', 'fc', 2], ['FC 3', 'fc', 3]]) {
+    const q = v(`Q_dot_cw_${s}[${i}]`) / 1e3;
+    rows.push(`<tr><td>${n}</td><td>${(v(`P_${s}[${i}]`) / 1e3).toFixed(0)}</td><td>${(Math.abs(q) < 0.5 ? 0 : q).toFixed(0)}</td><td>${(v(`eta_${s}[${i}]`) * 100).toFixed(1)}</td><td>${(v(`eta_LHV_${s}[${i}]`) * 100).toFixed(1)}</td><td>${(v(`M_dot_H2_${s}[${i}]`) * 1000).toFixed(2)}</td><td>${(v(`M_dot_w_${s}[${i}]`) * 1000).toFixed(1)}</td></tr>`);
+  }
+  document.getElementById('cases').innerHTML = '<tr><th>Case</th><th>Electric power [kW]</th><th>Cooling heat [kW]</th><th>η HHV [%]</th><th>η LHV [%]</th><th>H₂ [g/s]</th><th>Water [g/s]</th></tr>' + rows.join('');
+});
+</script>
+</body>
+</html>

@@ -162,6 +162,7 @@ real-fluid/ideal-gas tolerance of the import guide (§11).
   Score 6 → level 3 (the inventory guessed level 2; the multi-component
   structure and the implicit `cpbar` block put it at the lower boundary of
   level 3).
+- **2026-12-27 — dashboard** `dashboards/main.html`: plant with engine, recovery boiler, expander, condenser and pump, power split, T-s diagram of the water cycle and its states. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

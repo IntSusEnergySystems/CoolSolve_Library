@@ -193,6 +193,7 @@ shipped with the TESPy test suite).
   functions/arrays → 0; 3+ coupled components (gas turbine, preheater, HRSG
   with drum) → 1; no off-design/semi-empirics → 0; curated guesses needed
   → 1. Score 4 → level 3.
+- **2026-12-27 — dashboard** `dashboards/main.html`: plant flow sheet with the drum, split of the fuel heat, temperature-heat profile of the recovery boiler with its pinch, table of the air and gas stations. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

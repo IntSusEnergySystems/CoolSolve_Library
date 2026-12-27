@@ -90,15 +90,15 @@ A small exercise deserves a small page: a drawing, two or three results, two sli
 ### Energy systems
 
 - [x] `CSL-0142` district_heating_loop · **A** ★ · loop: heat source, feed pipe, consumer, return pipe, pump; pressure and temperature along the loop
-- [ ] `CSL-0146` cgam_cogeneration · **A** ★ · gas turbine with air preheater and recovery boiler; energy split; exergy or cost bars when the model has them
-- [ ] `CSL-0154` investment_npv_payback · **K** · cash-flow bars year by year and cumulated discounted value crossing zero at the payback time
-- [ ] `CSL-0233` cogeneration_monthly_demand · **K** · twelve months: heat demand against cogeneration heat, bars; annual totals
-- [ ] `CSL-0261` gas_engine_rankine_bottoming · **A** ★ · engine, exhaust boiler, expander, condenser, pump; power of engine and bottoming cycle
-- [ ] `CSL-0323` h2_electrolyzer_fuel_cell · **A** · electrolyser, H2 and O2 lines, fuel cell; energy in, stored, given back; round-trip efficiency
+- [x] `CSL-0146` cgam_cogeneration · **A** ★ · gas turbine with air preheater and recovery boiler; energy split; exergy or cost bars when the model has them
+- [x] `CSL-0154` investment_npv_payback · **K** · cash-flow bars year by year and cumulated discounted value crossing zero at the payback time
+- [x] `CSL-0233` cogeneration_monthly_demand · **K** · twelve months: heat demand against cogeneration heat, bars; annual totals
+- [x] `CSL-0261` gas_engine_rankine_bottoming · **A** ★ · engine, exhaust boiler, expander, condenser, pump; power of engine and bottoming cycle
+- [x] `CSL-0323` h2_electrolyzer_fuel_cell · **A** · electrolyser, H2 and O2 lines, fuel cell; energy in, stored, given back; round-trip efficiency
 
 ### Engines
 
-- [ ] `CSL-0192` otto_cycle_cengel · **J** · Otto cycle: p-v diagram computed with the exponents of the model, four states, heat and work; as `CSL-0049`
+- [x] `CSL-0192` otto_cycle_cengel · **J** · Otto cycle: p-v diagram computed with the exponents of the model, four states, heat and work; as `CSL-0049`
 - [ ] `CSL-0034` gas_engine_full_power_cpbar · **G** · engine as a block: fuel, air, exhaust, cooling water, shaft; heat balance bar
 - [ ] `CSL-0149` gas_engine_complete_model · **G** ★ · engine with throttle, coolant circuit, exhaust recovery; heat balance bar
 - [ ] `CSL-0152` turbocharger_combustion_products · **A** · turbine and compressor on one shaft, engine between them, states 1 to 4; compressor against turbine power

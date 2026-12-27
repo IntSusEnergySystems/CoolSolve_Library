@@ -167,6 +167,7 @@ GitHub handle) for the fuel-cell file.
 - Initial values: two guesses for the implicit block of case 2.
 - **Level**: score of docs/taxonomy.md §3: equations 207 (1) + largest block 4 (0) + procedures/DUPLICATE (1) + coupled components (0) + off-design (1) + curated guesses (1) = 4 → level 3, moved to level 2 because
   all balances are explicit algebraic relations and only one block needs a guess.
+- **2026-12-27 — dashboard** `dashboards/main.html`: round trip electrolyser to fuel cell with water, gases, power and cooling heat, energy split bars, table of the seven cases. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

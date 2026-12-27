@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Payback of an energy-saving investment</title>
+  <style>
+    .ch text { font-size: 12px; fill: var(--cs-fg); }
+    .ch .m { fill: var(--cs-muted); }
+    #kp { display: flex; gap: 32px; flex-wrap: wrap; margin: 12px 0; }
+    #kp span { display: block; color: var(--cs-muted); font-size: 12px; }
+    #kp b { font-size: 24px; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+<header class="cs-header">
+  <h1>Payback of an energy-saving investment</h1>
+  <cs-status></cs-status>
+</header>
+<main class="cs-page">
+
+  <section class="cs-card cs-two-thirds">
+    <h2>Accumulated value: when is the investment recovered?</h2>
+    <div class="cs-kpis">
+      <cs-value name="PBT_2" label="Simple payback time [years]" decimals="1"></cs-value>
+      <cs-value expr="inflow_1 - outflow_1" label="First-year saving [€]" decimals="0"></cs-value>
+    </div>
+    <div id="kp"></div>
+    <div id="cum" class="ch"></div>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Inputs</h2>
+    <div class="cs-inputs">
+      <cs-input name="INV" label="Investment" min="5000" max="35000" step="1000"></cs-input>
+      <cs-input name="inflow_1" label="Benefit, 1st year" min="3000" max="7000" step="250"></cs-input>
+      <cs-input name="outflow_1" label="Running cost, 1st year" min="500" max="2500" step="250"></cs-input>
+      <cs-input name="j_fuel" label="Benefit escalation" unit="%" min="0" max="10" step="0.5"></cs-input>
+      <cs-input name="k" label="Discount rate" unit="%" min="1" max="15" step="0.5"></cs-input>
+      <cs-input name="T_lifetime" label="Lifetime" min="10" max="30" step="1"></cs-input>
+    </div>
+    <div class="cs-buttons">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+    <p style="color:var(--cs-muted)">Year <i>i</i>: benefit B = B₁(1+j<sub>fuel</sub>)<sup>i−1</sup>, cost C = C₁(1+j<sub>el</sub>)<sup>i−1</sup>, discounted flow (B−C)/(1+k)<sup>i</sup>. The simple payback repeats the first-year saving every year.</p>
+  </section>
+
+  <section class="cs-card">
+    <h2>Cash flow of each year [€]</h2>
+    <div id="flows" class="ch"></div>
+  </section>
+
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script>
+CoolSolve.onData(() => {
+  const v = (n) => CoolSolve.value(n), N = Math.round(v('T_lifetime')), k = v('k');
+  const Y = Array.from({ length: N + 1 }, (_, i) => ({ i, b: v(`B[${i}]`), c: v(`C[${i}]`), f: v(`CF[${i}]`), n1: v(`NPV_1[${i}]`), n2: v(`NPV_2[${i}]`) }));
+  if (!Y.every((y) => isFinite(y.n1))) return;
+  const euro = (x) => Math.round(x).toLocaleString('en-GB');
+  const step = (r) => { const p = 10 ** Math.floor(Math.log10(r)); return [1, 2, 5, 10].find((m) => m * p >= r) * p; };
+  const frame = (H, lo, hi, W) => {
+    const s = step((hi - lo) / 5), a = Math.floor(lo / s) * s, b = Math.ceil(hi / s) * s, L = 62;
+    const py = (u) => 26 + (b - u) / (b - a) * (H - 64), px = (i) => L + (i + 0.5) * (W - L - 8) / (N + 1);
+    let g = '';
+    for (let t = a; t <= b + 1; t += s) g += `<path d="M${L} ${py(t)}H${W - 8}" stroke="var(--cs-line)"/><text class="m" x="${L - 6}" y="${py(t) + 4}" text-anchor="end">${euro(t)}</text>`;
+    Y.forEach((y) => { if (N <= 22 || y.i % 2 === 0) g += `<text class="m" x="${px(y.i)}" y="${H - 18}" text-anchor="middle">${y.i}</text>`; });
+    g += `<path d="M${L} ${py(0)}H${W - 8}" stroke="var(--cs-fg)" stroke-width="1.5"/><text class="m" x="${(W + L) / 2}" y="${H - 4}" text-anchor="middle">Year</text>`;
+    return { W, py, px, g, dx: (W - L - 8) / (N + 1) };
+  };
+  const legend = (items) => { let x = 66; return items.map(([n, c]) => { const t = `<rect x="${x}" y="3" width="12" height="12" fill="${c}"/><text x="${x + 17}" y="13">${n}</text>`; x += 34 + 6.6 * n.length; return t; }).join(''); };
+  const svg = (id, H, F, body, label) => { document.getElementById(id).innerHTML = `<svg viewBox="0 0 ${F.W} ${H}" width="100%" role="img" aria-label="${label}">${F.g}${body}</svg>`; };
+
+  /* accumulated */
+  const pay = Y.find((y) => y.n1 >= 0);
+  const all = Y.flatMap((y) => [y.n1, y.n2]);
+  const F = frame(330, Math.min(...all), Math.max(...all, 0), 780);
+  const line = (key, c, dash) => `<path fill="none" stroke="${c}" stroke-width="2.5" ${dash ? 'stroke-dasharray="7 4"' : ''} d="M${Y.map((y) => F.px(y.i) + ' ' + F.py(y[key])).join('L')}"/>` + Y.map((y) => `<circle cx="${F.px(y.i)}" cy="${F.py(y[key])}" r="3.5" fill="${c}"/>`).join('');
+  let g = line('n2', 'var(--cs-muted)', true) + line('n1', 'var(--cs-s0)');
+  const t2 = v('PBT_2');
+  if (t2 > 0 && t2 <= N) g += `<circle cx="${F.px(t2)}" cy="${F.py(0)}" r="7" fill="none" stroke="var(--cs-muted)" stroke-width="2"/><text class="m" x="${F.px(t2) - 8}" y="${F.py(0) - 12}" text-anchor="end">simple: ${t2.toFixed(1)} years</text>`;
+  if (pay) g += `<circle cx="${F.px(pay.i)}" cy="${F.py(pay.n1)}" r="7" fill="none" stroke="var(--cs-s0)" stroke-width="2.5"/><text x="${F.px(pay.i) + 8}" y="${F.py(0) + 20}">discounted: year ${pay.i}</text>`;
+  svg('cum', 330, F, g + legend([['net present value (discounted)', 'var(--cs-s0)'], ['simple cumulated (not discounted)', 'var(--cs-muted)']]), 'Accumulated value against the year');
+  document.getElementById('kp').innerHTML = `<div><span>Discounted payback</span><b>${pay ? 'year ' + pay.i : 'never in ' + N + ' years'}</b></div><div><span>Net present value after ${N} years</span><b style="color:${Y[N].n1 < 0 ? '#dc2626' : 'inherit'}">${euro(Y[N].n1)} €</b></div>`;
+
+  /* yearly */
+  const G = frame(280, -Math.max(...Y.map((y) => y.c)), Math.max(...Y.map((y) => y.b)), 1200);
+  const w = G.dx * 0.6, bar = (x, y0, y1, c, ww = w) => `<rect x="${x - ww / 2}" y="${Math.min(G.py(y0), G.py(y1))}" width="${ww}" height="${Math.abs(G.py(y0) - G.py(y1))}" fill="${c}"/>`;
+  let h = '';
+  for (const y of Y.slice(1)) h += bar(G.px(y.i), 0, y.b, '#60a5fa') + bar(G.px(y.i), 0, -y.c, '#f97316') + bar(G.px(y.i), 0, y.f / (1 + k) ** y.i, 'var(--cs-fg)', w * 0.45);
+  svg("flows", 280, G, h + legend([['benefit B', '#60a5fa'], ['running cost C (negative)', '#f97316'], ['discounted net flow', 'var(--cs-fg)']]), 'Yearly benefit, cost and discounted net cash flow');
+});
+</script>
+</body>
+</html>
