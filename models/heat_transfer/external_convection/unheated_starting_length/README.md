@@ -53,7 +53,7 @@ explicit:
 | `Nusselt_bar_L=Nusselt_bar_L_uh0*L*(1-(L_uh/L)^(3/4))^(2/3)/(L-L_uh)` | average Nusselt number with the unheated-starting-length correction (as in the original) |
 | `h_bar=Nusselt_bar_L*k/L` | average heat-transfer coefficient [W/m^2-K] |
 | `q_dot=h_bar*W*(L-L_uh)*(T_infinity-T_s)` | total heat transfer rate of the heated section [W] |
-| `p=2`, `Lr=0.5`, `Nu_ratio=(1-(Lr)^((p+1)/(p+2)))^(p/(p+1))/(1-Lr)` | closing lines of the original (no comment there), kept unchanged |
+| `p=2`, `Lr=L_uh/L`, `Nu_ratio=(1-(Lr)^((p+1)/(p+2)))^(p/(p+1))/(1-Lr)` | the same correction alone, `Nusselt_bar_L/Nusselt_bar_L_uh0`; `p=2` is the laminar layer (`Lr=0.5` typed in the original) |
 
 The temperatures are entered in °C and only their **difference**
 T_infinity − T_s = 45 K enters the equations, so a °C transcription is exact.
@@ -149,7 +149,11 @@ licence of the library.
 - **Level**: 0 (equations 18 < 50 → 0; largest block 1 ≤ 5 → 0; no function
   and no array → 0; no multi-zone → 0; no calibration/off-design → 0; no
   curated guesses → 0) → **level 1**.
-- **2026-12-27 — dashboard** `dashboards/main.html`: the velocity and thermal boundary layers over the plate, the local heat-transfer coefficient and the effect of the unheated length. The model is unchanged. Needs a CoolSolve newer than 0.6.
+- **2026-12-27 — correction** (CoolSolve 0.6.0@1611a8a): `Lr = L_uh/L` instead of
+  the typed 0.5, so `Nu_ratio` follows the two lengths; the comment of
+  `T_s` says that the plate is cooled here, not heated. Same results at
+  the shipped point.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the velocity and thermal boundary layers over the plate, the local heat-transfer coefficient and the effect of the unheated length. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

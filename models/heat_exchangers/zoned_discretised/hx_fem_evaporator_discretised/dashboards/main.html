@@ -20,7 +20,7 @@
 <main class="cs-page">
   <section class="cs-card cs-two-thirds">
     <h2 id="ttl">Counterflow cells</h2>
-    <svg class="hx" id="hx" viewBox="0 0 640 372" role="img" aria-label="Evaporator cut into cells: water from right to left above, refrigerant from left to right below, with its liquid fraction and the heat transfer coefficient of each cell"></svg>
+    <svg class="hx" id="hx" viewBox="0 0 640 344" role="img" aria-label="Evaporator cut into cells: water from right to left above, refrigerant from left to right below, with its liquid fraction and the heat transfer coefficient of each cell"></svg>
     <p class="cs-muted" id="note" style="margin:8px 0 0"></p>
   </section>
   <section class="cs-card cs-third">
@@ -152,10 +152,10 @@ const CSL = {
     const v = (n) => CoolSolve.value(n), $ = (i) => document.getElementById(i);
     if (!isFinite(v('h_ex'))) return;
     const N = Math.round(v('N')), Ai = v('A') / N, M = v('M_dot'), C = v('C_dot_hf'), w = 0.1, p = v('p');
-    // the march of PROCEDURE hxfem, from the refrigerant inlet: N - 1 cells
+    // the march of PROCEDURE hxfem, from the refrigerant inlet: N cells
     let h = v('h_su'), T = v('t_su'), Tw = v('T_hf_ex'), x = xq(h);
     const cells = [];
-    for (let i = 1; i < N; i++) {
+    for (let i = 1; i <= N; i++) {
       let U = v('U_tp');
       if (x < w) U = v('U_l') + (v('U_tp') - v('U_l')) * Math.max(x, 0) / w;
       if (x > 1 - w) U = v('U_v') + (v('U_v') - v('U_tp')) * (Math.min(x, 1) - 1) / w;
@@ -179,7 +179,6 @@ const CSL = {
       g += `<rect x="${X(i)}" y="${308 - 70 * c.U / 300}" width="${Math.max(1, cw - 3)}" height="${70 * c.U / 300}" fill="var(--cs-s0)" opacity=".75"/>`;
       if (N <= 15) g += `<text x="${X(i) + cw / 2}" y="${303 - 70 * c.U / 300}" text-anchor="middle">${c.U.toFixed(0)}</text>`;
     });
-    g += `<defs><pattern id="hat" width="8" height="8" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><path d="M0 0V8" stroke="var(--cs-muted)" stroke-width="3"/></pattern></defs><rect x="${X(N - 1)}" y="46" width="${cw}" height="120" fill="url(#hat)"/>`;
     g += `<rect x="${x0}" y="94" width="${W}" height="8" fill="#94a3b8"/><rect x="${x0}" y="46" width="${W}" height="120" fill="none" stroke="var(--cs-muted)" stroke-width="2"/>`;
     for (let i = 1; i < N; i++) g += `<path d="M${X(i)} 46V166" stroke="var(--cs-fg)" stroke-width="1" opacity=".45"/>`;
     for (let i = 0; i < N; i++) if (lab(i + 1) || i === 0) g += `<text x="${X(i) + cw / 2}" y="184" text-anchor="middle" class="k">${i + 1}</text>`;
@@ -190,23 +189,21 @@ const CSL = {
     g += `<text x="2" y="208" class="b">R245fa in ${Tin.toFixed(1)} °C</text><text x="2" y="226" class="k">liquid</text><text x="638" y="208" text-anchor="end" class="b">out ${Tout.toFixed(1)} °C</text><text x="638" y="226" text-anchor="end" class="k">quality ${qx(xq(h)).toFixed(2)}, ${(p / 1e5).toFixed(0)} bar</text>`;
     g += `<text x="320" y="226" text-anchor="middle" class="b">U of each cell [W/m²K]</text><path d="M${x0} 308H${x0 + W}" stroke="var(--cs-muted)"/>`;
     g += `<text x="${x0}" y="334" class="k">blue: liquid left in the refrigerant channel, ${ai(Ai)} m² per cell</text>`;
-    g += `<rect x="${x0}" y="348" width="14" height="14" fill="url(#hat)"/><text x="${x0 + 20}" y="360" class="k">cell ${N}: not computed by the procedure</text>`;
     $('hx').innerHTML = g;
     function ai(a) { return a.toFixed(2); }
     $('ttl').textContent = `Counterflow cells, N = ${N}`;
-    $('note').textContent = `The cell loop of the model stops at i = N - 1: ${N - 1} cells are computed, so ${((N - 1) * Ai).toFixed(2)} m² of the ${v('A').toFixed(1)} m² transfer heat.`;
+    $('note').textContent = `Each cell takes the temperature difference at its refrigerant inlet: with few cells the heat is overestimated. Raise N to see it settle.`;
 
-    const A = cells.map((_, i) => i * Ai).concat((N - 1) * Ai), ref = cells.map((c) => c.Ta).concat(T), wat = cells.map((c) => c.Wa).concat(Tw);
+    const A = cells.map((_, i) => i * Ai).concat(N * Ai), ref = cells.map((c) => c.Ta).concat(T), wat = cells.map((c) => c.Wa).concat(Tw);
     const d = wat.map((t, i) => t - ref[i]), k = d.indexOf(Math.min(...d));
     const c1 = CSL.chart('temps', { height: 320, x: { label: 'Area from the refrigerant inlet [m²]', range: [0, v('A')] }, y: { label: 'Temperature [°C]' },
-      bands: N - 1 < N ? [{ from: (N - 1) * Ai, to: v('A'), label: 'unused' }] : [],
       series: [{ name: 'water', pts: CSL.zip(A, wat), color: '#dc2626', dots: N <= 15 }, { name: 'R245fa', pts: CSL.zip(A, ref), color: 'var(--cs-s0)', dots: N <= 15 }] });
     const xx = c1.px(A[k]);
     c1.svg.insertAdjacentHTML('beforeend', `<g style="pointer-events:none"><path d="M${xx} ${c1.py(wat[k])}V${c1.py(ref[k])}" stroke="var(--cs-fg)" stroke-width="3"/><text class="cs-axis" x="${xx + (k > N / 2 ? -8 : 8)}" y="${(c1.py(wat[k]) + c1.py(ref[k])) / 2 + 4}" text-anchor="${k > N / 2 ? 'end' : 'start'}">pinch ${d[k].toFixed(1)} K</text></g>`);
     const pts = [];
     cells.forEach((c, i) => pts.push([i * Ai, c.q / 1000], [(i + 1) * Ai, c.q / 1000]));
     CSL.chart('q', { height: 320, x: { label: 'Area from the refrigerant inlet [m²]', range: [0, v('A')] }, y: { label: 'Heat per cell [kW]', range: [0, Math.max(...cells.map((c) => c.q)) / 1000 * 1.12] },
-      bands: [{ from: (N - 1) * Ai, to: v('A'), label: 'unused' }], series: [{ name: 'per cell', pts }] });
+      series: [{ name: 'per cell', pts }] });
   });
 </script>
 </body>

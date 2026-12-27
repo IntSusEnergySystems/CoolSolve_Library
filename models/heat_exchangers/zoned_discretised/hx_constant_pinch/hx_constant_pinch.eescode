@@ -12,10 +12,10 @@
   unknown P_sat closed by the pinch condition. Pressure drops are zero, as in
   the defaults of the original (DP_h = DP_c = 0).
 
-  Inputs : fluid_H$, T_su_H, P_su_H, M_dot_H (hot vapour supply);
+  Inputs : fluid_H$, T_su_H, M_dot_H (hot vapour supply);
            fluid_C$, T_su_C, P_su_C, M_dot_C (cold coolant supply);
            Pinch, Delta_T_sh_sc (design parameters)
-  Outputs: P_sat, T_sat, Q_dot and the zone duties Q_dot_sh/tp/sc, outlet states
+  Outputs: P_sat (= P_su_H), T_sat, Q_dot and the zone duties Q_dot_sh/tp/sc, outlet states
   Units  : SI - temperatures in °C, pressures in Pa, energies in J
   Source : LaboThapPy, HexCstPinch by B. Chaudoir, E. Neven, T. Janod - see README.md
 =============================================================================}
@@ -23,7 +23,6 @@
 "Design inputs (default run: COND_CO2 example of the original)"
 fluid_H$ = 'R744'             "hot fluid: condensing CO2 vapour (CoolProp 'CO2' maps to EES 'R744', the real fluid; bare 'CO2' is the ideal-gas species in EES)"
 T_su_H = 30                  "hot supply temperature [C]"
-P_su_H = 60E5                "hot supply pressure [Pa]"
 M_dot_H = 15                 "hot mass flow rate [kg/s]"
 fluid_C$ = 'Water'           "cold fluid: single-phase coolant"
 T_su_C = 15                  "cold supply temperature [C]"
@@ -33,6 +32,7 @@ Pinch = 5                    "imposed minimum temperature difference [K]"
 Delta_T_sh_sc = 0.1          "subcooling at the hot outlet [K]"
 
 "!Hot side: three refrigerant zones in series (as in the original system_cond)"
+P_su_H = P_sat                                    "hot supply pressure [Pa]: no pressure drop, so the vapour comes in at the condensing pressure (60 bar typed in the original)"
 h_su_H = ENTHALPY(fluid_H$, T=T_su_H, P=P_su_H)   "hot supply enthalpy [J/kg]"
 T_sat = TEMPERATURE(fluid_H$, P=P_sat, x=0)      "saturation temperature at P_sat [C]"
 h_H_x1 = ENTHALPY(fluid_H$, P=P_sat, x=1)         "saturated vapour at P_sat [J/kg]"

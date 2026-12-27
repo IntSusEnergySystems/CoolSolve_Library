@@ -17,6 +17,31 @@
   Status : verified
 =============================================================================}
 
+FUNCTION solar_azimuth(phi, delta, omega)
+{Azimuth of the sun from the south, positive towards the west [deg], like the hour
+ angle. phi latitude, delta declination, omega hour angle [deg]. The horizontal
+ component of the direction of the sun has a part towards the south and a part
+ towards the west; the azimuth is the angle between them, in the right quadrant.}
+  south = cos(delta)*sin(phi)*cos(omega) - sin(delta)*cos(phi)
+  west = cos(delta)*sin(omega)
+  IF (abs(south) < 1E-12) THEN
+    a = 90
+    IF (west < 0) THEN
+      a = -90
+    ENDIF
+  ELSE
+    a = arctan(west/south)
+    IF (south < 0) THEN
+      IF (west < 0) THEN
+        a = a - 180
+      ELSE
+        a = a + 180
+      ENDIF
+    ENDIF
+  ENDIF
+  solar_azimuth = a
+END
+
 "Sun-path calculation, Haiti, Port-au-Prince (as in the original)"
 
 "Site latitude [deg] (diagram-window input in the original; default = stored EES run)"
@@ -50,8 +75,8 @@ cos(theta_z) = sin(delta) * sin(phi) + cos(delta) * cos(phi) * cos(omega)
 "Solar altitude [deg], as in the original"
 alpha_s = max(0,90 - theta_z)
 
-"Solar azimuth [deg] (equated to the hour angle, as in the original)"
-gamma_s = omega
+"Solar azimuth [deg], from the south, positive towards the west (the original equates it to the hour angle)"
+gamma_s = solar_azimuth(phi, delta, omega)
 
 "Sunrise/sunset: sunset hour angle [deg], sunset and sunrise solar times [h], as in the original"
 omega_s = arccos(-tan(phi) * tan(delta))
@@ -66,4 +91,4 @@ t_solaire = 12  "plot time [h] (diagram-window input in the original; default = 
 omega_t = 15 * (t_solaire-12)  "hour angle at the plot time [deg], as in the original"
 cos(theta_z_t) = sin(delta) * sin(phi) + cos(delta) * cos(phi) * cos(omega_t)  "zenith angle at the plot time [deg]"
 alpha_s_t = max(0,90 - theta_z_t)  "solar altitude at the plot time [deg]"
-gamma_s_t= omega_t  "solar azimuth at the plot time [deg] (as in the original)"
+gamma_s_t = solar_azimuth(phi, delta, omega_t)  "solar azimuth at the plot time [deg]"

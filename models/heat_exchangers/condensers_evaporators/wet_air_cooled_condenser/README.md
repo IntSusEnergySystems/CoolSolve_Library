@@ -39,7 +39,7 @@ the air mass flow rate and the spray/condensate water flow rate.
   `ε_cd_f = 1 − exp(−NTU_f)`, `NTU_f = AU_f/C_dot_a_f` — the same structure as
   a dry exchanger exchanging with a fluid at the wet-bulb temperature;
 - **air mass flow rate**: energy balance
-  `Q_dot_cd = M_dot_a (h_a_ex − h_a_su) − M_dot_cd c_pw T_w_cd` with the
+  `Q_dot_cd = M_dot_a (h_a_ex − h_a_su) + M_dot_cd c_pw T_w_cd` with the
   humidity balance `M_dot_cd = M_dot_a (w_su − w_ex)`, moist-air states from
   `HUMRAT`/`ENTHALPY(AirH2O, …)` and c_pw = 4187 J/(kg·K) (as in the original).
 
@@ -47,16 +47,17 @@ the air mass flow rate and the spray/condensate water flow rate.
 |---|---|---|---|
 | `Q_dot_cd` duty | 35 kW | `AU_f` overall conductance | 1767.5 W/K |
 | `T_a_su` / `RH_su` | 25 °C / 0.6 | `C_dot_a_f` capacity rate | 3323.0 W/K |
-| `T_a_ex` / `RH_ex` | 30 °C / 1 (saturated) | `M_dot_a` air flow | 0.7394 kg/s |
-| `T_cd` condensing temperature | 45 °C | `M_dot_cd` spray/condensate flow | −0.01137 kg/s |
+| `T_a_ex` / `RH_ex` | 30 °C / 1 (saturated) | `M_dot_a` air flow | 0.8426 kg/s |
+| `T_cd` condensing temperature | 45 °C | `M_dot_cd` spray/condensate flow | −0.01296 kg/s |
 | `P_su` | 101325 Pa | `T_wb_su` / `T_wb_ex` | 19.467 / 30 °C |
 | `NTU_f` (guess, as in the original) | 0.532 | `epsilon_cd_f` | 0.4125 |
 
 The negative `M_dot_cd` comes from the sign convention of the original
 (`M_dot_cd = M_dot_a (w_su − w_ex)`): the air leaves saturated, so
-`w_ex > w_su`. The original states the values `M_dot_a` = 0.7398 kg/s and
-`C_dot_a_f` = 3322 W/K in its comments; they agree with the computed
-solution to 0.05 %.
+`w_ex > w_su`. The evaporated water, −`M_dot_cd`, enters with its enthalpy
+`c_pw T_w_cd`. The original subtracts this term instead of adding it, and
+gives `M_dot_a` = 0.7398 kg/s, 12 % too low (see *Conversion log*). Its value
+`C_dot_a_f` = 3322 W/K does not depend on that balance and agrees to 0.05 %.
 
 Two alternative closures of the original are kept **commented out, as in the
 original**: a mass-transfer effectiveness formulation (ε_c applied to the
@@ -78,7 +79,7 @@ No guess values are needed (`.initials` not required).
 
 | `AU_f` [W/K] | `C_dot_a_f` [W/K] | `M_dot_a` [kg/s] | `M_dot_cd` [kg/s] | `T_wb_su` [°C] | `epsilon_cd_f` [-] |
 |---:|---:|---:|---:|---:|---:|
-| 1767.5 | 3323.0 | 0.7394 | −0.01137 | 19.467 | 0.4125 |
+| 1767.5 | 3323.0 | 0.8426 | −0.01296 | 19.467 | 0.4125 |
 
 The arrays `T[i]`, `w[i]`, `h[i]` (i = 1 supply, 2 exhaust) give the air-side
 states for post-processing (CoolSolve has no psychrometric chart yet,
@@ -103,8 +104,13 @@ temperatures, enthalpies, humidity ratios, inputs) agree to better than
 2·10⁻⁴. The 12 CoolSolve-only variables are the results whose values EES had
 cleared in the stored solution (their last-solution **guesses** are still in
 the file) plus the state-point arrays; they match those guesses (`AU_f`
-1767.45, `C_dot_a_f` 3322.28, `M_dot_a` 0.7398, `NTU_f` 0.532,
-`epsilon_cd_f` 0.41257, `M_dot_cd` −0.011371) to 5·10⁻⁴.
+1767.45, `C_dot_a_f` 3322.28, `NTU_f` 0.532, `epsilon_cd_f` 0.41257) to
+5·10⁻⁴. The two others, `M_dot_a` 0.7398 and `M_dot_cd` −0.011371, belong to
+the wrong sign of the original; with that sign CoolSolve gave 0.7394 and
+−0.01137.
+
+The corrected balance was solved again with CoolProp humid air in Python:
+`M_dot_a` = 0.84260 kg/s and `M_dot_cd` = −0.012962 kg/s, as here.
 
 ## Source and attribution
 
@@ -140,7 +146,12 @@ example stays in the CoolSolve repository as a test case.
   structure/numerics); rated level 2 (+1, within the ±1 rule) for the
   psychrometric property calls and the fictitious wet-bulb-fluid
   representation, in line with the level of the source inventories.
-- **2026-12-27 — dashboard** `dashboards/main.html`: the spray-cooled condenser, the air on the psychrometric chart and the wet-bulb temperature along the coil. The model is unchanged. Needs a CoolSolve newer than 0.6.
+- **2026-12-27 — correction** (CoolSolve 0.6.0@1611a8a): sign of the enthalpy of
+  the spray water in the air balance, `+ M_dot_cd*cp_w*T_w_cd` (`−` in the
+  original): `M_dot_cd` is negative, so the evaporated water was counted as heat
+  leaving instead of entering. `M_dot_a` 0.7394 → 0.8426 kg/s, `M_dot_cd`
+  −0.01137 → −0.01296 kg/s; nothing else moves.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the spray-cooled condenser, the air on the psychrometric chart and the wet-bulb temperature along the coil. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

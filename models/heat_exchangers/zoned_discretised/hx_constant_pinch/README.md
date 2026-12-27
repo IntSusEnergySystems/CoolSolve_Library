@@ -24,7 +24,8 @@ dew-point interface, cold end).
 ## Problem statement
 
 Size a CO2 condenser for the LaboThapPy `COND_CO2` example: hot CO2 enters at
-30 °C, 60 bar, 15 kg/s; cooling water enters at 15 °C, 5 bar, 100 kg/s.
+30 °C, 15 kg/s, at the condensing pressure (60 bar in the example, see
+*Conversion log*); cooling water enters at 15 °C, 5 bar, 100 kg/s.
 Design parameters: pinch 5 K, subcooling 0.1 K. Find the condensing pressure,
 the zone duties and the outlet states such that the minimum temperature
 difference between the streams equals the pinch.
@@ -56,10 +57,10 @@ Pinch closure (the Python `brentq` on `P_sat` becomes an equation):
 
 | Inputs | Value | Outputs | Value |
 |---|---|---|---|
-| `T_su_H` / `P_su_H` / `M_dot_H` | 30 °C / 60 bar / 15 kg/s | `P_sat` condensing pressure | 63.54 bar |
+| `T_su_H` / `P_su_H` / `M_dot_H` | 30 °C / `P_sat` / 15 kg/s | `P_sat` condensing pressure | 63.54 bar |
 | `T_su_C` / `P_su_C` / `M_dot_C` | 15 °C / 5 bar / 100 kg/s | `T_sat` | 24.46 °C |
-| `Pinch` | 5 K | `Q_dot` total duty | 2 382 kW |
-| `Delta_T_sh_sc` | 0.1 K | `Q_dot_sh` / `Q_dot_tp` / `Q_dot_sc` | 517 / 1 856 / 9 kW |
+| `Pinch` | 5 K | `Q_dot` total duty | 2 235 kW |
+| `Delta_T_sh_sc` | 0.1 K | `Q_dot_sh` / `Q_dot_tp` / `Q_dot_sc` | 370 / 1 856 / 9 kW |
 
 ## How to run
 
@@ -73,21 +74,23 @@ reference solution.
 
 ## Results
 
-Model solution vs the clean LaboThapPy re-run (same inputs, see
-*Verification*); the active pinch is the internal one (dew-point interface),
+Model solution vs the clean LaboThapPy re-run. LaboThapPy enters the vapour at
+60 bar in a condenser at 63.5 bar; the middle column is this model with the same
+typed pressure (see *Verification*), the last figures are those of the shipped
+model, where the vapour enters at `P_sat`. The active pinch is the internal one (dew-point interface),
 5.00 K in both. (The LaboThapPy fluid name `CO2` maps to EES `R744`, the real
 fluid — bare `CO2` is the ideal-gas species in EES.)
 
-| Quantity | LaboThapPy | CoolSolve | rel. diff. |
-|---|---|---:|---|
-| `P_sat` [bar] | 63.7517 | 63.5440 | 0.33 % |
-| `T_sat` [°C] | 24.599 | 24.457 | 0.14 K |
-| `Q_dot_sh` [kW] | 525.1 | 516.8 | 1.6 % |
-| `Q_dot_tp` [kW] | 1 840.6 | 1 856.5 | 0.9 % |
-| `Q_dot_sc` [kW] | 84.1 | 9.0 | see text |
-| `Q_dot` [kW] | 2 449.8 | 2 382.3 | 2.8 % |
-| `T_ex_C` [°C] | 20.855 | 20.693 | 0.16 K |
-| `PP_hot` / `PP_int` / `PP_cold` [K] | 9.15 / 5.00 / 9.50 | 9.31 / 5.00 / 9.36 | – |
+| Quantity | LaboThapPy | CoolSolve, 60 bar typed | rel. diff. | CoolSolve |
+|---|---|---:|---|---:|
+| `P_sat` [bar] | 63.7517 | 63.5440 | 0.33 % | 63.5440 |
+| `T_sat` [°C] | 24.599 | 24.457 | 0.14 K | 24.457 |
+| `Q_dot_sh` [kW] | 525.1 | 516.8 | 1.6 % | 369.6 |
+| `Q_dot_tp` [kW] | 1 840.6 | 1 856.5 | 0.9 % | 1 856.5 |
+| `Q_dot_sc` [kW] | 84.1 | 9.0 | see text | 9.0 |
+| `Q_dot` [kW] | 2 449.8 | 2 382.3 | 2.8 % | 2 235.1 |
+| `T_ex_C` [°C] | 20.855 | 20.693 | 0.16 K | 20.341 |
+| `PP_hot` / `PP_int` / `PP_cold` [K] | 9.15 / 5.00 / 9.50 | 9.31 / 5.00 / 9.36 | – | 9.66 / 5.00 / 9.36 |
 
 The arrays `P[i]`, `h[i]`, `T[i]`, `s[i]` (1 hot supply, 2 saturated vapour,
 3 saturated liquid, 4 subcooled outlet) give the refrigerant path on the P-h
@@ -121,6 +124,10 @@ or T-s diagram (CoolSolve *Diagram* tab, *Overlay array path*).
    $c_p$ ≈ 6.0 kJ/kg·K at that state (the table value implies an
    impossible 56 kJ/kg·K). The translation is therefore faithful; the
    deviation sits in the original's tabular backend, 0.1 K from the dome.
+4. **Inlet at `P_sat`** (since 2026-12-27): solved again with CoolProp and
+   `brentq` in Python, `P_sat` = 6 354 402 Pa, `Q_dot` = 2 235 089 W and `T_ex_C` =
+   20.3411 °C, as here. To repeat the comparison of point 3, put `P_su_H = 60E5`
+   back.
 
 ## Source and attribution
 
@@ -161,7 +168,12 @@ No student names or personal data involved.
 - **2026-10-05 — curated initials**: the shipped `.initials` file is
   seeded with the LaboThapPy reference solution; the block fails from
   default guesses (`LineSearchFailed`).
-- **2026-12-27 — dashboard** `dashboards/main.html`: the counterflow condenser cut in its three zones, the three candidate pinch points, the temperature profile and the pressure-enthalpy diagram of CO2. The model is unchanged. Needs a CoolSolve newer than 0.6.
+- **2026-12-27 — correction** (CoolSolve 0.6.0@1611a8a): the hot inlet pressure is the
+  condensing pressure, `P_su_H = P_sat`, instead of 60 bar typed. There is no
+  pressure drop in the model, so CO2 at 60 bar could not condense at 63.5 bar.
+  `Q_dot` 2382 → 2235 kW, `Q_dot_sh` 517 → 370 kW, `T_ex_C` 20.69 → 20.34 °C;
+  `P_sat` does not move.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the counterflow condenser cut in its three zones, the three candidate pinch points, the temperature profile and the pressure-enthalpy diagram of CO2. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

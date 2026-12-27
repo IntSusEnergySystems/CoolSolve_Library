@@ -160,10 +160,15 @@ Source file (EES 8.423, comments in French), collection of S. Quoilin:
   coupled components) + 0 + 0 = 5 → level 3, moved to level 2: complete cycle
   with explicit textbook relations and small implicit loops, converging from
   default guesses (taxonomy.md §3 allowance).
+- **2026-12-27 — documentation**: the outlet temperature of the cooling water needs at least
+  9.6 bar (see *Limitations*).
 - **2026-12-27 — dashboard** `dashboards/main.html`: plant schematic, shaft powers and heat duties, and T-s diagram of the ten stations. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations
 
+- The cooling water leaves at 178 °C: 25 l/s, the flow of the exercise, is small for
+  100 kg/s of air. It stays liquid only above 9.6 bar; the model takes liquid water
+  with a constant specific heat and does not check it.
 - Air is treated as an ideal gas with variable `cp`; the fuel mass is accounted
   for in the gas flow (`q_m_p = q_m_a + q_m_e`) but the combustion products are
   represented by the same `Air` fluid, as in the original.

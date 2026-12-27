@@ -7,7 +7,7 @@ loses heat to the air by convection and is treated as a straight fin of uniform
 cross-section: the torch must supply, to each pipe, the heat rate that reaches the tip
 of that fin, `q_dot = 2*(T_m - T_infinity)/R_fin` with the fin resistance built from the
 efficiency `eta_fin = tanh(mL)/mL`. The exercise is repeated with an insulating sleeve
-covering part of one pipe: the bare length becomes the fin and the sleeved length adds a
+on each pipe, next to the joint: the bare length becomes the fin and the sleeved length adds a
 pure conduction resistance, giving `q_dot2`.
 
 | | |
@@ -28,8 +28,8 @@ Cambridge University Press, 2021 — the header comment of the original file say
 thickness 0.375 inch, conductivity 150 W/m-K, length 2.5 ft) must be soldered; the ends
 are held at the melt temperature T_m = 230 °C while the pipes convect to air at
 T_infinity = 20 °C with h_bar = 20 W/m^2-K. How much heat must the torch supply?
-Part (b) repeats the calculation when an 8-inch insulating sleeve covers the outer
-portion of one pipe.
+Part (b) repeats the calculation when an 8-inch insulating sleeve covers each pipe
+next to the joint.
 
 ## Model
 
@@ -109,6 +109,8 @@ repository. Published in the library under MIT.
 - **Level**: score of docs/taxonomy.md §3: equations 20 (< 50) → 0; largest block 1 → 0;
   no functions/arrays → 0; no multi-zone → 0; no semi-empirical physics → 0; no curated
   guesses → 0; total 0 → level 1 (the inventory guessed level 2).
+- **2026-12-27 — documentation**: each pipe has a sleeve, next to the joint (`q_dot2` has
+  the factor 2). The equations are unchanged.
 - **2026-12-27 — dashboard** `dashboards/main.html`: the two pipes and the torch, bare and with sleeves, the temperature along them and the torch heat against the heat transfer coefficient. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps

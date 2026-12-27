@@ -92,8 +92,8 @@ regenerator the isochoric heat `q_23` is recovered from the isochoric cooling
 
 With this closure `w_net = R(T[3]-T[1])\ln(r_v)` and `q_c = RT[3]\ln(r_v)`, so
 `eta_stirling_regen` equals `eta_carnot`. The original comment states that
-equality, and that the efficiency without the regenerator is about 55 percent
-of the Carnot value (`0.3955/0.7659`).
+equality. The efficiency without the regenerator is 51.6 percent of the Carnot
+value (`0.3955/0.7659`); the original comment says about 55 percent.
 
 | Quantity | Role | Value |
 |---|---|---|
@@ -248,6 +248,8 @@ licence holder. The inventory attributes the course to S. Quoilin, so
   gas with `cv` at a mean temperature, no calibration, off-design, part-load
   or dynamics → 0; converges without curated guesses (55 iterations, no
   `coolsolve.conf`) → 0. Score 1 → **level 1**.
+- **2026-12-27 — documentation**: the efficiency without the regenerator is 51.6 % of the
+  Carnot value, not about 55 %. The equations are unchanged.
 - **2026-12-27 — dashboard** `dashboards/main.html`: animated two-piston engine with regenerator and its stored heat, p-v and T-s diagrams following the cycle, heat supplied with and without regenerator. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps

@@ -30,7 +30,7 @@ atmospheric pressure `P_a`, compute the heat fluxes the body can dissipate
 without thermoregulation (`Q_dot_a`), the residual thermal load
 (`L_dot = Q_dot_m − Q_dot_a`), and the comfort indices `PMV` and `PPD`.
 Default run: standing person at rest in summer clothing, air at 14 °C,
-walls at 20 °C, 50 % RH, still air (PMV ≈ −2.69, PPD ≈ 77 % — too cold).
+walls at 20 °C, 50 % RH, still air (PMV ≈ −2.69, PPD ≈ 97 % — too cold).
 
 ## Model
 
@@ -43,16 +43,16 @@ walls at 20 °C, 50 % RH, still air (PMV ≈ −2.69, PPD ≈ 77 % — too cold)
   conduction through clothing (`R_cl = 0.155·I_cl`), grey-body radiation
   (`ε = 0.95`, `F = 0.71`), convection (`max` of natural and forced parts).
 - `PMV = C·L_dot/A_sk` with
-  `C = 0.303·exp(−0.037·Q_dot_m/A_sk) + 0.0275`; `PPD` is a quartic fit of
-  `|PMV|` used by the source model (valid near neutrality; it leaves the
-  0–100 % range for large |PMV|).
+  `C = 0.303·exp(−0.037·Q_dot_m/A_sk) + 0.0275`; `PPD` is Fanger's
+  law, `100 − 95·exp(−0.03353·PMV^4 − 0.2179·PMV^2)` (a quartic fit in the
+  source, see *Conversion log*).
 - Clothing insulation `I_cl` is either given (`I_cl_in`, in clo) or read
   from table `veture` (clo).
 
 | Inputs (default) | Value | Main outputs (default run) | Value |
 |---|---|---|---|
 | `row` (activity) | 3 (`Repos_debout`, 70 W/m²) | `E_dot_m` metabolic rate | 127.0 W |
-| `row2` (clothing) | 2 (`Eté`, 0.5 clo) | `PMV` / `PPD` | −2.691 / 76.97 % |
+| `row2` (clothing) | 2 (`Eté`, 0.5 clo) | `PMV` / `PPD` | −2.691 / 96.62 % |
 | `M_i` / `H_i` | 70 kg / 1.7 m | `Q_dot_a` dissipable | 224.2 W |
 | `T_a` / `T_w` | 14 / 20 °C | `Q_dot_cl` through clothing | 169.3 W |
 | `RH_a` / `U` / `P_a` | 0.5 / 0.05 m/s / 1 bar | `T_cl` clothing temperature | 26.51 °C |
@@ -91,7 +91,7 @@ Default run (activity row 3, clothing row 2 — the EES selections):
 | Quantity | CoolSolve | EES stored | Agreement |
 |---|---:|---:|---|
 | `PMV` | −2.6910 | −2.6888 | 0.08 % |
-| `PPD` [%] | 76.974 | 77.083 | 0.14 % |
+| `PPD` [%] | 96.62 | 77.083 (quartic) | corrected |
 | `C` | 0.0502311 | 0.0502311 | exact |
 | `L_dot` [W] | −97.203 | −97.125 | 0.08 % |
 | `M_dot_R` [kg/s] | 1.75544e-4 | 1.75552e-4 | 0.005 % |
@@ -104,11 +104,11 @@ activity row 3 = 127 W, `T_w` = 20 °C, `RH_a` = 0.5, `U` = 0.05 m/s; clothing =
 
 | `T_a` [°C] | 0.5 clo (`row2` = 2) | 1.0 clo (`row2` = 4) | 1.5 clo (`row2` = 5) |
 |---|---:|---:|---:|
-| 16 | −2.31 / 83.6 % | −1.01 / 26.9 % | −0.32 / 7.1 % |
-| 18 | −1.93 / 72.9 % | −0.74 / 16.7 % | −0.11 / 5.3 % |
-| 20 | −1.56 / 54.5 % | −0.48 / 9.7 % | +0.10 / 5.2 % |
-| 22 | −1.20 / 35.5 % | −0.22 / 6.0 % | +0.31 / 6.9 % |
-| 24 | −0.84 / 20.1 % | **+0.03 / 5.0 %** | +0.50 / 10.2 % |
+| 16 | −2.31 / 88.5 % | −1.01 / 26.5 % | −0.32 / 7.1 % |
+| 18 | −1.93 / 73.5 % | −0.74 / 16.6 % | −0.11 / 5.2 % |
+| 20 | −1.56 / 54.1 % | −0.48 / 9.8 % | +0.10 / 5.2 % |
+| 22 | −1.20 / 35.0 % | −0.22 / 6.0 % | +0.31 / 6.9 % |
+| 24 | −0.84 / 19.9 % | **+0.03 / 5.0 %** | +0.50 / 10.3 % |
 | 26 | −0.50 / 10.2 % | +0.27 / 6.5 % | +0.68 / 14.7 % |
 
 With 1.0 clo the neutral point lies at 24 °C of air temperature (sedentary activity, 20 °C radiant temperature);
@@ -118,6 +118,10 @@ thin clothing (0.5 clo) still gives 10 % dissatisfied at 26 °C, thick clothing 
 <!-- FIGURE (added by the maintainer, docs/model_workflow.md §7): parametric sweep plot, e.g. PMV vs air temperature (decision D7: humid-air models get a parametric sweep figure until CS-FEAT-PSYCHRO exists) -->
 
 ## Verification
+
+`PPD` no longer follows the quartic of the source: the figures given below for
+`PPD` and `PPD[1]` are those of the quartic. Fanger's law applied to the stored
+EES `PMV` (−2.6888) gives 96.59 %, against 96.62 % here.
 
 `compare_solution.py` against the 57 variables
 stored in the source EES file (rtol 1e-3; the comparison was made with the earlier numeric-selection transcription, whose 57 variables the native file reproduces exactly): **46/57 agree** (51/57 within
@@ -191,7 +195,11 @@ recorded as `duplicate`).
   assignments `PPD[1]`/`PMV_abs[1]`; explicit empirical model, solves
   from default guesses).
 - No `$UnitSystem` directive (library convention; already SI-C-Pa-J).
-- **2026-12-27 — dashboard** `dashboards/main.html`: the heat flows from the body to the room, the thermal sensation scale, the PPD-PMV curve of the model and the heat balance. The model is unchanged. Needs a CoolSolve newer than 0.6.
+- **2026-12-27 — correction** (CoolSolve 0.6.0@1611a8a): `PPD` computed with Fanger's law
+  instead of the quartic of the source, which goes down again beyond |PMV| = 2.4
+  and becomes negative (−449 % at PMV = −4.29). `PPD` 76.97 → 96.62 % at the
+  shipped point; near neutrality the two agree within 0.5 %.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the heat flows from the body to the room, the thermal sensation scale, the PPD-PMV curve of the model and the heat balance. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 
@@ -199,9 +207,7 @@ recorded as `duplicate`).
 - Extraction bug found on the way: `CS-BUG-EXTRACT-LOOKUP-STRING` (string key columns dropped, adjacent tables merged into a spurious
   74×2 CSV).
 - No CoolSolve gap blocks the model.
-- Physics notes: the source `PPD` quartic is not Fanger's exponential
-  law and leaves [0, 100] outside its fit range (e.g. −449 % at
-  PMV = −4.29 for the 100 W direct-metabolism branch); the Stefan–
+- Physics notes: the Stefan–
   Boltzmann constant is rounded to 5.7E-8; water saturation properties come
   from CoolProp (IAPWS) rather than the EES 7.9 formulation (the `p_s_sk`
   cells still agree within 0.1 %, with the temperature and formulation

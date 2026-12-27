@@ -65,14 +65,14 @@ p0[4] = p0[3]*pi_b "total pressure [Pa]"
 q_b = PCI * f "f is the fuel-air mass ratio [-]; q_b [J/kg of air]"
 
 "!Turbine exit: station 5"
-eta_m * w_t + w_c = 0 "shaft balance: the turbine provides just enough power to drive the compressor [J/kg]"
-w_t = C_p_t * (T0[5]-T0[4]) "turbine specific work [J/kg]"
+eta_m * (1+f) * w_t + w_c = 0 "shaft balance per kg of air: the turbine, crossed by 1+f kg of gas, provides just enough power to drive the compressor [J/kg]"
+w_t = C_p_t * (T0[5]-T0[4]) "turbine specific work, per kg of gas [J/kg]"
 eta_t * ln(p0[5]/p0[4]) = gamma_t/(gamma_t-1) * ln(T0[5]/T0[4]) "the polytropic efficiency gives the turbine exit total pressure [Pa]"
 
 "!Afterburner exit: station 6"
 T0[6] = T_pc "the total temperature at the afterburner exit is imposed [K]"
 p0[6] = p0[5]*pi_pc "total pressure [Pa]"
-(1+f_pc) * C_p_t*T0[6] = C_p_t * T0[5] + eta_pc * q_pc "first law on the afterburner, per unit air mass flow [J/kg]"
+(1+f+f_pc) * C_p_t*T0[6] = (1+f) * C_p_t * T0[5] + eta_pc * q_pc "first law on the afterburner, per unit air mass flow; the gas already holds the fuel of the combustor [J/kg]"
 q_pc = PCI * f_pc "f_pc is the afterburner fuel-air mass ratio [-]; q_pc [J/kg of air]"
 
 "!Nozzle exit: station 7"

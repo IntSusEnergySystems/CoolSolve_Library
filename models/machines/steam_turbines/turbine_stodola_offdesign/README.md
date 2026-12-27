@@ -86,6 +86,9 @@ and `m_ref_ratio_trau`, `eta_s_ratio_trau` for the Traupel line):
 | `m/m_ref` | 0.0 | 0.3 | 0.6 | 0.7 | 0.8 | 0.9 | 1.0 | 1.1 | 1.2 | 1.3 | 1.4 | 1.5 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | DEFAULT `eta_s/eta_s,des` | 0.95 | 0.98 | 0.993 | 0.996 | 0.998 | 0.9995 | 1.0 | 0.999 | 0.996 | 0.99 | 0.98 | 0.96 |
+
+| `m/m_ref` | 0.0 | 0.1905 | 0.381 | 0.5714 | 0.7619 | 0.9524 | 1.0 | 1.1429 | 1.3333 | 1.5238 | 1.7143 | 1.9048 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Traupel `eta_s/eta_s,des` | 0.0 | 0.3975 | 0.6772 | 0.8581 | 0.9593 | 0.9985 | 1.0 | 0.9875 | 0.9357 | 0.8464 | 0.7219 | 0.5643 |
 
 Both lines are read in the main program (the DEFAULT line feeds the
@@ -266,6 +269,8 @@ inventory candidate `TSP-003`).
   level 2 because the model is a machine characteristic read from a data
   table (the level-1 models of the library have no data tables and no
   off-design coupling).
+- **2026-12-27 — documentation**: the table of the characteristic lines gave the Traupel
+  line at the flow ratios of the other line; it now has its own (the CSV was right).
 - **2026-12-27 — dashboard** `dashboards/main.html`: turbine with design and off-design values, expansion lines in the h-s diagram, Stodola ellipse and efficiency lines with both points. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps

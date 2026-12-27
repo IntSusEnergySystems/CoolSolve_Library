@@ -48,7 +48,7 @@
       <button data-cs-set="phi = 50.5; month = 6; day = 21" data-cs-action="solve">Liège, June</button>
     </div>
     <table id="st"></table>
-    <p class="cs-muted" style="font-size:13px;margin:14px 0 0">The model sets the solar azimuth equal to the hour angle ω. That is not the direction of the sun on the ground: the compass azimuth drawn here follows from the model's two cosine equations, for the zenith and for the south-facing wall.</p>
+    <p class="cs-muted" style="font-size:13px;margin:14px 0 0">The hour angle ω is not the direction of the sun on the ground: the azimuth is computed from it with the latitude and the declination. The model counts the azimuth from the south, positive to the west; the compass azimuth given here starts from the north.</p>
   </section>
 
   <section class="cs-card cs-half">
@@ -209,7 +209,7 @@ const CSL = {
     p += txt(8, 16, 'centre = zenith', 'note', 'start') + txt(8, 34, 'edge = horizon', 'note', 'start');
     $('polar').innerHTML = p;
 
-    $('st').innerHTML = [['Sunrise (solar time)', hm(rise)], ['Sunset (solar time)', hm(set)], ['Day length', hm(set - rise) + ' h'], ['Hour angle ω', `${v('gamma_s_t').toFixed(1)}°`],
+    $('st').innerHTML = [['Sunrise (solar time)', hm(rise)], ['Sunset (solar time)', hm(set)], ['Day length', hm(set - rise) + ' h'], ['Hour angle ω', `${v('omega_t').toFixed(1)}°`],
       ['Compass azimuth of the sun', up ? `${az(now).toFixed(1)}°` : '–'], ['Incidence on the wall', up && now.S > 0 ? `${(Math.acos(now.S) / D2R).toFixed(1)}°` : 'no direct sun']]
       .map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('');
 

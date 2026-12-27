@@ -19,6 +19,15 @@
   Source : ULiège course (repetition 8, exercise 3, V. Lemort) - see README.md
 =============================================================================}
 
+FUNCTION h_suction(fluid$, P, T, DT_oh)
+{Enthalpy at the compressor inlet: saturated vapour without superheat, else vapour at P and T [J/kg]}
+  IF (DT_oh > 0) THEN
+    h_suction = ENTHALPY(fluid$, P=P, T=T)
+  ELSE
+    h_suction = ENTHALPY(fluid$, P=P, x=1)
+  ENDIF
+END
+
 "R22 heat pump delivering 30 kW of heating: evaporation at 8 °C,
  condensation at 60 °C with 10 K of subcooling, no superheat, compressor
  isentropic efficiency 0.80. Groundwater at 10 °C feeds the evaporator
@@ -36,13 +45,12 @@ epsilon_s_cp = 0.8      "compressor isentropic efficiency [-]"
 T_1 = T_ev + DELTA_T_oh
 P_1 = P_ev
 P_ev = PRESSURE(R22, T=T_ev, x=1)   "saturation pressure at T_ev (phase-change plateau: any x in [0, 1] gives the same pressure) [Pa]"
-h_1 = ENTHALPY(R22, P=P_1, x=x_1)   "compressor inlet enthalpy (saturated vapour, no superheat) [J/kg]"
-x_1 = 1                             "compressor inlet quality [-]"
+h_1 = h_suction('R22', P_1, T_1, DELTA_T_oh)   "compressor inlet enthalpy: saturated vapour when DELTA_T_oh = 0 [J/kg]"
 
 "Point 2: compressor outlet = condenser inlet"
 P_2 = P_cd
 P_cd = PRESSURE(R22, T=T_cond, x=1)   "saturation pressure at T_cond [Pa]"
-s_1 = ENTROPY(R22, T=T_1, x=x_1)       "compressor inlet entropy [J/kg-K]"
+s_1 = ENTROPY(R22, P=P_1, h=h_1)       "compressor inlet entropy [J/kg-K]"
 h_2_s = ENTHALPY(R22, P=P_2, s=s_1)    "isentropic compressor outlet enthalpy [J/kg]"
 epsilon_s_cp = w_s/w                   "isentropic efficiency (definition)"
 w_s = h_2_s - h_1                      "isentropic specific compression work [J/kg]"

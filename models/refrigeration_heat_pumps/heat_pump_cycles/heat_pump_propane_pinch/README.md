@@ -71,10 +71,12 @@ coolsolve ./heat_pump_propane_pinch.eescode
 ```
 
 **The shipped `.initials` file is required**: the 38-equation block does not
-converge from default guesses (`LineSearchFailed`). The two entries are exactly
-the pressure guesses of the original script — the saturation pressure of the
-refrigerant at 15 °C and at 60 °C (731 512 Pa and 2 116 753 Pa) — and the model
-then converges in 9 Newton iterations. There is no variant and no `coolsolve.conf`.
+converge from default guesses (`LineSearchFailed`). It holds the
+solution of the shipped point (since 2026-12-27; the two pressure guesses of the
+original script before). With it the plain *Solve* finds the solution for `T_HS`
+from 30 to 80 °C and `T_CS` from 4 to 24 °C, tested every 5 K and 4 K. At
+`T_CS` = 0 °C there is no solution, the water would freeze. There is no variant and
+no `coolsolve.conf`.
 
 ## Results
 
@@ -230,13 +232,16 @@ involved.
 - **2026-10-12 — curated initials**: the shipped `.initials` holds the two
   pressure guesses of the original script (`PropsSI('P','T',T_CS−5,'Q',0.5)` and
   `PropsSI('P','T',T_HS,'Q',0.5)`); the block fails from default guesses.
-- **2026-12-26 — dashboard** `dashboards/main.html`: schematic with T, P and h at each state, COP, table of the states and p-h diagram (new `diagrams.json`), four sliders. The ranges of the supply temperatures are narrow (`T_HS` 60 to 65 °C, `T_CS` 12 to 20 °C): every step inside them solves, while the plain *Solve* stops at many values outside (`T_HS` = 55 needs *Try Harder*). The model is unchanged. Needs a CoolSolve newer than 0.6.
+- **2026-12-26 — dashboard** `dashboards/main.html`: schematic with T, P and h at each state, COP, table of the states and p-h diagram (new `diagrams.json`), four sliders. The model is unchanged. Needs a CoolSolve newer than 0.6.
 - **Level**: rubric score 6 (83 equations = 1, largest block 38 = 2, arrays = 1,
   multi-component cycle = 1, curated guesses = 1, no semi-empirical/off-design
   physics = 0) → level 3, lowered by one: the cycle adds only a compressor and a
   valve to the exchanger model of `CSL-0014`, the whole system is one smooth
   block that converges in 9 Newton iterations from two physical guesses, and
   there is no discretisation and no off-design case.
+- **2026-12-27 — guesses**: the `.initials` holds the whole solution instead of the two
+  pressures; the model now solves far from its shipped point (66 points of a grid of
+  66, against 9 before). Equations and results unchanged.
 
 ## Limitations and CoolSolve gaps
 

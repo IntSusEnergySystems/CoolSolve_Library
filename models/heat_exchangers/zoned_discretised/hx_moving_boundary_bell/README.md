@@ -162,6 +162,8 @@ pressure drop", Applied Thermal Engineering 79 (2015) — the oracle of
 - **Level**: multi-zone semi-empirical model with property calls, a
   smoothing FUNCTION and careful guesses (taxonomy §3: content level 3)
   → level 3.
+- **2026-12-27 — documentation**: effect of the smoothed temperature difference on the
+  outlet temperatures (see *Limitations*).
 - **2026-12-27 — dashboard** `dashboards/main.html`: the five exchanger sizes with their zone boundaries, the temperature profile of the chosen one, the heat against the area and the zone areas. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
@@ -171,6 +173,9 @@ pressure drop", Applied Thermal Engineering 79 (2015) — the oracle of
   (vapour → two-phase → liquid) or two phase-changing sides (the oracle's
   section B, propane/propane) needs the same treatment with the zone
   fractions of both sides sorted together — not implemented here.
+- The mean temperature difference is smoothed near zero, so the outlet of the cold
+  side can end up to 0.03 K above the hot inlet (56.88 °C for 56.85 °C in the last
+  case): an effect of the smoothing, without physical meaning.
 - Pressure drops are zero (all oracle cases); the original's linear dp~dh
   assumption for locating boundaries under pressure drop is not translated.
 - No CoolSolve gap blocks this model (`missing_features` empty): MIN/MAX,

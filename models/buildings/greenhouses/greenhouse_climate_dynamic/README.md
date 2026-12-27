@@ -135,19 +135,19 @@ against the CoolSolve hourly table when that file is present.
 
 | Quantity (over 6 days) | min | max |
 |---|---|---|
-| Air temperature `T_air` [°C] | 18.73 | 19.58 |
-| Canopy temperature `T_can` [°C] | 17.28 | 19.39 |
+| Air temperature `T_air` [°C] | 18.77 | 19.57 |
+| Canopy temperature `T_can` [°C] | 17.21 | 19.37 |
 | Cover temperature `T_cov` [°C] | 8.0 | 14.5 |
-| Floor temperature `T_flr` [°C] | 14.1 | 20.0 |
-| Air vapour pressure `VP_air` [Pa] | 1167 | 1811 |
-| Relative humidity `RH_air` [%] | 53.5 | 80.6 |
-| Heating power `Q_pip` [W/m²] | 42 (sunny hours) | 200 (initial hour only) |
+| Floor temperature `T_flr` [°C] | 13.8 | 19.9 |
+| Air vapour pressure `VP_air` [Pa] | 1165 | 1808 |
+| Relative humidity `RH_air` [%] | 53.3 | 80.4 |
+| Heating power `Q_pip` [W/m²] | 43 (sunny hours) | 200 (initial hour only) |
 
 The P controller holds the air between set-point − 1.3 K (first night) and
 set-point − 0.4 K. The 250 W/m² cap is not reached: `Q_pip` is 200 W/m² only
 at the initial instant (`T_air` starts 2 K below the 21 °C set-point) and
-stays below 127 W/m² after that. The vents never open (December). The soil
-layers still carry their initial transient (T_so5 rises from 5 to 6.5 °C),
+stays below 124 W/m² after that. The vents never open (December). The soil
+layers still carry their initial transient (T_so5 rises from 5 to 6.4 °C),
 i.e. six days is not a periodic state — as in the source example, which
 starts on the same date.
 
@@ -163,10 +163,10 @@ interpolation of the same weather table). Over the 145 hourly rows:
 
 | | CoolSolve (h = 120 s) | RK4 reference (h = 30 s) | max difference |
 |---|---|---|---|
-| `T_air` [°C] | 18.926 (end) | 18.926 (end) | 0.0014 |
-| `T_can` [°C] | 17.754 (end) | 17.754 (end) | 0.0031 |
+| `T_air` [°C] | 18.934 (end) | 18.934 (end) | 0.0014 |
+| `T_can` [°C] | 17.714 (end) | 17.714 (end) | 0.0030 |
 | `T_cov`, `T_flr`, soil layers [°C] | — | — | ≤ 0.00015 |
-| `VP_air` [Pa] | 1235.5 (end) | 1235.6 (end) | 0.019 |
+| `VP_air` [Pa] | 1233.65 (end) | 1233.65 (end) | 0.014 |
 
 Max relative difference over these ten states: **1.7·10⁻⁴** (on `T_can`).
 The heating power, which is `100·(T_sp − T_air)` clipped to 0–250 W/m²,
@@ -240,7 +240,11 @@ RK4 without it diverges. BDF's step follows the tolerance.
 - **Level**: equations 186 (1) + largest block 64 (2) + no function or
   array (0) + multi-zone (1) + dynamics (1) + default guesses (0) = 5
   → level 3.
-- **2026-12-27 — dashboard** `dashboards/main.html`: greenhouse in section with sky, crop, heating pipe and heat fluxes following the day, climate curves. The model is unchanged. Needs a CoolSolve newer than 0.6.
+- **2026-12-27 — correction** (CoolSolve 0.6.0@1611a8a): same exchange of the
+  two air–floor coefficients as in `CSL-0333` (error of the translation),
+  corrected in the `.eescode` and in the `_ref.py`; trajectory renewed and
+  compared again. The floor is up to 0.4 K colder, the air moves by less than 0.04 K.
+- **2026-12-27 — dashboard** `dashboards/main.html`: greenhouse in section with sky, crop, heating pipe and heat fluxes following the day, climate curves. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

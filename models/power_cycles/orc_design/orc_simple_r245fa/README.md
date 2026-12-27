@@ -191,7 +191,12 @@ solution of 186 variables, no tables).
   heat source and sink, `therminol66` here, and the second-law block also
   differ), and no variant file is shipped. Its earlier copy with a
   diagram window (`TM-0322`) is recorded as a duplicate.
-- **2026-12-27 — dashboard** `dashboards/main.html`: cycle schematic, R245fa T-s diagram and temperature profiles of evaporator and condenser with the pinch. The model is unchanged. Needs a CoolSolve newer than 0.6.
+- **2026-12-27 — correction** (CoolSolve 0.6.0@1611a8a): third candidate of the
+  evaporator pinch, `T_hf_su_ev - T_su_exp`: the hot end of the
+  evaporator, oil at its inlet. The original takes the oil at the start of the
+  two-phase zone, `T_hf_su_tp`. The smallest of the three is another one at the
+  shipped point, so no result moves.
+- **2026-12-27 — dashboard** `dashboards/main.html`: cycle schematic, R245fa T-s diagram and temperature profiles of evaporator and condenser with the pinch. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

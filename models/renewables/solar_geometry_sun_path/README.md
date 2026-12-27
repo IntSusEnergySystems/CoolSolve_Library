@@ -36,8 +36,9 @@ Day of the year `n` from month and day, `n = nDay_(month, day)`, with `nDay_`
 the EES date function (day of a non-leap year), declination
 `delta = 23.45·sin(360·(284 + n)/365)`, hour angle `omega = 15·(t − 12)`,
 incidence and zenith angles from their cosine laws, altitude
-`alpha_s = max(0, 90 − theta_z)`, azimuth equated to the hour angle
-`gamma_s = omega` (as in the original), and sunrise/sunset from
+`alpha_s = max(0, 90 − theta_z)`, azimuth `gamma_s` from
+the south, positive to the west, computed from the latitude, the declination and
+the hour angle by the `FUNCTION solar_azimuth`, and sunrise/sunset from
 `omega_s = arccos(−tan(phi)·tan(delta))`. The site longitude `L_loc` is
 carried as in the original (it documents the site and feeds no equation).
 
@@ -94,6 +95,12 @@ symmetric about noon (6.53 h / 17.47 h, day length 10.94 h).
 
 ## Verification
 
+**Azimuth** (corrected on 2026-12-27, equal to the hour angle in the original):
+compared with the direction of the sun computed with vectors in Python for 36
+cases (latitudes 18.53, 50.6 and −33 °, March, June and December, nine hours);
+largest difference 4·10⁻¹¹ °. The comparison below was made before: `gamma_s`
+and `gamma_s_t` differ from the EES values on purpose.
+
 **Native file vs the EES stored solution** of `solar/angles.EES`
 (22 variables decoded by `tools/ees_extract.py`), run at `t` = 24 h (the
 stored parametric run):
@@ -133,13 +140,19 @@ Source file (EES X8.198, comments in French), collection of S. Quoilin:
   (`t` = 0 outside a parametric table). Note: the commented date in the
   text is June 4 (`month` = 6), the stored run used December 4 (`n` = 338).
 - **2026-10-07 — checks.** The solar azimuth is equated to the hour angle
-  (`gamma_s = omega`), as in the original; kept faithfully. The site
+  (`gamma_s = omega`), as in the original (corrected on 2026-12-27, below). The site
   longitude `L_loc` feeds no equation, as in the original; kept as site
   documentation.
 - **Level**: equations 22 (< 50: 0) + largest block 1 (0) + arrays `t[1]`,
   `alpha_s[1]` (1) + single-zone, explicit physics (0) + no curated guesses
   needed (0) = score 1 → level 1.
-- **2026-12-27 — dashboard** `dashboards/main.html`: the sky dome with the sun path, a polar sun-path diagram and the altitude and wall incidence over the day. The model is unchanged. Needs a CoolSolve newer than 0.6.
+- **2026-12-27 — correction** (CoolSolve 0.6.0@1611a8a): the solar azimuth was equated to
+  the hour angle, which is true only at the poles. It is now computed from the
+  direction of the sun (`FUNCTION solar_azimuth`). The other results do not depend
+  on it. At the shipped point (`t` = 0) `gamma_s` −180 → 0: the sun is under
+  the horizon and, since the declination (−22.5 °) is larger than the latitude
+  (18.5 °) in absolute value, on the south side.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the sky dome with the sun path, a polar sun-path diagram and the altitude and wall incidence over the day. Needs a CoolSolve newer than 0.6.
 
 ## Limitations
 

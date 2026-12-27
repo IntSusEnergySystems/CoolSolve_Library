@@ -163,7 +163,12 @@ Word file `R12 - Révisions.docx`), collection of S. Quoilin:
   card: two coupled questions on one cycle using three fluid descriptions
   (humid air, water/steam at partial pressures, R113) and two first-law
   formulations.
-- **2026-12-26 — dashboard** `dashboards/main.html`: humid-air states before and after the coil, condensate, sliders for the two temperatures. No slider for the inlet humidity: the calls of `HUMRAT` and `enthalpy` have `R=0.8` typed in the equations instead of `R_su`, so `R_su` changes only the partial pressure. The model is unchanged. Needs a CoolSolve newer than 0.6.
+- **2026-12-26 — dashboard** `dashboards/main.html`: humid-air states before and after the coil, condensate, sliders for the two temperatures and the inlet humidity. Needs a CoolSolve newer than 0.6.
+- **2026-12-27 — correction** (CoolSolve 0.6.0@1611a8a): the humid-air calls use
+  `R_su`, `R_ex` and `P` instead of the typed 0.8, 1 and 1E5, so that a change of
+  these inputs acts on the whole model. Same results at the shipped point; checked
+  against CoolProp humid air in Python for `R_su` = 0.5, 0.65, 0.8 and 0.95 (`ratio`
+  0.255, 0.625, 1.000 and 1.379 %).
 
 ## Limitations and CoolSolve gaps
 

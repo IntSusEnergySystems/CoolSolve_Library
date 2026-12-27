@@ -32,6 +32,9 @@ Compute the volumetric flow rate of the methane at the heater outlet.
 - Mass evaporated over one hour, from the level drop and the saturated-liquid
   specific volume at the tank pressure:
   $m_{evap} = A_t\,\Delta h / v_l$, with $v_l = v(P_t, x=0)$;
+- All the evaporated mass is taken to leave the tank. In fact a little of it stays
+  and fills the space that the liquid leaves free: $V_{evap}/v(P_t, x=1)$, about 2 %
+  of `m_evap`. The exercise neglects it, so `q_v` is about 2 % too high;
 - Volume of gas produced: $V_{gaz} = m_{evap}\, v_g$, with
   $v_g = v(P_r, T_r)$ the superheated-vapour specific volume at the heater
   outlet;
@@ -124,6 +127,8 @@ exercise).
   implied by the exercise statement but not computed by the original
   equations; it was added in post-processing only. The results of the model
   are unchanged.
+- **2026-12-27 — documentation**: the vapour that stays in the tank in place of the
+  liquid, about 2 % of `m_evap`, is neglected in `q_v`.
 - **2026-12-27 — dashboard** `dashboards/main.html`: the tank with its level drop, the heater, the p-h diagram of the three states and the liquid and gas volumes. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps

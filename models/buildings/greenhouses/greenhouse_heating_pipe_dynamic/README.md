@@ -114,13 +114,13 @@ CoolSolve hourly table when that file is present.
 |---|---|---|
 | Air temperature `T_air` [°C] | 19.0 | 22.2 |
 | Cover temperature `T_cov` [°C] | 8.0 | 15.1 |
-| Air vapour pressure `VP_air` [Pa] | 1234 | 1986 |
+| Air vapour pressure `VP_air` [Pa] | 1235 | 1978 |
 | Pipe cell 1 (supply end) `T_w1` [°C] | 40 (initial) | 67.7 |
 | Pipe cell 5 (return end) `T_w5` [°C] | 38.7 | 53.2 |
-| Pipe heat release `Q_pip` [W/m²] | 69 (initial) | 149 |
+| Pipe heat release `Q_pip` [W/m²] | 69 (initial) | 148 |
 
-After the first hour the rail releases 87–149 W/m². At the peak (hour 2,
-outdoor air 5 °C, no sun) the water falls from 67.5 °C to 52.6 °C along the
+After the first hour the rail releases 87–148 W/m². At the peak (hour 2,
+outdoor air 5 °C, no sun) the water falls from 67.5 °C to 52.8 °C along the
 five cells. The open-loop schedule lets `T_air` rise to 2.2 K above the
 20 °C set-point; the vents open on those hours (`u_ven` ≤ 0.038). The cells
 do not fall back to the air temperature: the supply end stays above 55 °C.
@@ -137,12 +137,12 @@ table). Over the 145 hourly rows:
 
 | | CoolSolve (h = 60 s) | RK4 reference (h = 30 s) | max difference |
 |---|---|---|---|
-| pipe cells `T_w1..5` [°C] | 67.47…53.07 (end) | 67.47…53.07 (end) | 0.0015 |
-| `T_air` [°C] | 22.047 (end) | 22.036 (end) | 0.018 |
-| `T_can`, `T_cov`, `T_flr`, soils [°C] | — | — | ≤ 0.0048 |
-| `VP_air` [Pa] | 1349.8 (end) | 1349.6 (end) | 1.05 |
+| pipe cells `T_w1..5` [°C] | 67.47…53.06 (end) | 67.47…53.06 (end) | 0.0019 |
+| `T_air` [°C] | 22.053 (end) | 22.041 (end) | 0.023 |
+| `T_can`, `T_cov`, `T_flr`, soils [°C] | — | — | ≤ 0.0045 |
+| `VP_air` [Pa] | 1343.0 (end) | 1342.7 (end) | 1.09 |
 
-Max relative difference over these fifteen states: **8.3·10⁻⁴** (on
+Max relative difference over these fifteen states: **1.1·10⁻³** (on
 `T_air`). The deviation is the integration step, not the equations. The
 water enthalpy drop equals the heat release only when the cells store no
 heat; on the hourly rows the storage term reaches tens of W/m².
@@ -214,6 +214,10 @@ BDF's step follows the tolerance.
 - **Level**: equations 222 (1) + largest block 90 (2) + arrays, 15 states
   (1) + multi-zone/discretized (1) + dynamics (1) + default guesses (0)
   = 6 → level 3.
+- **2026-12-27 — correction** (CoolSolve 0.6.0@1611a8a): same exchange of the
+  two air–floor coefficients as in `CSL-0333` (error of the translation),
+  corrected in the `.eescode` and in the `_ref.py`; trajectory renewed and
+  compared again. The floor is up to 0.5 K colder, the air moves by up to 0.4 K.
 
 ## Limitations and CoolSolve gaps
 

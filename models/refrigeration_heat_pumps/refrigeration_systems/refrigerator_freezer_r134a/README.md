@@ -73,7 +73,7 @@ States (as numbered in the original): 1 compressor inlet, 2 condenser inlet,
 | `T_fridge` / `T_freezer` evaporation | 3 / −20 °C | `m_dot_r` refrigerant flow rate | 0.010905 kg/s (10.9 g/s) |
 | `T_cd` condensation | 35 °C | `W_dot_cp` compressor power | 575 W |
 | `eta_is_cp` isentropic efficiency | 0.75 | `Q_dot_cd` condenser duty | −2075 W (2.075 kW rejected) |
-| `fluid$` | R134a | `V_dot_3` / `V_dot_5` valve inlet flows | 9.34 / 319.8 L/s |
+| `fluid$` | R134a | `V_dot_3` / `V_dot_5` valve inlet flows | 0.00934 / 0.320 L/s |
 
 ## How to run
 
@@ -95,8 +95,8 @@ file:
 | `m_dot_r` refrigerant flow | 0.0109053 kg/s | 0.0109056 kg/s | 3.0·10⁻⁵ |
 | `W_dot_cp` compressor power | 574.99 W | 574.93 W | 8.9·10⁻⁵ |
 | `Q_dot_cd` condenser duty | −2074.99 W | −2074.93 W | 2.5·10⁻⁵ |
-| `V_dot_3` first valve inlet | 9.3407·10⁻⁶ m³/s (9.34 L/s) | 0.0093410 L/s | 2.7·10⁻⁵ |
-| `V_dot_5` second valve inlet | 3.1978·10⁻⁴ m³/s (319.8 L/s) | 0.319544 L/s | 7.2·10⁻⁴ |
+| `V_dot_3` first valve inlet | 9.3407·10⁻⁶ m³/s (0.009341 L/s) | 0.0093410 L/s | 2.7·10⁻⁵ |
+| `V_dot_5` second valve inlet | 3.1978·10⁻⁴ m³/s (0.31978 L/s) | 0.319544 L/s | 7.2·10⁻⁴ |
 | `x[4]`, `x[5]`, `x[6]` qualities | 0.22906, 0.46262, 0.56933 | 0.22906, 0.46263, 0.56933 | ≤ 3.3·10⁻⁵ |
 
 Sanity checks on the results (recomputed from the `.sol` file):
@@ -240,6 +240,8 @@ S. Quoilin:
   explicit (largest block 1), no iteration, no correlation and no property loop
   has to be resolved — the same pedagogical intent as `CSL-0001` and
   `CSL-0015`.
+- **2026-12-27 — documentation**: the two flow rates are 0.00934 and 0.32 L/s; the comments
+  and tables gave the same digits a thousand times too large. The equations are unchanged.
 - **2026-12-27 — dashboard** `dashboards/main.html`: the appliance drawn with its two compartments and coils, cycle schematic, p-h diagram and vapour quality along the two evaporators. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps

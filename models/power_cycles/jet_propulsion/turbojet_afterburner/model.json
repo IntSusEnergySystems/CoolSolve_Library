@@ -24,13 +24,13 @@
     "course": "ULiège MECA0002"
   },
   "verification": {
-    "summary": "Compared with the stored solution of THD10_R07_E6.EES after hand conversion of kPa/kJ (compare_solution.py --ees-units): 45 common variables, 11 differ (rtol=0.001), all temperatures kept in kelvin, each difference exactly 273.15; in kelvin they agree within 3.8e-09, largest relative difference on the other variables 7.607708e-09 (p0[5]).",
-    "checks": ["ees-stored-solution", "energy-balance", "order-of-magnitude"],
+    "summary": "Adapted: the fuel mass flow is counted in the shaft balance and at the afterburner inlet (Fs 1045.7 to 1055.6 m/s); the corrected cycle was recomputed in Python and its energy balance closes to 1.4e-10. With the original equations: 45 common variables with EES, agreement within 7.6e-9 (temperatures compared in kelvin).",
+    "checks": ["ees-stored-solution", "other-tool", "energy-balance", "order-of-magnitude"],
     "reference": "EES stored solution of thermodynamique appliquee/2022-2023/R6/autres exo/THD10_R07_E6.EES (EES X8.423)",
-    "date": "2026-10-24",
-    "coolsolve_version": "0.4.0@9768373",
+    "date": "2026-12-27",
+    "coolsolve_version": "0.6.0@1611a8a",
     "max_rel_diff": 1.172318,
-    "notes": "compare_solution.py --ees-units: 45 common variables, 11 differ (rtol=0.001); only in EES: 15; only in CoolSolve: 2. The 11 differences are T[1], T_amb, T0[1..7] and T_pc: the model keeps kelvin (T_amb = -40+273) and --ees-units subtracts 273.15 from a unit of K when the name starts with T; maximum relative difference 1.172318 = 273.15/233 on T[1] and T_amb. Compared in kelvin the temperatures agree within 3.8e-09; the largest relative difference on the other common variables is 7.607708e-09 on p0[5]. Only in EES: m, n, p[2], p[3], p[4], p[6], q_m_e, s[1..4], T[2], T[3], T[4], T[6] (variable-window entries absent from the equation window). Only in CoolSolve: Cs (not stored by EES) and fluid$. All 47 equations satisfied (max relative error 2.0e-16)."
+    "notes": "compare_solution.py --ees-units: 45 common variables, 11 differ (rtol=0.001); only in EES: 15; only in CoolSolve: 2. The 11 differences are T[1], T_amb, T0[1..7] and T_pc: the model keeps kelvin (T_amb = -40+273) and --ees-units subtracts 273.15 from a unit of K when the name starts with T; maximum relative difference 1.172318 = 273.15/233 on T[1] and T_amb. Compared in kelvin the temperatures agree within 3.8e-09; the largest relative difference on the other common variables is 7.607708e-09 on p0[5]. Only in EES: m, n, p[2], p[3], p[4], p[6], q_m_e, s[1..4], T[2], T[3], T[4], T[6] (variable-window entries absent from the equation window). Only in CoolSolve: Cs (not stored by EES) and fluid$. All 47 equations satisfied (max relative error 2.0e-16). The comparison was made before the correction of 2026-12-27 (fuel mass flow)."
   },
   "missing_features": [],
   "related": ["CSL-0226", "CSL-0051"],
@@ -38,6 +38,7 @@
   "supersedes": [],
   "previous_paths": ["models/cycles/gas_turbines/turbojet_afterburner"],
   "history": [
-    {"date": "2026-10-24", "action": "added", "by": "GLM (opencode) agent for S. Quoilin"}
+    {"date": "2026-10-24", "action": "added", "by": "GLM (opencode) agent for S. Quoilin"},
+    {"date": "2026-12-27", "action": "fuel mass flow added in the shaft balance and at the afterburner inlet (missing in the original): Fs 1045.7 -> 1055.6 m/s", "by": "Claude for S. Quoilin"}
   ]
 }

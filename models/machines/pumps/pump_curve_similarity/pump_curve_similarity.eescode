@@ -32,6 +32,15 @@ FUNCTION flow_outside_curve(q, q_min, q_max)
   ENDIF
 END
 
+{--- Suction indicator: the pump needs a dense fluid. 1 if the suction density is
+     below the critical one, i.e. vapour (or a light supercritical fluid) ---}
+FUNCTION suction_not_dense(rho, rho_crit)
+  suction_not_dense = 0
+  IF (rho < rho_crit) THEN
+    suction_not_dense = 1
+  ENDIF
+END
+
 "Inputs (default run = CO2 case of the original example, mode P_N)"
 fluid$ = 'R744'               "pump fluid: CoolProp 'CO2' maps to EES 'R744', the real fluid; bare 'CO2' is the ideal-gas species in EES"
 T_su = 9.19364983582685       "suction temperature: 283.34364983582685 K - 1 K - 273.15 K in the original [C]"
@@ -47,6 +56,7 @@ V_dot_rated_max = LOOKUP('pump_curves', NLOOKUPROWS('pump_curves'), 1)  "highest
 
 "!Suction state (incompressible fluid approximation for the head, as in the original)"
 rho_su = DENSITY(fluid$, T=T_su, P=P_su)   "suction density [kg/m3]"
+suction_flag = suction_not_dense(rho_su, 1/V_CRIT(fluid$))   "1 if the suction holds vapour: the results have no meaning [-]"
 h_su = ENTHALPY(fluid$, T=T_su, P=P_su)   "suction enthalpy [J/kg]"
 s_su = ENTROPY(fluid$, T=T_su, P=P_su)    "suction entropy [J/kg-K]"
 
@@ -60,7 +70,7 @@ Delta_H = DP/(g*rho_su)                     "head rise [m]"
 "!Flow rate: head curve inverted at the scaled head (V_dot ~ N), linear interpolation"
 V_dot = N_ratio*INTERPOLATE('pump_curves', 'Delta_H_rated', 'V_dot_rated', Delta_H/N_ratio^2)   "volumetric flow rate [m3/h]"
 m_dot = rho_su*V_dot/3600                  "mass flow rate [kg/s]"
-V_dot_flag = flow_outside_curve(V_dot, N_ratio*V_dot_rated_min, N_ratio*V_dot_rated_max)   "1 if the flow rate is outside the curve range [-]"
+V_dot_flag = flow_outside_curve(V_dot, N_ratio*V_dot_rated_min, N_ratio*V_dot_rated_max)   "1 if the flow rate is outside the curve range [-]: extrapolation, the flow can even be negative above the highest head"
 
 "!Isentropic efficiency and required NPSH: curves of the rated speed read at the equivalent flow rate (NPSH_r ~ N^2)"
 eta_is = INTERPOLATE('pump_curves', 'V_dot_rated', 'eta_is_rated', V_dot/N_ratio)    "isentropic efficiency [-]"

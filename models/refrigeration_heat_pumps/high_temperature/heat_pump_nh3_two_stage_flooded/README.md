@@ -15,7 +15,7 @@ The off-design point is the operating point of the source test, which compares t
 |---|---|
 | **Category** | Cycles and machines › Refrigeration and heat pumps |
 | **Fluids** | Ammonia (refrigerant), Water (source, intercooler and sink circuits) |
-| **Size** | 291 equations (largest block: 69): 30 input assignments, 113 for the design case, 120 for the off-design case, 28 for the diagram state points |
+| **Size** | 293 equations (largest block: 69): 30 input assignments, 114 for the design case, 121 for the off-design case, 28 for the diagram state points |
 | **Source** | TESPy, `tests/test_models/test_heat_pump_model.py` (commit `19425523`) |
 | **Authors** | Francesco Witte (author of the test file in the TESPy repository history) and the TESPy contributors |
 | **License** | MIT (TESPy and this library) |
@@ -218,10 +218,13 @@ CoolSolve_Library MIT licence (decision D3), with credit to the authors of the o
 - **Level**: equations 291 → 1, largest block 69 → 2, `FUNCTION` → 1, ≥ 3 coupled components → 1, off-design → 1, curated
   initials needed → 1: score 7 → level 4, lowered to 3: the size comes from solving the same machine twice (design + one operating
   point), nothing is calibrated and no discretisation is involved.
-- **2026-12-27 — dashboard** `dashboards/main.html`: design against off-design results, plant schematic, drum and pumped evaporator, p-h diagram of the design point. The model is unchanged. Needs a CoolSolve newer than 0.6.
+- **2026-12-27 — outputs**: `DELTAT_sh_3_d` and `DELTAT_sh_3_o`, the superheat at the suction of compressor 2 (1.3 and 1.4 K here), show when the intercooler condenses the ammonia. The other results are unchanged.
+- **2026-12-27 — dashboard** `dashboards/main.html`: design against off-design results, plant schematic, drum and pumped evaporator, p-h diagram of the design point. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 
+- `p_2` and `T_3_set` must leave vapour at the suction of compressor 2: look at `DELTAT_sh_3_d` and `DELTAT_sh_3_o`. With `p_2` = 20 bar and `T_3_set` = 40 °C the ammonia
+  condenses in the intercooler, the superheat is not positive and the COP has no meaning (it even comes out negative).
 - One off-design operating point per run (the matrix is a series of runs); no `DUPLICATE` array over the 20 points.
 - The off-design case needs the shipped `.initials`; the flat superheater UA line and the clamped lines are taken as in the test.
 - No CoolSolve gap or bug was found; no `missing_features`.

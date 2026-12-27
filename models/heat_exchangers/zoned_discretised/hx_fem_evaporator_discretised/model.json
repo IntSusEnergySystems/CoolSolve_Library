@@ -45,15 +45,13 @@
     "course": ""
   },
   "verification": {
-    "summary": "Compared with the EES stored solution: 21 common variables, 3 differ at rtol=0.001, max 2.20e-03 on the R245fa enthalpies and Q_dot (property backend).",
-    "checks": [
-      "ees-stored-solution"
-    ],
-    "reference": "EES stored solution of the source file (23 variables)",
-    "date": "2026-10-18",
-    "coolsolve_version": "0.3.0@4798e2b",
-    "max_rel_diff": 0.0022,
-    "notes": "21 common variables, max rel. diff 2.20e-03 (rtol=0.001) on the R245fa absolute enthalpies h_su/h_ex and Q_dot (EES vs CoolProp backend, within the 0.5 % tolerance); all temperatures and T_hf_ex agree; outlet two-phase in both tools (DELTAT_ex = 0). Comparison made with the solution of the earlier runnable variant, which the native file reproduces in all 32 variables (CoolSolve 0.3.0@4798e2b); the seven lookup-cell writes of the procedure are reported (P009) and not executed."
+    "summary": "Corrected on 2026-12-27 (the loop left out the last cell). An independent march of the 10 cells in Python with CoolProp gives the same T_hf_ex (157.032 C), Q_dot (16895 W) and h_ex. With the loop of the original, the EES stored solution is reproduced within 2.2e-3.",
+    "checks": ["other-tool", "ees-stored-solution"],
+    "reference": "march of the 10 cells in Python (CoolProp 7.2, brentq on T_hf_ex); EES stored solution of the source file (23 variables) for the original loop",
+    "date": "2026-12-27",
+    "coolsolve_version": "0.6.0@1611a8a",
+    "max_rel_diff": 1e-06,
+    "notes": "The EES stored solution has the short loop (9 cells of A/10): 21 common variables, max rel. diff 2.20e-03 on h_su, h_ex and Q_dot (property backend) when the model is run with that loop. It differs from the corrected model on purpose. The seven lookup-cell writes of the procedure are reported (P009) and not executed."
   },
   "missing_features": [],
   "related": [
@@ -77,6 +75,7 @@
       "date": "2026-10-18",
       "action": "re-checked (CoolSolve 0.3.0@4798e2b): the native file (bare 'until i>=N', lookup-cell writes reported as P009 and not executed) solves and reproduces the earlier variant in all 32 variables; the 2-point state array of the variant moved into the native file; status verified, variant, its guess file and .sol deleted, native .sol added",
       "by": "Claude for S. Quoilin"
-    }
+    },
+    {"date": "2026-12-27", "action": "corrected: the cell loop computed N-1 cells of area A/N (until i>=N, as in the original), now N cells; Q_dot 15581 -> 16895 W, T_hf_ex 158.045 -> 157.032 C; .sol renewed with CoolSolve 0.6.0", "by": "Claude for S. Quoilin"}
   ]
 }

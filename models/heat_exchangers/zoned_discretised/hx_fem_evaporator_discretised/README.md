@@ -19,7 +19,7 @@ outlet temperature is solved by iteration over the procedure.
 | **Source** | ULiège collection, `procedures EES/hx - fem SQ011025.EES` (EES X8.423) |
 | **Authors** | Sylvain Quoilin (ULiège Thermodynamics Laboratory) — file signed `SQ`, author named in the inventory |
 | **License** | MIT |
-| **CoolSolve** | native file runs (6 iterations); verified against the EES stored solution (max 2.2e-03) |
+| **CoolSolve** | 0.6.0 — native file runs (7 iterations); verified (see *Verification*) |
 
 ## Problem statement
 
@@ -60,7 +60,7 @@ the value; the cell results are in the solution of the solve itself.
 coolsolve ./hx_fem_evaporator_discretised.eescode
 ```
 
-It solves in 6 iterations with the `.initials` shipped (also without: 45).
+It solves in 7 iterations with the `.initials` shipped.
 The companion table `hx_fem_evaporator_discretised-tprofile.csv` is the table
 embedded in the source file (write-only in the model). The solve prints seven
 `P009` warnings, one per `Lookup('tprofile',i,k) = …` line of the procedure
@@ -68,38 +68,39 @@ embedded in the source file (write-only in the model). The solve prints seven
 
 ## Results (default run)
 
-| Variable | EES | CoolSolve |
-|---|---:|---:|
-| `T_hf_ex` water outlet | 158.078 °C | 158.045 °C |
-| `Q_dot` transferred power | 15 547 W | 15 581 W |
-| `h_ex` refrigerant outlet enthalpy | 480 890 J/kg | 481 772 J/kg |
-| `T_ex` / `DELTAT_ex` | 121.838 °C / 0 K | 121.770 °C / 0 K |
+| Variable | Value |
+|---|---:|
+| `T_hf_ex` water outlet | 157.032 °C |
+| `Q_dot` transferred power | 16 895 W |
+| `h_ex` refrigerant outlet enthalpy | 494 909 J/kg |
+| `T_ex` / `DELTAT_ex` | 127.43 °C / 5.66 K |
 
-The refrigerant leaves inside the two-phase dome (`T_ex = t_sat` exactly,
-`DELTAT_ex = 0`), so `Q_dot` is limited by the area, not by the water inlet.
+The refrigerant enters the last cell with a quality of 0.95 and leaves it
+superheated by 5.7 K. Ten cells are few: the temperature difference of a cell is
+taken at its inlet, and the same area cut into 1000 cells gives 15 718 W, with an
+outlet just inside the two-phase dome. Raise `N` to see the effect.
 
 <!-- FIGURE (added by the maintainer, docs/model_workflow.md §7): e.g. a sweep of N or of U_tp,
      figures/hx_fem_evaporator_discretised_*.png -->
 
 ## Verification
 
-The model was solved and compared with the EES stored solution of the source
-file (`compare_solution.py`, rtol=0.001):
+**Independent march (2026-12-27).** The ten cells were computed in Python with
+CoolProp 7.2, the water outlet found by a root search on the water inlet
+(170 °C): `T_hf_ex` = 157.03232 °C, `Q_dot` = 16 894.94 W, `h_ex` = 494 908.62 J/kg,
+the values of the model. The heat given by the water, `C_dot_hf*(T_hf_su - T_hf_ex)`,
+is equal to the heat taken by the refrigerant.
 
-```text
-21 common variables, 3 differ (rtol=0.001); only in EES: 2; only in CoolSolve: 11
-| h_ex | 480890 | 481772 | 1.83e-03 | DIFF |
-| h_su | 325419 | 325959 | 1.66e-03 | DIFF |
-| Q_dot | 15547.1 | 15581.3 | 2.20e-03 | DIFF |
-```
+**Original file.** The loop of the original stops one cell too early (see
+*Conversion log*). With that loop, CoolSolve and the EES stored solution agree
+within 2.2e-03 on the 21 common variables:
 
-Maximum deviation **2.20e-03**, on the R245fa absolute enthalpies `h_su`,
-`h_ex` and on `Q_dot` (EES vs CoolProp property backend; within the ≤ 0.5 %
-tolerance of CoolSolve `docs/ees_import.md` §11). All temperatures, `T_hf_ex`,
-`t_sat`, `DELTAT_ex` and the U-value combinations agree. "Only in EES":
-`DELTAt_ex_sp`, `h_ex_sp` — values stored by EES for lines that are commented
-out in the source (alternative superheat mode, kept as comments). "Only in
-CoolSolve": the 2-point diagram state arrays.
+| Variable | EES, 9 cells | CoolSolve, 9 cells | CoolSolve, 10 cells (this model) |
+|---|---:|---:|---:|
+| `T_hf_ex` | 158.078 °C | 158.045 °C | 157.032 °C |
+| `Q_dot` | 15 547 W | 15 581 W | 16 895 W |
+| `h_ex` | 480 890 J/kg | 481 772 J/kg | 494 909 J/kg |
+| `h_su` | 325 419 J/kg | 325 959 J/kg | 325 959 J/kg |
 
 ## Source and attribution
 
@@ -140,7 +141,12 @@ revision. The header names the EES licence of the J. Lebrun laboratory
   cell loop → 1; discretised structure → 1; physics (no calibration/off-design
   law, U values imposed) → 0; numerics (solves without curated guesses) → 0.
   Score 2 → **level 2**.
-- **2026-12-27 — dashboard** `dashboards/main.html`: the counterflow evaporator cell by cell (liquid fraction, U, heat, temperatures), recomputed with the loop of the procedure for p = 20 bar. The model is unchanged. Needs a CoolSolve newer than 0.6.
+- **2026-12-27 — correction of the cell loop**. The original writes
+  `i := i+1 … until i>=N`: the loop computes N − 1 cells of area `A/N`, so 2.7 m² of
+  the 3 m² exchanged heat with N = 10. Now `until i>N`. `Q_dot` goes from 15 581 to
+  16 895 W, `T_hf_ex` from 158.045 to 157.032 °C, and the refrigerant leaves
+  superheated (5.7 K) instead of wet. `.sol` renewed with CoolSolve 0.6.0.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the counterflow evaporator cell by cell (liquid fraction, U, heat, temperatures), recomputed with the loop of the procedure for p = 20 bar. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

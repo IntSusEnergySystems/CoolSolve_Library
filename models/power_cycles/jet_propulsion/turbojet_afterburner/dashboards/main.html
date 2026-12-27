@@ -229,9 +229,9 @@ const CSL = {
     const n = Object.fromEntries(['gamma_c', 'gamma_t', 'eta_c', 'eta_t', 'eta_b', 'eta_m', 'eta_pc', 'pi_b', 'pi_pc', 'C_p_c', 'C_p_t', 'PCI', 'p_amb', 'c_0'].map((k) => [k, v(k)]));
     const cycle = (pi, wet) => {
       const T3 = T[2] * pi ** ((n.gamma_c - 1) / n.gamma_c / n.eta_c), f = (n.C_p_t * T[4] - n.C_p_c * T3) / (n.eta_b * n.PCI - n.C_p_t * T[4]);
-      const T5 = T[4] - n.C_p_c * (T3 - T[2]) / n.eta_m / n.C_p_t;
+      const T5 = T[4] - n.C_p_c * (T3 - T[2]) / n.eta_m / n.C_p_t / (1 + f);
       const p5 = p[2] * 1000 * pi * n.pi_b * (T5 / T[4]) ** (n.gamma_t / (n.gamma_t - 1) / n.eta_t);
-      const T6 = wet ? T[6] : T5, fp = wet ? n.C_p_t * (T6 - T5) / (n.eta_pc * n.PCI - n.C_p_t * T6) : 0;
+      const T6 = wet ? T[6] : T5, fp = wet ? (1 + f) * n.C_p_t * (T6 - T5) / (n.eta_pc * n.PCI - n.C_p_t * T6) : 0;
       const T7 = T6 * (n.p_amb / (p5 * n.pi_pc)) ** ((n.gamma_t - 1) / n.gamma_t), F = (1 + f + fp) * Math.sqrt(2 * n.C_p_t * (T6 - T7)) - n.c_0;
       return { F, C: (f + fp) / F * 1e6 };
     };

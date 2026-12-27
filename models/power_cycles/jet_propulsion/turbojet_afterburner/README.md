@@ -48,10 +48,11 @@ with logarithms; the combustor and the afterburner have an efficiency `eta_b`,
 - Combustor, per unit air mass flow, fuel-air ratio `f`:
   `p0[4] = p0[3]*pi_b`,
   `(1+f)*C_p_t*T0[4] = C_p_c*T0[3] + eta_b*q_b`, `q_b = PCI*f`.
-- Turbine and shaft: `eta_m*w_t + w_c = 0`, `w_t = C_p_t*(T0[5]-T0[4])`,
+- Turbine and shaft: `eta_m*(1+f)*w_t + w_c = 0` (per unit air flow; the turbine
+  gets the fuel too), `w_t = C_p_t*(T0[5]-T0[4])`,
   `eta_t*ln(p0[5]/p0[4]) = gamma_t/(gamma_t-1)*ln(T0[5]/T0[4])`.
 - **Afterburner, station 6**: `T0[6] = T_pc` (imposed), `p0[6] = p0[5]*pi_pc`,
-  `(1+f_pc)*C_p_t*T0[6] = C_p_t*T0[5] + eta_pc*q_pc`, `q_pc = PCI*f_pc`.
+  `(1+f+f_pc)*C_p_t*T0[6] = (1+f)*C_p_t*T0[5] + eta_pc*q_pc`, `q_pc = PCI*f_pc`.
 - Nozzle, station 7, complete expansion to `p[7] = p_amb`:
   `T[7]/T0[7] = (p[7]/p0[7])^((gamma_t-1)/gamma_t)`,
   `T0[7] = T[7] + c_7^2/(2*C_p_t)`.
@@ -85,40 +86,46 @@ edit `T_pc` and re-solve.
 
 Temperatures are kelvin; specific thrust is in m/s, i.e. N per (kg/s) of air.
 
-| Quantity | CoolSolve | EES stored (Pa, J, K) |
+| Quantity | CoolSolve | EES stored (Pa, J, K), without the fuel flow |
 |---|---:|---:|
-| `Fs` [m/s] | 1045.727660 | 1045.727656 |
-| `Cs` [kg/(N·s)] | 4.5015e-05 | (from stored `f_tot/Fs`; not stored itself) |
+| `Fs` [m/s] | 1055.56 | 1045.73 |
+| `Cs` [kg/(N·s)] | 4.4889e-05 | 4.5015e-05 (from stored `f_tot/Fs`; not stored itself) |
 | `f` [-] | 0.026975 | 0.026975 |
-| `f_pc` [-] | 0.020098 | 0.020098 |
-| `c_7` [m/s] | 1210.946782 | 1210.946778 |
+| `f_pc` [-] | 0.020408 | 0.020098 |
+| `c_7` [m/s] | 1219.97 | 1210.95 |
 | `T0[3]` [K] | 593.803528 | 593.803526 |
-| `T0[5]` [K] | 1173.588173 | 1173.588175 |
-| `p0[5]` [Pa] | 130407.218 | 130407.219 |
+| `T0[5]` [K] | 1181.45 | 1173.59 |
+| `p0[5]` [Pa] | 134574 | 130407 |
 | `w_c` [J/kg] | 337916.19 | 337916.19 |
-| `w_t` [J/kg] | −341329.48 | −341329.48 |
+| `w_t` [J/kg] | −332364 | −341329 |
 
-At the default point the afterburner fuel-air ratio `f_pc = 0.0201` is 75 % of
+At the default point the afterburner fuel-air ratio `f_pc = 0.0204` is 76 % of
 the main-combustor ratio `f = 0.0270`: the afterburner burns about as much
-fuel again to reheat the gases from 1174 K (turbine exit, fixed by the shaft
-balance) to 1873 K and accelerate them to `c_7` = 1211 m/s.
+fuel again to reheat the gases from 1181 K (turbine exit, fixed by the shaft
+balance) to 1873 K and accelerate them to `c_7` = 1220 m/s.
 
 Influence of `T_pc` (CoolSolve re-run of the original parametric study, 100 K
 steps; the original table sweeps 1450–1900 K in 50 K steps):
 
 | `T_pc` [K] | 1450 | 1550 | 1650 | 1750 | 1850 | 1900 |
 |---|---:|---:|---:|---:|---:|---:|
-| `Fs` [m/s] | 880.3 | 920.9 | 960.5 | 999.2 | 1037.1 | 1055.8 |
-| `Cs` [10⁻⁵ kg/(N·s)] | 3.956 | 4.093 | 4.225 | 4.352 | 4.474 | 4.534 |
+| `Fs` [m/s] | 888.5 | 929.5 | 969.4 | 1008.5 | 1046.9 | 1065.7 |
+| `Cs` [10⁻⁵ kg/(N·s)] | 3.917 | 4.062 | 4.200 | 4.332 | 4.460 | 4.522 |
 
 Both grow with `T_pc`: from 1450 K to 1900 K the specific thrust gains 19.9 %
-and the specific consumption 14.6 % — more thrust per unit air flow, but the
+and the specific consumption 15.4 % — more thrust per unit air flow, but the
 extra fuel is only partly paid back by the extra momentum.
 
 <!-- FIGURE (added by the maintainer, docs/model_workflow.md §7): plot of the T_pc sweep,
      figures/turbojet_afterburner_tpc.png  + one-line caption -->
 
 ## Verification
+
+The comparison below was made with the equations of the original, before the
+correction of 2026-12-27 (see *Conversion log*). The corrected cycle was computed
+again in Python: same `Fs`, `Cs`, `T0[5]`, `p0[5]`, `f_pc` and `c_7`. The energy
+balance of the engine now closes to 1.4e-10; the original leaves out the fuel mass
+in the turbine and at the inlet of the afterburner.
 
 Reference: the solution stored in `THD10_R07_E6.EES`, compared with
 `compare_solution.py --ees-units` after the hand conversion of kPa and kJ.
@@ -199,7 +206,12 @@ Source file: `~/Nextcloud/thermo_models/thermodynamique appliquee/2022-2023/R6/a
   dynamics or calibration (the `T_pc` sweep is a parameter study, the solved
   point is design) → 0; converges with no curated-guess requirement (61
   iterations without initials, no `coolsolve.conf`) → 0. Score 2 → level 2.
-- **2026-12-27 — dashboard** `dashboards/main.html`: longitudinal section of the engine with total temperature and pressure at the seven stations, and thrust and consumption against pressure ratio with and without afterburning. The model is unchanged. Needs a CoolSolve newer than 0.6.
+- **2026-12-27 — correction** (CoolSolve 0.6.0@1611a8a): fuel mass flow in the shaft
+  balance, `eta_m*(1+f)*w_t + w_c = 0`, and at the inlet of the afterburner,
+  `(1+f)*C_p_t*T0[5]`. The original counts `1+f` in the combustor and in the
+  thrust but not there. `Fs` 1045.7 → 1055.6 m/s, `Cs` 4.502e-5 → 4.489e-5,
+  `T0[5]` 1173.6 → 1181.5 K, `f_pc` 0.02010 → 0.02041.
+- **2026-12-27 — dashboard** `dashboards/main.html`: longitudinal section of the engine with total temperature and pressure at the seven stations, and thrust and consumption against pressure ratio with and without afterburning. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

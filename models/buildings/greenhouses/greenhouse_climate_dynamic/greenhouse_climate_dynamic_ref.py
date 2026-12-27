@@ -98,8 +98,9 @@ def fluxes(T_air, T_can, T_cov, T_flr, T_pip, VP_air, T_out, RH_out, u_wind, I, 
     q_pip = 1.99 * ((T_pip - T_air) ** 2 + 1e-8) ** 0.16 * math.pi * d_pip * l_pip * (T_pip - T_air)
     U_ca = 2 * LAI * U_leaf
     dtf = T_air - T_flr
-    U_af = (1 / (1 + math.exp(-s_sw * dtf)) * 1.7 * abs(dtf) ** 0.33
-            + 1 / (1 + math.exp(s_sw * dtf)) * 1.3 * abs(dtf) ** 0.25)
+    # dtf = T_air - T_flr: 1.7 law if the floor is warmer, 1.3 law if the air is warmer
+    U_af = (1 / (1 + math.exp(s_sw * dtf)) * 1.7 * abs(dtf) ** 0.33
+            + 1 / (1 + math.exp(-s_sw * dtf)) * 1.3 * abs(dtf) ** 0.25)
     du = 4 - u_wind
     alpha = ((1 / (1 + math.exp(-s_sw * du)) * (2.8 + 1.2 * u_wind)
               + 1 / (1 + math.exp(s_sw * du)) * 2.5 * u_wind ** 0.8) / math.cos(math.radians(phi)))

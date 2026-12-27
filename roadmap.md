@@ -112,45 +112,74 @@ their pictures and corrected. Every slider was solved at both ends of its range.
 16. *Units*: the specific volumes `v_r_*` of `CSL-0037` are labelled `kg/m^3` in the `.sol`.
 17. *Diagram command*: `tools/dashboard_tool.py diagram` cannot write two cycles (`CSL-0250`, `CSL-0037`, `CSL-0135`: `diagrams.json` completed by hand, do not regenerate).
 
-**To correct in the models** (found while writing the pages; models not changed):
+**To correct in the models** (found while writing the pages; corrected or stated on 2026-12-27):
 
-- [ ] `CSL-0147`: `s[3] = s_4` gives state 3 (exhaust of HP turbine 2) the entropy of its inlet; use `ENTROPY(Water, P=p_5, h=h_5)`. Only the T-s diagram is wrong.
-- [ ] `CSL-0019`: the third term of `pinch_ev` compares the oil at the saturated-vapour point with the expander inlet (`T_hf_su_tp - T_su_exp`); it should be
+- [x] `CSL-0147`: `s[3] = s_4` gives state 3 (exhaust of HP turbine 2) the entropy of its inlet; use `ENTROPY(Water, P=p_5, h=h_5)`. Only the T-s diagram is wrong.
+  **2026-12-27**: `s[3] = ENTROPY(Water, P=p_5, h=h_5)`: 6144 -> 6181 J/(kg·K), T-s diagram only.
+- [x] `CSL-0019`: the third term of `pinch_ev` compares the oil at the saturated-vapour point with the expander inlet (`T_hf_su_tp - T_su_exp`); it should be
   `T_hf_su_ev - T_su_exp`. No effect at the default inputs, where the pinch is elsewhere.
-- [ ] `CSL-0441`: `Lr = 0.5` is typed, as in the source, so `Nu_ratio` does not follow `L_uh` and `L`: write `Lr = L_uh/L`? The comment calls the plate *heated*
+  **2026-12-27**: third candidate of `pinch_ev` is `T_hf_su_ev - T_su_exp`; no result moves.
+- [x] `CSL-0441`: `Lr = 0.5` is typed, as in the source, so `Nu_ratio` does not follow `L_uh` and `L`: write `Lr = L_uh/L`? The comment calls the plate *heated*
   while it is colder than the oil.
-- [ ] `CSL-0453`: the shield is called *cylindrical*, the areas are those of spheres.
-- [ ] `CSL-0060`: the cooling water of the intercooler leaves at 178 °C without a pressure in the model: check the flow of the source.
-- [ ] `CSL-0295`: the afterburner and turbine balances ignore the fuel already burnt, the thrust counts it: simplification to state, or to correct.
-- [ ] `CSL-0160`: the module table gives `A_c` = 1.0 m² for II-10, probably a placeholder; the page shows no efficiency.
-- [ ] `CSL-0025`: `DELTA_T_oh` (superheat, 0 at the design point) has no correct effect: `h_1 = ENTHALPY(P, x)` ignores it, `s_1 = ENTROPY(T, x)` takes a saturated
+  **2026-12-27**: `Lr = L_uh/L`, comment of `T_s`; no result moves.
+- [x] `CSL-0453`: the shield is called *cylindrical*, the areas are those of spheres.
+  **2026-12-27**: texts: the shield is a sphere.
+- [x] `CSL-0060`: the cooling water of the intercooler leaves at 178 °C without a pressure in the model: check the flow of the source.
+  **2026-12-27**: stated: the flow is that of the exercise, the water needs at least 9.6 bar to stay liquid.
+- [x] `CSL-0295`: the afterburner and turbine balances ignore the fuel already burnt, the thrust counts it: simplification to state, or to correct.
+  **2026-12-27**: fuel mass flow in the shaft balance and at the afterburner inlet: `Fs` 1045.7 -> 1055.6 m/s, `Cs` 4.502e-5 -> 4.489e-5.
+- [x] `CSL-0160`: the module table gives `A_c` = 1.0 m² for II-10, probably a placeholder; the page shows no efficiency.
+  **2026-12-27**: stated: `A_c` is a placeholder, no equation uses it.
+- [x] `CSL-0025`: `DELTA_T_oh` (superheat, 0 at the design point) has no correct effect: `h_1 = ENTHALPY(P, x)` ignores it, `s_1 = ENTROPY(T, x)` takes a saturated
   value at the superheated temperature.
-- [ ] `CSL-0061`: README and comments give the flows at the valves as 9.34 L/s and 319.8 L/s; the results are 0.0093 and 0.32 L/s.
-- [ ] `CSL-0250`: called a cascade, but the two loops are in series on the water sides, without a common exchanger; the header still describes the old `MIN(…) = pinch`.
-- [ ] `CSL-0313`: at `p_2` = 20 bar and `T_3_set` = 40 °C the second compressor sucks liquid and the model converges with a negative COP: add a guard or a note.
-- [ ] `CSL-0115`: the loop `i := i+1 … until i>=N` of `hxfem` computes N − 1 cells of area `A/N`: 2.7 m² of 3 m² exchange heat with N = 10. Check whether the
+  **2026-12-27**: `h_1` and `s_1` follow `DELTA_T_oh`; no result moves at 0 K; superheat slider added.
+- [x] `CSL-0061`: README and comments give the flows at the valves as 9.34 L/s and 319.8 L/s; the results are 0.0093 and 0.32 L/s.
+  **2026-12-27**: texts: 0.00934 and 0.32 L/s.
+- [x] `CSL-0250`: called a cascade, but the two loops are in series on the water sides, without a common exchanger; the header still describes the old `MIN(…) = pinch`.
+  **2026-12-27**: texts: two loops in series, header of the pinch equations.
+- [x] `CSL-0313`: at `p_2` = 20 bar and `T_3_set` = 40 °C the second compressor sucks liquid and the model converges with a negative COP: add a guard or a note.
+  **2026-12-27**: outputs `DELTAT_sh_3_d` and `DELTAT_sh_3_o` (superheat at the suction of compressor 2), limitation stated.
+- [x] `CSL-0115`: the loop `i := i+1 … until i>=N` of `hxfem` computes N − 1 cells of area `A/N`: 2.7 m² of 3 m² exchange heat with N = 10. Check whether the
   source does the same; the baseline moves if corrected.
-- [ ] `CSL-0032`: sign of the spray-water term. `M_dot_cd` is negative here (the air takes up water), so `Q_dot_cd = M_dot_a*(…) - M_dot_cd*cp_w*T_w_cd` adds what it
+  **2026-12-27**: `until i>N`, all the area exchanges heat: `Q_dot` 15 581 -> 16 895 W, `T_hf_ex` 158.0 -> 157.0 °C.
+- [x] `CSL-0032`: sign of the spray-water term. `M_dot_cd` is negative here (the air takes up water), so `Q_dot_cd = M_dot_a*(…) - M_dot_cd*cp_w*T_w_cd` adds what it
   should subtract; corrected, `M_dot_a` goes from 0.739 to about 0.843 kg/s. The line comes from the original (cooling coil, where the water leaves).
-- [ ] `CSL-0031`: `h_1 = ENTHALPY(R134a, T=T_ev+DELTAT_oh, x=1)` is saturated vapour at 8 °C, not superheated vapour at `P_ev`; `s[1]` uses (T, P).
-- [ ] `CSL-0014`: the condensing pressure found by the pinch (63.5 bar) is above the CO2 supply (60 bar), with no pressure drop in the model.
-- [ ] `CSL-0138`: the propane leaves the largest exchanger 0.03 K above the hot inlet (smoothed LMTD): a remark in the README is enough.
-- [ ] `CSL-0113`: `kuo` is called with 1E5 W/m², the mean flux of the solution is 6.8 kW/m² (kept from the original).
-- [ ] `CSL-0333`, `CSL-0334`, `CSL-0335`: `U_air_flr` uses the law 1.7·ΔT^0.33 when the air is warmer than the floor; the README of `CSL-0333` gives 1.3·ΔT^0.25 for
+  **2026-12-27**: sign of the spray water: `M_dot_a` 0.7394 -> 0.8426 kg/s, `M_dot_cd` -0.01137 -> -0.01296 kg/s.
+- [x] `CSL-0031`: `h_1 = ENTHALPY(R134a, T=T_ev+DELTAT_oh, x=1)` is saturated vapour at 8 °C, not superheated vapour at `P_ev`; `s[1]` uses (T, P).
+  **2026-12-27**: `h_1` superheated: `M_dot_r` 0.18152 -> 0.17933 kg/s.
+- [x] `CSL-0014`: the condensing pressure found by the pinch (63.5 bar) is above the CO2 supply (60 bar), with no pressure drop in the model.
+  **2026-12-27**: `P_su_H = P_sat`: `Q_dot` 2382 -> 2235 kW, `T_ex_C` 20.69 -> 20.34 °C.
+- [x] `CSL-0138`: the propane leaves the largest exchanger 0.03 K above the hot inlet (smoothed LMTD): a remark in the README is enough.
+  **2026-12-27**: stated in the README.
+- [x] `CSL-0113`: `kuo` is called with 1E5 W/m², the mean flux of the solution is 6.8 kW/m² (kept from the original).
+  **2026-12-27**: stated, equation kept: with the flux of the solution the area goes from 5.9 to 29.7 m², at a mass flux far below the range of the correlation. 1E5 W/m² is a setting.
+- [x] `CSL-0333`, `CSL-0334`, `CSL-0335`: `U_air_flr` uses the law 1.7·ΔT^0.33 when the air is warmer than the floor; the README of `CSL-0333` gives 1.3·ΔT^0.25 for
   that case (1.76 instead of 2.54 W/m²K). Compare with the source before touching the baselines.
-- [ ] `CSL-0119`: `gamma_s = omega` is the hour angle, not the solar azimuth (documented in the README, kept from the original); the page computes the azimuth.
-- [ ] `CSL-0012`: the PPD polynomial has its maximum near |PMV| = 2.4 and falls beyond (documented). The default point, PMV = −2.69, is already there: 77 %, against 97 %
+  **2026-12-27**: translation error, checked in `FreeConvection.mo`: `Q_pip` 197.7 -> 196.7 W/m², `T_flr` 14.6 -> 14.2 °C; the two dynamic models too (floor up to 0.5 K colder), and the three reference scripts.
+- [x] `CSL-0119`: `gamma_s = omega` is the hour angle, not the solar azimuth (documented in the README, kept from the original); the page computes the azimuth.
+  **2026-12-27**: azimuth computed (`FUNCTION solar_azimuth`), in agreement with a vector calculation.
+- [x] `CSL-0012`: the PPD polynomial has its maximum near |PMV| = 2.4 and falls beyond (documented). The default point, PMV = −2.69, is already there: 77 %, against 97 %
   with the exponential law of Fanger. Consider that law, or a default point inside the fit.
-- [ ] `CSL-0067`: README and `model.json` propose a sweep from 1500 to 6000 rpm, but the model has no solution at 1550 rpm and above (the fixed admission nozzle is choked).
+  **2026-12-27**: Fanger's law: `PPD` 76.97 -> 96.62 %.
+- [x] `CSL-0067`: README and `model.json` propose a sweep from 1500 to 6000 rpm, but the model has no solution at 1550 rpm and above (the fixed admission nozzle is choked).
   The README also gives `W_dot` = 13 936 W and `W_dot_loss_0` = 6276 W; the `.sol` has 13 921 and 6244 W.
-- [ ] `CSL-0125`: outside the catalogue curves, or with vapour at the suction, it converges on a negative flow; only `V_dot_flag` says so. A guard would help.
-- [ ] `CSL-0201`: the comment (from the original) says about 55 % of Carnot without the regenerator; the ratio printed next to it in the README is 51.6 %.
-- [ ] `CSL-0135`: the table of the README puts the Traupel line on the flow ratios of the default line; the CSV has its own (0, 0.1905, 0.381 …).
-- [ ] `CSL-0037`: many values of `d_su` and `A_leak` do not converge (0.0052 m, 6E-6 m²); the comments give the sign of the two wall heat flows the wrong way round.
+  **2026-12-27**: README and `model.json`: no solution above 1500 rpm, results of the present `.sol`.
+- [x] `CSL-0125`: outside the catalogue curves, or with vapour at the suction, it converges on a negative flow; only `V_dot_flag` says so. A guard would help.
+  **2026-12-27**: output `suction_flag`, meaning of `V_dot_flag` stated, warning in the page.
+- [x] `CSL-0201`: the comment (from the original) says about 55 % of Carnot without the regenerator; the ratio printed next to it in the README is 51.6 %.
+  **2026-12-27**: texts: 51.6 %.
+- [x] `CSL-0135`: the table of the README puts the Traupel line on the flow ratios of the default line; the CSV has its own (0, 0.1905, 0.381 …).
+  **2026-12-27**: README: the Traupel line has its own flow ratios.
+- [x] `CSL-0037`: many values of `d_su` and `A_leak` do not converge (0.0052 m, 6E-6 m²); the comments give the sign of the two wall heat flows the wrong way round.
+  **2026-12-27**: sign in the comments, convergence stated.
 - [x] `CSL-0428`: `F[2,1]` counted the string `L_bc` twice and left out `L_bd` (as in the source). Corrected on 2026-12-27: 0.5248 instead of 0.0987.
 - [x] `CSL-0358`: frequency converted twice (as in the source). Corrected on 2026-12-27, `f = 0.5` Hz: `Temp` = 301.547 °C instead of 323.138 °C at 10 s.
-- [ ] `CSL-0450`: README, a sleeve on *part of one pipe*; equations, a sleeve on both pipes, next to the joint.
-- [ ] `CSL-0003`: `m_evap = V_evap/v_l` leaves out the vapour that fills the space of the liquid (about 2 %): simplification to state.
+- [x] `CSL-0226`: same shaft balance as `CSL-0295`, found while correcting it.
+  **2026-12-27**: `Fs` 796.9 -> 808.2 m/s, `Cs` 3.054e-5 -> 3.012e-5.
+- [x] `CSL-0450`: README, a sleeve on *part of one pipe*; equations, a sleeve on both pipes, next to the joint.
+  **2026-12-27**: texts: a sleeve on each pipe.
+- [x] `CSL-0003`: `m_evap = V_evap/v_l` leaves out the vapour that fills the space of the liquid (about 2 %): simplification to state.
+  **2026-12-27**: stated in the comment and the README.
 
 ### DASHBOARDS (2026-12-26) — ten models have an HTML dashboard
 
@@ -168,7 +197,7 @@ ends of its range; the supply temperatures of `CSL-0133` at every degree. **They
 | `CSL-0042` *building_rc_network_3r2c* | temperatures and heat flows over the week, 6 sliders | – |
 | `CSL-0043` *libr_water_absorption_chiller* | refrigerant and solution loops, COP, concentrations, table of the states, 4 sliders | ranges (the COP is not physical at `T_gen` = 80 °C) |
 | `CSL-0050` *gas_turbine_two_shaft_intercooled_regenerative* | ten states, powers, table of the states, 6 sliders | names of the states (one off), colours, one range |
-| `CSL-0062` *cooling_coil_condensate_ratio* | humid-air states, condensate, 2 sliders | humidity slider removed (see below), units |
+| `CSL-0062` *cooling_coil_condensate_ratio* | humid-air states, condensate, 2 sliders | humidity slider removed, back on 2026-12-27, units |
 | `CSL-0065` *cooling_tower_condenser_water* | water and air streams, make-up water, 6 sliders | sign of the rejected heat, humidity in %, air flows |
 | `CSL-0133` *heat_pump_propane_pinch* | cycle, COP, table of the states, p-h diagram, 4 sliders | ranges, two sliders added, limits of the diagram |
 | `CSL-0144` *sco2_recompression_brayton* | cycle, powers, table of the states, 4 sliders | names of the states, pressure sliders removed |
@@ -178,12 +207,14 @@ Tried and left out:
 - `CSL-0385` (regenerative Rankine) and `CSL-0028` (air-handling unit): blocked, the main file does not solve in the page.
 - `CSL-0160` (PV module): the page was correct but only a list of numbers; it needs the I-V curve.
 
-To correct (found while writing the pages; models not changed):
+To correct (found while writing the pages; the two models were corrected on 2026-12-27):
 
-- [ ] `CSL-0062`: `HUMRAT` and `enthalpy` at the coil supply have `R=0.8` typed in the call instead of `R_su`: changing `R_su`
+- [x] `CSL-0062`: `HUMRAT` and `enthalpy` at the coil supply have `R=0.8` typed in the call instead of `R_su`: changing `R_su`
   changes only `P_eau_su`. Use `R_su`, then put the humidity slider back.
-- [ ] `CSL-0133`: the plain *Solve* stops at many supply temperatures outside 60–65 °C / 12–20 °C (line search, block of
+  **2026-12-27**: the humid-air calls use `R_su`, `R_ex` and `P`; no result moves; humidity slider back.
+- [x] `CSL-0133`: the plain *Solve* stops at many supply temperatures outside 60–65 °C / 12–20 °C (line search, block of
   38 equations); better guesses or bounds would allow wider sliders.
+  **2026-12-27**: `.initials` holds the whole solution: solves for `T_HS` 30 to 80 °C and `T_CS` 4 to 24 °C; sliders widened.
 - [ ] `.sol` baselines written before CoolSolve 0.6 hold a line `fluid$ = 0` next to `fluid$ = 'R134a'`; CoolSolve 0.6 writes only the
   second, so `test_models.py` reports `fluid$ missing` (seen on 5 of the first 9 models with a dashboard; all numbers agree). Skip string variables in the
   comparison, or renew the baselines.
@@ -2228,3 +2259,14 @@ and adds the log line in §8.
 | 2026-12-27 | T-DASHBOARD | 65 HTML dashboards more, 75 in all (list in §1). New: guide `docs/dashboards.md`, work list `docs/dashboard_backlog.md`, `tools/dashboard_tool.py` (check, pictures, sweep of the sliders, size), drawing helper `templates/dashboard/csl-draw.js`. No equation changed by the pages. Improvements wanted in CoolSolve and errors found in the models: §1. |
 | 2026-12-27 | T-FIX `CSL-0428` | Crossed string `L_bd` in `F[2,1]` (the source names `L_bc` twice): `F[2,1]` 0.0987 -> 0.5248, `F[1,2]` 0.0331 -> 0.1760, `F[1,3]` 0.4141 -> 0.2712. Agrees with a direct integration over the plate and with ray tracing. README: the cavity is a V, not a square. Dashboard renewed. CoolSolve 0.6.0@1611a8a. |
 | 2026-12-27 | T-FIX `CSL-0358` | `f = 0.5` Hz (the source converts it to rad/s and multiplies it by 2 pi again): `Temp` 323.138 -> 301.547 °C, `T_infinity` 345.201 -> 320 °C. Agrees with a numerical integration of the sensor equation. Dashboard renewed. CoolSolve 0.6.0@1611a8a. |
+| 2026-12-27 | T-FIX `CSL-0115` | `until i>N`, all the area exchanges heat: `Q_dot` 15 581 -> 16 895 W, `T_hf_ex` 158.0 -> 157.0 °C. Checked with an independent calculation in Python. CoolSolve 0.6.0@1611a8a. |
+| 2026-12-27 | T-FIX `CSL-0032` | Sign of the spray water: `M_dot_a` 0.7394 -> 0.8426 kg/s, `M_dot_cd` -0.01137 -> -0.01296 kg/s. Checked with an independent calculation in Python. CoolSolve 0.6.0@1611a8a. |
+| 2026-12-27 | T-FIX `CSL-0031` | `h_1` superheated: `M_dot_r` 0.18152 -> 0.17933 kg/s. Checked with an independent calculation in Python. CoolSolve 0.6.0@1611a8a. |
+| 2026-12-27 | T-FIX `CSL-0014` | `P_su_H = P_sat`: `Q_dot` 2382 -> 2235 kW, `T_ex_C` 20.69 -> 20.34 °C. Checked with an independent calculation in Python. CoolSolve 0.6.0@1611a8a. |
+| 2026-12-27 | T-FIX `CSL-0295` | Fuel mass flow in the shaft balance and at the afterburner inlet: `Fs` 1045.7 -> 1055.6 m/s, `Cs` 4.502e-5 -> 4.489e-5. Checked with an independent calculation in Python. CoolSolve 0.6.0@1611a8a. |
+| 2026-12-27 | T-FIX `CSL-0012` | Fanger's law: `PPD` 76.97 -> 96.62 %. Checked with an independent calculation in Python. CoolSolve 0.6.0@1611a8a. |
+| 2026-12-27 | T-FIX `CSL-0119` | Azimuth computed (`FUNCTION solar_azimuth`), in agreement with a vector calculation. Checked with an independent calculation in Python. CoolSolve 0.6.0@1611a8a. |
+| 2026-12-27 | T-FIX `CSL-0226` | Fuel mass flow in the shaft balance, as in `CSL-0295`: `Fs` 796.9 -> 808.2 m/s. Checked in Python. CoolSolve 0.6.0@1611a8a. |
+| 2026-12-27 | T-FIX `CSL-0333`, `CSL-0334`, `CSL-0335` | Translation error, checked in `FreeConvection.mo`: `Q_pip` 197.7 -> 196.7 W/m², `T_flr` 14.6 -> 14.2 °C; the two dynamic models too (floor up to 0.5 K colder), and the three reference scripts. Trajectories renewed and compared again. CoolSolve 0.6.0@1611a8a. |
+| 2026-12-27 | T-FIX `CSL-0147`, `CSL-0019`, `CSL-0441`, `CSL-0025`, `CSL-0062`, `CSL-0313`, `CSL-0125`, `CSL-0133` | Equations, outputs or guesses corrected without effect on the results at the shipped point, except `s[3]` of `CSL-0147` (details in §1). CoolSolve 0.6.0@1611a8a. |
+| 2026-12-27 | T-FIX `CSL-0003`, `CSL-0037`, `CSL-0060`, `CSL-0061`, `CSL-0067`, `CSL-0113`, `CSL-0135`, `CSL-0138`, `CSL-0160`, `CSL-0201`, `CSL-0250`, `CSL-0450`, `CSL-0453` | Texts, comments and limitations only; the equations are unchanged (details in §1). CoolSolve 0.6.0@1611a8a. |

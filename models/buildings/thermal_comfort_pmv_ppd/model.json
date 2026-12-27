@@ -50,13 +50,11 @@
     "course": "Climatisation (ULiège), thermal comfort chapter"
   },
   "verification": {
-    "summary": "Compared with the EES stored solution: 46 of 57 variables within 0.1 %, 51/57 within 0.5 %; the rest are 5 stale cells of a second run and property-driven deviations (humid-air formulation).",
-    "checks": [
-      "ees-stored-solution"
-    ],
+    "summary": "Adapted: PPD follows Fanger's law instead of the quartic of the source (77.0 to 96.6 % at PMV -2.69). Compared with the EES stored solution before that: 46 of 57 variables within 0.1 %, 51/57 within 0.5 %; the rest are 5 stale cells of a second run and property-driven deviations (humid-air formulation).",
+    "checks": ["ees-stored-solution", "analytical"],
     "reference": "EES solution stored in the source file (57 variables); activity row 3, clothing row 2 (activite$ = 'Repos_debout', Veture$ = 'Ete')",
-    "date": "2026-10-18",
-    "coolsolve_version": "0.3.0@4798e2b",
+    "date": "2026-12-27",
+    "coolsolve_version": "0.6.0@1611a8a",
     "max_rel_diff": 0.0052,
     "notes": "46/57 variables agree within 1e-3 (51/57 within 0.5%; mostly exact); the 5 EES-side overwritten cells (E_dot_m, Q_dot_m, M_dot_CO2, T_sk, H_dot_sweat) mix a second operating point into the stored panel (see README); largest consistent-subset deviation 5.2e-3 on w_R_ex (humid-air formulation). The comparison was made with the earlier numeric-selection variant, whose 57 variables the native file (LOOKUP$ROW, string-keyed tables) reproduces exactly (CoolSolve 0.3.0@4798e2b)."
   },
@@ -83,6 +81,7 @@
       "date": "2026-10-18",
       "action": "re-checked (CoolSolve 0.3.0@4798e2b): the native file ($if, LOOKUP$ROW, string-keyed tables) solves and reproduces the earlier numeric variant in all 57 common variables; status verified, variant and its tables deleted, native .sol added",
       "by": "Claude for S. Quoilin"
-    }
+    },
+    {"date": "2026-12-27", "action": "PPD computed with Fanger's law instead of the quartic fit of the source: 76.97 -> 96.62 % at the shipped point", "by": "Claude for S. Quoilin"}
   ]
 }

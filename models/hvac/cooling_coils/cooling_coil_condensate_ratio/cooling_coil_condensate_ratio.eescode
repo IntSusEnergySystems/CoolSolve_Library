@@ -40,8 +40,8 @@ P = 1E5                            "ambient air pressure [Pa] (1e2 kPa in the or
 R_su = 0.8                         "relative humidity at the coil supply [-]"
 R_ex = 1                           "relative humidity at the coil exhaust [-]"
 
-omega_su = HUMRAT(AirH2O,T=T_a_su,P=P,R=0.8)  "specific humidity at the coil supply [kg water/kg dry air]"
-omega_ex = HUMRAT(AirH2O,T=T_a_ex,P=P,R=1)    "specific humidity at the coil exhaust [kg water/kg dry air]"
+omega_su = HUMRAT(AirH2O,T=T_a_su,P=P,R=R_su) "specific humidity at the coil supply [kg water/kg dry air]"
+omega_ex = HUMRAT(AirH2O,T=T_a_ex,P=P,R=R_ex) "specific humidity at the coil exhaust [kg water/kg dry air]"
 
 Q_dot = -7000                      "refrigeration power [W]; negative because the humid air gives its heat to the cycle (-7 kW in the original)"
 
@@ -53,8 +53,8 @@ m_dot_w_su = m_dot_w_ex + m_dot_cond "water balance at the coil"
 ratio = (omega_su - omega_ex)*100  "ratio of condensed water to dry-air flow entering the coil [%]"
 
 "Method 1: first law on the humid air (AirH2O); the enthalpy contribution of the condensate is neglected (as in the original)"
-h_a_su = enthalpy('AirH2O',T=T_a_su,P=1E5,R=0.8)  "humid-air enthalpy at the coil supply [J/kg dry air] (P=100 kPa in the original)"
-h_a_ex = enthalpy('AirH2O',T=T_a_ex,P=1E5,R=1)    "humid-air enthalpy at the coil exhaust [J/kg dry air] (P=100 kPa in the original)"
+h_a_su = enthalpy('AirH2O',T=T_a_su,P=P,R=R_su)   "humid-air enthalpy at the coil supply [J/kg dry air] (P=100 kPa in the original)"
+h_a_ex = enthalpy('AirH2O',T=T_a_ex,P=P,R=R_ex)   "humid-air enthalpy at the coil exhaust [J/kg dry air] (P=100 kPa in the original)"
 
 Q_dot = m_dot_a*(h_a_ex - h_a_su)  "first law, no work: gives the dry-air flow m_dot_a [W]"
 

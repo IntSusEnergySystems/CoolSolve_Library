@@ -73,7 +73,7 @@ equations and converges in 30 iterations from default guesses.
 | Inputs | Value | Outputs | Value |
 |---|---|---|---|
 | `Q_dot_ev` duty | 25 kW | `M_dot_a` air flow | 0.4757 kg/s (475.7 g/s) |
-| `T_ev` / `T_cd` | 3 / 50 °C | `M_dot_r` refrigerant flow | 0.18152 kg/s |
+| `T_ev` / `T_cd` | 3 / 50 °C | `M_dot_r` refrigerant flow | 0.17933 kg/s |
 | `DELTAT_oh` / `DELTAT_sc` | 5 / 4 K | `AU_f` coil conductance | 1900 W/K |
 | `T_a_su` / `RH_su` | 35 °C / 50 % | `P_ev` / `P_cd` | 3.260 / 13.179 bar |
 | `T_a_ex` / `RH_ex` | 10 °C / 95 % | `C_dot_a_f` / `cp_a_f` | 1512 W/K / 3179 J/(kg·K) |
@@ -103,14 +103,15 @@ the EES reference.
 
 | `M_dot_a` [g/s] | `M_dot_r` [kg/s] | `AU_f` [W/K] | `epsilon_ev_f` [-] | `NTU_f` [-] | `M_dot_cd` [g/s] |
 |---:|---:|---:|---:|---:|---:|
-| 475.7 | 0.18152 | 1900 | 0.7153 | 1.256 | 5.10 |
+| 475.7 | 0.17933 | 1900 | 0.7153 | 1.256 | 5.10 |
 
-The 25 kW duty is carried by 0.182 kg/s of R134a evaporating at 3 °C and by
+The 25 kW duty is carried by 0.179 kg/s of R134a evaporating at 3 °C and by
 476 g/s of moist air whose wet-bulb temperature falls from 26.11 °C to
 9.58 °C; 5.1 g/s of water condense on the coil. The determined conductances
 reproduce the values quoted by the original's author in the model itself
-(`AU_f = 1900 W/K`, `M_dot_a = 0.4761 kg/s`, `M_dot_r = 0.1815 kg/s`) to
-0.09 % or better.
+(`AU_f = 1900 W/K`, `M_dot_a = 0.4761 kg/s`) to 0.09 % or better. Its
+`M_dot_r = 0.1815 kg/s` leaves out the superheat of the vapour and is 1.2 % too
+high (see *Conversion log*).
 
 <!-- FIGURE (added by the maintainer, docs/model_workflow.md §7): P-h diagram
      of the R134a states 1/3/4 of the evaporator (array overlay of P[i]/h[i]),
@@ -127,7 +128,7 @@ Reference: the solution stored in the original EES file
 
 | Variable | EES | CoolSolve | rel. diff |
 |---|---:|---:|---:|
-| `h_1` | 255 094.3 J/kg | 403 195.8 J/kg | 36.7 % (see below) |
+| `h_1` without superheat | 255 094.3 J/kg | 403 195.8 J/kg | 36.7 % (see below) |
 | `h_3` | 117 342.2 J/kg | 265 466.7 J/kg | 55.8 % (see below) |
 | `h_1 - h_3` (duty enthalpy drop) | 137 752.0 J/kg | 137 729.1 J/kg | 0.017 % |
 | `w_su` | 0.01807733 | 0.01809522 | 0.099 % |
@@ -139,6 +140,9 @@ Reference: the solution stored in the original EES file
 | `T_wb_ex` | 9.578340 °C | 9.578434 °C | < 0.01 % |
 | `Q_dot_ev`, `P_atm`, `P_a_su`, `T_*`, `RH_*`, `T_cd_w`, `cp_w`, `DELTAT_*` | imposed | imposed | exact |
 
+- **`h_1`**: the original gives it `T=T_ev+DELTAT_oh` and `x=1`, and EES takes the
+  saturated vapour. The table compares that state; the model now uses the
+  superheated vapour, `h_1` = 404 877 J/kg.
 - **The two absolute enthalpies** `h_1` and `h_3` differ by a constant
   reference-state offset of **+148.10 kJ/kg** and **+148.12 kJ/kg** (constant
   to 23 J/kg out of 148 kJ/kg) — the R134a default reference state of EES
@@ -156,7 +160,7 @@ Reference: the solution stored in the original EES file
 
   | Variable | design value (original) | CoolSolve | rel. diff |
   |---|---:|---:|---:|
-  | `M_dot_r` | 0.1815 kg/s | 0.181516 kg/s | 0.009 % |
+  | `M_dot_r` without superheat | 0.1815 kg/s | 0.181516 kg/s | 0.009 % |
   | `M_dot_a` | 0.4761 kg/s | 0.475724 kg/s | 0.079 % |
   | `AU_f` | 1900 W/K | 1900.09 W/K | 0.005 % |
   | `C_dot_a_f` = `C_dot_min` | 1512.788 W/K | 1512.230 W/K | 0.037 % |
@@ -259,7 +263,12 @@ mentions these five rows and states that they stay `todo` for their own cards;
   default guesses (0 + 0) → score 1 → **level 1**, one below the L2 estimate
   of the card, allowed by `docs/taxonomy.md` §3 (±1): the model is a single
   fully algebraic design point with no implicit loop and no procedures.
-- **2026-12-27 — dashboard** `dashboards/main.html`: the wet finned coil with its condensate, the air on the psychrometric chart and the wet-bulb temperature along the coil. The model is unchanged. Needs a CoolSolve newer than 0.6.
+- **2026-12-27 — correction** (CoolSolve 0.6.0@1611a8a): `h_1` is now the
+  superheated vapour, `ENTHALPY(R134a, T=T_ev+DELTAT_oh, P=P_ev)`; the original
+  adds `x=1`, which makes it the saturated vapour and leaves the superheat
+  without effect. `h_1` 403 196 → 404 877 J/kg, `M_dot_r` 0.18152 →
+  0.17933 kg/s (0.179327 with CoolProp in Python); nothing else moves.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the wet finned coil with its condensate, the air on the psychrometric chart and the wet-bulb temperature along the coil. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

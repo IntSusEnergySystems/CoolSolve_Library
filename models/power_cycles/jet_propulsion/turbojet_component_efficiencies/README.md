@@ -82,7 +82,7 @@ q_b = \mathrm{PCI}\,f
 Turbine and shaft:
 
 \[
-w_t\,\eta_m + w_c = 0,
+(1+f)\,w_t\,\eta_m + w_c = 0,
 \qquad
 w_t = c_{p,t}\,(T_0[5]-T_0[4]),
 \qquad
@@ -146,23 +146,28 @@ Temperatures below are kelvin. Specific thrust is in m/s, which is N per
 compressor pressure ratio raises `p0`, and the nozzle exit is faster than the
 flight speed.
 
-| Quantity | CoolSolve | EES stored (Pa, J, K) |
+| Quantity | CoolSolve | EES stored (Pa, J, K), without the fuel flow |
 |---|---:|---:|
-| `Fs` [m/s] | 796.9212817 | 796.9212856 |
+| `Fs` [m/s] | 808.2097 | 796.9213 |
 | `f` [-] | 0.02433944214 | 0.02433944214 |
-| `Cs` [kg/(N·s)] | 3.054183982e-05 | 3.054183968e-05 (from stored `f/Fs`; not stored itself) |
-| `c_7` [m/s] | 994.9275230 | 994.9275268 |
+| `Cs` [kg/(N·s)] | 3.011526e-05 | 3.054184e-05 (from stored `f/Fs`; not stored itself) |
+| `c_7` [m/s] | 1005.948 | 994.9275 |
 | `w_c` [J/kg] | 412204.9639 | 412204.9639 |
-| `w_t` [J/kg] | −416368.6504 | −416368.6504 |
+| `w_t` [J/kg] | −406475.3 | −416368.7 |
 | `q_b` [J/kg] | 1.049029956e+06 | 1.049029956e+06 |
-| `pi_t` [-] | 0.2658480735 | 0.2658480735 |
+| `pi_t` [-] | 0.2759077 | 0.2658481 |
 | `T0[3]` [K] | 667.7227084 | 667.7227084 |
-| `T[7]` [K] | 673.6061066 | 673.6061066 |
+| `T[7]` [K] | 672.6135 | 673.6061 |
 
 <!-- FIGURE (added by the maintainer, docs/model_workflow.md §7): diagram or plot made in CoolSolve,
      saved in figures/, e.g.  ![P-h diagram of the cycle](figures/<name>_ph.png)  + one-line caption -->
 
 ## Verification
+
+The comparison below was made with the equations of the original, before the
+correction of 2026-12-27 (see *Conversion log*). The corrected cycle was computed
+again in Python: same `Fs`, `Cs`, `T0[5]`, `p0[5]` and `c_7`, and the energy
+balance of the engine closes to 2e-10.
 
 Reference: the solution stored in `THD10_R07_E5.EES`, compared with
 `compare_solution.py --ees-units`. Summary line, quoted as printed:
@@ -203,6 +208,10 @@ Source file: `~/Nextcloud/thermo_models/thermodynamique appliquee/2022-2023/R6/a
 - **2026-10-15 — tables**: The extract reports two parametric tables, `table1` (2364 rows of `v`, `pi_c`) and `Table 1` (17 rows of `Fs`, `Cs`). The equation window does not call `INTERPOLATE` or `LOOKUP`. Those tables were not shipped and were not turned into equations.
 - **2026-10-15 — not added**: No `P[i]`/`h[i]`/`T[i]`/`s[i]` diagram arrays. The window's own `T0[i]` (and `T[i]`, `p[i]`, `p0[i]`) stay. No `LowerHeatingValue` call; `PCI` stays a numeric constant. The parametric tables and the source file were not copied into the library.
 - **Level**: equations 39 → 0; largest block 2 → 0; arrays `T0[i]`, `T[i]`, `p[i]`, `p0[i]` → 1; five coupled components (diffuser, compressor, combustor, turbine, nozzle) → 1; no off-design, part-load, dynamics or calibration → 0; converges with no curated-guess requirement and no `coolsolve.conf` → 0. Score 2 → level 2.
+- **2026-12-27 — correction** (CoolSolve 0.6.0@1611a8a): fuel mass flow in the shaft
+  balance, `(1+f)*w_t*eta_m + w_c = 0`, as in `CSL-0295`. The original counts
+  `1+f` in the combustor and in the thrust but not there. `Fs` 796.9 →
+  808.2 m/s, `Cs` 3.054e-5 → 3.012e-5, `T0[5]` 1107.8 → 1116.4 K.
 
 ## Limitations and CoolSolve gaps
 

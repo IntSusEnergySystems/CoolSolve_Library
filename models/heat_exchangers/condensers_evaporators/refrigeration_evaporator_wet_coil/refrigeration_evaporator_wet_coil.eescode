@@ -39,13 +39,13 @@ Q_dot_ev = 25000         "evaporator duty [W]"
 
 "Parameters determined by the design, quoted in the original (commented out
  there, so not solved here): AU_f = 1900 W/K, M_dot_a = 0.4761 kg/s,
- M_dot_r = 0.1815 kg/s - the model computes these three (see README)"
+ M_dot_r = 0.1815 kg/s (without the superheat) - the model computes these three (see README)"
 
 "!Refrigerant side"
 P_ev = PRESSURE(R134a,T=T_ev,x=0.5)      "evaporating pressure [Pa]"
 P_cd = PRESSURE(R134a,T=T_cd,x=0.5)      "condensing pressure [Pa]"
 Q_dot_ev = M_dot_r*(h_1-h_4)             "evaporator duty [W]"
-h_1 = ENTHALPY(R134a,T=T_ev+DELTAT_oh,x=1)  "enthalpy at the evaporator outlet [J/kg]"
+h_1 = ENTHALPY(R134a,T=T_ev+DELTAT_oh,P=P_ev)  "enthalpy at the evaporator outlet, superheated vapour [J/kg]"
 h_4 = h_3                                "enthalpy after the isenthalpic expansion [J/kg]"
 h_3 = ENTHALPY(R134a,T=T_cd-DELTAT_sc,x=0) "enthalpy at the condenser outlet [J/kg]"
 

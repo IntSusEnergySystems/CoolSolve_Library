@@ -6,7 +6,7 @@ Example 10.5-1 of Nellis & Klein, *Heat Transfer* (2009): a small object
 (package) at 10 K radiates to a large black enclosure at 300 K. The exchange
 is modelled as a radiation network of surface resistances
 `(1-ε)/(ε·A)` and geometrical resistances `1/(A·F)`. Part a: the object
-alone. Part b: a cylindrical radiation shield (same emissivity on both
+alone. Part b: a spherical radiation shield (same emissivity on both
 surfaces) is inserted between object and enclosure, adding three resistances
 in series. The `Part$` string variable selects the branch (`'a'` default,
 `'b'`); the inactive `$IF` branch is skipped.
@@ -25,7 +25,7 @@ in series. The `Part$` string variable selects the branch (`'a'` default,
 
 Example 10.5-1: determine the radiative heat transfer rate to a 0.3 m
 diameter electronics package at 10 K (emissivity 0.3) centred in a black
-enclosure at 300 K, (a) directly and (b) when a 0.5 m diameter cylindrical
+enclosure at 300 K, (a) directly and (b) when a 0.5 m diameter spherical
 radiation shield with emissivity 0.17 on both surfaces is placed around it.
 
 ## Model
@@ -118,6 +118,7 @@ unpacked to the binary `.EES` before extraction).
   no conversion). `pi` and `sigma#` are CoolSolve built-ins.
 - **Level**: 0 equations-criterion (14 < 50) + 0 largest block (1) + 0
   structure + 0 multi-zone + 0 physics + 0 numerics = 0 → level 1.
+- **2026-12-27 — documentation**: the shield is a sphere (`A = pi*D^2`), not a cylinder. The equations are unchanged.
 - **2026-12-27 — dashboard** `dashboards/main.html`: object, shield and enclosure with the radiative resistances of both cases, and the heat rate against the shield emissivity. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps

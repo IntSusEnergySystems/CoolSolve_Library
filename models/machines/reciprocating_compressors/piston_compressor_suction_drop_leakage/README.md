@@ -10,8 +10,8 @@ modelled by equivalent isentropic nozzles whose areas are solved as
 characteristics of the machine, the leakage flow mixes back into the suction
 flow, and the internal compression is isentropic, closed by the
 clearance-volume volumetric efficiency `epsilon_v_2 = 1 − C·(r_v − 1)`. The
-model is meant to be swept over speed (1500–6000 rpm) to show how the mass
-flow and the consumed power vary.
+model can be solved at other speeds up to 1500 rpm; above, it has no solution (see
+*Limitations*).
 
 | | |
 |---|---|
@@ -32,7 +32,8 @@ problem-statement comment of the original says 0.65, see *Conversion log*),
 dead-volume factor `C = 0.07` and proportional loss factor `alpha = 0.2`.
 Show how the mass flow and the consumed power of this compressor could vary
 with speed between 1500 and 6000 rpm, taking into account the inlet pressure
-drop and the internal leakage (as in the original).
+drop and the internal leakage (as in the original; the model cannot answer that part,
+see *Limitations*).
 
 ## Model
 
@@ -66,12 +67,12 @@ original*; the CoolSolve example of the same exercise avoided it by imposing
 | Inputs | Value | Outputs (default run) | Value |
 |---|---|---|---|
 | `V_s` swept volume | 0.002 m³ | `M_dot` delivered flow | 0.04534 kg/s |
-| `rpm` | 1500 | `W_dot` shaft power | 13 936 W |
-| `P_su` / `T_su` | 1 bar / 15 °C | `W_dot_in` / `W_dot_loss_0` | 6 383 / 6 276 W |
-| `P_ex` | 5 bar | `P_su_1` plenum pressure | 0.574 bar |
-| `epsilon_v` / `epsilon_s` | 0.75 / 0.55 | `T_su_2` internal suction | −42.3 °C |
-| `C` / `alpha` | 0.07 / 0.2 | `M_dot_l` / `M_dot_in` | −0.01317 / 0.03218 kg/s |
-| `A_thr_admission` (closure) | 1.9142e-4 m² | `A_thr_leakage` | −1.348e-5 m² |
+| `rpm` | 1500 | `W_dot` shaft power | 13 921 W |
+| `P_su` / `T_su` | 1 bar / 15 °C | `W_dot_in` / `W_dot_loss_0` | 6 398 / 6 244 W |
+| `P_ex` | 5 bar | `P_su_1` plenum pressure | 0.577 bar |
+| `epsilon_v` / `epsilon_s` | 0.75 / 0.55 | `T_su_2` internal suction | −41.9 °C |
+| `C` / `alpha` | 0.07 / 0.2 | `M_dot_l` / `M_dot_in` | −0.01305 / 0.03229 kg/s |
+| `A_thr_admission` (closure) | 1.9142e-4 m² | `A_thr_leakage` | −1.337e-5 m² |
 
 ## How to run
 
@@ -85,18 +86,17 @@ coolsolve ./piston_compressor_suction_drop_leakage.eescode
 The `.initials` file (EES stored values, absolute `h`/`s` shifted by the
 EES↔CoolProp reference-state offset) and `coolsolve.conf` (full solver
 pipeline; the default Newton-only pipeline fails on the leakage loop) are
-required. To sweep the speed, replace `rpm=1500` (1500–6000 rpm per the
-problem statement).
+required. To change the speed, replace `rpm=1500` by a lower value (600 to 1500 rpm tested).
 
 ## Results
 
 At the default point the admission nozzle is **not choked**
-(`P_su_1 = 0.574 bar > P_crit_1 = 0.528 bar`, `C_thr_1 = 291 m/s`), the
+(`P_su_1 = 0.577 bar > P_crit_1 = 0.528 bar`, `C_thr_1 = 290 m/s`), the
 leakage nozzle **is choked** (`P_thr_2 = P_crit_2 = 2.645 bar > P_su_1`,
 `C_thr_2 = 378 m/s`), and mixing with the (back-flowing) leak brings the
-internal suction to `T_su_2 = −42.3 °C`. The global consistency
-`epsilon_s = W_dot_s/W_dot = 7664.56/13935.6 = 0.5500` and
-`epsilon_v_2 = 1 − 0.07·(4.68755 − 1) = 0.7419` hold.
+internal suction to `T_su_2 = −41.9 °C`. The global consistency
+`epsilon_s = W_dot_s/W_dot = 7656.73/13921.3 = 0.5500` and
+`epsilon_v_2 = 1 − 0.07·(4.67971 − 1) = 0.7424` hold.
 
 <!-- FIGURE (added by the maintainer, docs/model_workflow.md §7): parametric sweep plot
       (mass flow and power vs speed), saved in figures/ -->
@@ -120,7 +120,7 @@ The deviations are of three kinds, in decreasing order of importance:
    corresponds to an earlier version of the file (computed with the 0.65
    isentropic efficiency of the problem-statement comment:
    7655.98/11 778.4 = 0.650). CoolSolve solves the file as it stands:
-   `W_dot_loss_0 = +6276 W` (a physically sensible positive loss).
+   `W_dot_loss_0 = +6244 W` (a physically sensible positive loss).
 2. **Leakage/mixing branch — second root**: the leakage loop
    (`M_dot_l`, mixing, clearance consistency) admits different solutions
    depending on the air properties. Under CoolProp's `Air` the loop has one
@@ -210,16 +210,25 @@ EES original.
   exercise, same course and same model family (equivalent-nozzle leakage,
   identified parameter imposed, speed sweep) as the level-2 `CSL-0020`.
 - **2026-10-14 — status `runs` merged into `verified`**: verification field added (no equation changed).
+- **2026-12-27 — documentation**: the model has no solution above 1500 rpm (admission
+  nozzle at its limit), where this page proposed a sweep to 6000 rpm; the results
+  are those of the present `.sol`.
 - **2026-12-27 — dashboard** `dashboards/main.html`: animated cylinder with the admission and leakage nozzles, indicator p-V diagram computed with the equations of the model, shares of the shaft power and table of the states. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 
+- **No solution above 1500 rpm.** `epsilon_v` is imposed, so the flow grows with the
+  speed, while the admission nozzle has a fixed area: it is almost choked at
+  1500 rpm (`P_su_1` 0.577 bar for a critical pressure of 0.528 bar) and cannot let
+  more air through. The solver fails from 1510 rpm on. The sweep to 6000 rpm of the
+  exercise would need a larger area or a volumetric efficiency that falls with the
+  speed.
 - The leakage flow comes out negative (as in the original's own stored
   solution): the clearance-consistency loop of the original model cannot
   represent a forward internal leak together with the identified global
   efficiencies; the CoolSolve example of the same exercise imposed the leak
   at 10 % instead. The model characterises the machine by two equivalent
-  areas (`A_thr_admission`, `A_thr_leakage`) meant to be swept over speed.
+  areas (`A_thr_admission`, `A_thr_leakage`).
 - No CoolSolve gap blocks this model (`missing_features` empty). Absolute
   `h`/`s` carry the CoolProp reference state (offset vs EES, see
   *Verification*); only differences and derived results are comparable.

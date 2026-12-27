@@ -55,7 +55,7 @@
   <section class="cs-card cs-half">
     <h2>Dissatisfied people against mean vote</h2>
     <div id="ppd"></div>
-    <p class="cs-muted" style="font-size:13px;margin:8px 0 0">PPD is the polynomial of the model, not Fanger's exponential law. It reaches a maximum near |PMV| = 2.4 and falls beyond (dashed): values there have no meaning.</p>
+    <p class="cs-muted" style="font-size:13px;margin:8px 0 0">PPD = 100 − 95·exp(−0.03353·PMV⁴ − 0.2179·PMV²), Fanger's law.</p>
   </section>
 
   <section class="cs-card cs-half">
@@ -160,13 +160,13 @@ const CSL = {
 <script>
   const $ = (id) => document.getElementById(id);
   const txt = (x, y, t, c = '', a = 'middle', st = '') => `<text x="${x}" y="${y}" class="${c}" text-anchor="${a}" style="${st}">${t}</text>`;
-  const fit = (p) => { const a = Math.abs(p); return 4.95615632 + 1.20075969 * a + 14.2159139 * a ** 2 + 10.6634434 * a ** 3 - 4.61400694 * a ** 4; };
+  const fit = (p) => 100 - 95 * Math.exp(-0.03353 * p ** 4 - 0.2179 * p ** 2);
   const ramp = (t, a, b) => { const s = Math.min(1, Math.max(0, (t - a) / (b - a))), c = [[37, 99, 235], [249, 115, 22], [220, 38, 38]], i = s < 0.5 ? 0 : 1, u = s < 0.5 ? 2 * s : 2 * s - 1;
     return `rgb(${c[i].map((x, k) => Math.round(x + (c[i + 1][k] - x) * u))})`; };
   CoolSolve.onData(() => {
     const v = (n) => CoolSolve.value(n), P = v('PMV'), Qm = v('Q_dot_m'), Qa = v('Q_dot_a'), L = v('L_dot'), Ta = v('T_a'), Tw = v('T_w'), Tcl = v('T_cl'), Tsk = v('T_sk');
     if (!isFinite(P)) return;
-    const R = v('Q_dot_R'), C = v('Q_dot_c'), B = v('H_dot_R'), Pe = v('H_dot_persp'), S = v('H_dot_sweat'), valid = Math.abs(P) <= 2.4;
+    const R = v('Q_dot_R'), C = v('Q_dot_c'), B = v('H_dot_R'), Pe = v('H_dot_persp'), S = v('H_dot_sweat');
     const arrow = (d, x, y, ang, W, col, dash) => { const w = 2 + Math.max(0, W) / 8, h = 8 + w * 0.8; return W > 0.05 ? `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" ${dash ? 'stroke-dasharray="9 4"' : ''}/><path d="M${h} 0L-2 ${-h * .75}V${h * .75}Z" fill="${col}" transform="translate(${x} ${y}) rotate(${ang})"/>` : ''; };
     const wall = ramp(Tw, 10, 34), body = ramp(Tcl, 16, 36);
     let g = `<path d="M22 44V500H518V44" fill="none" stroke="${wall}" stroke-width="16"/><path d="M14 514H526" stroke="var(--cs-muted)" stroke-width="3"/>`;
@@ -192,13 +192,12 @@ const CSL = {
     names.forEach((n, i) => { const x = 18 + 72 * i; s += `<rect x="${x}" y="64" width="72" height="20" fill="${cols[i]}"/>` + txt(x + 36, 102, `${i > 3 ? '+' : ''}${i - 3}`, 'b') + txt(x + 36, i % 2 ? 134 : 119, n, 'note'); });
     const px = 270 + 72 * Math.max(-3.4, Math.min(3.4, P));
     s += `<path d="M${px} 62l-9 -15h18z" fill="var(--cs-fg)"/><path d="M${px} 62v24" stroke="#111" stroke-width="2"/>`;
-    s += txt(18, 26, 'Thermal sensation', 'b', 'start') + txt(522, 26, valid ? `${fit(P).toFixed(0)} % dissatisfied` : 'PPD: outside the fit', 'b', 'end', 'font-size:18px')
-      + (valid ? '' : txt(522, 44, `the model returns ${v('PPD').toFixed(0)} %`, 'note', 'end'));
+    s += txt(18, 26, 'Thermal sensation', 'b', 'start') + txt(522, 26, `${v('PPD').toFixed(0)} % dissatisfied`, 'b', 'end', 'font-size:18px');
     $('scale').innerHTML = s;
 
     const marks = Math.abs(P) <= 3 ? [{ x: P, y: fit(P), label: `this case: ${P.toFixed(2)}` }] : [];
     CSL.chart('ppd', { height: 300, x: { label: 'Predicted mean vote PMV', range: [-3, 3] }, y: { label: 'Predicted percentage dissatisfied [%]', range: [0, 100] },
-      series: [{ name: 'beyond its maximum', pts: CSL.fn(fit, -3, 3, 240), color: 'var(--cs-cycle)', dash: true }, { name: 'fit of the model', pts: CSL.fn(fit, -2.4, 2.4), color: 'var(--cs-s0)' }],
+      series: [{ name: 'PPD', pts: CSL.fn(fit, -3, 3, 120), color: 'var(--cs-s0)' }],
       marks });
 
     // balance bars

@@ -154,6 +154,9 @@ Source files (MIT, collection of S. Quoilin):
   `coolsolve.conf` adds TrustRegion (8 iterations). Deep-search
   (multi-start) also recovers the solution from rough guesses, giving the
   same point.
+- **2026-12-27 — documentation**: sign of the two wall heat flows in the comments (positive
+  from the fluid to the wall) and convergence for other `d_su` and `A_leak`. The
+  equations are unchanged.
 - **2026-12-27 — dashboard** `dashboards/main.html`: enthalpy staircase of the six steps from supply to exhaust, waterfall from the isentropic power to the shaft, heat balance of the wall and p-h diagram. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
@@ -164,6 +167,10 @@ Source files (MIT, collection of S. Quoilin):
 - Newton alone fails on the 40-variable algebraic block (`SingularJacobian`);
   the shipped `coolsolve.conf` adds TrustRegion and the shipped `.initials`
   hold the converged solution (see *How to run*).
+- The model does not converge for every value of `d_su` and `A_leak`: with the
+  shipped `.initials` it fails for instance at `d_su` = 0.0052 m and at
+  `A_leak` = 6e-6 m². Go there in small steps, each run starting from the
+  solution of the one before.
 - Verification deviations are attributed to R123 property differences between
   EES 9.920 and CoolProp (see *Verification*).
 

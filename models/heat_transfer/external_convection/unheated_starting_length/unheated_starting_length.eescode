@@ -12,7 +12,7 @@
   original. Temperatures are entered in °C; the equations use only their
   difference T_infinity - T_s.
 
-  Inputs : L_uh, L, W, u_infinity, T_s, T_infinity, rho, mu, k, Pr, p, Lr
+  Inputs : L_uh, L, W, u_infinity, T_s, T_infinity, rho, mu, k, Pr, p
   Outputs: Re, Nusselt_bar_L_uh0, Nusselt_bar_L, h_bar, q_dot, Nu_ratio
   Units  : SI - temperatures in °C, heat rate in W
   Source : EES example library of F-Chart Software / Nellis & Klein - MIT
@@ -25,7 +25,7 @@ L_uh=0.1 [m] "unheated length [m]"
 L=0.2 [m] "total length [m]"
 W=0.1 [m] "width [m]"
 u_infinity=3.2 [m/s] "free stream velocity [m/s]"
-T_s=15 [C] "heated plate temperature [°C]"
+T_s=15 [C] "plate temperature behind the unheated length [°C]; below the oil, so the plate is cooled here"
 T_infinity=60 [C] "free stream temperature [°C]"
 
 "Therminol 66"
@@ -42,6 +42,6 @@ h_bar=Nusselt_bar_L*k/L "average heat transfer coefficient [W/m^2-K]"
 q_dot=h_bar*W*(L-L_uh)*(T_infinity-T_s) "total heat transfer rate [W]"
 
 "Closing lines of the original"
-p=2
-Lr=0.5
-Nu_ratio=(1-(Lr)^((p+1)/(p+2)))^(p/(p+1))/(1-Lr)
+p=2 "exponent of the laminar correction"
+Lr=L_uh/L "unheated share of the plate; 0.5 typed in the original"
+Nu_ratio=(1-(Lr)^((p+1)/(p+2)))^(p/(p+1))/(1-Lr) "effect of the unheated length on the average Nusselt number [-]"

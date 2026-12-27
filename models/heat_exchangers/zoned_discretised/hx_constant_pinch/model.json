@@ -44,15 +44,13 @@
     "language": "en"
   },
   "verification": {
-    "summary": "Compared with a re-run of the LaboThapPy `COND_CO2` example (and a clean re-run): `P_sat` within 0.33 %, state enthalpies within 0.3 % except the subcooled outlet (1.7 %), total Q_dot 2.8 % off, attributed to the original's tabular backend.",
-    "checks": [
-      "source-rerun"
-    ],
+    "summary": "Adapted: the CO2 enters at the condensing pressure, not at 60 bar (Q_dot 2382 to 2235 kW), checked with CoolProp in Python (same to 7 digits). With 60 bar typed, compared with a re-run of LaboThapPy `COND_CO2`: `P_sat` within 0.33 %, enthalpies within 0.3 % except the subcooled outlet (1.7 %), Q_dot 2.8 % off, due to its tabular backend.",
+    "checks": ["source-rerun", "other-tool"],
     "reference": "LaboThapPy COND_CO2 example run in a throw-away venv (CoolProp 8.0.0, solved: True, pinch residual 5e-10 K) plus a clean re-run driving the original system_cond with an independent brentq (agrees to 1e-7)",
-    "date": "2026-10-05",
-    "coolsolve_version": "0.3.0@536d427",
+    "date": "2026-12-27",
+    "coolsolve_version": "0.6.0@1611a8a",
     "max_rel_diff": 0.028,
-    "notes": "State enthalpies <= 0.3 % (subcooled outlet 1.7 %), P_sat 0.33 %, zone duties sh/tp <= 1.6 %, pinch exact. Q_dot 2.8 % off: LaboThapPy evaluates h 0.1 K below saturation with BICUBIC tables (dh 5607 J/kg, implies cp 56 kJ/kgK) vs HEOS 608 J/kg (cp 6.0 kJ/kgK, used by CoolSolve) - artifact of the original backend, translation faithful. LaboThapPy fluid name CO2 maps to EES R744 (bare CO2 is the ideal-gas species in EES)."
+    "notes": "State enthalpies <= 0.3 % (subcooled outlet 1.7 %), P_sat 0.33 %, zone duties sh/tp <= 1.6 %, pinch exact. Q_dot 2.8 % off: LaboThapPy evaluates h 0.1 K below saturation with BICUBIC tables (dh 5607 J/kg, implies cp 56 kJ/kgK) vs HEOS 608 J/kg (cp 6.0 kJ/kgK, used by CoolSolve) - artifact of the original backend, translation faithful. LaboThapPy fluid name CO2 maps to EES R744 (bare CO2 is the ideal-gas species in EES). Comparison made with P_su_H = 60 bar, before the correction of 2026-12-27."
   },
   "missing_features": [],
   "related": [
@@ -83,6 +81,7 @@
       "date": "2026-10-05",
       "action": "added (T-TRANSLATE of LaboThapPy HexCstPinch condenser branch, verified vs the COND_CO2 example)",
       "by": "opencode/Muse Spark worker for S. Quoilin"
-    }
+    },
+    {"date": "2026-12-27", "action": "hot inlet pressure equal to the condensing pressure instead of 60 bar typed: Q_dot 2382 -> 2235 kW", "by": "Claude for S. Quoilin"}
   ]
 }

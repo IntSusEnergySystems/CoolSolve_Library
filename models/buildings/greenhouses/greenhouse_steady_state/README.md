@@ -170,25 +170,25 @@ present, prints the max relative difference.
 
 | Quantity | Value | Unit |
 |---|---|---|
-| Pipe heating power `Q_pip` | 197.7 | W/m² |
-| Pipe temperature `T_pip` | 67.3 | °C |
-| Canopy temperature `T_can` | 16.3 | °C |
-| Cover temperature `T_cov` | 0.70 | °C |
-| Floor temperature `T_flr` | 14.6 | °C |
-| Air vapour pressure `VP_air` | 682 | Pa |
-| Relative humidity `RH_air` | 33.0 | % |
-| Overall transfer coefficient `K_glob` = `Q_pip`/(T_air−T_out) | 7.06 | W/m²K |
-| — losses: convection cover→out | 75.5 | W/m² |
-| — losses: radiation cover→sky | 87.2 | W/m² |
+| Pipe heating power `Q_pip` | 196.7 | W/m² |
+| Pipe temperature `T_pip` | 67.1 | °C |
+| Canopy temperature `T_can` | 16.2 | °C |
+| Cover temperature `T_cov` | 0.66 | °C |
+| Floor temperature `T_flr` | 14.2 | °C |
+| Air vapour pressure `VP_air` | 680 | Pa |
+| Relative humidity `RH_air` | 32.9 | % |
+| Overall transfer coefficient `K_glob` = `Q_pip`/(T_air−T_out) | 7.02 | W/m²K |
+| — losses: convection cover→out | 75.2 | W/m² |
+| — losses: radiation cover→sky | 87.1 | W/m² |
 | — losses: ventilation (leakage) | 15.2 | W/m² |
-| — losses: conduction to the ground | 15.8 | W/m² |
-| Transpiration `MV_can_air` | 2.93·10⁻⁶ | kg/m²s |
-| Condensation at the cover `MV_air_cov` | 1.34·10⁻⁶ | kg/m²s |
+| — losses: conduction to the ground | 15.3 | W/m² |
+| Transpiration `MV_can_air` | 2.90·10⁻⁶ | kg/m²s |
+| Condensation at the cover `MV_air_cov` | 1.32·10⁻⁶ | kg/m²s |
 
-The canopy sits 1.7 K below the air temperature (transpiration cooling), the
+The canopy sits 1.8 K below the air temperature (transpiration cooling), the
 glass cover 10.7 K above the outdoor air; the losses split about evenly
-between convection and radiation to the sky. `K_glob` = 7.1 W/m²K and
-`Q_pip` = 198 W/m² are typical values for a single-glass greenhouse, which
+between convection and radiation to the sky. `K_glob` = 7.0 W/m²K and
+`Q_pip` = 197 W/m² are typical values for a single-glass greenhouse, which
 is the order-of-magnitude check of the solution.
 
 <!-- FIGURE (added by the maintainer, docs/model_workflow.md §7): diagram or plot made in CoolSolve,
@@ -209,11 +209,11 @@ convective, radiative, latent and moisture fluxes):
 
 | | CoolSolve | scipy `root` |
 |---|---|---|
-| `T_pip` [°C] | 67.316278 | 67.316278 |
-| `Q_pip` [W/m²] | 197.66322 | 197.66322 |
+| `T_pip` [°C] | 67.088338 | 67.088338 |
+| `Q_pip` [W/m²] | 196.67340 | 196.67340 |
 | `T_can`, `T_cov`, `T_flr`, `VP_air` | same digits | same digits |
 
-Max relative difference over the 27 quantities: **1.1·10⁻¹¹** (on `MV_air_cov`). A control-volume
+Max relative difference over the 27 quantities: **6.8·10⁻¹⁰** (on `MV_air_cov`). A control-volume
 check that is not an equation of the model — heating plus solar, minus cover
 convection, sky radiation, sensible ventilation, conduction to the ground and
 the latent heat carried out by the ventilation — closes to 2·10⁻¹⁰ W/m².
@@ -224,7 +224,7 @@ Release build, one thread, the same runs as the dynamic siblings.
 
 | | wall time |
 |---|---|
-| `greenhouse_steady_state_ref.py` (scipy `root`, 14 evaluations) | 0.001 s |
+| `greenhouse_steady_state_ref.py` (scipy `root`, 11 evaluations) | 0.001 s |
 | `coolsolve`, the solve | about 2 ms |
 
 The 1.3 s of 2026-11-10 was process startup: CoolSolve loaded the CoolProp
@@ -286,7 +286,14 @@ the library license (MIT) with full credit to the original authors.
 - **Level**: equations 147 (1) + largest block 36 (2) + multi-zone, five
   coupled components (1) + no dynamics/calibration (0) + solves from default
   guesses (0) = 4 → level 3.
-- **2026-12-27 — dashboard** `dashboards/main.html`: the greenhouse with its heating and losses, the temperatures on one scale and the balance of each node. The model is unchanged. Needs a CoolSolve newer than 0.6.
+- **2026-12-27 — correction** (CoolSolve 0.6.0@1611a8a): the two cases of the
+  air–floor coefficient were exchanged (an error of the translation, not of the
+  library): in `FreeConvection.mo` a positive difference means the lower side
+  warmer, `port_a` being the floor. The strong exchange 1.7·ΔT^0.33 is now for a
+  floor warmer than the air, 1.3·ΔT^0.25 for a colder one, in the `.eescode` and
+  in the `_ref.py`. `U_air_flr` 2.54 → 1.81 W/m²K, `T_flr` 14.6 → 14.2 °C,
+  `Q_pip` 197.7 → 196.7 W/m².
+- **2026-12-27 — dashboard** `dashboards/main.html`: the greenhouse with its heating and losses, the temperatures on one scale and the balance of each node. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

@@ -158,13 +158,19 @@ Source file (EES 8.940), collection of S. Quoilin:
   procedures present (→ 1), multi-zone (three zones → 1), semi-empirical
   correlations (→ 1), numerics: solves from the inputs alone (→ 0);
   score 3 → level 2.
+- **2026-12-27 — documentation**: the imposed heat flux of 1E5 W/m² is a setting, not the
+  flux of the solution (see *Limitations*).
 - **2026-12-27 — dashboard** `dashboards/main.html`: a chevron plate with its three zones in proportion to their area, the temperature profile with the pinch and the coefficients of each zone, recomputed with the correlations of the model. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 
-- The kuo zone-average heat-transfer coefficient depends on the imposed heat
-  flux (1E5 W/m² as in the original) and unit correction coefficients: the
-  zone area `A_tp` inherits these choices, as in the original file.
+- **Heat flux of the condensation zone.** The kuo coefficient is computed with an
+  imposed flux of 1E5 W/m², as in the original, while the solution has about
+  6.8 kW/m². A calculation with the flux of the solution was tried and not kept: the
+  coefficient falls from 543 to 72 W/(m²·K) and the area grows from 5.9 to 29.7 m².
+  The mass flux here is 20 kg/(m²·s), far below the range of the correlation (about
+  50 to 150), so neither value can be trusted. Treat 1E5 W/m² as a setting of the
+  model: the area `A_tp` depends on it.
 - The `prop_htf` glycol polynomial is only reached for `fluidcd$ = 'glycol'`
   (the default operating point uses water); its T input is in °C, as in the
   original.

@@ -15,7 +15,7 @@ flow rate extracted.
 |---|---|
 | **Category** | Cycles and machines › Refrigeration and heat pumps |
 | **Fluids** | R22, Water (groundwater, constant properties) |
-| **Size** | 55 equations, all explicit (largest block: 1): 39 for the model, 16 for the diagram state points |
+| **Size** | 54 equations, all explicit (largest block: 1): 38 for the model, 16 for the diagram state points |
 | **Source** | ULiège exercise (répétition 8, exercise 3) — CoolSolve example `refrigeration2` + original EES file |
 | **Authors** | Vincent Lemort (ULiège Thermodynamics Laboratory, original exercise); S. Quoilin (CoolSolve example) |
 | **License** | MIT |
@@ -39,7 +39,8 @@ inlet, 3: condenser outlet, 4: evaporator inlet):
 
 - saturation pressures at $T_{ev}$ and $T_{cond}$ (phase-change plateau, any
   quality in [0, 1] gives the same pressure);
-- compressor inlet: saturated vapour at $P_{ev}$ ($x_1 = 1$, no superheat);
+- compressor inlet: vapour at $P_{ev}$ superheated by $\Delta T_{oh}$, saturated in
+  the shipped point ($\Delta T_{oh} = 0$);
 - compressor: isentropic efficiency
   $\varepsilon_{s,cp} = w_s/w$ with $w_s = h_{2,s} - h_1$ and
   $w = h_2 - h_1$, giving $h_2$; outlet temperature from $(P_2, h_2)$;
@@ -174,7 +175,12 @@ and storage date): no `thermo_models` row is decided on by this card.
   CoolSolve example solve to the same values (COP 4.4745 both).
 - Level 1 (card L1): 55 equations, all explicit (largest block 1); arrays
   only for the diagram state points.
-- **2026-12-27 — dashboard** `dashboards/main.html`: the groundwater heat pump with its wells and heat flows, refrigerant schematic, p-h diagram and state table. The model is unchanged. Needs a CoolSolve newer than 0.6.
+- **2026-12-27 — correction** (CoolSolve 0.6.0@1611a8a): the superheat `DELTA_T_oh` had no
+  effect, since the inlet of the compressor was saturated by `x_1 = 1`. `h_1` now
+  follows it (`FUNCTION h_suction`: saturated vapour at 0 K, superheated above) and
+  `x_1` is gone. Same results at the shipped point (0 K); with 5 and 10 K the `COP`
+  is 4.4636 and 4.4552, as CoolProp in Python.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the groundwater heat pump with its wells and heat flows, refrigerant schematic, p-h diagram and state table. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

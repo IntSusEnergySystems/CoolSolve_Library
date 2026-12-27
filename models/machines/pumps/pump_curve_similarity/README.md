@@ -16,7 +16,7 @@ flow rate and speed given → discharge pressure).
 |---|---|
 | **Category** | Components › Pumps and fans |
 | **Fluids** | R744 (CO2); any liquid accepted by the property functions |
-| **Size** | 33 equations (largest block: 1) in the main file, 31 / 32 in the two variants |
+| **Size** | 34 equations (largest block: 1) in the main file, 31 / 32 in the two variants |
 | **Source** | LaboThapPy (Apache-2.0 / MIT), file `labothappy/component/pump/pump_curve_similarity.py`, commit `f03f7f47` |
 | **Authors** | Basile Chaudoir, Elise Neven (ULiège Thermodynamics Laboratory; LaboThapPy contributors, see `AUTHORS.txt`) |
 | **License** | MIT (translation with credits, roadmap decision D3) |
@@ -66,7 +66,10 @@ root-find on the speed are replaced by simultaneous equations (see
 
 `V_dot_flag` (1 when the operating flow rate falls outside the range covered by
 the curves) reproduces the original's out-of-range flag, through the small
-`FUNCTION flow_outside_curve`.
+`FUNCTION flow_outside_curve`. When it is 1 the curves are extrapolated and the
+result has no meaning: above the highest head the flow even becomes negative.
+The main file also gives `suction_flag`, 1 when the density at the suction is below
+the critical one: the pump would receive vapour.
 
 | Inputs | Value (default run) | Outputs | Value |
 |---|---|---|---|
@@ -343,7 +346,8 @@ No student names or personal data involved.
   the three `.sol` baselines are unchanged (the default point, `N_rot` =
   `N_rot_rated`, is untouched; the `mode_MN` solution diff against the
   committed baseline is empty). No `missing_features` (verified, none blocking).
-- **2026-12-27 — dashboard** `dashboards/main.html`: pump drawing, operating point on the head-flow curves at several speeds built from the catalogue table by the similarity laws, efficiency and NPSH curves. The model is unchanged. Needs a CoolSolve newer than 0.6.
+- **2026-12-27 — outputs**: `suction_flag` in the main file, 1 when the suction holds vapour. The other results are unchanged.
+- **2026-12-27 — dashboard** `dashboards/main.html`: pump drawing, operating point on the head-flow curves at several speeds built from the catalogue table by the similarity laws, efficiency and NPSH curves. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

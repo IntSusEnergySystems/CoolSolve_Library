@@ -153,6 +153,7 @@ ULiège course data.
   DUPLICATE equations are an output curve sweep (largest block 1, each point
   independent), the model itself is a 37-equation explicit parameter update
   plus one scalar implicit diode equation per point, with default guesses.
+- **2026-12-27 — documentation**: `A_c` = 1.0 m² is a placeholder (see *Limitations*).
 - **2026-12-27 — dashboard** `dashboards/main.html`: module and equivalent circuit, I-V and P-V curves with the maximum power point. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
@@ -160,6 +161,8 @@ ULiège course data.
 - The `II-06` entry of the original diagram-window module list has no row in
   the local `PVModules` table (8 rows); selecting it in EES would fail — the
   default run uses `II-10`.
+- `A_c` is 1.0 m² for all the modules of the table: a placeholder, not the area of
+  the module. No equation uses it.
 - Curve points beyond the maximum power point return negative currents
   (as in the original: the last point is `V_oc_ref`, where the single-diode
   equation with shunt gives `I[100]` ≈ −0.47 A); the table stores them too.
