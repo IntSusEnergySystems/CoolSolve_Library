@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>ISO 5167 orifice plate</title>
+  <style>
+    #pipe text { fill: var(--cs-fg); font: 14px system-ui, sans-serif; }
+    #pipe .note { fill: var(--cs-muted); font-size: 12.5px; }
+    #pipe .h { font-weight: 700; }
+    #pipe .dim { stroke: var(--cs-muted); stroke-width: 1; fill: none; }
+    #warn { font-weight: 700; margin: 8px 0; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+
+<header class="cs-header">
+  <h1>Which bore gives this flow? Orifice plate to ISO 5167</h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+  <section class="cs-card cs-two-thirds">
+    <h2>Pipe with the plate and its corner pressure taps</h2>
+    <svg id="pipe" viewBox="0 0 640 360" role="img" aria-label="Pipe in section with an orifice plate, corner taps and a differential manometer">
+      <defs><marker id="m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 1L7 4L0 7" class="dim"/></marker></defs>
+      <rect x="30" y="60" width="580" height="160" fill="#60a5fa" opacity=".25"/>
+      <path d="M30 60H610M30 220H610" stroke="#94a3b8" stroke-width="7"/>
+      <path id="stream" fill="none" stroke="#2563eb" stroke-width="1.6"/>
+      <path id="plate" fill="#94a3b8" stroke="var(--cs-fg)" stroke-width="1.5"/>
+      <path d="M300 224V279H276M340 224V279H364" fill="none" stroke="var(--cs-muted)" stroke-width="3"/>
+      <rect x="275" y="262" width="90" height="34" rx="17" fill="var(--cs-card)" stroke="var(--cs-fg)" stroke-width="1.5"/>
+      <text x="320" y="284" text-anchor="middle" class="h">Δp</text>
+      <text x="320" y="316" text-anchor="middle" class="h" data-cs-value="DELTAP_dph" data-cs-unit="bar" data-cs-decimals="2"></text>
+      <path id="dD" class="dim" marker-start="url(#m)" marker-end="url(#m)" d="M575 66V214"/>
+      <path id="dd" class="dim" marker-start="url(#m)" marker-end="url(#m)"/>
+      <text x="606" y="40" text-anchor="end">D = <tspan data-cs-value="De_dph" data-cs-unit="mm" data-cs-decimals="1"></tspan></text>
+      <text x="320" y="40" text-anchor="middle" class="h">d = <tspan data-cs-value="Di_dph" data-cs-unit="mm" data-cs-decimals="2"></tspan></text>
+      <text x="40" y="40" class="h">humid air, <tspan data-cs-value="P_a_su_dph" data-cs-unit="bar" data-cs-decimals="1"></tspan>, <tspan data-cs-value="t_a_su_dph" data-cs-unit="°C" data-cs-decimals="0"></tspan></text>
+      <text x="40" y="250">v pipe <tspan data-cs-value="vit_dph" data-cs-decimals="2"></tspan></text>
+      <text x="420" y="250">v bore <tspan data-cs-value="vit_dph_int" data-cs-decimals="1"></tspan></text>
+      <text x="40" y="340" class="note">flow to the right; D and d to the same scale, pipe length not to scale</text>
+    </svg>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Result</h2>
+    <div class="cs-kpis">
+      <cs-value name="Di_dph" label="Bore d" unit="mm" decimals="2"></cs-value>
+      <cs-value name="beta_dph" label="β = d/D" decimals="3"></cs-value>
+      <cs-value name="M_dot_a_dph" label="Flow" unit="kg/s" decimals="3"></cs-value>
+    </div>
+    <div class="cs-list">
+      <cs-value name="C_D_dph" label="Discharge coefficient" decimals="4"></cs-value>
+      <cs-value name="epsilon_dph" label="Expansibility" decimals="4"></cs-value>
+      <cs-value name="Re_D_dph" label="Re (pipe)" decimals="0"></cs-value>
+    </div>
+    <p id="warn"></p>
+    <div class="cs-inputs">
+      <cs-input name="M_dot_a_dph" label="Imposed flow" unit="kg/s" min="0.08" max="0.25" step="0.005"></cs-input>
+      <cs-input name="DELTAP_dph" label="Pressure drop" unit="bar" min="0.2" max="1.2" step="0.05"></cs-input>
+      <cs-input name="P_a_su_dph" label="Upstream pressure" unit="bar" min="5" max="12" step="0.5"></cs-input>
+      <cs-input name="De_dph" label="Pipe diameter D" unit="mm" min="50" max="100" step="1"></cs-input>
+    </div>
+    <div class="cs-buttons"><cs-button action="solve"></cs-button><cs-button action="reset-inputs"></cs-button></div>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Flow through this bore against pressure drop</h2>
+    <div id="cq"></div>
+  </section>
+  <section class="cs-card cs-half">
+    <h2>Stolz discharge coefficient against β, at the solved Re</h2>
+    <div id="cc"></div>
+  </section>
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script data-csl="draw">
+/* csl-draw 2fbaf8cafe: minified copy of templates/dashboard/csl-draw.js, see docs/dashboards.md */
+const CSL={colors:["var(--cs-s0)","var(--cs-cycle)","#9333ea","var(--cs-ok)"],v:(n,k=1)=>CoolSolve.value(n)*k,arr(n,a,b,k=1,o=0){const r=[];for(let i=a;i<=b;i++)r.push(CoolSolve.value(`${n}[${i}]`)*k+o);return r},zip:(x,y)=>x.map((v,i)=>[v,y[i]]),fn:(f,a,b,n=80)=>Array.from({length:n+1},(_,i)=>{const x=a+(b-a)*i/n;return[x,f(x)]}),num:v=>isFinite(v)?v===0?"0":Math.abs(v)>=1e5||Math.abs(v)<.001?v.toExponential(2):String(+v.toPrecision(4)):"–",tick:(t,l)=>l&&(t>9e4||t<9e-4)?"10"+String(Math.round(Math.log10(t))).replace(/./g,c=>"⁻⁰¹²³⁴⁵⁶⁷⁸⁹"["-0123456789".indexOf(c)]):CSL.num(t),ticks(a,b,n){const r=(b-a)/n,p=10**Math.floor(Math.log10(r)),s=[1,2,2.5,5,10].find(m=>m*p>=r*.999)*p,t=[];for(let v=Math.ceil(a/s-1e-9)*s;v<=b+s*1e-9;v+=s)t.push(+v.toPrecision(10));return t},chart(id,o){const el=document.getElementById(id),W=o.width||560,H=o.height||300,C=CSL.colors,S=o.series.map((s,i)=>({...s,color:s.color||C[i%4],pts:s.pts.filter(p=>isFinite(p[0])&&isFinite(p[1]))})),M=(o.marks||[]).filter(m=>isFinite(m.x)&&isFinite(m.y)),all=S.flatMap(s=>s.pts).concat(M.map(m=>[m.x,m.y]));if(!all.length){el.innerHTML='<p class="cs-muted">Solve the model to see this chart.</p>';return}const lim=(k,ax)=>{const v=all.map(p=>p[k]).filter(u=>!ax.log||u>0),r=ax.range||[];let a=r[0]??Math.min(...v),b=r[1]??Math.max(...v);if(ax.log)return[Math.log10(a),Math.log10(b)>Math.log10(a)?Math.log10(b):Math.log10(a)+1];const d=b-a||Math.abs(b)||1;return k&&r[0]==null&&(a=a>=0&&a<.25*d?0:a-.06*d),k&&r[1]==null&&(b+=.08*d),b>a?[a,b]:[a-d/2,a+d/2]},X=o.x||{},Y=o.y||{},[x0,x1]=lim(0,X),[y0,y1]=lim(1,Y),tk=(a,b,l,n)=>l?Array.from({length:Math.floor(b+1e-9)-Math.ceil(a-1e-9)+1},(_,i)=>10**(Math.ceil(a-1e-9)+i)):CSL.ticks(a,b,n),tx=tk(x0,x1,X.log,7),ty=tk(y0,y1,Y.log,5),N=S.filter(s=>s.name),lg=N.length>1?20:4,L=28+7*Math.max(...ty.map(t=>CSL.tick(t,Y.log).length))+4,R=18,T=lg+6,B=40,px=v=>L+((X.log?Math.log10(v):v)-x0)/(x1-x0)*(W-L-R),py=v=>H-B-((Y.log?Math.log10(v):v)-y0)/(y1-y0)*(H-T-B),f=v=>v.toFixed(1),clip=`${id}-c`,esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");let g=`<defs><clipPath id="${clip}"><rect x="${L-6}" y="${T-6}" width="${W-L-R+12}" height="${H-T-B+12}"/></clipPath></defs>`;for(const b of o.bands||[]){const a=px(b.from),c=px(b.to);g+=`<rect x="${f(Math.min(a,c))}" y="${T}" width="${f(Math.abs(c-a))}" height="${H-T-B}" fill="${b.color||"var(--cs-muted)"}" opacity=".12"/><text class="cs-tick" x="${f((a+c)/2)}" y="${T+13}" text-anchor="middle">${esc(b.label||"")}</text>`}for(const t of tx)g+=`<path class="cs-grid" d="M${f(px(t))} ${T}V${H-B}"/><text class="cs-tick" x="${f(px(t))}" y="${H-B+15}" text-anchor="middle">${CSL.tick(t,X.log)}</text>`;for(const t of ty)g+=`<path class="cs-grid" d="M${L} ${f(py(t))}H${W-R}"/><text class="cs-tick" x="${L-6}" y="${f(py(t)+4)}" text-anchor="end">${CSL.tick(t,Y.log)}</text>`;g+=`<path class="cs-frame" d="M${L} ${T}V${H-B}H${W-R}"/><text class="cs-axis" x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle">${esc(X.label||"")}</text><text class="cs-axis" transform="translate(15 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle">${esc(Y.label||"")}</text><g clip-path="url(#${clip})">`;for(const h of o.hlines||[])g+=`<path d="M${L} ${f(py(h.y))}H${W-R}" stroke="var(--cs-muted)" stroke-dasharray="5 4"/><text class="cs-tick" x="${W-R-4}" y="${f(py(h.y)-5)}" text-anchor="end">${esc(h.label||"")}</text>`;for(const h of o.vlines||[])g+=`<path d="M${f(px(h.x))} ${T}V${H-B}" stroke="var(--cs-muted)" stroke-dasharray="5 4"/><text class="cs-tick" x="${f(px(h.x)+5)}" y="${T+13}">${esc(h.label||"")}</text>`;for(const s of S)s.line!==!1&&(g+=`<path fill="none" stroke="${s.color}" stroke-width="${s.width||2}" stroke-linejoin="round" ${s.dash?'stroke-dasharray="6 4"':""} d="${s.pts.map((p,i)=>i&&s.step?`H${f(px(p[0]))}V${f(py(p[1]))}`:`${i?"L":"M"}${f(px(p[0]))} ${f(py(p[1]))}`).join("")}"/>`),s.dots&&(g+=s.pts.map(p=>`<circle cx="${f(px(p[0]))}" cy="${f(py(p[1]))}" r="4" fill="${s.color}" stroke="var(--cs-card)" stroke-width="1.5"/>`).join(""));g+="</g>";const dots=S.filter(s=>s.line!==!1).flatMap(s=>s.pts.slice(1).flatMap((p,i)=>{const q=s.pts[i],n=Math.min(60,Math.ceil(Math.abs(px(p[0])-px(q[0]))/4)+1);return Array.from({length:n},(_,k)=>[px(q[0])+(px(p[0])-px(q[0]))*k/n,py(q[1])+(py(p[1])-py(q[1]))*k/n])})).concat(M.map(m=>[px(m.x),py(m.y)]),(o.hlines||[]).flatMap(h=>CSL.fn(()=>py(h.y),L,W,99)));for(const m of M){const t=String(m.label||""),w=6.8*t.length,cx=px(m.x),cy=py(m.y),c=[[10,-8],[-10-w,-8],[10,18],[-10-w,18],[-w/2,-13],[-w/2,23]].map(([a,b],i)=>{const l=cx+a,y=cy+b;return[dots.filter(p=>p[0]>l-3&&p[0]<l+w+3&&p[1]>y-13&&p[1]<y+4).length+(l<L+2||l+w>W||y-12<T||y>H-B-2?1e3:0)+i/10,l,y]}).sort((a,b)=>a[0]-b[0])[0];g+=`<circle cx="${f(cx)}" cy="${f(cy)}" r="5.5" fill="${m.color||"var(--cs-fg)"}" stroke="var(--cs-card)" stroke-width="2"/><text class="cs-axis" x="${f(c[1]+w/2)}" y="${f(c[2])}" text-anchor="middle">${esc(t)}</text>`,dots.push([c[1]+w/4,c[2]-5],[c[1]+w/2,c[2]-5],[c[1]+3*w/4,c[2]-5])}if(N.length>1){let u=L;for(const s of N)g+=`<path d="M${u} 11h18" stroke="${s.color}" stroke-width="3" ${s.dash?'stroke-dasharray="6 4"':""}/><text class="cs-axis" x="${u+23}" y="15">${esc(s.name)}</text>`,u+=40+6.4*s.name.length}el.innerHTML=`<svg class="cs-plot-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.title||Y.label||"")}">${g}<path class="cs-cursor-line" d=""/><g></g><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/></svg>`;const svg=el.firstChild,box=svg.lastChild,tip=box.previousSibling,cur=tip.previousSibling;return box.onpointerleave=()=>{tip.innerHTML="",cur.setAttribute("d","")},box.onpointermove=e=>{const q=svg.getBoundingClientRect(),mx=(e.clientX-q.left)*W/q.width,hit=S.filter(s=>s.pts.length).map(s=>[s,s.pts.reduce((a,p)=>Math.abs(px(p[0])-mx)<Math.abs(px(a[0])-mx)?p:a)]),cx=px(hit[0][1][0]),rows=[`${X.label||"x"}: ${CSL.num(hit[0][1][0])}`,...hit.map(([s,p])=>`${s.name||Y.label||"y"}: ${CSL.num(p[1])}`)],w=14+6.3*Math.max(...rows.map(r=>r.length)),bx=cx+w+12>W?cx-w-8:cx+8;cur.setAttribute("d",`M${f(cx)} ${T}V${H-B}`),tip.innerHTML=`<rect x="${f(bx)}" y="${T+4}" width="${f(w)}" height="${rows.length*15+8}" rx="5" fill="var(--cs-card)" stroke="var(--cs-line)"/>`+rows.map((r,i)=>`<text class="cs-axis" x="${f(bx+7)}" y="${T+19+15*i}">${esc(r)}</text>`).join("")+hit.map(([s,p])=>`<circle cx="${f(px(p[0]))}" cy="${f(py(p[1]))}" r="4" fill="${s.color}"/>`).join("")},{svg,px,py}},trail(ref,pts,n=pts.length,color="var(--cs-cycle)"){const s=document.querySelector(`cs-plot[ref="${ref}"] svg.cs-diagram`),b=s&&s.querySelector(".cp-background");if(!b)return;const a=k=>+b.getAttribute(k),at=(z,v,p,w)=>{const[l,h]=s.getAttribute(`data-${z}-limits`).split(" ").map(Number);return p+w*(s.getAttribute(`data-${z}-log`)==="1"?Math.log(v/l)/Math.log(h/l):(v-l)/(h-l))},d=P=>P.length?"M"+P.map(([x,y])=>`${at("x",x,a("x"),a("width")).toFixed(1)} ${at("y",y,a("y")+a("height"),-a("height")).toFixed(1)}`).join("L"):"";let g=s.querySelector(".csl-trail");g||((s.querySelector(".cs-diagram-overlay")||s.lastChild).insertAdjacentHTML("beforebegin",`<g class="csl-trail" fill="none" stroke="${color}" stroke-width="3"><path opacity=".3"/><path/><circle r="6.5" fill="${color}" stroke="#fff" stroke-width="2"/></g>`),g=s.querySelector(".csl-trail"));const c=d(pts.slice(0,n)),e=(n?c:"M-9 -9").split(/[ML ]/).slice(-2);g.children[0].setAttribute("d",d(pts)),g.children[1].setAttribute("d",c),g.children[2].setAttribute("cx",e[0]),g.children[2].setAttribute("cy",e[1])}};
+</script>
+<script>
+  CoolSolve.onData(() => {
+    const V = CSL.v, D = V('De_dph'), d = V('Di_dph'), b = d / D, Re = V('Re_D_dph'), dp = V('DELTAP_dph'), P = V('P_a_su_dph');
+    if (!isFinite(b + Re + dp)) return;
+    const s = 148 / D, h = s * d / 2, top = 140 - h, bot = 140 + h;
+    document.getElementById('plate').setAttribute('d', `M310 60H330V${top - 9}L319 ${top}H310ZM310 220H330V${bot + 9}L319 ${bot}H310Z`);
+    document.getElementById('dd').setAttribute('d', `M332 ${top}V${bot}`);
+    let st = '';
+    for (const f of [-0.75, -0.3, 0.3, 0.75]) { const y = 140 + f * 76, n = 140 + f * h * 0.95, w = 140 + f * h * 0.62; st += `M30 ${y}C200 ${y} 270 ${n} 315 ${n}C345 ${n} 345 ${w} 380 ${w}C460 ${w} 470 ${y} 610 ${y}`; }
+    document.getElementById('stream').setAttribute('d', st);
+    const warn = [d < 0.0125 && 'bore below 12.5 mm', (D < 0.05 || D > 1) && 'pipe diameter', (b < 0.23 || b > 0.8) && 'β outside 0.23–0.8', Re < (b > 0.45 ? 1e4 : 5000) && 'Re too low'].filter(Boolean);
+    document.getElementById('warn').textContent = warn.length ? `Outside ISO validity: ${warn.join(', ')}` : 'Within the ISO validity ranges';
+    const C = (bt, re) => 0.5959 + 0.0312 * bt ** 2.1 - 0.184 * bt ** 8 + 0.0029 * bt ** 2.5 * (1e6 / re) ** 0.75 + V('coef_dph') * V('L1_ratio_dph') * bt ** 4 / (1 - bt ** 4) - 0.03371 * V('L2_ratio_dph') * bt ** 3;
+    const A = Math.PI * d * d / 4, rho = V('rho_a_su_dph'), g = V('Gamma_dph'), mu = V('mu_dph'), E = (1 - b ** 4) ** -0.5, AD = Math.PI * D * D / 4;
+    const flow = (x) => { if (x <= 0) return 0; const e = 1 - (0.41 + 0.35 * b ** 4) * x * 1e5 / (g * P); let m = 0.1; for (let i = 0; i < 12; i++) m = E * C(b, m / AD * D / mu) * e * A * Math.sqrt(2 * x * 1e5 * rho); return m; };
+    const xm = Math.max(1.2, dp / 1e5 * 1.3);
+    CSL.chart('cq', { height: 280, x: { label: 'Pressure drop [bar]', range: [0, xm] }, y: { label: 'Mass flow [kg/s]' }, series: [{ pts: CSL.fn(flow, 0, xm, 120) }], marks: [{ x: dp / 1e5, y: V('M_dot_a_dph'), label: 'solved' }] });
+    CSL.chart('cc', { height: 280, x: { label: 'β = d/D [-]', range: [0.2, 0.8] }, y: { label: 'C [-]' }, series: [{ pts: CSL.fn((x) => C(x, Re), 0.2, 0.8) }], marks: [{ x: b, y: V('C_D_dph'), label: 'solved' }], vlines: [{ x: 0.23, label: 'ISO min' }] });
+  });
+</script>
+</body>
+</html>

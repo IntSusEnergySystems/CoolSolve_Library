@@ -173,6 +173,7 @@ both flow branches and the guess-controlled selection, verified analytically.
   functions/arrays → 0; single component → 0; no calibration/off-design → 0;
   curated guesses needed (the branch is chosen by the guess) → 1. Score 1 →
   **level 1**.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the nozzle with the solved subsonic station and its supersonic twin, both roots in a table and the Mach and pressure-ratio curves. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

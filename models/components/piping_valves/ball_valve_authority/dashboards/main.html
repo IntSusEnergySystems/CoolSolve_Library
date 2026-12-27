@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Ball valve opening</title>
+  <style>
+    #v text { fill: var(--cs-fg); font: 14px system-ui, sans-serif; }
+    #v .note { fill: var(--cs-muted); font-size: 12.5px; }
+    #v .h { font-weight: 700; }
+    #tb { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    #tb th, #tb td { padding: 6px; border-bottom: 1px solid var(--cs-line); text-align: right; }
+    #tb th { color: var(--cs-muted); font-weight: 500; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+
+<header class="cs-header">
+  <h1>How much of the passage does a ball valve open?</h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+  <section class="cs-card cs-two-thirds">
+    <h2>Ball turned in the pipe, and the section seen by the flow</h2>
+    <svg id="v" viewBox="0 0 640 370" role="img" aria-label="Ball valve seen from above, and the open lens seen along the pipe">
+      <defs><clipPath id="ballclip"><circle cx="190" cy="180" r="100"/></clipPath></defs>
+      <path d="M20 115H101M279 115H360M20 245H101M279 245H360" stroke="#94a3b8" stroke-width="8"/>
+      <rect x="20" y="119" width="340" height="122" fill="#60a5fa" opacity=".18"/>
+      <circle cx="190" cy="180" r="100" fill="#94a3b8" stroke="var(--cs-fg)" stroke-width="2"/>
+      <g clip-path="url(#ballclip)"><g id="bore"><rect x="60" y="119" width="260" height="122" fill="#bfdbfe"/><path d="M60 119H320M60 241H320" stroke="var(--cs-fg)" stroke-width="1.5"/></g></g>
+      <path d="M26 180h50m-10 -7l10 7l-10 7" stroke="var(--cs-fg)" stroke-width="3" fill="none"/>
+      <text x="190" y="40" text-anchor="middle" class="h">top view</text>
+      <text x="190" y="62" text-anchor="middle">opening angle <tspan data-cs-value="gamma_v" data-cs-decimals="0"></tspan>°</text>
+      <text x="190" y="315" text-anchor="middle" class="note">0° closed, 90° fully open; dead angle <tspan data-cs-value="gamma_0" data-cs-decimals="0"></tspan>°</text>
+      <text x="190" y="335" text-anchor="middle" class="note">ball and seat not to scale</text>
+      <text x="500" y="40" text-anchor="middle" class="h">seen along the pipe</text>
+      <circle cx="500" cy="180" r="100" fill="var(--cs-card)" stroke="var(--cs-fg)" stroke-width="2" stroke-dasharray="6 4"/>
+      <path id="lens" fill="#60a5fa" stroke="var(--cs-fg)" stroke-width="1.5"/>
+      <text x="500" y="315" text-anchor="middle">seat D = <tspan data-cs-value="D" data-cs-unit="mm" data-cs-decimals="0"></tspan></text>
+      <text x="500" y="337" text-anchor="middle" id="lt"></text>
+    </svg>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Opening</h2>
+    <div class="cs-kpis">
+      <cs-value name="d_eq" label="Equivalent diameter" unit="mm" decimals="1"></cs-value>
+      <cs-value expr="A / A_tot" units="-" label="Open area" unit="%" decimals="1"></cs-value>
+      <cs-value expr="d_eq / D" units="-" label="d_eq / D" unit="%" decimals="1"></cs-value>
+    </div>
+    <div class="cs-list">
+      <cs-value name="A" label="Open area [cm²]" scale="10000" decimals="2" hide-unit></cs-value>
+      <cs-value name="DELTAx" label="Ball shift at the seat" unit="mm" decimals="2"></cs-value>
+    </div>
+    <div class="cs-inputs" style="margin-top:12px">
+      <cs-input name="gamma_v" label="Opening angle" min="0" max="90" step="1"></cs-input>
+      <cs-input name="gamma_0" label="Dead angle" min="5" max="40" step="1"></cs-input>
+      <cs-input name="D" label="Seat diameter" unit="mm" min="15" max="100" step="5"></cs-input>
+    </div>
+    <div class="cs-buttons"><cs-button action="solve"></cs-button><cs-button action="reset-inputs"></cs-button></div>
+  </section>
+
+  <section class="cs-card cs-two-thirds">
+    <h2>Valve characteristic against opening angle</h2>
+    <div id="ch"></div>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>At a few angles</h2>
+    <table id="tb"></table>
+    <p class="cs-muted">Geometry only (Idel'cik): area ratios, not flow rates. The share of flow also depends on the pressure drop of the rest of the circuit.</p>
+  </section>
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script data-csl="draw">
+/* csl-draw 2fbaf8cafe: minified copy of templates/dashboard/csl-draw.js, see docs/dashboards.md */
+const CSL={colors:["var(--cs-s0)","var(--cs-cycle)","#9333ea","var(--cs-ok)"],v:(n,k=1)=>CoolSolve.value(n)*k,arr(n,a,b,k=1,o=0){const r=[];for(let i=a;i<=b;i++)r.push(CoolSolve.value(`${n}[${i}]`)*k+o);return r},zip:(x,y)=>x.map((v,i)=>[v,y[i]]),fn:(f,a,b,n=80)=>Array.from({length:n+1},(_,i)=>{const x=a+(b-a)*i/n;return[x,f(x)]}),num:v=>isFinite(v)?v===0?"0":Math.abs(v)>=1e5||Math.abs(v)<.001?v.toExponential(2):String(+v.toPrecision(4)):"–",tick:(t,l)=>l&&(t>9e4||t<9e-4)?"10"+String(Math.round(Math.log10(t))).replace(/./g,c=>"⁻⁰¹²³⁴⁵⁶⁷⁸⁹"["-0123456789".indexOf(c)]):CSL.num(t),ticks(a,b,n){const r=(b-a)/n,p=10**Math.floor(Math.log10(r)),s=[1,2,2.5,5,10].find(m=>m*p>=r*.999)*p,t=[];for(let v=Math.ceil(a/s-1e-9)*s;v<=b+s*1e-9;v+=s)t.push(+v.toPrecision(10));return t},chart(id,o){const el=document.getElementById(id),W=o.width||560,H=o.height||300,C=CSL.colors,S=o.series.map((s,i)=>({...s,color:s.color||C[i%4],pts:s.pts.filter(p=>isFinite(p[0])&&isFinite(p[1]))})),M=(o.marks||[]).filter(m=>isFinite(m.x)&&isFinite(m.y)),all=S.flatMap(s=>s.pts).concat(M.map(m=>[m.x,m.y]));if(!all.length){el.innerHTML='<p class="cs-muted">Solve the model to see this chart.</p>';return}const lim=(k,ax)=>{const v=all.map(p=>p[k]).filter(u=>!ax.log||u>0),r=ax.range||[];let a=r[0]??Math.min(...v),b=r[1]??Math.max(...v);if(ax.log)return[Math.log10(a),Math.log10(b)>Math.log10(a)?Math.log10(b):Math.log10(a)+1];const d=b-a||Math.abs(b)||1;return k&&r[0]==null&&(a=a>=0&&a<.25*d?0:a-.06*d),k&&r[1]==null&&(b+=.08*d),b>a?[a,b]:[a-d/2,a+d/2]},X=o.x||{},Y=o.y||{},[x0,x1]=lim(0,X),[y0,y1]=lim(1,Y),tk=(a,b,l,n)=>l?Array.from({length:Math.floor(b+1e-9)-Math.ceil(a-1e-9)+1},(_,i)=>10**(Math.ceil(a-1e-9)+i)):CSL.ticks(a,b,n),tx=tk(x0,x1,X.log,7),ty=tk(y0,y1,Y.log,5),N=S.filter(s=>s.name),lg=N.length>1?20:4,L=28+7*Math.max(...ty.map(t=>CSL.tick(t,Y.log).length))+4,R=18,T=lg+6,B=40,px=v=>L+((X.log?Math.log10(v):v)-x0)/(x1-x0)*(W-L-R),py=v=>H-B-((Y.log?Math.log10(v):v)-y0)/(y1-y0)*(H-T-B),f=v=>v.toFixed(1),clip=`${id}-c`,esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");let g=`<defs><clipPath id="${clip}"><rect x="${L-6}" y="${T-6}" width="${W-L-R+12}" height="${H-T-B+12}"/></clipPath></defs>`;for(const b of o.bands||[]){const a=px(b.from),c=px(b.to);g+=`<rect x="${f(Math.min(a,c))}" y="${T}" width="${f(Math.abs(c-a))}" height="${H-T-B}" fill="${b.color||"var(--cs-muted)"}" opacity=".12"/><text class="cs-tick" x="${f((a+c)/2)}" y="${T+13}" text-anchor="middle">${esc(b.label||"")}</text>`}for(const t of tx)g+=`<path class="cs-grid" d="M${f(px(t))} ${T}V${H-B}"/><text class="cs-tick" x="${f(px(t))}" y="${H-B+15}" text-anchor="middle">${CSL.tick(t,X.log)}</text>`;for(const t of ty)g+=`<path class="cs-grid" d="M${L} ${f(py(t))}H${W-R}"/><text class="cs-tick" x="${L-6}" y="${f(py(t)+4)}" text-anchor="end">${CSL.tick(t,Y.log)}</text>`;g+=`<path class="cs-frame" d="M${L} ${T}V${H-B}H${W-R}"/><text class="cs-axis" x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle">${esc(X.label||"")}</text><text class="cs-axis" transform="translate(15 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle">${esc(Y.label||"")}</text><g clip-path="url(#${clip})">`;for(const h of o.hlines||[])g+=`<path d="M${L} ${f(py(h.y))}H${W-R}" stroke="var(--cs-muted)" stroke-dasharray="5 4"/><text class="cs-tick" x="${W-R-4}" y="${f(py(h.y)-5)}" text-anchor="end">${esc(h.label||"")}</text>`;for(const h of o.vlines||[])g+=`<path d="M${f(px(h.x))} ${T}V${H-B}" stroke="var(--cs-muted)" stroke-dasharray="5 4"/><text class="cs-tick" x="${f(px(h.x)+5)}" y="${T+13}">${esc(h.label||"")}</text>`;for(const s of S)s.line!==!1&&(g+=`<path fill="none" stroke="${s.color}" stroke-width="${s.width||2}" stroke-linejoin="round" ${s.dash?'stroke-dasharray="6 4"':""} d="${s.pts.map((p,i)=>i&&s.step?`H${f(px(p[0]))}V${f(py(p[1]))}`:`${i?"L":"M"}${f(px(p[0]))} ${f(py(p[1]))}`).join("")}"/>`),s.dots&&(g+=s.pts.map(p=>`<circle cx="${f(px(p[0]))}" cy="${f(py(p[1]))}" r="4" fill="${s.color}" stroke="var(--cs-card)" stroke-width="1.5"/>`).join(""));g+="</g>";const dots=S.filter(s=>s.line!==!1).flatMap(s=>s.pts.slice(1).flatMap((p,i)=>{const q=s.pts[i],n=Math.min(60,Math.ceil(Math.abs(px(p[0])-px(q[0]))/4)+1);return Array.from({length:n},(_,k)=>[px(q[0])+(px(p[0])-px(q[0]))*k/n,py(q[1])+(py(p[1])-py(q[1]))*k/n])})).concat(M.map(m=>[px(m.x),py(m.y)]),(o.hlines||[]).flatMap(h=>CSL.fn(()=>py(h.y),L,W,99)));for(const m of M){const t=String(m.label||""),w=6.8*t.length,cx=px(m.x),cy=py(m.y),c=[[10,-8],[-10-w,-8],[10,18],[-10-w,18],[-w/2,-13],[-w/2,23]].map(([a,b],i)=>{const l=cx+a,y=cy+b;return[dots.filter(p=>p[0]>l-3&&p[0]<l+w+3&&p[1]>y-13&&p[1]<y+4).length+(l<L+2||l+w>W||y-12<T||y>H-B-2?1e3:0)+i/10,l,y]}).sort((a,b)=>a[0]-b[0])[0];g+=`<circle cx="${f(cx)}" cy="${f(cy)}" r="5.5" fill="${m.color||"var(--cs-fg)"}" stroke="var(--cs-card)" stroke-width="2"/><text class="cs-axis" x="${f(c[1]+w/2)}" y="${f(c[2])}" text-anchor="middle">${esc(t)}</text>`,dots.push([c[1]+w/4,c[2]-5],[c[1]+w/2,c[2]-5],[c[1]+3*w/4,c[2]-5])}if(N.length>1){let u=L;for(const s of N)g+=`<path d="M${u} 11h18" stroke="${s.color}" stroke-width="3" ${s.dash?'stroke-dasharray="6 4"':""}/><text class="cs-axis" x="${u+23}" y="15">${esc(s.name)}</text>`,u+=40+6.4*s.name.length}el.innerHTML=`<svg class="cs-plot-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.title||Y.label||"")}">${g}<path class="cs-cursor-line" d=""/><g></g><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/></svg>`;const svg=el.firstChild,box=svg.lastChild,tip=box.previousSibling,cur=tip.previousSibling;return box.onpointerleave=()=>{tip.innerHTML="",cur.setAttribute("d","")},box.onpointermove=e=>{const q=svg.getBoundingClientRect(),mx=(e.clientX-q.left)*W/q.width,hit=S.filter(s=>s.pts.length).map(s=>[s,s.pts.reduce((a,p)=>Math.abs(px(p[0])-mx)<Math.abs(px(a[0])-mx)?p:a)]),cx=px(hit[0][1][0]),rows=[`${X.label||"x"}: ${CSL.num(hit[0][1][0])}`,...hit.map(([s,p])=>`${s.name||Y.label||"y"}: ${CSL.num(p[1])}`)],w=14+6.3*Math.max(...rows.map(r=>r.length)),bx=cx+w+12>W?cx-w-8:cx+8;cur.setAttribute("d",`M${f(cx)} ${T}V${H-B}`),tip.innerHTML=`<rect x="${f(bx)}" y="${T+4}" width="${f(w)}" height="${rows.length*15+8}" rx="5" fill="var(--cs-card)" stroke="var(--cs-line)"/>`+rows.map((r,i)=>`<text class="cs-axis" x="${f(bx+7)}" y="${T+19+15*i}">${esc(r)}</text>`).join("")+hit.map(([s,p])=>`<circle cx="${f(px(p[0]))}" cy="${f(py(p[1]))}" r="4" fill="${s.color}"/>`).join("")},{svg,px,py}},trail(ref,pts,n=pts.length,color="var(--cs-cycle)"){const s=document.querySelector(`cs-plot[ref="${ref}"] svg.cs-diagram`),b=s&&s.querySelector(".cp-background");if(!b)return;const a=k=>+b.getAttribute(k),at=(z,v,p,w)=>{const[l,h]=s.getAttribute(`data-${z}-limits`).split(" ").map(Number);return p+w*(s.getAttribute(`data-${z}-log`)==="1"?Math.log(v/l)/Math.log(h/l):(v-l)/(h-l))},d=P=>P.length?"M"+P.map(([x,y])=>`${at("x",x,a("x"),a("width")).toFixed(1)} ${at("y",y,a("y")+a("height"),-a("height")).toFixed(1)}`).join("L"):"";let g=s.querySelector(".csl-trail");g||((s.querySelector(".cs-diagram-overlay")||s.lastChild).insertAdjacentHTML("beforebegin",`<g class="csl-trail" fill="none" stroke="${color}" stroke-width="3"><path opacity=".3"/><path/><circle r="6.5" fill="${color}" stroke="#fff" stroke-width="2"/></g>`),g=s.querySelector(".csl-trail"));const c=d(pts.slice(0,n)),e=(n?c:"M-9 -9").split(/[ML ]/).slice(-2);g.children[0].setAttribute("d",d(pts)),g.children[1].setAttribute("d",c),g.children[2].setAttribute("cx",e[0]),g.children[2].setAttribute("cy",e[1])}};
+</script>
+<script>
+  CoolSolve.onData(() => {
+    const D = CSL.v('D'), g0 = CSL.v('gamma_0'), gv = CSL.v('gamma_v'), R = D / 2, rad = Math.PI / 180;
+    if (!isFinite(D + g0 + gv)) return;
+    const open = (g) => { const dx = Math.min(2 * R, Math.max(0, R / Math.sin((90 - g0) / 2 * rad) * Math.sin((g - g0) / 2 * rad))); const t = 2 * Math.acos(1 - dx / R); return { dx, t, A: R * R * (t - Math.sin(t)) }; };
+    const o = open(gv), r = 100, sh = o.dx / R, hy = r * Math.sin(o.t / 2), k = o.t > 0.001;
+    document.getElementById('bore').setAttribute('transform', `rotate(${90 - gv} 190 180)`);
+    document.getElementById('lens').setAttribute('d', k ? `M500 ${180 - hy}A${r} ${r} 0 0 1 500 ${180 + hy}A${r} ${r} 0 0 1 500 ${180 - hy}Z` : '');
+    document.getElementById('lt').textContent = k ? `open: ${(100 * o.A / (Math.PI * R * R)).toFixed(1)} % of the seat` : 'closed (dead angle)';
+    const f = (g) => open(g).A / (Math.PI * R * R);
+    CSL.chart('ch', { height: 300, width: 760, x: { label: 'Opening angle [°]', range: [0, 90] }, y: { label: 'Share of full passage [%]', range: [0, 105] },
+      series: [{ name: 'open area A / A_tot', pts: CSL.fn((g) => 100 * f(g), 0, 90, 90) }, { name: 'equivalent diameter d_eq / D', pts: CSL.fn((g) => 100 * Math.sqrt(f(g)), 0, 90, 90) }],
+      bands: [{ from: 0, to: g0, label: 'dead angle' }], marks: [{ x: gv, y: 100 * f(gv), label: 'solved' }, { x: gv, y: 100 * Math.sqrt(f(gv)), label: '' }] });
+    document.getElementById('tb').innerHTML = '<tr><th>angle</th><th>d_eq [mm]</th><th>area [%]</th></tr>' + [30, 45, 60, 75, 90].map((g) => `<tr><td>${g}°</td><td>${(1000 * D * Math.sqrt(f(g))).toFixed(1)}</td><td>${(100 * f(g)).toFixed(1)}</td></tr>`).join('');
+  });
+</script>
+</body>
+</html>

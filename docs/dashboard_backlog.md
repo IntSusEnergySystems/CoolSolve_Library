@@ -74,13 +74,13 @@ A small exercise deserves a small page: a drawing, two or three results, two sli
 - [ ] `CSL-0180` aircraft_engine_diffuser · **B** · diffuser in section, velocity falling and pressure rising along it
 - [ ] `CSL-0190` steam_nozzle_exit · **B** · nozzle in section, inlet and outlet states, velocity; h-s diagram of steam
 - [ ] `CSL-0310` isentropic_nozzle_critical · **B** · converging nozzle, exit pressure against critical pressure; flow against pressure ratio with the choked plateau
-- [ ] `CSL-0325` ejector_two_phase_co2 · **B** ★ · ejector in section (motive nozzle, suction, mixing, diffuser) with pressures aligned below; p-h diagram of CO2
-- [ ] `CSL-0386` area_mach_isentropic_nozzle · **B** · converging-diverging nozzle shaped by the area ratio; area ratio against Mach number, both branches, solved points
-- [ ] `CSL-0401` choked_nozzle_mass_flow · **B** · converging-diverging nozzle, throat and exit; mass flow against back pressure with the choked plateau
-- [ ] `CSL-0075` iso5167_orifice_plate_flow_rate · **B** · pipe with an orifice plate, pressure taps, diameters d and D; flow against pressure difference
-- [ ] `CSL-0120` ball_valve_authority · **B** · ball valve seen through, turned by the opening angle; flow share against angle
-- [ ] `CSL-0122` nozzle_discharge_coefficients · **B** · nozzle in a duct, throat velocity; discharge coefficient against Reynolds number
-- [ ] `CSL-0158` gas_pipe_insulated_pressure_drop · **B** · insulated pipe in section (steel, insulation) and along its length, pressure and temperature at both ends
+- [x] `CSL-0325` ejector_two_phase_co2 · **B** ★ · ejector in section (motive nozzle, suction, mixing, diffuser) with pressures aligned below; p-h diagram of CO2
+- [x] `CSL-0386` area_mach_isentropic_nozzle · **B** · converging-diverging nozzle shaped by the area ratio; area ratio against Mach number, both branches, solved points
+- [x] `CSL-0401` choked_nozzle_mass_flow · **B** · converging-diverging nozzle, throat and exit; mass flow against back pressure with the choked plateau
+- [x] `CSL-0075` iso5167_orifice_plate_flow_rate · **B** · pipe with an orifice plate, pressure taps, diameters d and D; flow against pressure difference
+- [x] `CSL-0120` ball_valve_authority · **B** · ball valve seen through, turned by the opening angle; flow share against angle
+- [x] `CSL-0122` nozzle_discharge_coefficients · **B** · nozzle in a duct, throat velocity; discharge coefficient against Reynolds number
+- [x] `CSL-0158` gas_pipe_insulated_pressure_drop · **B** · insulated pipe in section (steel, insulation) and along its length, pressure and temperature at both ends
 - [ ] `CSL-0170` return_duct_simplified · **B** · return duct in section, air in and out, leakage, heat gain
 - [ ] `CSL-0196` reference_pipe · **B** · pipe in section with insulation, heat loss, temperatures at both ends
 - [ ] `CSL-0311` return_duct_paramid · **F** · return duct, measured points against the model

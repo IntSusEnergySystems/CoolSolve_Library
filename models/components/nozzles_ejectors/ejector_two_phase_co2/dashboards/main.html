@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Two-phase CO2 ejector</title>
+  <style>
+    #ej text, #ar text { fill: var(--cs-fg); font: 14px system-ui, sans-serif; }
+    #ej .note, #ar .note { fill: var(--cs-muted); font-size: 12.5px; }
+    #ej .h { font-weight: 700; }
+    #ej .wall { stroke: var(--cs-fg); stroke-width: 2; fill: none; stroke-linejoin: round; }
+    #ej .lead { stroke: var(--cs-muted); stroke-width: 1; stroke-dasharray: 3 4; fill: none; }
+    #ej .pl { fill: none; stroke-width: 2.5; }
+    #st { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    #st th, #st td { padding: 5px 6px; border-bottom: 1px solid var(--cs-line); text-align: right; }
+    #st th { color: var(--cs-muted); font-weight: 500; }
+    #st th:first-child, #st td:first-child { text-align: left; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+
+<header class="cs-header">
+  <h1>Two-phase CO2 ejector of a transcritical cycle</h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+  <section class="cs-card cs-half">
+    <h2>Performance</h2>
+    <div class="cs-kpis">
+      <cs-value expr="P_ex - P_su_2" units="Pa" label="Pressure lift" unit="bar" decimals="2"></cs-value>
+      <cs-value name="P_ex" label="Outlet pressure" unit="bar" decimals="2"></cs-value>
+      <cs-value name="w" label="Entrainment ratio" decimals="3"></cs-value>
+      <cs-value name="x_ex" label="Outlet quality" decimals="3"></cs-value>
+    </div>
+    <p class="cs-muted">The motive flow from the gas cooler pumps the vapour of the evaporator up to the outlet pressure.</p>
+    <div class="cs-list">
+      <cs-value name="x_mix" label="Quality after mixing" decimals="3"></cs-value>
+      <cs-value name="T_ex" label="Outlet temperature" unit="°C" decimals="1"></cs-value>
+      <cs-value expr="v_mb - a_sound_mb" label="Motive exit above sound speed [m/s]" decimals="1"></cs-value>
+      <cs-value name="a_sound_mb" label="Two-phase sound speed [m/s]" decimals="1" hide-unit></cs-value>
+      <cs-value name="M_dot_ex" label="Outlet mass flow" unit="g/s" decimals="0"></cs-value>
+      <cs-value expr="M_dot_ex*(1 - x_ex)" units="kg/s" label="of which liquid" unit="g/s" decimals="0"></cs-value>
+    </div>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Inputs</h2>
+    <div class="cs-inputs">
+      <cs-input name="P_su_1" label="Motive pressure" unit="bar" min="95" max="120" step="1"></cs-input>
+      <cs-input name="T_su_1" label="Motive temperature" min="36" max="42" step="0.5"></cs-input>
+      <cs-input name="P_su_2" label="Suction pressure" unit="bar" min="34" max="39" step="0.5"></cs-input>
+      <cs-input name="M_dot_su_2" label="Suction flow" unit="g/s" min="40" max="100" step="5"></cs-input>
+      <cs-input name="eta_mix" label="Mixing efficiency" min="0.7" max="0.95" step="0.01"></cs-input>
+      <cs-input name="C_t" label="Diffuser coefficient C_t" min="0.4" max="0.9" step="0.05"></cs-input>
+    </div>
+    <div class="cs-buttons"><cs-button action="solve"></cs-button><cs-button action="reset-inputs"></cs-button></div>
+  </section>
+
+  <section class="cs-card">
+    <h2>Longitudinal section, with the pressure at each station below (not to scale)</h2>
+    <svg id="ej" viewBox="0 0 1000 560" role="img" aria-label="Ejector in section: motive nozzle, suction inlet, mixing section and diffuser, with the pressure along it">
+      <!-- fluid -->
+      <path d="M220 62H290V102L400 138H660L840 134H940V206H840L660 202H400L290 238V278H220V238L60 215V125L220 102Z" fill="#60a5fa" opacity=".3"/>
+      <path d="M60 144H250L340 162V178L250 196H60Z" fill="#dc2626" opacity=".55"/>
+      <path d="M340 162L520 140H660L840 134H940V206H840L660 200H520L340 178Z" fill="#f97316" opacity=".4"/>
+      <!-- walls -->
+      <path class="wall" d="M220 62V102L60 125M290 62V102L400 138H660L840 122H940M220 278V238L60 215M290 278V238L400 202H660L840 218H940"/>
+      <path class="wall" style="stroke-width:5" d="M60 143H250L340 161M60 197H250L340 179"/>
+      <!-- flows -->
+      <path d="M20 170H92" stroke="#dc2626" stroke-width="5" fill="none"/><path d="M92 162l16 8l-16 8z" fill="#dc2626"/>
+      <path d="M255 30V66M255 310V274" stroke="#2563eb" stroke-width="5" fill="none"/><path d="M247 66l8 14l8-14zM247 274l8-14l8 14z" fill="#2563eb"/>
+      <path d="M940 170H965" stroke="#f97316" stroke-width="5" fill="none"/><path d="M965 162l16 8l-16 8z" fill="#f97316"/>
+      <!-- labels -->
+      <text x="20" y="28" class="h">Motive (gas cooler)</text>
+      <text x="20" y="48"><tspan data-cs-value="M_dot_su_1" data-cs-unit="g/s" data-cs-decimals="0"></tspan>, <tspan data-cs-value="T_su_1" data-cs-unit="°C" data-cs-decimals="1"></tspan></text>
+      <text x="272" y="28" class="h">Suction (evaporator)</text>
+      <text x="272" y="48"><tspan data-cs-value="M_dot_su_2" data-cs-unit="g/s" data-cs-decimals="0"></tspan>, <tspan data-cs-value="T_su_2" data-cs-unit="°C" data-cs-decimals="1"></tspan></text>
+      <text x="940" y="78" text-anchor="end" class="h">Outlet (separator)</text>
+      <text x="940" y="98" text-anchor="end"><tspan data-cs-value="M_dot_ex" data-cs-unit="g/s" data-cs-decimals="0"></tspan>, <tspan data-cs-value="T_ex" data-cs-unit="°C" data-cs-decimals="1"></tspan></text>
+      <text x="100" y="94" class="note">motive nozzle</text>
+      <text x="520" y="126" text-anchor="middle" class="note">constant-area mixing</text>
+      <text x="750" y="112" text-anchor="middle" class="note">diffuser</text>
+      <text x="348" y="236">nozzle exit <tspan data-cs-value="v_mb" data-cs-decimals="1"></tspan></text>
+      <text x="348" y="256">suction exit <tspan data-cs-value="v_sb" data-cs-decimals="1"></tspan></text>
+      <text x="610" y="236" text-anchor="middle">mixed <tspan data-cs-value="v_mix" data-cs-decimals="1"></tspan></text>
+      <text x="890" y="240" text-anchor="middle">leaving <tspan data-cs-value="v_ex" data-cs-decimals="1"></tspan></text>
+      <!-- stations -->
+      <path class="lead" d="M60 215V520M255 278V520M340 182V520M620 205V520M900 250V520"/>
+      <g id="num"></g>
+      <!-- pressure graph -->
+      <text x="20" y="330" class="h">Pressure [bar]</text>
+      <g id="grid"></g>
+      <path id="pm" class="pl" stroke="#dc2626"/><path id="ps" class="pl" stroke="#2563eb"/><path id="pa" class="pl" stroke="#dc2626" stroke-dasharray="6 5"/><path id="px" class="pl" stroke="#f97316"/>
+      <g id="pts"></g>
+      <text x="290" y="540" class="note">motive (red) and suction (blue) streams meet in the mixing section</text>
+    </svg>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>p-h diagram of CO2</h2>
+    <cs-plot ref="ph"></cs-plot>
+    <p class="cs-muted">1-2 motive nozzle, 3-4 suction nozzle, 2 and 4 to 5 mixing, 5-6 diffuser.</p>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>State points</h2>
+    <table id="st">
+      <tr><th>Station</th><th>p [bar]</th><th>h [kJ/kg]</th><th>v [m/s]</th></tr>
+      <tr><td>1 motive inlet</td><td><cs-value name="P_su_1" unit="bar" decimals="2" hide-unit></cs-value></td><td><cs-value name="h_su_1" unit="kJ/kg" decimals="1" hide-unit></cs-value></td><td>–</td></tr>
+      <tr><td>2 motive nozzle exit</td><td><cs-value name="P_b_sonic" unit="bar" decimals="2" hide-unit></cs-value></td><td><cs-value name="h_mb" unit="kJ/kg" decimals="1" hide-unit></cs-value></td><td><cs-value name="v_mb" decimals="1" hide-unit></cs-value></td></tr>
+      <tr><td>3 suction inlet</td><td><cs-value name="P_su_2" unit="bar" decimals="2" hide-unit></cs-value></td><td><cs-value name="h_su_2" unit="kJ/kg" decimals="1" hide-unit></cs-value></td><td>–</td></tr>
+      <tr><td>4 suction nozzle exit</td><td><cs-value name="P_b_suction" unit="bar" decimals="2" hide-unit></cs-value></td><td><cs-value name="h_sb" unit="kJ/kg" decimals="1" hide-unit></cs-value></td><td><cs-value name="v_sb" decimals="1" hide-unit></cs-value></td></tr>
+      <tr><td>5 end of mixing</td><td><cs-value name="P_mix" unit="bar" decimals="2" hide-unit></cs-value></td><td><cs-value name="h_mix" unit="kJ/kg" decimals="1" hide-unit></cs-value></td><td><cs-value name="v_mix" decimals="1" hide-unit></cs-value></td></tr>
+      <tr><td>6 outlet</td><td><cs-value name="P_ex" unit="bar" decimals="2" hide-unit></cs-value></td><td><cs-value name="h_ex" unit="kJ/kg" decimals="1" hide-unit></cs-value></td><td><cs-value name="v_ex" decimals="1" hide-unit></cs-value></td></tr>
+    </table>
+    <h2 style="margin-top:18px">Flow areas of the sections [mm²]</h2>
+    <svg id="ar" viewBox="0 0 560 130" role="img" aria-label="Flow areas of the sections"></svg>
+    <p class="cs-muted">The diffuser correlation gives an exit area hardly larger than the mixing area. Void fraction in mixing: <cs-value name="eps" decimals="3"></cs-value>.</p>
+  </section>
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script>
+  CoolSolve.onData(() => {
+    const V = (n) => CoolSolve.value(n);
+    const P = ['P_su_1', 'P_b_sonic', 'P_su_2', 'P_b_suction', 'P_mix', 'P_ex'].map((n) => V(n) / 1e5);
+    if (!P.every(isFinite)) return;
+    const hi = Math.ceil((Math.max(...P) + 8) / 20) * 20, lo = Math.floor(Math.min(...P) / 10) * 10 - 10;
+    const y = (p) => 515 - (p - lo) / (hi - lo) * 165;
+    let g = '';
+    for (let p = Math.ceil(lo / 20) * 20; p <= hi; p += 20) g += `<path d="M50 ${y(p)}H960" stroke="var(--cs-line)"/><text x="42" y="${y(p) + 4}" text-anchor="end" class="note">${p}</text>`;
+    document.getElementById('grid').innerHTML = g;
+    const X = [60, 340, 255, 340, 620, 900], d = (a) => 'M' + a.map((i) => `${X[i]} ${y(P[i])}`).join('L');
+    [['pm', [0, 1]], ['ps', [2, 3, 4]], ['pa', [1, 4]], ['px', [4, 5]]].forEach(([id, a]) => document.getElementById(id).setAttribute('d', d(a)));
+    const off = [[10, -8, 'start'], [10, -8, 'start'], [-10, 20, 'end'], [10, 20, 'start'], [0, -12, 'middle'], [0, -12, 'middle']];
+    const col = ['#dc2626', '#dc2626', '#2563eb', '#2563eb', '#f97316', '#f97316'];
+    document.getElementById('pts').innerHTML = P.map((p, i) => `<circle cx="${X[i]}" cy="${y(p)}" r="4.5" fill="${col[i]}"/><text x="${X[i] + off[i][0]}" y="${y(p) + off[i][1]}" text-anchor="${off[i][2]}" class="h">${p.toFixed(1)}</text>`).join('');
+    const N = [[1, 130, 170], [2, 366, 170], [3, 232, 84], [4, 340, 140], [5, 620, 170], [6, 900, 170]];
+    document.getElementById('num').innerHTML = N.map(([n, x, v]) => `<circle cx="${x}" cy="${v}" r="11" fill="var(--cs-card)" stroke="var(--cs-fg)"/><text x="${x}" y="${v + 5}" text-anchor="middle" class="h">${n}</text>`).join('');
+    const A = [['motive nozzle exit', 'A_mb'], ['suction nozzle exit', 'A_sb'], ['mixing section', 'A_mix'], ['diffuser exit', 'A_d']], m = Math.max(...A.map((a) => V(a[1])));
+    document.getElementById('ar').innerHTML = A.map(([t, n], i) => `<text x="0" y="${22 + 30 * i}">${t}</text><rect x="150" y="${9 + 30 * i}" width="${330 * V(n) / m}" height="18" rx="3" fill="var(--cs-accent)" opacity=".75"/><text x="${157 + 330 * V(n) / m}" y="${23 + 30 * i}">${(V(n) * 1e6).toFixed(2)}</text>`).join('');
+  });
+</script>
+</body>
+</html>

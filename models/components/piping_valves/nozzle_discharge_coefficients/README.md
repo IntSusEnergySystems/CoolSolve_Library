@@ -191,6 +191,7 @@ Source files, collection of S. Quoilin:
   + curated guesses (1) = score 4 → level 3 by the table, **moved to level
   2**: a function library of textbook metering correlations whose equation
   count comes from the demonstration program.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the four-nozzle bank in the duct, discharge coefficients against Reynolds number, the admission flow curve and the two metering results. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

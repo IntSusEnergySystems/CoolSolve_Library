@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Area-Mach relation of a converging-diverging nozzle</title>
+  <style>
+    #noz text { fill: var(--cs-fg); font: 14px system-ui, sans-serif; }
+    #noz .note { fill: var(--cs-muted); font-size: 12.5px; }
+    #noz .h { font-weight: 700; }
+    #br { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin-top: 12px; }
+    #br th, #br td { padding: 5px 6px; border-bottom: 1px solid var(--cs-line); text-align: right; }
+    #br th { color: var(--cs-muted); font-weight: 500; }
+    #br th:first-child, #br td:first-child { text-align: left; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+
+<header class="cs-header">
+  <h1>One area ratio, two Mach numbers</h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+  <section class="cs-card cs-two-thirds">
+    <h2>Nozzle with air, stations at the same area ratio</h2>
+    <svg id="noz" viewBox="0 0 640 310" role="img" aria-label="Converging-diverging nozzle with the two stations that have the same area ratio">
+      <defs><linearGradient id="tg" x1="0" x2="1" y1="0" y2="0"></linearGradient></defs>
+      <path id="body" fill="url(#tg)" stroke="var(--cs-fg)" stroke-width="2"/>
+      <path id="st1" stroke="var(--cs-fg)" stroke-width="2" stroke-dasharray="5 4"/>
+      <path id="st2" stroke="var(--cs-fg)" stroke-width="2" stroke-dasharray="5 4"/>
+      <path id="thr" stroke="var(--cs-muted)" stroke-width="1" stroke-dasharray="3 4"/>
+      <text x="20" y="22" class="h">Stagnation: <tspan data-cs-value="P_o" data-cs-unit="bar" data-cs-decimals="2"></tspan>, <tspan data-cs-value="T_o" data-cs-unit="°C" data-cs-decimals="1"></tspan></text>
+      <text id="tthr" text-anchor="middle" class="note">throat A*, M = 1</text>
+      <text id="l1" text-anchor="middle" class="h">solved (subsonic)</text>
+      <text id="v1" text-anchor="middle"></text>
+      <text id="l2" text-anchor="middle" class="h">supersonic twin</text>
+      <text id="v2" text-anchor="middle"></text>
+      <text x="20" y="302" class="note">flow to the right; colour: static temperature of the choked, fully expanded flow; heights as √A</text>
+    </svg>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Solved station, subsonic branch</h2>
+    <div class="cs-kpis">
+      <cs-value name="M" label="Mach number" decimals="3"></cs-value>
+      <cs-value name="P" label="Pressure" unit="bar" decimals="3"></cs-value>
+      <cs-value name="Velocity" label="Velocity [m/s]" decimals="1" hide-unit></cs-value>
+    </div>
+    <div class="cs-list">
+      <cs-value name="T" label="Temperature" unit="°C" decimals="1"></cs-value>
+      <cs-value name="C_ideal" label="Speed of sound [m/s]" decimals="1" hide-unit></cs-value>
+    </div>
+    <div class="cs-inputs" style="margin-top:14px">
+      <cs-input name="A_ratio" label="Area ratio A/A*" min="1.1" max="6" step="0.1"></cs-input>
+      <cs-input name="P_o" label="Stagnation pressure" unit="bar" min="2" max="10" step="0.2"></cs-input>
+      <cs-input name="T_o" label="Stagnation temp." min="0" max="300" step="5"></cs-input>
+      <cs-input name="k" label="Isentropic exponent k" min="1.2" max="1.67" step="0.01"></cs-input>
+    </div>
+    <div class="cs-buttons"><cs-button action="solve"></cs-button><cs-button action="reset-inputs"></cs-button></div>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Both roots of the relation</h2>
+    <table id="br"></table>
+    <p class="cs-muted">The guess of M picks the root: the model solves the subsonic one (the file <i>_supersonic</i> the other). The page computes the twin from the same equations.</p>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Mach number against area ratio</h2>
+    <div id="cm"></div>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Pressure ratio P/P₀</h2>
+    <div id="cp"></div>
+  </section>
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script data-csl="draw">
+/* csl-draw 2fbaf8cafe: minified copy of templates/dashboard/csl-draw.js, see docs/dashboards.md */
+const CSL={colors:["var(--cs-s0)","var(--cs-cycle)","#9333ea","var(--cs-ok)"],v:(n,k=1)=>CoolSolve.value(n)*k,arr(n,a,b,k=1,o=0){const r=[];for(let i=a;i<=b;i++)r.push(CoolSolve.value(`${n}[${i}]`)*k+o);return r},zip:(x,y)=>x.map((v,i)=>[v,y[i]]),fn:(f,a,b,n=80)=>Array.from({length:n+1},(_,i)=>{const x=a+(b-a)*i/n;return[x,f(x)]}),num:v=>isFinite(v)?v===0?"0":Math.abs(v)>=1e5||Math.abs(v)<.001?v.toExponential(2):String(+v.toPrecision(4)):"–",tick:(t,l)=>l&&(t>9e4||t<9e-4)?"10"+String(Math.round(Math.log10(t))).replace(/./g,c=>"⁻⁰¹²³⁴⁵⁶⁷⁸⁹"["-0123456789".indexOf(c)]):CSL.num(t),ticks(a,b,n){const r=(b-a)/n,p=10**Math.floor(Math.log10(r)),s=[1,2,2.5,5,10].find(m=>m*p>=r*.999)*p,t=[];for(let v=Math.ceil(a/s-1e-9)*s;v<=b+s*1e-9;v+=s)t.push(+v.toPrecision(10));return t},chart(id,o){const el=document.getElementById(id),W=o.width||560,H=o.height||300,C=CSL.colors,S=o.series.map((s,i)=>({...s,color:s.color||C[i%4],pts:s.pts.filter(p=>isFinite(p[0])&&isFinite(p[1]))})),M=(o.marks||[]).filter(m=>isFinite(m.x)&&isFinite(m.y)),all=S.flatMap(s=>s.pts).concat(M.map(m=>[m.x,m.y]));if(!all.length){el.innerHTML='<p class="cs-muted">Solve the model to see this chart.</p>';return}const lim=(k,ax)=>{const v=all.map(p=>p[k]).filter(u=>!ax.log||u>0),r=ax.range||[];let a=r[0]??Math.min(...v),b=r[1]??Math.max(...v);if(ax.log)return[Math.log10(a),Math.log10(b)>Math.log10(a)?Math.log10(b):Math.log10(a)+1];const d=b-a||Math.abs(b)||1;return k&&r[0]==null&&(a=a>=0&&a<.25*d?0:a-.06*d),k&&r[1]==null&&(b+=.08*d),b>a?[a,b]:[a-d/2,a+d/2]},X=o.x||{},Y=o.y||{},[x0,x1]=lim(0,X),[y0,y1]=lim(1,Y),tk=(a,b,l,n)=>l?Array.from({length:Math.floor(b+1e-9)-Math.ceil(a-1e-9)+1},(_,i)=>10**(Math.ceil(a-1e-9)+i)):CSL.ticks(a,b,n),tx=tk(x0,x1,X.log,7),ty=tk(y0,y1,Y.log,5),N=S.filter(s=>s.name),lg=N.length>1?20:4,L=28+7*Math.max(...ty.map(t=>CSL.tick(t,Y.log).length))+4,R=18,T=lg+6,B=40,px=v=>L+((X.log?Math.log10(v):v)-x0)/(x1-x0)*(W-L-R),py=v=>H-B-((Y.log?Math.log10(v):v)-y0)/(y1-y0)*(H-T-B),f=v=>v.toFixed(1),clip=`${id}-c`,esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");let g=`<defs><clipPath id="${clip}"><rect x="${L-6}" y="${T-6}" width="${W-L-R+12}" height="${H-T-B+12}"/></clipPath></defs>`;for(const b of o.bands||[]){const a=px(b.from),c=px(b.to);g+=`<rect x="${f(Math.min(a,c))}" y="${T}" width="${f(Math.abs(c-a))}" height="${H-T-B}" fill="${b.color||"var(--cs-muted)"}" opacity=".12"/><text class="cs-tick" x="${f((a+c)/2)}" y="${T+13}" text-anchor="middle">${esc(b.label||"")}</text>`}for(const t of tx)g+=`<path class="cs-grid" d="M${f(px(t))} ${T}V${H-B}"/><text class="cs-tick" x="${f(px(t))}" y="${H-B+15}" text-anchor="middle">${CSL.tick(t,X.log)}</text>`;for(const t of ty)g+=`<path class="cs-grid" d="M${L} ${f(py(t))}H${W-R}"/><text class="cs-tick" x="${L-6}" y="${f(py(t)+4)}" text-anchor="end">${CSL.tick(t,Y.log)}</text>`;g+=`<path class="cs-frame" d="M${L} ${T}V${H-B}H${W-R}"/><text class="cs-axis" x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle">${esc(X.label||"")}</text><text class="cs-axis" transform="translate(15 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle">${esc(Y.label||"")}</text><g clip-path="url(#${clip})">`;for(const h of o.hlines||[])g+=`<path d="M${L} ${f(py(h.y))}H${W-R}" stroke="var(--cs-muted)" stroke-dasharray="5 4"/><text class="cs-tick" x="${W-R-4}" y="${f(py(h.y)-5)}" text-anchor="end">${esc(h.label||"")}</text>`;for(const h of o.vlines||[])g+=`<path d="M${f(px(h.x))} ${T}V${H-B}" stroke="var(--cs-muted)" stroke-dasharray="5 4"/><text class="cs-tick" x="${f(px(h.x)+5)}" y="${T+13}">${esc(h.label||"")}</text>`;for(const s of S)s.line!==!1&&(g+=`<path fill="none" stroke="${s.color}" stroke-width="${s.width||2}" stroke-linejoin="round" ${s.dash?'stroke-dasharray="6 4"':""} d="${s.pts.map((p,i)=>i&&s.step?`H${f(px(p[0]))}V${f(py(p[1]))}`:`${i?"L":"M"}${f(px(p[0]))} ${f(py(p[1]))}`).join("")}"/>`),s.dots&&(g+=s.pts.map(p=>`<circle cx="${f(px(p[0]))}" cy="${f(py(p[1]))}" r="4" fill="${s.color}" stroke="var(--cs-card)" stroke-width="1.5"/>`).join(""));g+="</g>";const dots=S.filter(s=>s.line!==!1).flatMap(s=>s.pts.slice(1).flatMap((p,i)=>{const q=s.pts[i],n=Math.min(60,Math.ceil(Math.abs(px(p[0])-px(q[0]))/4)+1);return Array.from({length:n},(_,k)=>[px(q[0])+(px(p[0])-px(q[0]))*k/n,py(q[1])+(py(p[1])-py(q[1]))*k/n])})).concat(M.map(m=>[px(m.x),py(m.y)]),(o.hlines||[]).flatMap(h=>CSL.fn(()=>py(h.y),L,W,99)));for(const m of M){const t=String(m.label||""),w=6.8*t.length,cx=px(m.x),cy=py(m.y),c=[[10,-8],[-10-w,-8],[10,18],[-10-w,18],[-w/2,-13],[-w/2,23]].map(([a,b],i)=>{const l=cx+a,y=cy+b;return[dots.filter(p=>p[0]>l-3&&p[0]<l+w+3&&p[1]>y-13&&p[1]<y+4).length+(l<L+2||l+w>W||y-12<T||y>H-B-2?1e3:0)+i/10,l,y]}).sort((a,b)=>a[0]-b[0])[0];g+=`<circle cx="${f(cx)}" cy="${f(cy)}" r="5.5" fill="${m.color||"var(--cs-fg)"}" stroke="var(--cs-card)" stroke-width="2"/><text class="cs-axis" x="${f(c[1]+w/2)}" y="${f(c[2])}" text-anchor="middle">${esc(t)}</text>`,dots.push([c[1]+w/4,c[2]-5],[c[1]+w/2,c[2]-5],[c[1]+3*w/4,c[2]-5])}if(N.length>1){let u=L;for(const s of N)g+=`<path d="M${u} 11h18" stroke="${s.color}" stroke-width="3" ${s.dash?'stroke-dasharray="6 4"':""}/><text class="cs-axis" x="${u+23}" y="15">${esc(s.name)}</text>`,u+=40+6.4*s.name.length}el.innerHTML=`<svg class="cs-plot-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.title||Y.label||"")}">${g}<path class="cs-cursor-line" d=""/><g></g><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/></svg>`;const svg=el.firstChild,box=svg.lastChild,tip=box.previousSibling,cur=tip.previousSibling;return box.onpointerleave=()=>{tip.innerHTML="",cur.setAttribute("d","")},box.onpointermove=e=>{const q=svg.getBoundingClientRect(),mx=(e.clientX-q.left)*W/q.width,hit=S.filter(s=>s.pts.length).map(s=>[s,s.pts.reduce((a,p)=>Math.abs(px(p[0])-mx)<Math.abs(px(a[0])-mx)?p:a)]),cx=px(hit[0][1][0]),rows=[`${X.label||"x"}: ${CSL.num(hit[0][1][0])}`,...hit.map(([s,p])=>`${s.name||Y.label||"y"}: ${CSL.num(p[1])}`)],w=14+6.3*Math.max(...rows.map(r=>r.length)),bx=cx+w+12>W?cx-w-8:cx+8;cur.setAttribute("d",`M${f(cx)} ${T}V${H-B}`),tip.innerHTML=`<rect x="${f(bx)}" y="${T+4}" width="${f(w)}" height="${rows.length*15+8}" rx="5" fill="var(--cs-card)" stroke="var(--cs-line)"/>`+rows.map((r,i)=>`<text class="cs-axis" x="${f(bx+7)}" y="${T+19+15*i}">${esc(r)}</text>`).join("")+hit.map(([s,p])=>`<circle cx="${f(px(p[0]))}" cy="${f(py(p[1]))}" r="4" fill="${s.color}"/>`).join("")},{svg,px,py}},trail(ref,pts,n=pts.length,color="var(--cs-cycle)"){const s=document.querySelector(`cs-plot[ref="${ref}"] svg.cs-diagram`),b=s&&s.querySelector(".cp-background");if(!b)return;const a=k=>+b.getAttribute(k),at=(z,v,p,w)=>{const[l,h]=s.getAttribute(`data-${z}-limits`).split(" ").map(Number);return p+w*(s.getAttribute(`data-${z}-log`)==="1"?Math.log(v/l)/Math.log(h/l):(v-l)/(h-l))},d=P=>P.length?"M"+P.map(([x,y])=>`${at("x",x,a("x"),a("width")).toFixed(1)} ${at("y",y,a("y")+a("height"),-a("height")).toFixed(1)}`).join("L"):"";let g=s.querySelector(".csl-trail");g||((s.querySelector(".cs-diagram-overlay")||s.lastChild).insertAdjacentHTML("beforebegin",`<g class="csl-trail" fill="none" stroke="${color}" stroke-width="3"><path opacity=".3"/><path/><circle r="6.5" fill="${color}" stroke="#fff" stroke-width="2"/></g>`),g=s.querySelector(".csl-trail"));const c=d(pts.slice(0,n)),e=(n?c:"M-9 -9").split(/[ML ]/).slice(-2);g.children[0].setAttribute("d",d(pts)),g.children[1].setAttribute("d",c),g.children[2].setAttribute("cx",e[0]),g.children[2].setAttribute("cy",e[1])}};
+</script>
+<script>
+  CoolSolve.onData(() => {
+    const k = CSL.v('k'), Ar = CSL.v('A_ratio'), M1 = CSL.v('M'), To = CSL.v('T_o') + 273.15, Po = CSL.v('P_o') / 1e5, R = CSL.v('R');
+    if (!isFinite(M1 + Ar + k)) return;
+    const area = (M) => (2 + (k - 1) * M * M) ** ((k + 1) / (2 * (k - 1))) * (k + 1) ** (-(k + 1) / (2 * (k - 1))) / M;
+    const pr = (M) => (1 + (k - 1) * M * M / 2) ** (-k / (k - 1)), tr = (M) => 1 / (1 + (k - 1) * M * M / 2);
+    const root = (a, lo, hi) => { for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if ((area(m) > a) === (lo < 1)) lo = m; else hi = m; } return (lo + hi) / 2; };
+    const M2 = root(Ar, 1, 20);
+    const st = (M) => [M, Po * pr(M), To * tr(M) - 273.15, M * Math.sqrt(k * R * To * tr(M))];
+    const a = st(M1), b = st(M2);
+    document.getElementById('br').innerHTML = '<tr><th></th><th>subsonic</th><th>supersonic</th></tr>' + [['M [-]', 3], ['p [bar]', 3], ['T [°C]', 1], ['V [m/s]', 1]].map(([n, d], i) => `<tr><td>${n}</td><td>${a[i].toFixed(d)}</td><td>${b[i].toFixed(d)}</td></tr>`).join('');
+
+    /* contour: area ratio 1 + (Amax - 1) s^2 on both sides of the throat */
+    const Am = Math.max(4, Ar * 1.2), X0 = 40, XT = 250, X1 = 600, cy = 150, rt = 80 / Math.sqrt(Am);
+    const ratio = (x) => 1 + (Am - 1) * (x < XT ? (XT - x) / (XT - X0) : (x - XT) / (X1 - XT)) ** 2, half = (x) => rt * Math.sqrt(ratio(x));
+    const xs = Array.from({ length: 57 }, (_, i) => X0 + i * 10);
+    document.getElementById('body').setAttribute('d', 'M' + xs.map((x) => `${x} ${cy - half(x)}`).join('L') + 'L' + xs.slice().reverse().map((x) => `${x} ${cy + half(x)}`).join('L') + 'Z');
+    const col = (t) => { const u = Math.max(0, Math.min(1, (t - 0.3) / 0.7)); const c = (p, q) => Math.round(p + (q - p) * u); return `rgb(${c(96, 248)},${c(165, 160)},${c(250, 110)})`; };
+    document.getElementById('tg').innerHTML = xs.filter((_, i) => i % 4 === 0).map((x) => { const q = ratio(x), m = q < 1.0001 ? 1 : x < XT ? root(q, 1e-4, 1) : root(q, 1, 20); return `<stop offset="${(x - X0) / (X1 - X0)}" stop-color="${col(tr(m))}"/>`; }).join('');
+    const s = Math.sqrt((Ar - 1) / (Am - 1)), x1 = XT - s * (XT - X0), x2 = XT + s * (X1 - XT), h = half(x1);
+    const set = (id, o) => { const e = document.getElementById(id); Object.entries(o).forEach(([n, v]) => n === 'text' ? e.textContent = v : e.setAttribute(n, v)); };
+    set('st1', { d: `M${x1} ${cy - h - 8}V${cy + h + 8}` }); set('st2', { d: `M${x2} ${cy - h - 8}V${cy + h + 8}` });
+    set('thr', { d: `M${XT} ${cy - rt - 26}V${cy + rt}` }); set('tthr', { x: XT, y: 55 });
+    const c1 = Math.max(100, x1), c2 = Math.min(530, Math.max(x2, c1 + 170));
+    set('l1', { x: c1, y: 254 }); set('v1', { x: c1, y: 274, text: `M = ${M1.toFixed(3)}, ${(Po * pr(M1)).toFixed(2)} bar` });
+    set('l2', { x: c2, y: 254 }); set('v2', { x: c2, y: 274, text: `M = ${M2.toFixed(3)}, ${(Po * pr(M2)).toFixed(2)} bar` });
+
+    const br = (f, lo, hi) => CSL.fn((m) => m, lo, hi, 120).map((p) => [area(p[0]), f(p[0])]).filter((p) => p[0] <= Am * 1.001);
+    const chart = (id, f, label, lim) => CSL.chart(id, { height: 330, width: 380, x: { label: 'A/A* [-]', range: [1, Am] }, y: { label, range: lim },
+      series: [{ name: 'subsonic', pts: br(f, root(Am, 1e-3, 1), 1) }, { name: 'supersonic', pts: br(f, 1, root(Am, 1, 20)) }],
+      marks: [{ x: Ar, y: f(M1), label: 'solved' }, { x: Ar, y: f(M2), label: 'twin' }] });
+    chart('cm', (m) => m, 'Mach number [-]', [0, Math.ceil(root(Am, 1, 20))]);
+    chart('cp', pr, 'P / P₀ [-]', [0, 1.1]);
+  });
+</script>
+</body>
+</html>

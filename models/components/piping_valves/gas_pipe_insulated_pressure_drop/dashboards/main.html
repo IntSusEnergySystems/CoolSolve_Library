@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Insulated ammonia gas pipe</title>
+  <style>
+    #sec text, #run text, #bars text { fill: var(--cs-fg); font: 14px system-ui, sans-serif; }
+    #sec .note, #run .note, #bars .note { fill: var(--cs-muted); font-size: 12.5px; }
+    #sec .h, #run .h { font-weight: 700; }
+    #sec .lead { stroke: var(--cs-muted); stroke-width: 1; fill: none; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+
+<header class="cs-header">
+  <h1>Ammonia discharge line: heat loss and pressure drop</h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+  <section class="cs-card cs-two-thirds">
+    <h2>The line, from inlet to outlet</h2>
+    <svg id="run" viewBox="0 0 640 250" role="img" aria-label="Insulated pipe with its valves, gas state at inlet and outlet and heat lost to the air">
+      <rect id="iso" x="40" width="560" fill="#fde68a"/>
+      <rect x="40" y="99" width="560" height="6" fill="#94a3b8"/><rect x="40" y="145" width="560" height="6" fill="#94a3b8"/>
+      <rect x="40" y="105" width="560" height="40" fill="#f97316" opacity=".55"/>
+      <path d="M60 125h50m-10 -7l10 7l-10 7" stroke="var(--cs-fg)" stroke-width="3" fill="none"/>
+      <path id="fit" stroke="var(--cs-fg)" stroke-width="2" fill="var(--cs-card)"/>
+      <path id="q" stroke="#dc2626" stroke-width="3" fill="none"/>
+      <text x="320" y="24" text-anchor="middle" class="h">heat lost <tspan data-cs-value="-Q" data-cs-unit="W" data-cs-decimals="0"></tspan></text>
+      <text x="40" y="24" class="h">inlet</text>
+      <text x="40" y="46"><tspan data-cs-value="p_i" data-cs-unit="bar" data-cs-decimals="3"></tspan></text>
+      <text x="40" y="66"><tspan data-cs-value="T_i" data-cs-unit="°C" data-cs-decimals="1"></tspan></text>
+      <text x="600" y="24" text-anchor="end" class="h">outlet</text>
+      <text x="600" y="46" text-anchor="end"><tspan data-cs-value="p_o" data-cs-unit="bar" data-cs-decimals="3"></tspan></text>
+      <text x="600" y="66" text-anchor="end"><tspan data-cs-value="T_int" data-cs-unit="°C" data-cs-decimals="2"></tspan></text>
+      <text x="320" y="219" text-anchor="middle" id="fn"></text>
+      <text x="320" y="239" text-anchor="middle" class="note">length <tspan data-cs-value="L" data-cs-unit="m" data-cs-decimals="0"></tspan>, not to scale; air at <tspan data-cs-value="T_A" data-cs-unit="°C" data-cs-decimals="0"></tspan> (dew point <tspan data-cs-value="T_DEW" data-cs-unit="°C" data-cs-decimals="1"></tspan>)</text>
+    </svg>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Cross-section</h2>
+    <svg id="sec" viewBox="0 0 320 250" role="img" aria-label="Cross-section of the steel pipe and its insulation, to scale">
+      <circle id="co" cx="130" cy="125" fill="#fde68a" stroke="var(--cs-muted)"/>
+      <circle id="cs" cx="130" cy="125" fill="#94a3b8"/>
+      <circle id="ci" cx="130" cy="125" fill="#f97316" opacity=".75"/>
+      <text x="130" y="122" text-anchor="middle" style="fill:#000;font-weight:700">NH₃ gas</text>
+      <text x="130" y="142" text-anchor="middle" style="fill:#000" id="ts"></text>
+      <text x="245" y="30" class="note">surface</text><text x="245" y="48" class="h" id="tsf"></text>
+      <text x="245" y="110" class="note">bore</text><text x="245" y="128"><tspan data-cs-value="di_mm" data-cs-decimals="1"></tspan> mm</text>
+      <text x="245" y="160" class="note">insulation</text><text x="245" y="178"><tspan data-cs-value="z_iso_mm" data-cs-decimals="0"></tspan></text>
+    </svg>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Results</h2>
+    <div class="cs-kpis">
+      <cs-value name="DELTAp" label="Pressure drop" unit="bar" decimals="3"></cs-value>
+      <cs-value name="m_dot" label="Mass flow" unit="kg/s" decimals="3"></cs-value>
+    </div>
+    <div class="cs-list">
+      <cs-value name="DELTAT_total" label="Temperature change [K]" decimals="3" hide-unit></cs-value>
+      <cs-value name="f" label="Friction factor" decimals="4"></cs-value>
+      <cs-value name="A" label="Equivalent nozzle area [cm²]" scale="10000" decimals="2" hide-unit></cs-value>
+    </div>
+  </section>
+
+  <section class="cs-card cs-two-thirds">
+    <h2>Inputs</h2>
+    <div class="cs-inputs">
+      <cs-input name="U" label="Gas velocity [m/s]" min="5" max="40" step="1"></cs-input>
+      <cs-input name="L" label="Pipe length" unit="m" min="1" max="60" step="1"></cs-input>
+      <cs-input name="z_iso_mm" label="Insulation [mm]" min="0" max="50" step="1"></cs-input>
+      <cs-input name="T_A" label="Air temperature" min="-10" max="40" step="1"></cs-input>
+      <cs-input name="DELTAT_oh" label="Inlet superheat [K]" min="20" max="90" step="5"></cs-input>
+      <cs-input name="n°_glove_valve" label="Globe valves" min="0" max="4" step="1"></cs-input>
+    </div>
+    <div class="cs-buttons"><cs-button action="solve"></cs-button><cs-button action="reset-inputs"></cs-button></div>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Where the pressure is lost [kPa]</h2>
+    <svg id="bars" viewBox="0 0 560 230" role="img" aria-label="Pressure drop by cause"></svg>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Heat lost against insulation thickness</h2>
+    <div id="qc"></div>
+  </section>
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script data-csl="draw">
+/* csl-draw 2fbaf8cafe: minified copy of templates/dashboard/csl-draw.js, see docs/dashboards.md */
+const CSL={colors:["var(--cs-s0)","var(--cs-cycle)","#9333ea","var(--cs-ok)"],v:(n,k=1)=>CoolSolve.value(n)*k,arr(n,a,b,k=1,o=0){const r=[];for(let i=a;i<=b;i++)r.push(CoolSolve.value(`${n}[${i}]`)*k+o);return r},zip:(x,y)=>x.map((v,i)=>[v,y[i]]),fn:(f,a,b,n=80)=>Array.from({length:n+1},(_,i)=>{const x=a+(b-a)*i/n;return[x,f(x)]}),num:v=>isFinite(v)?v===0?"0":Math.abs(v)>=1e5||Math.abs(v)<.001?v.toExponential(2):String(+v.toPrecision(4)):"–",tick:(t,l)=>l&&(t>9e4||t<9e-4)?"10"+String(Math.round(Math.log10(t))).replace(/./g,c=>"⁻⁰¹²³⁴⁵⁶⁷⁸⁹"["-0123456789".indexOf(c)]):CSL.num(t),ticks(a,b,n){const r=(b-a)/n,p=10**Math.floor(Math.log10(r)),s=[1,2,2.5,5,10].find(m=>m*p>=r*.999)*p,t=[];for(let v=Math.ceil(a/s-1e-9)*s;v<=b+s*1e-9;v+=s)t.push(+v.toPrecision(10));return t},chart(id,o){const el=document.getElementById(id),W=o.width||560,H=o.height||300,C=CSL.colors,S=o.series.map((s,i)=>({...s,color:s.color||C[i%4],pts:s.pts.filter(p=>isFinite(p[0])&&isFinite(p[1]))})),M=(o.marks||[]).filter(m=>isFinite(m.x)&&isFinite(m.y)),all=S.flatMap(s=>s.pts).concat(M.map(m=>[m.x,m.y]));if(!all.length){el.innerHTML='<p class="cs-muted">Solve the model to see this chart.</p>';return}const lim=(k,ax)=>{const v=all.map(p=>p[k]).filter(u=>!ax.log||u>0),r=ax.range||[];let a=r[0]??Math.min(...v),b=r[1]??Math.max(...v);if(ax.log)return[Math.log10(a),Math.log10(b)>Math.log10(a)?Math.log10(b):Math.log10(a)+1];const d=b-a||Math.abs(b)||1;return k&&r[0]==null&&(a=a>=0&&a<.25*d?0:a-.06*d),k&&r[1]==null&&(b+=.08*d),b>a?[a,b]:[a-d/2,a+d/2]},X=o.x||{},Y=o.y||{},[x0,x1]=lim(0,X),[y0,y1]=lim(1,Y),tk=(a,b,l,n)=>l?Array.from({length:Math.floor(b+1e-9)-Math.ceil(a-1e-9)+1},(_,i)=>10**(Math.ceil(a-1e-9)+i)):CSL.ticks(a,b,n),tx=tk(x0,x1,X.log,7),ty=tk(y0,y1,Y.log,5),N=S.filter(s=>s.name),lg=N.length>1?20:4,L=28+7*Math.max(...ty.map(t=>CSL.tick(t,Y.log).length))+4,R=18,T=lg+6,B=40,px=v=>L+((X.log?Math.log10(v):v)-x0)/(x1-x0)*(W-L-R),py=v=>H-B-((Y.log?Math.log10(v):v)-y0)/(y1-y0)*(H-T-B),f=v=>v.toFixed(1),clip=`${id}-c`,esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");let g=`<defs><clipPath id="${clip}"><rect x="${L-6}" y="${T-6}" width="${W-L-R+12}" height="${H-T-B+12}"/></clipPath></defs>`;for(const b of o.bands||[]){const a=px(b.from),c=px(b.to);g+=`<rect x="${f(Math.min(a,c))}" y="${T}" width="${f(Math.abs(c-a))}" height="${H-T-B}" fill="${b.color||"var(--cs-muted)"}" opacity=".12"/><text class="cs-tick" x="${f((a+c)/2)}" y="${T+13}" text-anchor="middle">${esc(b.label||"")}</text>`}for(const t of tx)g+=`<path class="cs-grid" d="M${f(px(t))} ${T}V${H-B}"/><text class="cs-tick" x="${f(px(t))}" y="${H-B+15}" text-anchor="middle">${CSL.tick(t,X.log)}</text>`;for(const t of ty)g+=`<path class="cs-grid" d="M${L} ${f(py(t))}H${W-R}"/><text class="cs-tick" x="${L-6}" y="${f(py(t)+4)}" text-anchor="end">${CSL.tick(t,Y.log)}</text>`;g+=`<path class="cs-frame" d="M${L} ${T}V${H-B}H${W-R}"/><text class="cs-axis" x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle">${esc(X.label||"")}</text><text class="cs-axis" transform="translate(15 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle">${esc(Y.label||"")}</text><g clip-path="url(#${clip})">`;for(const h of o.hlines||[])g+=`<path d="M${L} ${f(py(h.y))}H${W-R}" stroke="var(--cs-muted)" stroke-dasharray="5 4"/><text class="cs-tick" x="${W-R-4}" y="${f(py(h.y)-5)}" text-anchor="end">${esc(h.label||"")}</text>`;for(const h of o.vlines||[])g+=`<path d="M${f(px(h.x))} ${T}V${H-B}" stroke="var(--cs-muted)" stroke-dasharray="5 4"/><text class="cs-tick" x="${f(px(h.x)+5)}" y="${T+13}">${esc(h.label||"")}</text>`;for(const s of S)s.line!==!1&&(g+=`<path fill="none" stroke="${s.color}" stroke-width="${s.width||2}" stroke-linejoin="round" ${s.dash?'stroke-dasharray="6 4"':""} d="${s.pts.map((p,i)=>i&&s.step?`H${f(px(p[0]))}V${f(py(p[1]))}`:`${i?"L":"M"}${f(px(p[0]))} ${f(py(p[1]))}`).join("")}"/>`),s.dots&&(g+=s.pts.map(p=>`<circle cx="${f(px(p[0]))}" cy="${f(py(p[1]))}" r="4" fill="${s.color}" stroke="var(--cs-card)" stroke-width="1.5"/>`).join(""));g+="</g>";const dots=S.filter(s=>s.line!==!1).flatMap(s=>s.pts.slice(1).flatMap((p,i)=>{const q=s.pts[i],n=Math.min(60,Math.ceil(Math.abs(px(p[0])-px(q[0]))/4)+1);return Array.from({length:n},(_,k)=>[px(q[0])+(px(p[0])-px(q[0]))*k/n,py(q[1])+(py(p[1])-py(q[1]))*k/n])})).concat(M.map(m=>[px(m.x),py(m.y)]),(o.hlines||[]).flatMap(h=>CSL.fn(()=>py(h.y),L,W,99)));for(const m of M){const t=String(m.label||""),w=6.8*t.length,cx=px(m.x),cy=py(m.y),c=[[10,-8],[-10-w,-8],[10,18],[-10-w,18],[-w/2,-13],[-w/2,23]].map(([a,b],i)=>{const l=cx+a,y=cy+b;return[dots.filter(p=>p[0]>l-3&&p[0]<l+w+3&&p[1]>y-13&&p[1]<y+4).length+(l<L+2||l+w>W||y-12<T||y>H-B-2?1e3:0)+i/10,l,y]}).sort((a,b)=>a[0]-b[0])[0];g+=`<circle cx="${f(cx)}" cy="${f(cy)}" r="5.5" fill="${m.color||"var(--cs-fg)"}" stroke="var(--cs-card)" stroke-width="2"/><text class="cs-axis" x="${f(c[1]+w/2)}" y="${f(c[2])}" text-anchor="middle">${esc(t)}</text>`,dots.push([c[1]+w/4,c[2]-5],[c[1]+w/2,c[2]-5],[c[1]+3*w/4,c[2]-5])}if(N.length>1){let u=L;for(const s of N)g+=`<path d="M${u} 11h18" stroke="${s.color}" stroke-width="3" ${s.dash?'stroke-dasharray="6 4"':""}/><text class="cs-axis" x="${u+23}" y="15">${esc(s.name)}</text>`,u+=40+6.4*s.name.length}el.innerHTML=`<svg class="cs-plot-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.title||Y.label||"")}">${g}<path class="cs-cursor-line" d=""/><g></g><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/></svg>`;const svg=el.firstChild,box=svg.lastChild,tip=box.previousSibling,cur=tip.previousSibling;return box.onpointerleave=()=>{tip.innerHTML="",cur.setAttribute("d","")},box.onpointermove=e=>{const q=svg.getBoundingClientRect(),mx=(e.clientX-q.left)*W/q.width,hit=S.filter(s=>s.pts.length).map(s=>[s,s.pts.reduce((a,p)=>Math.abs(px(p[0])-mx)<Math.abs(px(a[0])-mx)?p:a)]),cx=px(hit[0][1][0]),rows=[`${X.label||"x"}: ${CSL.num(hit[0][1][0])}`,...hit.map(([s,p])=>`${s.name||Y.label||"y"}: ${CSL.num(p[1])}`)],w=14+6.3*Math.max(...rows.map(r=>r.length)),bx=cx+w+12>W?cx-w-8:cx+8;cur.setAttribute("d",`M${f(cx)} ${T}V${H-B}`),tip.innerHTML=`<rect x="${f(bx)}" y="${T+4}" width="${f(w)}" height="${rows.length*15+8}" rx="5" fill="var(--cs-card)" stroke="var(--cs-line)"/>`+rows.map((r,i)=>`<text class="cs-axis" x="${f(bx+7)}" y="${T+19+15*i}">${esc(r)}</text>`).join("")+hit.map(([s,p])=>`<circle cx="${f(px(p[0]))}" cy="${f(py(p[1]))}" r="4" fill="${s.color}"/>`).join("")},{svg,px,py}},trail(ref,pts,n=pts.length,color="var(--cs-cycle)"){const s=document.querySelector(`cs-plot[ref="${ref}"] svg.cs-diagram`),b=s&&s.querySelector(".cp-background");if(!b)return;const a=k=>+b.getAttribute(k),at=(z,v,p,w)=>{const[l,h]=s.getAttribute(`data-${z}-limits`).split(" ").map(Number);return p+w*(s.getAttribute(`data-${z}-log`)==="1"?Math.log(v/l)/Math.log(h/l):(v-l)/(h-l))},d=P=>P.length?"M"+P.map(([x,y])=>`${at("x",x,a("x"),a("width")).toFixed(1)} ${at("y",y,a("y")+a("height"),-a("height")).toFixed(1)}`).join("L"):"";let g=s.querySelector(".csl-trail");g||((s.querySelector(".cs-diagram-overlay")||s.lastChild).insertAdjacentHTML("beforebegin",`<g class="csl-trail" fill="none" stroke="${color}" stroke-width="3"><path opacity=".3"/><path/><circle r="6.5" fill="${color}" stroke="#fff" stroke-width="2"/></g>`),g=s.querySelector(".csl-trail"));const c=d(pts.slice(0,n)),e=(n?c:"M-9 -9").split(/[ML ]/).slice(-2);g.children[0].setAttribute("d",d(pts)),g.children[1].setAttribute("d",c),g.children[2].setAttribute("cx",e[0]),g.children[2].setAttribute("cy",e[1])}};
+</script>
+<script>
+  CoolSolve.onData(() => {
+    const V = CSL.v, di = V('di_mm'), dy = di + 2 * V('z_wall_mm'), z = V('z_iso_mm'), L = V('L'), TA = V('T_A'), Ti = V('T_i'), Q = V('Q'), lam = V('Lambda_iso');
+    if (!isFinite(di + Q + z)) return;
+    const set = (id, a) => Object.entries(a).forEach(([k, v]) => k === 'text' ? document.getElementById(id).textContent = v : document.getElementById(id).setAttribute(k, v));
+    const h = Math.min(16, 3 + z * 0.26);
+    set('iso', { y: 99 - h, height: 52 + 2 * h });
+    const n = [V('n°_glove_valve'), V('n°_gate_valve'), V('n°_swing_check_valve'), V('n°_projected_inlet')];
+    let fit = '', x = 170;
+    for (let i = 0; i < n[0] + n[1] + n[2] && i < 12; i++, x += 36) fit += `M${x} 116L${x + 18} 134V116L${x} 134ZM${x + 9} 125v-22m-7 0h14`;
+    set('fit', { d: fit });
+    let q = '';
+    for (const a of [180, 320, 460]) q += `M${a} ${95 - h}v-${Math.min(28, 6 + Math.sqrt(Math.abs(Q)) / 2)}m-5 8l5 -8l5 8`;
+    set('q', { d: q });
+    set('fn', { text: `${n[0]} globe, ${n[1]} gate, ${n[2]} check valves and ${n[3]} projected inlet` });
+
+    const ro = dy / 2 + z, s = Math.min(1.9, 100 / ro);
+    set('co', { r: ro * s }); set('cs', { r: dy / 2 * s }); set('ci', { r: di / 2 * s });
+    const Ro = (mm) => 1 / (Math.PI * (dy + 2 * mm) / 1000 * L * 10), Ri = (mm) => Math.log((dy + 2 * mm) / dy) / (2 * Math.PI * L * lam);
+    const rest = (TA - Ti) / Q - Ro(z) - Ri(z), Qz = (mm) => (Ti - TA) / (rest + Ri(mm) + Ro(mm));
+    set('ts', { text: `${Ti.toFixed(0)} °C` });
+    set('tsf', { text: `${(TA - Q * Ro(z)).toFixed(1)} °C` });
+    CSL.chart('qc', { height: 250, x: { label: 'Insulation thickness [mm]', range: [0, 50] }, y: { label: 'Heat lost [W]', range: [0, Math.ceil(Qz(0) * 1.15 / 100) * 100] },
+      series: [{ pts: CSL.fn(Qz, 0, 50) }], marks: [{ x: z, y: -Q, label: 'solved' }] });
+
+    const rho = V('rho_i'), U = V('U'), dyn = rho * U * U / 2 / 1000, K = [6, 0.14, 2.1, 1];
+    const fitp = V('DpF') / 1000, sum = n.reduce((a, c, i) => a + c * K[i] * dyn, 0);
+    let B = [['straight pipe (friction)', (V('Dp') - V('DpF')) / 1000]];
+    if (Math.abs(sum - fitp) < 0.01 * fitp + 1e-6) ['globe valves', 'gate valves', 'check valves', 'projected inlet'].forEach((t, i) => B.push([t, n[i] * K[i] * dyn]));
+    else B.push(['all fittings', fitp]);
+    B.push(['other components', V('DELTAP_aditional') / 1000]);
+    const m = Math.max(...B.map((b) => b[1]), 1e-9);
+    document.getElementById('bars').innerHTML = B.map(([t, v], i) => `<text x="0" y="${26 + 34 * i}">${t}</text><rect x="175" y="${11 + 34 * i}" width="${320 * v / m}" height="20" rx="3" fill="var(--cs-accent)" opacity=".8"/><text x="${182 + 320 * v / m}" y="${26 + 34 * i}">${v.toFixed(2)}</text>`).join('');
+  });
+</script>
+</body>
+</html>

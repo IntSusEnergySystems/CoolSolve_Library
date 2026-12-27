@@ -312,6 +312,7 @@ variant above; same authors).
   procedures + arrays + tables: 1; single component: 0; semi-empirical
   correlations, design/off-design tool: 1; needs curated guesses (implicit
   `f`, `A`): 1 → score 5 → **level 3**.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the insulated line with inlet and outlet states, cross-section to scale, pressure drop by cause and heat lost against insulation thickness. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

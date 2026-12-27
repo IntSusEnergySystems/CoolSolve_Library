@@ -186,6 +186,7 @@ fraction), as cited in the source.
   6–30 → 2); functions/arrays none → 0; multi-zone/≥ 3 coupled components
   (nozzle + nozzle + mixing + diffuser) → 1; semi-empirical constant
   efficiencies → 1; curated guesses (`.initials`) → 1. Score 6 → **level 3**.
+- **2026-12-27 — dashboard** `dashboards/main.html`: ejector in section with its station pressures aligned below, p-h diagram of CO2, state points and section areas. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

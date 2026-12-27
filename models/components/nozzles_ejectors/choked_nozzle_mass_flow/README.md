@@ -130,6 +130,7 @@ solution used as verification reference.
 - **Level**: equations 9 (< 50) → 0; largest block 1 (≤ 5) → 0; no
   functions/arrays → 0; single component → 0; no calibration/off-design → 0;
   no tuned numerics → 0; score 0 → **level 1**.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the reservoir and nozzle with the exit state, mass flow and exit Mach number against back pressure with the choked plateau. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

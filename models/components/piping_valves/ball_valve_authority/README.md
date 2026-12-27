@@ -104,6 +104,7 @@ Source file (EES X7.793, comments in French): `~/Nextcloud/thermo_models/procedu
 - **Unit conversion of the inputs**: the original works in mm
   (`D = 50 [mm]`); the library file takes `D = 0.05` in SI metres, and all
   derived results are consistent after this conversion (see *Verification*).
+- **2026-12-27 — dashboard** `dashboards/main.html`: the ball turned in the pipe, the open lens seen along the pipe, and the area and equivalent-diameter characteristics. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

@@ -43,4 +43,5 @@ The helper `CSL` costs 7 kB more: use it only for a curve or a profile that expl
 `.eescode`, `.sol`, `.initials`, `model.json`, the tools, the guides, or other models. Do not run `tools/build_index.py`. No git command that changes
 something. Other agents work on other models at the same time. Temporary files, scripts included, go in `work/<batch>/`, never in a shared scratch folder. Do not start sub-agents.
 
-**Final report**, short: models finished, models not finished and why, errors found in the models (with evidence), what cost you time and is not in the guide.
+**Final report**, ten lines at most: models finished, models not finished and why, errors found in the models in one line each (the evidence is in your notes), what
+should change in the guide or the tool.

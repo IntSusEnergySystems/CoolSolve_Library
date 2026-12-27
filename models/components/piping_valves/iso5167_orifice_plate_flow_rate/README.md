@@ -168,6 +168,8 @@ Source file (EES 7.793), collection of S. Quoilin:
 - **Level justification** (taxonomy §3): 34 equations (0) + largest block 6
   (1) + procedures present (1) + no discretisation (0) + no calibration
   (0) + curated guesses needed (1) = score 3 → **level 2**.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the pipe, plate and pressure taps to scale, the solved bore and ISO ranges, flow against pressure drop and Stolz coefficient against beta. The model is unchanged. Needs a CoolSolve newer than 0.6.
+
 ## Limitations and CoolSolve gaps
 
 - `CALL WARNING`: at the stored operating point no warning branch is taken;
