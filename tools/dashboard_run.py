@@ -5,7 +5,7 @@
     python3 tools/dashboard_run.py status            # what is done, running, waiting
     python3 tools/dashboard_run.py prompt B01        # writes work/dash_reports/B01_prompt.txt for the agent; marks the batch as running
     python3 tools/dashboard_run.py review B01        # check and pictures of the batch: work/dash_reports/B01.png
-    python3 tools/dashboard_run.py done B01          # tick the models in the backlog, mark the batch as done
+    python3 tools/dashboard_run.py done B01          # tick the models, keep the notes in docs/dashboard_notes.md, commit
 
 The state is the table of docs/dashboard_run.md, committed after each batch. To resume after an interruption: `status`, then give
 the running batches again with `prompt` (the agent finishes what exists), then the waiting ones.
@@ -18,6 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BACKLOG, STATE = ROOT / "docs" / "dashboard_backlog.md", ROOT / "docs" / "dashboard_run.md"
+NOTES = ROOT / "docs" / "dashboard_notes.md"      # what the agents found, kept for the corrections of the models
 REPORTS = ROOT / "work" / "dash_reports"
 LINE = re.compile(r"^- \[( |x)\] `(CSL-\d+)` (\S+) · \*\*(\w)\*\*( ★)? · (.*)$")
 ROW = re.compile(r"^\| (B\d+) \| (\w+) \| ([^|]*) \| ([^|]*) \| ([^|]*) \|$", re.M)
@@ -115,7 +116,17 @@ def main():
             for i in ids(r):
                 text = text.replace("- [ ] `%s`" % i, "- [x] `%s`" % i)
             BACKLOG.write_text(text, encoding="utf-8")
+            notes = REPORTS / (b + ".md")
+            if notes.exists() and r["state"] != "done":
+                with NOTES.open("a", encoding="utf-8") as f:
+                    f.write("\n" + re.sub(r"^#", "##", notes.read_text(encoding="utf-8").strip(), flags=re.M) + "\n")
             r.update(state="done", date=date.today().isoformat())
+            save(rs)
+            paths = [folder(i, True) for i in ids(r)] + ["docs"]
+            subprocess.run(["git", "add", "--"] + paths, cwd=ROOT, check=True)
+            subprocess.run(["git", "commit", "-q", "-m", "Dashboards %s: %s (%d models)\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
+                            % (b, r["subject"], len(ids(r))), "--"] + paths, cwd=ROOT, check=True)
+            print(b, "committed")
     save(rs)
 
 
