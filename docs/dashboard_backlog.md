@@ -2,7 +2,7 @@
 
 306 models that run have no dashboard yet. Each line says what to draw. The pages already made are the examples to copy; the
 rules and the checks are in [dashboards.md](dashboards.md). ★: harder, give it to a stronger model or check it with more care.
-Letter **H** (46 function libraries): do them last, a page adds little.
+Letter **H** (46 function libraries): one explanatory drawing per correlation, `dashboards.md` §8.
 The hints were written from the titles and summaries of the models, not from their equations: **when a hint and the model disagree, the
 model is right**.
 
@@ -47,7 +47,7 @@ slider in CoolSolve, then `python3 tools/build_index.py`.
 | **E** before and after | the system drawn twice, at the start and at the end, with levels, masses, temperatures to scale; the path in a diagram | `CSL-0003`, `CSL-0379` (tank), `CSL-0214`, `CSL-0210` (piston) |
 | **F** identification | catalogue points as dots, model as a line, or two bars per point; the parameters found; largest deviation | `CSL-0022`, `CSL-0160` (curves) |
 | **G** one component | block or small drawing with every stream in and out, energy or composition bar, one curve when an equation allows it | `CSL-0063`, `CSL-0205`, `CSL-0052` (energy flow) |
-| **H** function library | sketch of the case, the function against its main variable for the test values, rewritten in the page only if it is short | `CSL-0398` (curves) |
+| **H** function library | `dashboards.md` §8: drawing of the present case, all correlations compared, one card per function with its own explanatory drawing, formula and validity | `CSL-0093`, `CSL-0092`, `CSL-0094`, `CSL-0100` |
 | **J** timing or piston cycle | circle of the crank angles or p-v diagram computed with the exponents of the model | `CSL-0049`, `CSL-0024` |
 | **K** numbers and curves | two or three results, one chart (bars or curve) that answers the question of the exercise | `CSL-0453` (bars and curves) |
 
@@ -235,10 +235,10 @@ A small exercise deserves a small page: a drawing, two or three results, two sli
 
 ### Heat transfer: correlations and flows
 
-- [ ] `CSL-0094` external_crossflow_cylinder · **H** · cylinder in crossflow; Nusselt against Reynolds
+- [x] `CSL-0094` external_crossflow_cylinder · **H** · cylinder in crossflow; Nusselt against Reynolds
 - [ ] `CSL-0095` tube_bank_nusselt · **H** · tube bank, in line and staggered; Nusselt against Reynolds
 - [ ] `CSL-0099` air_cooler_air_side · **H** · finned bundle; coefficient against face velocity
-- [ ] `CSL-0101` external_forced_conv_plates · **H** · flat plate; local coefficient along it
+- [x] `CSL-0101` external_forced_conv_plates · **H** · flat plate; local coefficient along it
 - [ ] `CSL-0108` packed_bed_nusselt · **H** · bed of spheres; Nusselt against Reynolds
 - [ ] `CSL-0321` shell_side_htc · **H** · shell with baffles; the correction factors J as bars
 - [ ] `CSL-0423` local_shear_nusselt · **B** · plate with measured shear, local Nusselt number
@@ -252,9 +252,9 @@ A small exercise deserves a small page: a drawing, two or three results, two sli
 - [ ] `CSL-0421` hydrodynamic_entry_length · **B** · tube with the profile developing over the entry length
 - [ ] `CSL-0425` dowtherm_entry_lengths · **B** · hydrodynamic and thermal entry lengths as two bars along the tube
 - [ ] `CSL-0459` hydrogen_tube_near_critical · **K** · tube heated, wall and fluid temperature along it if the model has the arrays; property peak
-- [ ] `CSL-0092` free_conv_cylinders · **H** · vertical and horizontal cylinder; Nusselt against Rayleigh
-- [ ] `CSL-0093` free_conv_plates_and_sphere · **H** · plate and sphere; Nusselt against Rayleigh
-- [ ] `CSL-0100` free_conv_enclosed_and_jackets · **H** · enclosure with its convection cell; Nusselt against Rayleigh with the critical value
+- [x] `CSL-0092` free_conv_cylinders · **H** · vertical and horizontal cylinder; Nusselt against Rayleigh
+- [x] `CSL-0093` free_conv_plates_and_sphere · **H** · plate and sphere; Nusselt against Rayleigh
+- [x] `CSL-0100` free_conv_enclosed_and_jackets · **H** · enclosure with its convection cell; Nusselt against Rayleigh with the critical value
 - [ ] `CSL-0018` pipe_pressure_drop_colebrook · **B** · pipe with pressure at both ends; friction factor against Reynolds (Moody) with the point
 - [ ] `CSL-0103` tube_bank_dp_bell_delaware · **H** · shell with baffles; pressure-drop shares as bars
 - [ ] `CSL-0130` pipe_pressure_drop_correlations · **H** · friction factor against Reynolds, correlations

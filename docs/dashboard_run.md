@@ -47,7 +47,7 @@ pictures, sends corrections back and commits. State: `waiting`, `running`, `done
 | B39 | waiting | Heat pumps and refrigeration; Solar | 0212 0319 0129 |  |
 | B40 | waiting | Combustion; Pistons and properties; Heat exchangers (function libraries) | 0005 0079 0121 0132 0317 0090 0102 0105 |  |
 | B41 | waiting | Heat exchangers; Heat transfer (function libraries) | 0110 0112 0315 0332 0096 0111 0106 0107 |  |
-| B42 | waiting | Heat transfer (function libraries) | 0109 0094 0095 0099 0101 0108 0321 0086 |  |
-| B43 | waiting | Heat transfer (function libraries) | 0087 0091 0104 0322 0330 0092 0093 0100 |  |
+| B42 | waiting | Heat transfer (function libraries) | 0109 0095 0099 0108 0321 0086 |  |
+| B43 | waiting | Heat transfer (function libraries) | 0087 0091 0104 0322 0330 |  |
 | B44 | waiting | Heat transfer (function libraries) | 0103 0130 0316 0088 0089 0097 0098 0131 |  |
 | B45 | waiting | Compressors, expanders, fans, pumps; Turbines and turbomachines; Solar (function libraries) | 0123 0084 0318 0327 0328 0083 |  |

@@ -7,8 +7,8 @@ You write HTML dashboards for models of the CoolSolve Library (thermodynamics mo
 
 **Read first**: `docs/dashboards.md` (quality criteria, rules, tools, checks: follow it strictly), then `../CoolSolve/docs/dashboards.md`
 (reference of the elements), then the *Types of page* table of `docs/dashboard_backlog.md` and one or two finished pages of the types you
-need, with their picture `work/dashboards/<ID>.png`: this is the level expected. Ignore the block between the `<script data-csl="draw">` tags,
-it is a generated helper.
+need, with their picture `work/dashboards/<ID>.png`: this is the level expected. For a function library (type **H**), §8 of the guide. Ignore the blocks between the `<script data-csl=…>` tags,
+they are generated helpers.
 
 **For each model**, in the order of the list, finish one before starting the next:
 
@@ -36,7 +36,9 @@ The helper `CSL` costs 7 kB more: use it only for a curve or a profile that expl
 - Scope the styles of `svg text` to your own drawing. Labels do not touch lines, curves, other labels or the border of the drawing.
 - `sweep` says ok when the solver converges: read the values, they must be physical at both ends. Keep two `cs-value` at least.
 - An input that is an expression (`x = 1200+273`) cannot have a slider.
-- If `check` says *old copy of csl-draw.js*, the helper was improved meanwhile: run `sync` on your models again.
+- If `check` says *old copy of a helper*, the helper was improved meanwhile: run `sync` on your models again.
+- Values of two inputs moved together can cross a limit (pinch, temperatures) that `sweep` does not see: try the bad corner with `shot --set`.
+- Quotes inside an attribute break it (`label="Gain (label=…"`): look at every label of the picture.
 - On a log axis, `x: { log: true }`; a series without `name` stays out of the legend.
 
 **Limits**: create only `dashboards/main.html` and `diagrams.json` in the folders of your models, plus the one line in their README. Never edit

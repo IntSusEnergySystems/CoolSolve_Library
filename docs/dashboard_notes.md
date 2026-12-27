@@ -90,3 +90,13 @@ correct go to `roadmap.md` §1 once checked.
 - CSL-0261 done: flow sheet engine + Rankine, fuel/boiler split bars, T-s, states. Weakness: engine stations only as labels (no diagram). Model: (1) boiler effectiveness uses C_min = M_dot_steam*4187 for a boiling/superheating stream (real mean water capacity is (h_c-h_b)/(T_c-T_b) = 15 kJ/kg-K, i.e. 106 W/K > gas 45.5), which forces T_7 = T_b + (h_c-h_b)/(0.8*4187) = 862 C whatever the engine, and with eta_sh imposed gives 82 % excess air (f = 0.0376) for a gasoline SI engine; (2) README says W_dot_pumping is zero since P_1 = P_4: it is 108 W (P_4 = 98 kPa), and it is not used.
 - CSL-0323 done: round-trip drawing, energy split, table of the 7 cases. Weakness: no load-characteristic curve (CSV not readable from the page); no gas storage in the model, so none drawn. Model: eta_el[1] = 1 does not converge (block 76, MaxIterations; slider limited to 0.94).
 - CSL-0192 done: cylinder at BDC/TDC, p-V, efficiency vs r, states. Weakness: T_1 (35+273.15) has no slider; temperatures in K as in the model. Model: README results table (T_3 = 1974.68 K, eta = 0.5949, c_p = 1006.7) disagrees with the .sol and a fresh solve (1967.4 K, 0.5934, 1005.2).
+
+## Heat-transfer libraries written by the main session (0092 0093 0094 0100 0101)
+
+- `CSL-0100`, error to check: in `h_jacket_Stein_Schmidt` the equation is `Re_eq^2 = Re^2 ± |Gr|·H/d/50`, but `Gr_J` keeps its sign. For a cooled jacket fluid (`rhow > rho`)
+  `Gr_J` is negative, so buoyancy counts with the wrong sign: the default case B (cooled, inlet at the bottom, opposed) is increased instead of decreased. The model says it follows the
+  code of `ht`; `ABS(Gr_J)` would follow the equation of its own header.
+- `CSL-0100`: `Nu_Nusselt_vertical_Thess` calls `L` the length of the plate. The limit `H/L < 80` and the power of `H/L` are those of the height over the **gap**: `L` is most
+  probably the distance between the plates. Header and README to check with the VDI Heat Atlas.
+- `CSL-0100`: the validity of Holling-Herwig is printed `1E5 < Ra < 1E5`, as in `ht`: the upper limit is a misprint.
+- `CSL-0092`: Carne gives three times the Nusselt number of the others over its whole range (842 against 170 to 260 at Ra = 7.1E9): check the coefficients 1.07 and 0.152 with Morgan (1975).

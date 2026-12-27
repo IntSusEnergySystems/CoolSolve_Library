@@ -8,8 +8,8 @@ dashboard_tool.py -- check, screenshot and slider-test the HTML dashboards of th
     python3 tools/dashboard_tool.py all    CSL-0043        # the three of them
     python3 tools/dashboard_tool.py info   CSL-0043        # inputs, arrays and fluids of a model, to start a page
     python3 tools/dashboard_tool.py diagram CSL-0043 "ph Water 1-2-3-4-1"   # write diagrams.json, see docs/dashboards.md
-    python3 tools/dashboard_tool.py sync [CSL-0043]         # refresh the copy of csl-draw in the pages (all, or one)
-    python3 tools/dashboard_tool.py minify                 # after a change of csl-draw.js, before sync
+    python3 tools/dashboard_tool.py sync [CSL-0043]         # refresh the copies of the helpers in the pages (all, or one)
+    python3 tools/dashboard_tool.py minify                 # after a change of a helper (csl-*.js), before sync
     python3 tools/dashboard_tool.py list [--missing]       # models with / without a dashboard
 
 A model is given by its ID, its name or its folder; `check` without argument takes every dashboard.
@@ -34,9 +34,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "work" / "dashboards"
-SOURCE = ROOT / "templates" / "dashboard" / "csl-draw.js"     # edited by hand
-SNIPPET = ROOT / "templates" / "dashboard" / "csl-draw.min.js"  # what the pages carry, written by `minify`
-SNIPPET_RE = re.compile(r'(<script data-csl="draw">\n).*?(</script>)', re.S)
+HELPERS = ROOT / "templates" / "dashboard"     # csl-<name>.js, edited by hand; csl-<name>.min.js is what the pages carry, written by `minify`
+SNIPPET_RE = re.compile(r'(<script data-csl="(\w+)">\n).*?(</script>)', re.S)
 MAX_BYTES = 30_000          # one page, the copy of csl-draw.js included
 TOTAL_BYTES = 4_000_000     # all the pages and their diagrams.json: they are embedded in CoolSolve
 FACTOR = {"bar": 1e5, "kPa": 1e3, "MPa": 1e6, "kW": 1e3, "MW": 1e6, "kJ": 1e3, "MJ": 1e6, "kWh": 3.6e6, "kJ/kg": 1e3,
@@ -174,10 +173,9 @@ def cmd_check(cs, m, a):
         bad.append("no <cs-status>")
     if "cs-input" in names and not any(t == "cs-button" and d.get("action") == "solve" for t, d in tags):
         bad.append("sliders without a solve button")
-    s = SNIPPET_RE.search(text)
-    if s and s.group() != s.group(1) + SNIPPET.read_text(encoding="utf-8") + s.group(2):
-        bad.append("old copy of csl-draw.js: run sync")
-    if re.search(r"\bCSL\.", SNIPPET_RE.sub("", text)) and not s:
+    if synced(text) != text:
+        bad.append("old copy of a helper (csl-draw, csl-cards): run sync")
+    if re.search(r"\bCSL\.", SNIPPET_RE.sub("", text)) and 'data-csl="draw"' not in text:
         bad.append('CSL is used but <script data-csl="draw"> is missing')
     print("%s check: %s (%d bytes)" % (m["id"], "OK" if not bad else "", len(text.encode())))
     for b in bad:
@@ -225,6 +223,8 @@ def cmd_shot(cs, m, a):
                 for(const [n,b] of T) if(b.left<v.left-2||b.right>v.right+2||b.top<v.top-2||b.bottom>v.bottom+2) r.push('text outside its drawing: '+n);
                 for(let i=0;i<T.length;i++) for(let j=0;j<i;j++){const a=T[i][1],b=T[j][1];const w=Math.min(a.right,b.right)-Math.max(a.left,b.left),h=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top); if(w>4&&h>5) r.push('texts overlap: "'+T[i][0]+'" and "'+T[j][0]+'"');}}
               for(const e of document.querySelectorAll('cs-value .cs-num,.cs-table td')) if(/NaN|Infinity|^\\s*[–—]\\s*$/.test(e.textContent)) r.push('no value: '+(e.closest('cs-value')?.getAttribute('name')||'table cell'));
+              if(typeof C!='undefined'&&Array.isArray(C)&&typeof cards=='function') for(const c of C) if(c.f){const v=CoolSolve.value(c.v),w=c.f(c.at?c.at():CSL.x);
+                if(!(Math.abs(w-v)<=1e-4*Math.abs(v))) r.push('the curve '+c.name+' gives '+w+', the model '+v);}
               return [...new Set(r)].slice(0,25)}""")
             pg.screenshot(path=str(png), full_page=True)
             b.close()
@@ -380,27 +380,42 @@ def cmd_diagram(cs, m, a):
     return ok
 
 
-def stamp():
-    return "/* csl-draw %s: minified copy of templates/dashboard/csl-draw.js, see docs/dashboards.md */\n" % (
-        hashlib.sha1(SOURCE.read_bytes()).hexdigest()[:10])
+def stamp(name):
+    return "/* csl-%s %s: minified copy of templates/dashboard/csl-%s.js, see docs/dashboards.md */\n" % (
+        name, hashlib.sha1((HELPERS / ("csl-%s.js" % name)).read_bytes()).hexdigest()[:10], name)
+
+
+def snippet(name):
+    p = HELPERS / ("csl-%s.min.js" % name)
+    if not p.exists():
+        sys.exit('no helper called "%s" in templates/dashboard' % name)
+    return p.read_text(encoding="utf-8")
+
+
+def synced(text):
+    return SNIPPET_RE.sub(lambda g: g.group(1) + snippet(g.group(2)) + g.group(3), text)
 
 
 def cmd_minify(a):
-    """csl-draw.min.js from csl-draw.js, with the esbuild of the CoolSolve GUI."""
+    """csl-<name>.min.js from csl-<name>.js, with the esbuild of the CoolSolve GUI."""
     esbuild = Path(a.coolsolve).resolve().parent.parent / "gui" / "node_modules" / ".bin" / "esbuild"
-    out = subprocess.run([str(esbuild), "--minify-whitespace", "--minify-syntax", "--charset=utf8", "--legal-comments=none"], input=SOURCE.read_text(encoding="utf-8"),
-                         capture_output=True, text=True, check=True).stdout
-    SNIPPET.write_text(stamp() + out, encoding="utf-8")
-    print("written", SNIPPET.relative_to(ROOT), SNIPPET.stat().st_size, "bytes; now run sync")
+    for src in sorted(p for p in HELPERS.glob("csl-*.js") if not p.name.endswith(".min.js")):
+        # No shorter names: CoolSolve would take (P,H) in the code for a thermodynamic diagram
+        out = subprocess.run([str(esbuild), "--minify-whitespace", "--minify-syntax", "--charset=utf8", "--legal-comments=none"],
+                             input=src.read_text(encoding="utf-8"), capture_output=True, text=True, check=True).stdout
+        new = src.with_name(src.name[:-3] + ".min.js")
+        new.write_text(stamp(src.stem[4:]) + out, encoding="utf-8")
+        print("written", new.relative_to(ROOT), new.stat().st_size, "bytes; now run sync")
 
 
 def cmd_sync(a):
-    new = SNIPPET.read_text(encoding="utf-8")
-    if not new.startswith(stamp()):
-        sys.exit("csl-draw.min.js is older than csl-draw.js: run minify first")
+    for src in HELPERS.glob("csl-*.min.js"):
+        name = src.name[4:-7]
+        if not snippet(name).startswith(stamp(name)):
+            sys.exit("%s is older than its source: run minify first" % src.name)
     for p in [page_of(find(k)) for k in a.models] or sorted(ROOT.glob("models/**/dashboards/main.html")):
         text = p.read_text(encoding="utf-8")
-        out = SNIPPET_RE.sub(lambda g: g.group(1) + new + g.group(2), text)
+        out = synced(text)
         if out != text:
             p.write_text(out, encoding="utf-8")
             print("updated", p.relative_to(ROOT))

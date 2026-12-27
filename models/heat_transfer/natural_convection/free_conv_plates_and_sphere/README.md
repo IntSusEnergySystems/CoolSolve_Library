@@ -246,6 +246,7 @@ the cylinder correlations of `CSL-0092`.
   `CSL-0092`), whose demonstration programs are of the same size: a correlation
   library is rated by its correlations and regime logic, not by the length of
   its demonstration program.
+- **2026-12-27 — dashboard** `dashboards/main.html`: horizontal plates where buoyancy helps or hinders the flow, vertical plate and sphere, the eight correlations as bars and curves, one card per correlation with its drawing, formula and validity. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

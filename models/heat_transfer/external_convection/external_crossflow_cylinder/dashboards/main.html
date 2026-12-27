@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Crossflow over a cylinder: eight correlations</title>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+
+<header class="cs-header">
+  <h1>Cylinder in crossflow: eight correlations</h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+  <section class="cs-card cs-half">
+    <h2>Flow around the cylinder at this Reynolds number</h2>
+    <svg id="main" viewBox="0 0 560 250" role="img" aria-label="Cylinder in crossflow with its boundary layer and wake, and the places where the properties are taken"></svg>
+    <div class="cs-inputs">
+      <cs-input name="Re_B" label="Reynolds number" min="500" max="400000" step="500"></cs-input>
+      <cs-input name="Pr_B" label="Prandtl number" min="0.7" max="100" step="0.1"></cs-input>
+      <cs-input name="Prw_B" label="Prandtl at the wall" min="0.7" max="100" step="0.1"></cs-input>
+      <cs-input name="muw_B" label="Viscosity at the wall" min="0.0002" max="0.003" step="0.00005"></cs-input>
+    </div>
+    <div class="cs-buttons">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Nusselt number by each correlation</h2>
+    <div class="cs-kpis">
+      <cs-value name="Nu_cylinder_Churchill_Bernstein_B" label="Churchill-Bernstein" decimals="0"></cs-value>
+      <cs-value name="Nu_cylinder_Sanitjai_Goldstein_B" label="Sanitjai-Goldstein" decimals="0"></cs-value>
+      <cs-value name="Nu_cylinder_Zukauskas_B" label="Zukauskas" decimals="0"></cs-value>
+    </div>
+    <div id="bars"></div>
+    <p class="cs-muted">Pale: outside the range of its data. Zukauskas, Whitaker and Perkins-Leppert include their wall correction.</p>
+  </section>
+
+  <section class="cs-card">
+    <h2>Comparison over the Reynolds number</h2>
+    <div id="chart"></div>
+    <p class="cs-muted">Each curve is drawn over its own range; the dots are the values solved by the model. Select up to four correlations below to colour their curves.</p>
+  </section>
+
+  <section class="cs-card">
+    <h2>The correlations: what each one needs and where it holds</h2>
+    <div id="cards" class="cards"></div>
+  </section>
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script data-csl="draw">
+/* csl-draw 2fbaf8cafe: minified copy of templates/dashboard/csl-draw.js, see docs/dashboards.md */
+const CSL={colors:["var(--cs-s0)","var(--cs-cycle)","#9333ea","var(--cs-ok)"],v:(n,k=1)=>CoolSolve.value(n)*k,arr(n,a,b,k=1,o=0){const r=[];for(let i=a;i<=b;i++)r.push(CoolSolve.value(`${n}[${i}]`)*k+o);return r},zip:(x,y)=>x.map((v,i)=>[v,y[i]]),fn:(f,a,b,n=80)=>Array.from({length:n+1},(_,i)=>{const x=a+(b-a)*i/n;return[x,f(x)]}),num:v=>isFinite(v)?v===0?"0":Math.abs(v)>=1e5||Math.abs(v)<.001?v.toExponential(2):String(+v.toPrecision(4)):"–",tick:(t,l)=>l&&(t>9e4||t<9e-4)?"10"+String(Math.round(Math.log10(t))).replace(/./g,c=>"⁻⁰¹²³⁴⁵⁶⁷⁸⁹"["-0123456789".indexOf(c)]):CSL.num(t),ticks(a,b,n){const r=(b-a)/n,p=10**Math.floor(Math.log10(r)),s=[1,2,2.5,5,10].find(m=>m*p>=r*.999)*p,t=[];for(let v=Math.ceil(a/s-1e-9)*s;v<=b+s*1e-9;v+=s)t.push(+v.toPrecision(10));return t},chart(id,o){const el=document.getElementById(id),W=o.width||560,H=o.height||300,C=CSL.colors,S=o.series.map((s,i)=>({...s,color:s.color||C[i%4],pts:s.pts.filter(p=>isFinite(p[0])&&isFinite(p[1]))})),M=(o.marks||[]).filter(m=>isFinite(m.x)&&isFinite(m.y)),all=S.flatMap(s=>s.pts).concat(M.map(m=>[m.x,m.y]));if(!all.length){el.innerHTML='<p class="cs-muted">Solve the model to see this chart.</p>';return}const lim=(k,ax)=>{const v=all.map(p=>p[k]).filter(u=>!ax.log||u>0),r=ax.range||[];let a=r[0]??Math.min(...v),b=r[1]??Math.max(...v);if(ax.log)return[Math.log10(a),Math.log10(b)>Math.log10(a)?Math.log10(b):Math.log10(a)+1];const d=b-a||Math.abs(b)||1;return k&&r[0]==null&&(a=a>=0&&a<.25*d?0:a-.06*d),k&&r[1]==null&&(b+=.08*d),b>a?[a,b]:[a-d/2,a+d/2]},X=o.x||{},Y=o.y||{},[x0,x1]=lim(0,X),[y0,y1]=lim(1,Y),tk=(a,b,l,n)=>l?Array.from({length:Math.floor(b+1e-9)-Math.ceil(a-1e-9)+1},(_,i)=>10**(Math.ceil(a-1e-9)+i)):CSL.ticks(a,b,n),tx=tk(x0,x1,X.log,7),ty=tk(y0,y1,Y.log,5),N=S.filter(s=>s.name),lg=N.length>1?20:4,L=28+7*Math.max(...ty.map(t=>CSL.tick(t,Y.log).length))+4,R=18,T=lg+6,B=40,px=v=>L+((X.log?Math.log10(v):v)-x0)/(x1-x0)*(W-L-R),py=v=>H-B-((Y.log?Math.log10(v):v)-y0)/(y1-y0)*(H-T-B),f=v=>v.toFixed(1),clip=`${id}-c`,esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");let g=`<defs><clipPath id="${clip}"><rect x="${L-6}" y="${T-6}" width="${W-L-R+12}" height="${H-T-B+12}"/></clipPath></defs>`;for(const b of o.bands||[]){const a=px(b.from),c=px(b.to);g+=`<rect x="${f(Math.min(a,c))}" y="${T}" width="${f(Math.abs(c-a))}" height="${H-T-B}" fill="${b.color||"var(--cs-muted)"}" opacity=".12"/><text class="cs-tick" x="${f((a+c)/2)}" y="${T+13}" text-anchor="middle">${esc(b.label||"")}</text>`}for(const t of tx)g+=`<path class="cs-grid" d="M${f(px(t))} ${T}V${H-B}"/><text class="cs-tick" x="${f(px(t))}" y="${H-B+15}" text-anchor="middle">${CSL.tick(t,X.log)}</text>`;for(const t of ty)g+=`<path class="cs-grid" d="M${L} ${f(py(t))}H${W-R}"/><text class="cs-tick" x="${L-6}" y="${f(py(t)+4)}" text-anchor="end">${CSL.tick(t,Y.log)}</text>`;g+=`<path class="cs-frame" d="M${L} ${T}V${H-B}H${W-R}"/><text class="cs-axis" x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle">${esc(X.label||"")}</text><text class="cs-axis" transform="translate(15 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle">${esc(Y.label||"")}</text><g clip-path="url(#${clip})">`;for(const h of o.hlines||[])g+=`<path d="M${L} ${f(py(h.y))}H${W-R}" stroke="var(--cs-muted)" stroke-dasharray="5 4"/><text class="cs-tick" x="${W-R-4}" y="${f(py(h.y)-5)}" text-anchor="end">${esc(h.label||"")}</text>`;for(const h of o.vlines||[])g+=`<path d="M${f(px(h.x))} ${T}V${H-B}" stroke="var(--cs-muted)" stroke-dasharray="5 4"/><text class="cs-tick" x="${f(px(h.x)+5)}" y="${T+13}">${esc(h.label||"")}</text>`;for(const s of S)s.line!==!1&&(g+=`<path fill="none" stroke="${s.color}" stroke-width="${s.width||2}" stroke-linejoin="round" ${s.dash?'stroke-dasharray="6 4"':""} d="${s.pts.map((p,i)=>i&&s.step?`H${f(px(p[0]))}V${f(py(p[1]))}`:`${i?"L":"M"}${f(px(p[0]))} ${f(py(p[1]))}`).join("")}"/>`),s.dots&&(g+=s.pts.map(p=>`<circle cx="${f(px(p[0]))}" cy="${f(py(p[1]))}" r="4" fill="${s.color}" stroke="var(--cs-card)" stroke-width="1.5"/>`).join(""));g+="</g>";const dots=S.filter(s=>s.line!==!1).flatMap(s=>s.pts.slice(1).flatMap((p,i)=>{const q=s.pts[i],n=Math.min(60,Math.ceil(Math.abs(px(p[0])-px(q[0]))/4)+1);return Array.from({length:n},(_,k)=>[px(q[0])+(px(p[0])-px(q[0]))*k/n,py(q[1])+(py(p[1])-py(q[1]))*k/n])})).concat(M.map(m=>[px(m.x),py(m.y)]),(o.hlines||[]).flatMap(h=>CSL.fn(()=>py(h.y),L,W,99)));for(const m of M){const t=String(m.label||""),w=6.8*t.length,cx=px(m.x),cy=py(m.y),c=[[10,-8],[-10-w,-8],[10,18],[-10-w,18],[-w/2,-13],[-w/2,23]].map(([a,b],i)=>{const l=cx+a,y=cy+b;return[dots.filter(p=>p[0]>l-3&&p[0]<l+w+3&&p[1]>y-13&&p[1]<y+4).length+(l<L+2||l+w>W||y-12<T||y>H-B-2?1e3:0)+i/10,l,y]}).sort((a,b)=>a[0]-b[0])[0];g+=`<circle cx="${f(cx)}" cy="${f(cy)}" r="5.5" fill="${m.color||"var(--cs-fg)"}" stroke="var(--cs-card)" stroke-width="2"/><text class="cs-axis" x="${f(c[1]+w/2)}" y="${f(c[2])}" text-anchor="middle">${esc(t)}</text>`,dots.push([c[1]+w/4,c[2]-5],[c[1]+w/2,c[2]-5],[c[1]+3*w/4,c[2]-5])}if(N.length>1){let u=L;for(const s of N)g+=`<path d="M${u} 11h18" stroke="${s.color}" stroke-width="3" ${s.dash?'stroke-dasharray="6 4"':""}/><text class="cs-axis" x="${u+23}" y="15">${esc(s.name)}</text>`,u+=40+6.4*s.name.length}el.innerHTML=`<svg class="cs-plot-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.title||Y.label||"")}">${g}<path class="cs-cursor-line" d=""/><g></g><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/></svg>`;const svg=el.firstChild,box=svg.lastChild,tip=box.previousSibling,cur=tip.previousSibling;return box.onpointerleave=()=>{tip.innerHTML="",cur.setAttribute("d","")},box.onpointermove=e=>{const q=svg.getBoundingClientRect(),mx=(e.clientX-q.left)*W/q.width,hit=S.filter(s=>s.pts.length).map(s=>[s,s.pts.reduce((a,p)=>Math.abs(px(p[0])-mx)<Math.abs(px(a[0])-mx)?p:a)]),cx=px(hit[0][1][0]),rows=[`${X.label||"x"}: ${CSL.num(hit[0][1][0])}`,...hit.map(([s,p])=>`${s.name||Y.label||"y"}: ${CSL.num(p[1])}`)],w=14+6.3*Math.max(...rows.map(r=>r.length)),bx=cx+w+12>W?cx-w-8:cx+8;cur.setAttribute("d",`M${f(cx)} ${T}V${H-B}`),tip.innerHTML=`<rect x="${f(bx)}" y="${T+4}" width="${f(w)}" height="${rows.length*15+8}" rx="5" fill="var(--cs-card)" stroke="var(--cs-line)"/>`+rows.map((r,i)=>`<text class="cs-axis" x="${f(bx+7)}" y="${T+19+15*i}">${esc(r)}</text>`).join("")+hit.map(([s,p])=>`<circle cx="${f(px(p[0]))}" cy="${f(py(p[1]))}" r="4" fill="${s.color}"/>`).join("")},{svg,px,py}},trail(ref,pts,n=pts.length,color="var(--cs-cycle)"){const s=document.querySelector(`cs-plot[ref="${ref}"] svg.cs-diagram`),b=s&&s.querySelector(".cp-background");if(!b)return;const a=k=>+b.getAttribute(k),at=(z,v,p,w)=>{const[l,h]=s.getAttribute(`data-${z}-limits`).split(" ").map(Number);return p+w*(s.getAttribute(`data-${z}-log`)==="1"?Math.log(v/l)/Math.log(h/l):(v-l)/(h-l))},d=P=>P.length?"M"+P.map(([x,y])=>`${at("x",x,a("x"),a("width")).toFixed(1)} ${at("y",y,a("y")+a("height"),-a("height")).toFixed(1)}`).join("L"):"";let g=s.querySelector(".csl-trail");g||((s.querySelector(".cs-diagram-overlay")||s.lastChild).insertAdjacentHTML("beforebegin",`<g class="csl-trail" fill="none" stroke="${color}" stroke-width="3"><path opacity=".3"/><path/><circle r="6.5" fill="${color}" stroke="#fff" stroke-width="2"/></g>`),g=s.querySelector(".csl-trail"));const c=d(pts.slice(0,n)),e=(n?c:"M-9 -9").split(/[ML ]/).slice(-2);g.children[0].setAttribute("d",d(pts)),g.children[1].setAttribute("d",c),g.children[2].setAttribute("cx",e[0]),g.children[2].setAttribute("cy",e[1])}};
+</script>
+<script data-csl="cards">
+/* csl-cards 94029d3c5f: minified copy of templates/dashboard/csl-cards.js, see docs/dashboards.md */
+document.head.insertAdjacentHTML("beforeend","<style>.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(262px, 1fr)); gap: 12px; } .corr { display: flex; flex-direction: column; gap: 4px; text-align: left; font: inherit; color: var(--cs-fg); background: none; border: 1px solid var(--cs-line); border-top: 4px solid; border-radius: 8px; padding: 8px 10px; cursor: pointer; } .corr .eq { font-size: 13px; line-height: 1.5; flex: 1; } .corr .foot { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--cs-muted); } .corr .foot strong { color: var(--cs-fg); white-space: nowrap; font-size: 14px; } .draw text, #bars text, #main text, #jacket text { fill: var(--cs-fg); font: 12px system-ui, sans-serif; } .rule text, #bars .tick, #main .tick, .draw .tick { fill: var(--cs-muted); font: 11.5px system-ui, sans-serif; } #main text { font-size: 13px; } #main .big { font-weight: 700; font-size: 15px; }</style>");const $=id=>document.getElementById(id),V=n=>CoolSolve.value(n),HUES=CSL.colors,fx=s=>s.replace(/\^\{(.+?)\}/g,"<sup>$1</sup>").replace(/_\{(.+?)\}/g,"<sub>$1</sub>"),T=(x,y,t,c="",a="middle")=>`<text x="${x}" y="${y}" class="${c}" text-anchor="${a}">${t}</text>`,pow=t=>{if(t>=.01&&t<1e4)return CSL.num(t);const e=Math.floor(Math.log10(t)+1e-9),m=+(t/10**e).toPrecision(3);return(m===1?"":m+"·")+CSL.tick(10**(e<0?Math.min(e,-4):Math.max(e,5)),!0).replace(/⁵$|⁻⁴$/,u=>e===4?"⁴":e>-4&&e<0?"⁻"+"¹²³"[-e-1]:u)},at=(c,x)=>c.at?c.at():x,ax=c=>c.axis||AXIS,hue=(c,on)=>c.hue||HUES[on.indexOf(c)],inside=(c,x)=>!c.range||x>=c.range[0]&&x<=c.range[1],span=c=>c.range?[Math.max(c.range[0],ax(c)[0]),Math.min(c.range[1],ax(c)[1])]:ax(c),ALL=()=>C;function ruler(c,x){const[a,b]=ax(c).map(Math.log10),p=v=>14+232*(Math.min(b,Math.max(a,Math.log10(v)))-a)/(b-a),[u,w]=span(c).map(p),end=(v,q)=>v>0&&v<1e30?T(q,28,pow(v),"tick"):"",ok=inside(c,x),px=p(x);let g=`<path d="M14 10H246" stroke="var(--cs-line)" stroke-width="5"/><path d="M${u} 10H${w}" stroke="${c.range?"var(--cs-s0)":"var(--cs-muted)"}" stroke-width="5" ${c.range?"":'stroke-dasharray="3 3"'}/>`;return g+=c.range?end(c.range[0],Math.max(24,u))+end(c.range[1],Math.min(236,w)):T(130,28,"no range given","tick"),`<svg viewBox="0 0 260 32" class="rule">${g}<path d="M${px-5} 0h10l-5 9z" fill="${ok?"var(--cs-fg)":"#dc2626"}"/></svg>`}function cards(x){CSL.x=x;const on=C.filter(c=>c.on);$("cards").innerHTML=C.map((c,i)=>`<button type="button" class="corr" data-i="${i}" aria-pressed="${!!c.on}" style="border-top-color:${c.on?hue(c,on):"var(--cs-line)"}">
+    <b>${c.name}</b><svg viewBox="0 0 260 120" class="draw">${c.draw(at(c,x))}</svg><span class="eq">${fx(typeof c.eq=="function"?c.eq(at(c,x)):c.eq)}</span>${ruler(c,at(c,x))}
+    <span class="foot"><span>${typeof c.note=="function"?c.note(at(c,x)):c.note}</span><strong>${c.sym||SYM} = ${CSL.num(+V(c.v).toPrecision(3))}</strong></span></button>`).join(""),document.querySelectorAll(".corr").forEach(e=>{e.onclick=()=>{const c=C[e.dataset.i];!c.on&&on.length>3&&(on[0].on=!1),c.on=!c.on,draw()}})}function bars(x,C2=ALL(),id="bars"){const m=Math.max(...C2.map(c=>V(c.v))),h=25,on=C2.filter(c=>c.on);$(id).innerHTML=`<svg viewBox="0 0 420 ${h*C2.length+4}">`+C2.map((c,i)=>{const y=h*i,ok=inside(c,x),v=V(c.v);return T(158,y+17,c.name,ok?"":"tick","end")+`<rect x="166" y="${y+4}" width="${190*v/m}" height="17" rx="2" fill="${c.on?hue(c,on):"var(--cs-muted)"}" opacity="${ok?.85:.3}"/>`+T(172+190*v/m,y+17,CSL.num(+v.toPrecision(3)),ok?"":"tick","start")}).join("")+"</svg>"}function chart(x,o,C2=ALL(),id="chart"){const on=C2.filter(c=>c.on),S=c=>{const[a,b]=span(c).map(Math.log10);return CSL.fn(e=>c.f(10**e),a,b,160).map(p=>[10**p[0],p[1]])};CSL.chart(id,{width:o.width||1180,height:400,x:{label:o.x,log:!0,range:ax(C2[0])},y:{label:o.y,log:!0,...o.yrange?{range:o.yrange}:{}},series:C2.filter(c=>!c.on).map(c=>({pts:S(c),color:"#94a3b8",width:1.2})).concat(on.map(c=>({name:c.name,pts:S(c),color:hue(c,on)}))).concat([{pts:C2.map(c=>[x,V(c.v)]),line:!1,dots:!0,color:"var(--cs-fg)"}]),vlines:[{x,label:o.at}]})}
+</script>
+<script>
+  const AXIS = [0.1, 1e6], SYM = 'Nu';
+  const GAS = '#93c5fd', WATER = '#3b82f6', GLYCOL = '#22c55e';
+  let Pr, Prw, mu, muw;
+  const wallPr = () => (Pr / Prw) ** 0.25, visc = () => (mu / muw) ** 0.25;
+  /* the cylinder of a card: where the properties are taken, the wall property, the fluids of the tests or the wall factor */
+  const cyl = (where, wall, fluids) => () => {
+    let g = '';
+    for (const y of [22, 44, 66, 88]) g += `<path d="M8 ${y}H34m-6-4l6 4l-6 4" fill="none" stroke="var(--cs-muted)" stroke-width="1.5"/>`;
+    for (const s of [-1, 1]) g += `<path d="M44 ${55 + s * 11}C70 ${55 + s * 12} 72 ${55 + s * 37} 104 ${55 + s * 37}S150 ${55 + s * 30} 166 ${55 + s * 34}" fill="none" stroke="var(--cs-muted)"/>`;
+    g += `<path d="M104 25A30 30 0 0 0 104 85" fill="none" stroke="#f97316" stroke-width="7" opacity="${where === 'film' ? 0.75 : 0.2}"/><circle cx="104" cy="55" r="25" fill="#fca5a5" stroke="#b91c1c" stroke-width="1.5"/>${T(104, 59, 'D')}<path d="M79 55h16M113 55h16" stroke="#7f1d1d" stroke-width="1"/>`;
+    g += where === 'film' ? `<circle cx="83" cy="34" r="4" fill="var(--cs-fg)"/><path d="M83 34L70 13" stroke="var(--cs-fg)"/>${T(68, 11, 'Pr in the film', '', 'middle')}`
+      : `<circle cx="50" cy="55" r="4" fill="var(--cs-fg)"/><path d="M50 55V100" stroke="var(--cs-fg)"/>${T(8, 113, where, '', 'start')}`;
+    if (wall) g += `<circle cx="122" cy="73" r="4" fill="#b91c1c"/><path d="M122 73L140 98" stroke="#b91c1c"/>${T(136, 113, wall, '', 'start')}`;
+    if (typeof fluids === 'function') return g + T(214, 40, 'wall factor', 'tick') + T(214, 58, fluids().toFixed(2), '');
+    fluids.forEach(([t, c], i) => { g += `<rect x="182" y="${20 + 22 * i}" width="14" height="14" rx="3" fill="${c}"/>${T(202, 31 + 22 * i, t, '', 'start')}`; });
+    return g;
+  };
+  const C = [
+    { name: 'Zukauskas', on: true, v: 'Nu_cylinder_Zukauskas_B', range: [1, 1e6], eq: 'Nu = C Re^{m} Pr^{n} (Pr/Pr_{w})^{1/4}<br>C and m change at Re = 40, 10^{3} and 2·10^{5}', note: '4 ranges of Re', draw: cyl('Pr: free stream', 'Pr: wall', wallPr),
+      f: (R) => { const [c, m] = R <= 40 ? [0.75, 0.4] : R < 1e3 ? [0.51, 0.5] : R < 2e5 ? [0.26, 0.6] : [0.076, 0.7]; return c * R ** m * Pr ** (Pr <= 10 ? 0.37 : 0.36) * wallPr(); } },
+    { name: 'Churchill-Bernstein', on: true, v: 'Nu_cylinder_Churchill_Bernstein_B', eq: 'Nu = 0.3 + 0.62 Re^{1/2} Pr^{1/3} / [1 + (0.4/Pr)^{2/3}]^{1/4} · [1 + (Re/282000)^{5/8}]^{4/5}', note: 'one equation, Re Pr > 0.4', draw: cyl('film', '', [['gases', GAS], ['liquids', WATER]]),
+      f: (R) => 0.3 + 0.62 * R ** 0.5 * Pr ** (1 / 3) / (1 + (0.4 / Pr) ** (2 / 3)) ** 0.25 * (1 + (R / 282000) ** 0.625) ** 0.8 },
+    { name: 'Sanitjai-Goldstein', on: true, v: 'Nu_cylinder_Sanitjai_Goldstein_B', range: [2e3, 9e4], eq: 'Nu = 0.446 Re^{1/2} Pr^{0.35} + 0.528 Pr^{0.42} [(6.5 e^{Re/5000})^{−5} + (0.031 Re^{0.8})^{−5}]^{−1/5}', note: 'Pr 0.7 to 176', draw: cyl('film', '', [['air', GAS], ['water', WATER], ['glycol', GLYCOL]]),
+      f: (R) => 0.446 * R ** 0.5 * Pr ** 0.35 + 0.528 * (6.5 ** -5 * Math.exp(-R / 1000) + (0.031 * R ** 0.8) ** -5) ** -0.2 * Pr ** 0.42 },
+    { name: 'Fand', v: 'Nu_cylinder_Fand_B', range: [0.1, 1e5], eq: 'Nu = (0.35 + 0.34 Re^{0.5} + 0.15 Re^{0.58}) Pr^{0.3}', note: 'tested from Re = 10<sup>4</sup>', draw: cyl('film', '', [['water', WATER]]),
+      f: (R) => (0.35 + 0.34 * R ** 0.5 + 0.15 * R ** 0.58) * Pr ** 0.3 },
+    { name: 'McAdams', v: 'Nu_cylinder_McAdams_B', eq: 'Nu = (0.35 + 0.56 Re^{0.52}) Pr^{0.3}', note: 'very few tests', draw: cyl('film', '', [['water', WATER]]),
+      f: (R) => (0.35 + 0.56 * R ** 0.52) * Pr ** 0.3 },
+    { name: 'Whitaker', v: 'Nu_cylinder_Whitaker_visc_B', range: [1, 1e5], eq: 'Nu = (0.4 Re^{1/2} + 0.06 Re^{2/3}) Pr^{0.3} (μ/μ_{w})^{1/4}', note: 'Pr 0.67 to 300, ±25 %', draw: cyl('Pr, μ: free stream', 'μ: wall', visc),
+      f: (R) => (0.4 * R ** 0.5 + 0.06 * R ** (2 / 3)) * Pr ** 0.3 * visc() },
+    { name: 'Perkins-Leppert 1962', v: 'Nu_cylinder_Perkins_Leppert_1962_visc_B', range: [40, 1e5], eq: 'Nu = (0.30 Re^{0.5} + 0.10 Re^{0.67}) Pr^{0.4} (μ/μ_{w})^{1/4}', note: 'Pr 1 to 300', draw: cyl('Pr, μ: free stream', 'μ: wall', visc),
+      f: (R) => (0.3 * R ** 0.5 + 0.1 * R ** 0.67) * Pr ** 0.4 * visc() },
+    { name: 'Perkins-Leppert 1964', v: 'Nu_cylinder_Perkins_Leppert_1964_visc_B', range: [2e3, 1.2e5], eq: 'Nu = (0.31 Re^{0.5} + 0.11 Re^{0.67}) Pr^{0.4} (μ/μ_{w})^{1/4}', note: 'Pr 1 to 7, ΔT 11 to 66 K', draw: cyl('Pr, μ: free stream', 'μ: wall', visc),
+      f: (R) => (0.31 * R ** 0.5 + 0.11 * R ** 0.67) * Pr ** 0.4 * visc() },
+  ];
+  /* large drawing: the wake follows the Reynolds number */
+  function main(R) {
+    const x = 200, y = 118, r = 46, turb = R > 3e5, sep = turb ? 130 : 82, a = sep * Math.PI / 180;
+    const X = (t, q) => x - q * Math.cos(t), Y = (t, q, s) => y + s * q * Math.sin(t);
+    let g = '<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8z" fill="var(--cs-muted)"/></marker></defs>';
+    for (const h of [-90, -60, -30, 0, 30, 60, 90]) g += `<path d="M10 ${y + h}H52" stroke="var(--cs-muted)" stroke-width="1.6" marker-end="url(#a)"/>`;
+    for (const s of [-1, 1]) {
+      for (const d of [18, 46]) g += `<path d="M62 ${y + s * d}C120 ${y + s * d} 135 ${y + s * (r + 12 + d * 0.5)} ${x} ${y + s * (r + 12 + d * 0.5)}S330 ${y + s * (r * (turb ? 0.55 : 0.95) + d * 0.7)} 540 ${y + s * (r * (turb ? 0.75 : 1.25) + d * 0.7)}" fill="none" stroke="var(--cs-line)" stroke-width="1.5"/>`;
+      g += `<path d="M${x - r - 4} ${y}A${r + 4} ${r + 4} 0 0 ${s > 0 ? 0 : 1} ${X(a, r + 4)} ${Y(a, r + 4, s)}" fill="none" stroke="#f97316" stroke-width="7"/><path d="M${X(a, r + 5)} ${Y(a, r + 5, s)}C${X(a, r + 5) + 60} ${Y(a, r + 14, s)} 420 ${y + s * r * (turb ? 0.7 : 1.15)} 540 ${y + s * r * (turb ? 0.75 : 1.25)}" fill="none" stroke="#f97316" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+    }
+    const k = turb ? 0.5 : 0.85;
+    for (let i = 0; i < 6; i++) { const s = i % 2 ? 1 : -1, cx = 285 + 44 * i, cy = y + s * r * k * 0.45, q = 13 * k + 3; let d = ''; for (let j = 0; j <= 30; j++) { const b = j / 30 * 1.6 * 2 * Math.PI, e = q * (0.25 + 0.75 * j / 30); d += `${j ? 'L' : 'M'}${(cx + e * Math.cos(b)).toFixed(1)} ${(cy + s * e * Math.sin(b)).toFixed(1)}`; } g += `<path d="${d}" fill="none" stroke="var(--cs-s0)" stroke-width="1.6" opacity="${0.95 - 0.12 * i}"/>`; }
+    g += `<circle cx="${x}" cy="${y}" r="${r}" fill="#fca5a5" stroke="#b91c1c" stroke-width="2"/><path d="M${x - r + 3} ${y}h${2 * r - 6}" stroke="#7f1d1d" marker-end="url(#a)"/><text x="${x}" y="${y - 8}" text-anchor="middle" style="fill:#7f1d1d">D</text>`;
+    g += T(200, 20, turb ? 'turbulent boundary layer' : 'laminar boundary layer', '') + T(400, 20, turb ? 'narrow turbulent wake' : 'wide turbulent wake', '');
+    g += T(10, 246, `free stream Pr = ${CSL.num(Pr)}`, '', 'start') + T(164, 246, `wall Pr = ${CSL.num(Prw)}, μ/μw = ${CSL.num(+(mu / muw).toPrecision(3))}`, '', 'start') + T(550, 246, `Re = ${R.toLocaleString('en')}`, 'big', 'end');
+    $('main').innerHTML = g;
+  }
+  function draw() {
+    const R = V('Re_B');
+    if (!isFinite(V(C[0].v))) return;
+    Pr = V('Pr_B'); Prw = V('Prw_B'); mu = V('mu_B'); muw = V('muw_B');
+    main(R); bars(R); cards(R);
+    chart(R, { x: 'Reynolds number on the diameter', y: 'Nusselt number', at: 'this Re' });
+  }
+  CoolSolve.onData(draw);
+</script>
+</body>
+</html>

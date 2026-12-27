@@ -224,6 +224,7 @@ each function and in `model.json` (`origin.authors`).
   `Equations: 19`, `Variables: 19`, `System square: Yes`, `Largest block: 1`.
   The file is written directly in the model folder and solves with the guessed
   values of its own inputs, so no `.initials` file is needed.
+- **2026-12-27 — dashboard** `dashboards/main.html`: velocity and thermal boundary layers on the plate with the transition, the four correlations as bars and curves, one card per correlation with its drawing, formula and validity. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

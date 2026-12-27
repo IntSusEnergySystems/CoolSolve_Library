@@ -285,6 +285,7 @@ presented in Popiel's 2008 review and in Boetcher's 2014 chapter.
 - **Level**: equations 62 → 1 point (50–300), largest block 1 → 0,
   functions present → 1, multi-zone no → 0, semi-empirical/off-design no → 0,
   curated guesses no → 0. Score 2 → **level 2**.
+- **2026-12-27 — dashboard** `dashboards/main.html`: vertical and horizontal cylinder with their boundary layers, the thirteen correlations as bars and curves, one card per correlation with the cylinders its authors tested, its formula and validity. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

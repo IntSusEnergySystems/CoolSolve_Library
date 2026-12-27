@@ -145,6 +145,7 @@ Then add one line at the end of the *Conversion log* of the README of the model,
 | Machine in section, profiles aligned with its stations | `CSL-0295` |
 | Heat exchanger temperature profiles with the pinch | `CSL-0019`, `CSL-0147` |
 | Condenser coil, plate condenser, evaporator in cells: zones to scale | `CSL-0008`, `CSL-0113`, `CSL-0115` |
+| Function library, one card per correlation (§8) | `CSL-0093`, `CSL-0092`, `CSL-0100` |
 | Pump, fan or turbine with its curves and operating point | `CSL-0125`, `CSL-0205`, `CSL-0135` |
 | Air-standard cycle, Stirling engine | `CSL-0049`, `CSL-0280`, `CSL-0201` |
 | Losses as steps of enthalpy, parameters identified from a catalogue | `CSL-0037`, `CSL-0022` |
@@ -157,3 +158,46 @@ Then add one line at the end of the *Conversion log* of the README of the model,
 | Wall, fin, isotherms in the ground, radiation shield, boundary layers | `CSL-0398`, `CSL-0416`, `CSL-0397`, `CSL-0453`, `CSL-0441` |
 | Tank that empties, gauge, animated p-V diagram | `CSL-0379` |
 | Drawing that follows the results, animation, curves with `CSL` | `CSL-0339` |
+
+## 8. Function libraries: one card per correlation
+
+A library file holds several correlations: the page shows **what each one describes** (a drawing of its own), its formula, where it is valid, and how they
+compare. Copy the page nearest to your case: `CSL-0093` (short, start here), `CSL-0094` (flow regimes), `CSL-0092` (bodies tested by each author),
+`CSL-0101` (one form per range of Pr), `CSL-0100` (functions without a common abscissa: two charts, `at` and `axis` in the cards).
+
+The page has: 1. a large drawing of the present case, which changes with the sliders (use the inputs of the second case of the demonstration program, `Re_B`,
+`Pr_B`…: they are plain constants) and, beside it, the bars; 2. the chart of all correlations, each over its own range; 3. the grid of cards. The helper
+`csl-cards` writes the bars, the chart and the cards:
+
+```html
+<div id="bars"></div> … <div id="chart"></div> … <div id="cards" class="cards"></div>
+<script src="coolsolve-dashboard.js"></script>
+<script data-csl="draw">
+</script>
+<script data-csl="cards">
+</script>
+<script>
+  const AXIS = [1e2, 1e13], SYM = 'Nu';                 // range of the chart
+  let Pr;
+  const C = [
+    { name: 'Vertical plate', on: true,                 // on: coloured at the start, four at most
+      v: 'Nu_vertical_plate_Churchill_B',               // variable of the model
+      f: (R) => 0.59 * R ** 0.25,                       // the equation of the model, for the curve
+      eq: 'Nu = 0.59 Ra^{1/4}', range: [1e4, 1e9],      // formula with ^{} and _{}; validity, left out when the source gives none
+      note: 'McAdams', draw: (Ra) => `<rect …/>` + T(130, 114, 'laminar layer', 'tick') },   // SVG in 260 x 120
+  ];
+  function draw() { Pr = CoolSolve.value('Pr_B'); const x = Pr * CoolSolve.value('Gr_B');
+    main(x); bars(x); cards(x); chart(x, { x: 'Rayleigh number', y: 'Nusselt number', at: 'this Ra' }); }
+  CoolSolve.onData(draw);
+</script>
+```
+
+- `f` is the equation of the `.eescode` file, every branch included, **not** the one of a textbook. `shot` compares each curve with the value of the model at the present
+  point and reports a difference: run it also with `--set` in each branch and for another Pr.
+- The drawing says what makes this correlation different: geometry, regime, characteristic length, fluid, body tested by the author, heated length, inlet
+  condition. Two cards with the same picture are allowed only when nothing else distinguishes them (then draw it with one function). Draw to scale when the source gives the
+  dimensions, and follow the present point (laminar or turbulent, active branch).
+- `range` comes from the comment block of the function. A condition on another number (Pr, L/D) goes in `note`.
+- A name of a parameter in your code must not make `t, s` or `p, h`: the checker takes it for a thermodynamic diagram.
+- Functions that are not correlations of one number (view factors, shapes, fin efficiency): same grid of cards, with their own `at`, `axis` and `sym`; one chart per family.
+- Limit 30 kB with both helpers (12 kB): more than about twelve functions need shared drawing functions.

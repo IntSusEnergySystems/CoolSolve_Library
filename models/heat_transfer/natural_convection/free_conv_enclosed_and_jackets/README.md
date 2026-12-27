@@ -308,6 +308,7 @@ each function and in `model.json` (`origin.authors`).
 - **Level**: equations 69 → 1 point (50–300), largest block 1 → 0, functions
   present → 1, multi-zone no → 0, semi-empirical/off-design no → 0, curated
   guesses no → 0. Score 2 → **level 2**.
+- **2026-12-27 — dashboard** `dashboards/main.html`: layer heated from below with its convection cells, vessel with its jacket, curves of the plate and jacket correlations, one card per function with its drawing, formula and validity. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

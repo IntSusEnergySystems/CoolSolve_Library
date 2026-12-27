@@ -272,6 +272,7 @@ each function and in `model.json` (`origin.authors`).
   of the library (`CSL-0087`, `CSL-0088`, `CSL-0092`, `CSL-0093`), since the
   user has to know eight different data bases and validity ranges to pick a
   correlation.
+- **2026-12-27 — dashboard** `dashboards/main.html`: flow around the cylinder at the present Reynolds number, the eight correlations compared as bars and curves over their own range, one card per correlation with its drawing, formula and validity. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 
