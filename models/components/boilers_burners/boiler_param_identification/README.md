@@ -160,6 +160,7 @@ this citation. The zip also ships the `CombCmHn_SI_PNG2003_V2` user library
   discretisation → 0; parameter identification (semi-empirical calibration)
   → 1; no curated guesses beyond the stored-value initials → 0; total 3 →
   level 2.
+- **2026-12-27 — dashboard** `dashboards/main.html`: measured data around the boiler with the three identified parameters, split of the fuel power and envelope loss line through the stand-by point. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

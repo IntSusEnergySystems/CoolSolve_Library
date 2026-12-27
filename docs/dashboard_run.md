@@ -7,7 +7,7 @@ pictures, sends corrections back and commits. State: `waiting`, `running`, `done
 | Batch | State | Subject | Models | Date |
 |---|---|---|---|---|
 | B01 | done | Buildings and greenhouses; Boilers, nozzles, pipes | 0168 0175 0184 0239 0335 0006 0080 | 2026-12-27 |
-| B02 | running | Boilers, nozzles, pipes | 0219 0263 0265 0118 0180 0190 0310 | 2026-12-27 |
+| B02 | done | Boilers, nozzles, pipes | 0219 0263 0265 0118 0180 0190 0310 | 2026-12-27 |
 | B03 | done | Boilers, nozzles, pipes | 0325 0386 0401 0075 0120 0122 0158 | 2026-12-27 |
 | B04 | running | Boilers, nozzles, pipes; Energy systems | 0170 0196 0311 0345 0394 0142 | 2026-12-27 |
 | B05 | running | Energy systems; Engines | 0146 0154 0233 0261 0323 0192 | 2026-12-27 |

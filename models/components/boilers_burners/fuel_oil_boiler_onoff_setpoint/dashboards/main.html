@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Fuel-oil boiler with on/off cycles</title>
+  <style>
+    #boiler text, #strip text, #curve text, #bal text { fill: var(--cs-fg); font: 14px system-ui, sans-serif; }
+    #boiler .n, #strip .n, #curve .n, #bal .n { fill: var(--cs-muted); font-size: 13px; }
+    #boiler .b, #strip .b, #curve .b, #bal .b { font-weight: 700; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+<header class="cs-header">
+  <h1>Fuel-oil boiler cycling on and off to hold a set point</h1>
+  <cs-status></cs-status>
+</header>
+<main class="cs-page">
+  <section class="cs-card cs-two-thirds">
+    <h2>The boiler while the burner is on</h2>
+    <svg id="boiler" viewBox="0 0 640 345" role="img" aria-label="Boiler with combustor, gas-water exchanger and envelope, with air, fuel, water and flue gas streams"></svg>
+  </section>
+  <section class="cs-card cs-third">
+    <h2>Averaged over a cycle</h2>
+    <div class="cs-kpis">
+      <cs-value name="eta_set" label="Mean efficiency" unit="%" decimals="1"></cs-value>
+      <cs-value name="Q_dot_u_set" label="Mean useful heat" unit="kW" decimals="1"></cs-value>
+      <cs-value name="T_w_ex_set" label="Mean water outlet" unit="°C" decimals="1"></cs-value>
+    </div>
+    <div class="cs-inputs" style="margin-top:16px">
+      <cs-input name="theta" label="Burner on, θ" min="5" max="100" step="5" unit="%"></cs-input>
+      <cs-input name="T_w_su" label="Water return" min="40" max="75" step="5"></cs-input>
+      <cs-input name="M_dot_a" label="Air flow" min="0.02" max="0.026" step="0.001" unit="kg/s"></cs-input>
+      <cs-input name="AU_wenv" label="Envelope AU" min="3" max="30" step="1"></cs-input>
+    </div>
+    <div class="cs-buttons">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+    <svg id="bal" viewBox="0 0 370 150" role="img" aria-label="Split of the mean fuel power into useful heat, envelope loss and the rest" style="margin-top:14px"></svg>
+  </section>
+  <section class="cs-card cs-half">
+    <h2>Burner time line and water outlet</h2>
+    <svg id="strip" viewBox="0 0 440 300" role="img" aria-label="Time strip of on and off periods of the burner and the water outlet temperature in each"></svg>
+  </section>
+  <section class="cs-card cs-half">
+    <h2>Mean efficiency against the on time</h2>
+    <svg id="curve" viewBox="0 0 440 300" role="img" aria-label="Mean efficiency as a function of the fraction of time the burner is on"></svg>
+  </section>
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const txt = (x, y, t, c = '', a = 'middle', st = '') => `<text x="${x}" y="${y}" class="${c}" text-anchor="${a}" style="${st}">${t}</text>`;
+  CoolSolve.onData(() => {
+    const v = (n) => CoolSolve.value(n);
+    const th = v('theta'), Ton = v('T_w_ex_on'), Toff = v('T_w_ex_off'), Tset = v('T_w_ex_set'), Tw = v('T_w_su'), Pf = v('Q_dot_c') / 1000;
+    if (!isFinite(th)) return;
+    const H = '#dc2626', C = '#2563eb', Or = '#f97316', M = 'var(--cs-muted)', F = 'var(--cs-fg)';
+    const line = (p, col, w = 4, dash = '') => `<path d="${p}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="${dash}"/>`;
+    const head = (x, y, d, col) => `<path d="M${x} ${y}${{ r: 'l-12 -6v12z', u: 'l-6 12h12z' }[d]}" fill="${col}"/>`;
+    const kW = (n) => (v(n) / 1000).toFixed(2);
+    let g = `<rect x="150" y="75" width="330" height="170" rx="12" fill="#94a3b8" fill-opacity=".15" stroke="#94a3b8" stroke-width="3"/>`
+      + `<rect x="170" y="95" width="100" height="130" rx="8" fill="#c2643f" fill-opacity=".22" stroke="#c2643f" stroke-width="3"/>`
+      + `<path d="M220 135q24 26 13 43q-5 11 -13 11q-18 -2 -16 -20q1 -11 10 -17q0 11 8 13q7 -13 -2 -30z" fill="${Or}"/>`;
+    g += line('M20 135H160', M) + head(170, 135, 'r', M) + line('M20 195H160', '#d97706') + head(170, 195, 'r', '#d97706');
+    g += txt(20, 125, `air ${(1000 * v('M_dot_a')).toFixed(1)} g/s`, '', 'start') + txt(20, 185, `fuel ${(1000 * v('M_dot_f')).toFixed(2)} g/s`, '', 'start') + txt(20, 214, `${Pf.toFixed(1)} kW`, 'n', 'start');
+    g += line('M270 120H538', Or, 5) + head(550, 120, 'r', Or) + txt(552, 108, 'flue gas', 'n') + txt(555, 147, `${v('T_gas_ex').toFixed(0)} °C`, 'b', 'middle', `fill:${Or}`);
+    g += line('M620 200H290', C, 5) + `<path d="M340 200l12 -6v12z" fill="${C}"/>` + txt(490, 222, `water return ${Tw.toFixed(1)} °C`, '', 'start');
+    g += line('M300 200V298H538', H, 5) + head(550, 298, 'r', H) + txt(548, 286, `${Ton.toFixed(2)} °C`, 'b', 'middle', `fill:${H}`) + txt(542, 320, 'water supply', 'n');
+    g += txt(315, 100, `gas ${v('T_p_ad').toFixed(0)} °C`, 'b', 'start', `fill:${H}`) + txt(300, 155, `to the water: ${kW('Q_dot_1')} kW`, '', 'start') + txt(300, 178, `ε = ${v('epsilon_1').toFixed(3)}`, 'n', 'start');
+    g += line('M400 75V45', H, 3) + head(400, 35, 'u', H) + txt(414, 48, `envelope loss ${v('Q_dot_2_on').toFixed(0)} W`, '', 'start');
+    g += txt(315, 265, 'envelope, fixed at', 'n', 'start') + txt(315, 281, `${v('T_env').toFixed(0)} °C ambient`, 'n', 'start');
+    g += txt(150, 34, `full-load efficiency ${(100 * v('eta')).toFixed(1)} %`, 'b', 'start');
+    g += txt(20, 336, `burner off: envelope still loses ${v('Q_dot_2_off').toFixed(0)} W, water leaves at ${Toff.toFixed(2)} °C`, 'n', 'start');
+    $('boiler').innerHTML = g;
+
+    // time strip: four cycles, share theta on
+    const X = (u) => 50 + 370 * u / 4, lo = Math.min(Toff, Tw) - 3, hi = Ton + 3, Y = (t) => 230 - 150 * (t - lo) / (hi - lo);
+    let s = '';
+    for (let i = 0; i < 4; i++) {
+      s += `<rect x="${X(i)}" y="30" width="${X(th) - X(0)}" height="28" fill="${Or}"/><rect x="${X(i + th)}" y="30" width="${X(1 - th) - X(0)}" height="28" fill="var(--cs-line)"/>`;
+    }
+    s += txt(50, 20, `burner on ${(100 * th).toFixed(0)} %`, 'b', 'start', `fill:${Or}`) + txt(420, 20, `off ${(100 * (1 - th)).toFixed(0)} %`, 'n', 'end');
+    for (const t of [Toff, Ton]) s += line(`M50 ${Y(t)}H420`, 'var(--cs-line)', 1);
+    let w = '';
+    for (let i = 0; i < 4; i++) w += `${i ? 'L' : 'M'}${X(i)} ${Y(Ton)}H${X(i + th)}` + (th < 1 ? `V${Y(Toff)}H${X(i + 1)}` + (i < 3 ? `V${Y(Ton)}` : '') : '');
+    s += line(w, H, 3) + line(`M50 ${Y(Tset)}H420`, F, 2, '7 5');
+    s += txt(44, Y(Ton) + 4, Ton.toFixed(1), 'n', 'end') + txt(44, Y(Toff) + 4, Toff.toFixed(1), 'n', 'end') + txt(44, 70, '°C', 'n', 'end');
+    s += line('M50 250H420', M, 1) + txt(235, 268, 'time (period not set by the model)', 'n');
+    s += line('M60 288H90', F, 2, '7 5') + txt(98, 293, `mean outlet ${Tset.toFixed(2)} °C = θ·on + (1 − θ)·off`, '', 'start');
+    $('strip').innerHTML = s;
+
+    // efficiency against theta, with the equations of the model
+    const Cw = v('C_dot_w') / 1000, eta = (q) => Cw * (q * (Ton - Tw) + (1 - q) * (Toff - Tw)) / (q * Pf);
+    const t80 = (80 - Toff) / (Ton - Toff);
+    const Xc = (q) => 50 + 370 * q, e0 = 100 * eta(0.05), bot = Math.max(0, Math.floor((Math.min(e0, 100 * eta(1)) - 5) / 10) * 10), Yc = (e) => 240 - 200 * (e - bot) / (100 - bot);
+    let c = '';
+    for (let e = bot; e <= 100; e += (100 - bot) > 50 ? 20 : 10) c += line(`M50 ${Yc(e)}H420`, 'var(--cs-line)', 1) + txt(44, Yc(e) + 4, e, 'n', 'end');
+    for (const q of [0, 0.25, 0.5, 0.75, 1]) c += txt(Xc(q), 258, 100 * q, 'n');
+    let p = '';
+    for (let i = 0; i <= 60; i++) { const q = 0.05 + 0.95 * i / 60; p += `${i ? 'L' : 'M'}${Xc(q)} ${Yc(100 * eta(q))}`; }
+    c += line(p, 'var(--cs-s0)', 3) + `<circle cx="${Xc(th)}" cy="${Yc(100 * eta(th))}" r="7" fill="${Or}"/>`;
+    c += txt(50, 20, 'η mean (%)', 'n', 'start') + txt(235, 276, 'share of time on, θ (%)', 'n');
+    if (t80 >= 0.05 && t80 <= 1) c += line(`M${Xc(t80)} ${Yc(bot)}V${Yc(100 * eta(t80))}`, M, 1.5, '5 4') + txt(Xc(t80) + 8, 228, `80 °C set point: θ = ${(100 * t80).toFixed(1)} %`, '', 'start');
+    c += txt(235, 296, `useful ${kW('Q_dot_u_set')} kW from ${(th * Pf).toFixed(2)} kW of fuel`, 'n');
+    $('curve').innerHTML = c;
+
+    // mean fuel power = useful + envelope loss (on and off) + not transferred to the water
+    const mf = th * Pf, u = v('Q_dot_u_set') / 1000, en = (th * v('Q_dot_2_on') + (1 - th) * v('Q_dot_2_off')) / 1000, rest = th * (Pf - v('Q_dot_1') / 1000);
+    let b = txt(10, 16, `mean fuel power ${mf.toFixed(2)} kW`, 'b', 'start'), x = 10;
+    [[u, C, 'useful'], [en, H, 'envelope loss'], [rest, Or, 'not transferred (flue gas)']].forEach(([q, col, nm], i) => {
+      b += `<rect x="${x}" y="28" width="${350 * q / mf}" height="30" fill="${col}"/><rect x="10" y="${72 + 24 * i}" width="12" height="12" fill="${col}"/>` + txt(30, 83 + 24 * i, `${nm}: ${q.toFixed(2)} kW`, '', 'start');
+      x += 350 * q / mf;
+    });
+    $('bal').innerHTML = b;
+  });
+</script>
+</body>
+</html>

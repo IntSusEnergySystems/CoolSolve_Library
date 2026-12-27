@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Fuel-oil boiler with combustion chamber</title>
+  <style>
+    #boiler text, #bal text { fill: var(--cs-fg); font: 14px system-ui, sans-serif; }
+    #boiler .n, #bal .n { fill: var(--cs-muted); font-size: 13px; }
+    #boiler .b, #bal .b { font-weight: 700; }
+    #reg { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    #reg th, #reg td { text-align: right; padding: 7px 4px; border-bottom: 1px solid var(--cs-line); }
+    #reg th { color: var(--cs-muted); font-weight: 500; font-size: 12px; }
+    #reg th:first-child, #reg td:first-child { text-align: left; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+<header class="cs-header">
+  <h1>Fuel-oil boiler: combustion chamber, gas-water exchanger, casing loss</h1>
+  <cs-status></cs-status>
+</header>
+<main class="cs-page">
+  <section class="cs-card cs-two-thirds">
+    <h2>Gas cools from the flame temperature while the water warms up</h2>
+    <svg id="boiler" viewBox="0 0 640 530" role="img" aria-label="Adiabatic combustion chamber, counterflow gas-water exchanger and fictitious water to ambient exchanger, with the gas and water temperatures along them"></svg>
+  </section>
+  <section class="cs-card cs-third">
+    <h2>Full load</h2>
+    <div class="cs-kpis">
+      <cs-value name="Q_dot_utile" label="Useful heat" unit="kW" decimals="2"></cs-value>
+      <cs-value name="eta" label="Efficiency" unit="%" decimals="1"></cs-value>
+      <cs-value name="T_g" label="Gas after combustion" unit="°C" decimals="0"></cs-value>
+      <cs-value name="T_g_ex" label="Flue gas" unit="°C" decimals="0"></cs-value>
+    </div>
+    <div class="cs-inputs" style="margin-top:16px">
+      <cs-input name="f" label="Fuel/air ratio" min="0.04" max="0.066" step="0.002"></cs-input>
+      <cs-input name="T_w_su" label="Water inlet" min="40" max="80" step="5"></cs-input>
+      <cs-input name="T_su" label="Air and fuel" min="0" max="40" step="5"></cs-input>
+      <cs-input name="T_env" label="Ambient" min="5" max="30" step="5"></cs-input>
+    </div>
+    <div class="cs-buttons">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+    <p class="cs-muted" style="font-size:13px">A higher fuel/air ratio means less excess air: hotter flame, cooler flue gas, better efficiency.</p>
+    <h2 style="margin-top:18px">Fuel power at full load</h2>
+    <svg id="bal" viewBox="0 0 370 170" role="img" aria-label="Split of the fuel power into useful heat, casing loss and the rest leaving with the flue gas"></svg>
+  </section>
+  <section class="cs-card">
+    <h2>Three regimes of the exercise</h2>
+    <table id="reg"></table>
+    <p class="cs-muted" style="font-size:13px;margin-bottom:0">Below full load the burner cycles: θ is the share of time it is on. The casing keeps losing heat while it is off.</p>
+  </section>
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const txt = (x, y, t, c = '', a = 'middle', st = '') => `<text x="${x}" y="${y}" class="${c}" text-anchor="${a}" style="${st}">${t}</text>`;
+  CoolSolve.onData(() => {
+    const v = (n) => CoolSolve.value(n);
+    const Tg = v('T_g'), Tx = v('T_g_ex'), Tw0 = v('T_w_su'), Tw1 = v('T_w_ex_1'), Tw2 = v('T_w_ex_2'), Tsu = v('T_su');
+    if (!isFinite(Tg)) return;
+    const H = '#dc2626', C = '#2563eb', Or = '#f97316', M = 'var(--cs-muted)';
+    const head = (x, y, d, col) => `<path d="M${x} ${y}${{ r: 'l-12 -6v12z', l: 'l12 -6v12z', d: 'l-6 -12h12z', u: 'l-6 12h12z' }[d]}" fill="${col}"/>`;
+    const line = (p, col, w = 4, dash = '') => `<path d="${p}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="${dash}"/>`;
+    // equipment
+    let g = `<rect x="70" y="50" width="130" height="90" rx="8" fill="#c2643f" fill-opacity=".22" stroke="#c2643f" stroke-width="3"/>`
+      + `<path d="M135 72q22 24 12 40q-4 10 -12 10q-16 -2 -15 -18q1 -10 9 -15q0 10 7 12q6 -12 -1 -29z" fill="${Or}"/>`
+      + `<rect x="260" y="50" width="240" height="90" rx="8" fill="#94a3b8" fill-opacity=".18" stroke="#94a3b8" stroke-width="3"/>`
+      + `<rect x="70" y="175" width="130" height="62" rx="8" fill="#60a5fa" fill-opacity=".18" stroke="#94a3b8" stroke-width="3" stroke-dasharray="7 4"/>`;
+    g += line('M20 95H62', 'var(--cs-fg)', 3) + head(70, 95, 'r', 'var(--cs-fg)') + txt(20, 85, 'oil + air', 'n', 'start');
+    g += line('M200 95H252', H) + head(260, 95, 'r', H) + line('M260 95H500', Or, 3, '9 5') + line('M500 95H572', Or) + head(584, 95, 'r', Or);
+    g += line('M458 250V120H290V206H212', C) + head(458, 144, 'u', C) + head(200, 206, 'l', C) + line('M70 206H28', C) + head(18, 206, 'l', C);
+    g += txt(135, 40, 'combustion chamber', 'b') + txt(380, 40, 'gas-water exchanger', 'b') + txt(135, 256, 'casing (fictitious)', 'b');
+    g += txt(230, 83, `${Tg.toFixed(0)} °C`, 'b', 'middle', `fill:${H}`) + txt(572, 83, `${Tx.toFixed(0)} °C`, 'b', 'middle', `fill:${Or}`) + txt(572, 118, 'flue gas', 'n');
+    g += txt(470, 246, `water in ${Tw0.toFixed(1)} °C`, '', 'start') + txt(300, 196, `${Tw1.toFixed(2)} °C`, '', 'start') + txt(8, 194, `${Tw2.toFixed(2)} °C`, '', 'start');
+    g += line('M135 175V162', H, 3) + head(135, 150, 'u', H) + txt(146, 167, `${v('Q_dot_wenv').toFixed(0)} W to ambient`, '', 'start');
+    g += txt(374, 160, `${(v('Q_dot_gw') / 1000).toFixed(2)} kW to the water`, 'b') + txt(380, 80, `ε = ${v('epsilon_gw').toFixed(3)}, NTU = ${v('NTU_gw').toFixed(2)}`, 'n');
+    // temperature profiles, aligned with the equipment above
+    const top = Math.ceil(Tg / 500) * 500, Y = (t) => 490 - 200 * t / top;
+    for (let t = 0; t <= top; t += 500) g += line(`M70 ${Y(t)}H584`, 'var(--cs-line)', 1) + txt(62, Y(t) + 4, t, 'n', 'end');
+    for (const x of [70, 200, 260, 500]) g += line(`M${x} ${Y(top)}V${Y(0)}`, M, 1, '2 4');
+    const a = v('NTU_gw') * (1 - v('omega_gw')), fr = (s) => (1 - Math.exp(-a * s)) / (1 - Math.exp(-a));
+    let gas = '', wat = '';
+    for (let i = 0; i <= 40; i++) {
+      const s = i / 40, x = 260 + 240 * s;
+      gas += `L${x} ${Y(Tg - (Tg - Tx) * fr(s))}`; wat += `${i ? 'L' : 'M'}${x} ${Y(Tw1 - (Tw1 - Tw0) * fr(s))}`;
+    }
+    g += line(`M70 ${Y(Tsu)}L200 ${Y(Tg)}`, H, 2.5, '6 5') + line(`M200 ${Y(Tg)}H260${gas}H584`, Or, 3) + line(wat, C, 3);
+    g += txt(70, 278, 'T (°C)', 'n', 'start') + txt(390, Y(Tg * .7), 'combustion gas', '', 'start', `fill:${Or}`) + txt(380, Y(Tw0) - 10, `water ${Tw0.toFixed(0)} to ${Tw1.toFixed(1)} °C`, '', 'middle', `fill:${C}`);
+    g += txt(135, 512, 'reaction', 'n') + txt(380, 512, 'position along the exchanger (counterflow)', 'n') + txt(542, Y(Tx) - 8, `${Tx.toFixed(0)} °C`, 'n');
+    $('boiler').innerHTML = g;
+
+    const P = v('Q_dot_conso') / 1000, U = v('Q_dot_utile') / 1000, L = v('Q_dot_wenv') / 1000, R = P - v('Q_dot_gw') / 1000;
+    const k = 350 / P;
+    let s = txt(10, 22, `fuel: ${P.toFixed(2)} kW (${(3.6e6 * v('V_dot_f')).toFixed(1)} L/h)`, 'b', 'start');
+    let x = 10;
+    for (const [q, col] of [[U, C], [L, H], [R, Or]]) { s += `<rect x="${x}" y="34" width="${Math.max(0, k * q)}" height="38" fill="${col}"/>`; x += k * q; }
+    [[`useful, to the water: ${U.toFixed(2)}`, C], [`casing loss: ${L.toFixed(2)}`, H], [`not transferred (flue gas): ${R.toFixed(2)}`, Or]].forEach(([t, col], i) => {
+      s += `<rect x="10" y="${90 + 26 * i}" width="14" height="14" fill="${col}"/>` + txt(32, 102 + 26 * i, t, '', 'start');
+    });
+    $('bal').innerHTML = s;
+
+    const pc = (u) => (100 * u).toFixed(1) + ' %';
+    const rows = [['', 'Full load', 'Stand-by', '1/10 of load'],
+      ['Burner on, θ', '100 %', pc(v('theta_stb')), pc(v('theta'))],
+      ['Fuel power (kW)', P.toFixed(2), (v('theta_stb') * P).toFixed(2), (v('Q_dot_c_m') / 1000).toFixed(2)],
+      ['Useful heat (kW)', U.toFixed(2), (v('Q_dot_u_set') / 1000).toFixed(2), (v('Q_dot_u_m') / 1000).toFixed(2)],
+      ['Water outlet (°C)', Tw2.toFixed(2), v('T_w_ex_set').toFixed(2), v('T_w_ex_3').toFixed(2)],
+      ['Efficiency', pc(v('eta')), '0 %', pc(v('eta_m'))]];
+    $('reg').innerHTML = rows.map((r, i) => `<tr>${r.map((c) => (i ? `<td>${c}</td>` : `<th>${c}</th>`)).join('')}</tr>`).join('');
+  });
+</script>
+</body>
+</html>

@@ -188,6 +188,7 @@ Source file:
   semi-empirical, off-design or dynamic physics → 0; converges from the
   default guess (16 iterations, 4 with the stored solution) → 0. Score 1 →
   level 1.
+- **2026-12-27 — dashboard** `dashboards/main.html`: nozzle with inlet and outlet states, velocity arrows and heat loss, h-s diagram of steam and energy balance. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

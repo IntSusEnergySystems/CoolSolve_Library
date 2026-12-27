@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Isentropic converging nozzle</title>
+  <style>
+    #noz text, #flow text { fill: var(--cs-fg); font: 14px system-ui, sans-serif; }
+    #noz .n, #flow .n { fill: var(--cs-muted); font-size: 13px; }
+    #noz .b, #flow .b { font-weight: 700; }
+    #st { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    #st th, #st td { text-align: right; padding: 3px 4px; border-bottom: 1px solid var(--cs-line); }
+    #st th { color: var(--cs-muted); font-weight: 500; font-size: 12px; }
+    #st th:first-child, #st td:first-child { text-align: left; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+<header class="cs-header">
+  <h1>Converging air nozzle: subsonic or choked</h1>
+  <cs-status></cs-status>
+</header>
+<main class="cs-page">
+  <section class="cs-card cs-two-thirds">
+    <h2>Nozzle fed by a large reservoir, sized for the given mass flow</h2>
+    <svg id="noz" viewBox="0 0 640 330" role="img" aria-label="Reservoir, converging nozzle and receiver with the pressures, temperatures, velocity and throat diameter"></svg>
+  </section>
+  <section class="cs-card cs-third">
+    <h2>Throat</h2>
+    <div class="cs-kpis">
+      <cs-value name="C_thr" label="Velocity (m/s)" units="-" decimals="0"></cs-value>
+      <cs-value expr="1000*sqrt(4*A_thr/pi)" label="Diameter (mm)" units="-" decimals="1"></cs-value>
+      <cs-value name="P_crit" label="Critical pressure" unit="bar" decimals="3"></cs-value>
+    </div>
+    <div class="cs-inputs" style="margin-top:16px">
+      <cs-input name="P_ex" label="Back pressure" min="0.3" max="0.98" step="0.01" unit="bar"></cs-input>
+      <cs-input name="P_su" label="Supply pressure" min="1" max="3" step="0.1" unit="bar"></cs-input>
+      <cs-input name="T_su" label="Supply temperature" min="0" max="200" step="5"></cs-input>
+      <cs-input name="M_dot" label="Mass flow (kg/s)" min="0.1" max="2" step="0.1"></cs-input>
+    </div>
+    <div class="cs-buttons">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+    <table id="st" style="margin-top:14px"></table>
+  </section>
+  <section class="cs-card">
+    <h2>Mass flow through this throat against the back pressure</h2>
+    <svg id="flow" viewBox="0 0 1000 300" role="img" aria-label="Mass flow against the ratio of back pressure to supply pressure with the choked plateau"></svg>
+  </section>
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const txt = (x, y, t, c = '', a = 'middle', st = '') => `<text x="${x}" y="${y}" class="${c}" text-anchor="${a}" style="${st}">${t}</text>`;
+  CoolSolve.onData(() => {
+    const v = (n) => CoolSolve.value(n);
+    const ps = v('P_su'), pe = v('P_ex'), pt = v('P_thr'), pc = v('P_crit'), g0 = v('gamma'), A = v('A_thr'), T0 = v('T_su'), D = 1000 * Math.sqrt(4 * A / Math.PI), ch = pe < pc;
+    if (!isFinite(A)) return;
+    const H = '#dc2626', C = '#2563eb', Or = '#f97316', S = '#94a3b8', M = 'var(--cs-muted)', F = 'var(--cs-fg)', bar = (p) => (p / 1e5).toFixed(3);
+    const line = (p, col, w = 4, dash = '') => `<path d="${p}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="${dash}"/>`;
+    const cy = 165, h = Math.max(14, Math.min(46, D * 0.4));
+    let g = `<rect x="40" y="70" width="180" height="190" rx="10" fill="${C}" fill-opacity=".12"/><rect x="420" y="70" width="180" height="190" rx="10" fill="${ch ? Or : C}" fill-opacity=".07"/>`
+      + `<path d="M220 ${cy - 80}C300 ${cy - 80} 310 ${cy - h} 420 ${cy - h}V${cy + h}C310 ${cy + h} 300 ${cy + 80} 220 ${cy + 80}Z" fill="${C}" fill-opacity=".18"/>`
+      + line(`M40 70H220V${cy - 80}C300 ${cy - 80} 310 ${cy - h} 420 ${cy - h}M40 260H220V${cy + 80}C300 ${cy + 80} 310 ${cy + h} 420 ${cy + h}M40 70V260`, S, 7);
+    const len = Math.max(30, Math.min(150, v('C_thr') * 0.42));
+    g += line(`M330 ${cy}h${len - 12}`, H, 7) + `<path d="M${330 + len} ${cy}l-14 -9v18z" fill="${H}"/>`;
+    g += line(`M420 ${cy - h - 6}V${cy + h + 6}`, F, 1.5, '4 3');
+    g += txt(130, 100, 'reservoir', 'b') + txt(130, 130, `${bar(ps)} bar`) + txt(130, 152, `${T0.toFixed(1)} °C`) + txt(130, 175, 'velocity ≈ 0', 'n');
+    g += txt(510, 100, 'receiver', 'b') + txt(510, 130, `${bar(pe)} bar`) + txt(515, 250, ch ? 'jet expands after the exit' : 'jet leaves at back pressure', 'n');
+    g += txt(420, 28, 'throat (exit plane)', 'b') + txt(420, 49, `${bar(pt)} bar, ${v('T_thr').toFixed(1)} °C, ${v('C_thr').toFixed(0)} m/s`);
+    g += line(`M420 56V${cy - h - 8}`, M, 1) + txt(420, cy + h + 26, `Ø ${D.toFixed(1)} mm`, 'b');
+    g += txt(320, 300, ch ? `CHOKED: back pressure below ${bar(pc)} bar, throat stays sonic` : `subsonic: back pressure above the critical ${bar(pc)} bar`, 'b', 'middle', `fill:${ch ? H : C}`) + txt(320, 320, `mass flow ${v('M_dot').toFixed(2)} kg/s, γ = ${g0.toFixed(4)}`, 'n');
+    $('noz').innerHTML = g;
+
+    // mass flow of this throat, ideal gas with the solved gamma
+    const R = 287.05, T = T0 + 273.15, rs = pc / ps;
+    const mf = (r) => { const q = Math.max(r, rs); return A * ps / Math.sqrt(R * T) * Math.sqrt(2 * g0 / (g0 - 1) * Math.max(0, Math.pow(q, 2 / g0) - Math.pow(q, (g0 + 1) / g0))); };
+    const top = mf(rs) * 1.25, X = (r) => 60 + 910 * r, Y = (m) => 250 - 220 * m / top;
+    let s = `<rect x="${X(0)}" y="${Y(top)}" width="${X(rs) - X(0)}" height="220" fill="${Or}" opacity=".10"/>`;
+    const st = [0.02, 0.05, 0.1, 0.2, 0.25, 0.5, 1, 2].find((u) => top / u <= 6) || 4;
+    for (let m = 0; m <= top; m += st) { s += line(`M60 ${Y(m)}H970`, 'var(--cs-line)', 1) + txt(52, Y(m) + 4, m.toFixed(2), 'n', 'end'); }
+    for (const r of [0, 0.2, 0.4, 0.6, 0.8, 1]) s += txt(X(r), 268, r.toFixed(1), 'n');
+    let d = '';
+    for (let i = 0; i <= 100; i++) { const r = i / 100; d += `${i ? 'L' : 'M'}${X(r)} ${Y(mf(r))}`; }
+    s += line(d, 'var(--cs-s0)', 3) + line(`M${X(rs)} ${Y(0)}V${Y(mf(rs))}`, M, 1.5, '5 4');
+    s += `<circle cx="${X(pe / ps)}" cy="${Y(mf(pe / ps))}" r="7" fill="${Or}"/>`;
+    s += txt(X(rs) / 2 + 30, Y(mf(rs)) - 12, `choked, ${mf(rs).toFixed(3)} kg/s`, 'b') + txt(X(rs) + 8, 238, `critical ratio ${rs.toFixed(3)}`, '', 'start');
+    s += txt(60, 18, 'kg/s', 'n', 'start') + txt(970, 22, 'Below the critical ratio the throat stays at the critical pressure (choked).', 'n', 'end') + txt(515, 290, 'back pressure / supply pressure', 'n');
+    $('flow').innerHTML = s;
+
+    $('st').innerHTML = '<tr><th></th><th>Supply</th><th>Throat</th></tr>'
+      + [['Pressure (bar)', bar(ps), bar(pt)], ['Temperature (°C)', T0.toFixed(1), v('T_thr').toFixed(1)], ['Enthalpy (kJ/kg)', (v('h_su') / 1000).toFixed(1), (v('h_thr_s') / 1000).toFixed(1)], ['Velocity (m/s)', '≈ 0', v('C_thr').toFixed(1)], ['Volume flow (m³/s)', '–', v('V_dot_thr').toFixed(3)], ['Area (cm²)', '–', (1e4 * A).toFixed(1)]]
+        .map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+  });
+</script>
+</body>
+</html>

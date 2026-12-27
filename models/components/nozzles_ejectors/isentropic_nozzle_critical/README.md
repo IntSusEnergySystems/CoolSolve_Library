@@ -149,6 +149,7 @@ the choked/unchoked switch and throat sizing on air.
 - **Level**: equations 16 < 50 → 0; largest block 4 ≤ 5 → 0; no
   functions/arrays → 0; single component → 0; no calibration/off-design → 0;
   property calls need the `.initials` guesses → 1. Score 1 → **level 1**.
+- **2026-12-27 — dashboard** `dashboards/main.html`: reservoir and converging nozzle with throat state and choking, and mass flow of the sized throat against the pressure ratio. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

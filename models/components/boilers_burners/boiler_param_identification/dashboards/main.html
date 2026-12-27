@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Boiler parameter identification</title>
+  <style>
+    #boiler text, #loss text, #env text { fill: var(--cs-fg); font: 14px system-ui, sans-serif; }
+    #boiler .n, #loss .n, #env .n { fill: var(--cs-muted); font-size: 13px; }
+    #boiler .b, #loss .b, #env .b { font-weight: 700; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+<header class="cs-header">
+  <h1>Fuel-oil boiler: three parameters from two measured points</h1>
+  <cs-status></cs-status>
+</header>
+<main class="cs-page">
+  <section class="cs-card cs-two-thirds">
+    <h2>Measurements (given) go in, parameters (found) come out</h2>
+    <svg id="boiler" viewBox="0 0 640 390" role="img" aria-label="Boiler with the measured nominal and stand-by data and the identified fuel flow, gas-water conductance and envelope conductance"></svg>
+  </section>
+  <section class="cs-card cs-third">
+    <h2>Identified parameters</h2>
+    <div class="cs-kpis">
+      <cs-value name="AU_gw" label="Gas-water AU" unit="W/K" decimals="1"></cs-value>
+      <cs-value name="AU_wenv" label="Envelope AU" unit="W/K" decimals="2"></cs-value>
+      <cs-value expr="1000*M_dot_f" label="Fuel flow (g/s)" units="-" decimals="3"></cs-value>
+    </div>
+    <h2 style="margin-top:14px">Measurements</h2>
+    <div class="cs-inputs">
+      <cs-input name="eta_N" label="Efficiency" min="88" max="92" step="0.5" unit="%"></cs-input>
+      <cs-input name="Q_dot_u_n_ON" label="Useful power" min="40" max="60" step="2" unit="kW"></cs-input>
+      <cs-input name="t_w_su_N" label="Water supply" min="45" max="75" step="5"></cs-input>
+      <cs-input name="Q_dot_wenv_n_OFF" label="Stand-by loss" min="200" max="900" step="50" unit="W"></cs-input>
+      <cs-input name="f" label="Fuel/air ratio" min="0.052" max="0.066" step="0.002"></cs-input>
+    </div>
+    <div class="cs-buttons">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+    <p class="cs-muted" style="font-size:13px">Fuel flow comes from the efficiency, the envelope AU from the stand-by loss, the gas-water AU from the heat the water must receive: <span id="chain"></span></p>
+  </section>
+  <section class="cs-card cs-half">
+    <h2>Where the fuel power goes (burner on)</h2>
+    <svg id="loss" viewBox="0 0 440 240" role="img" aria-label="Bars of the useful heat, flue gas loss and envelope loss"></svg>
+  </section>
+  <section class="cs-card cs-half">
+    <h2>One envelope AU for both regimes</h2>
+    <svg id="env" viewBox="0 0 440 240" role="img" aria-label="Envelope loss against water temperature, through the stand-by measurement and the burner-on point"></svg>
+  </section>
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const txt = (x, y, t, c = '', a = 'middle', st = '') => `<text x="${x}" y="${y}" class="${c}" text-anchor="${a}" style="${st}">${t}</text>`;
+  CoolSolve.onData(() => {
+    const v = (n) => CoolSolve.value(n);
+    const eta = v('eta_N'), Qu = v('Q_dot_u_n_ON'), Qc = v('Q_dot_c_ON'), Tw = v('t_w_su_N'), Qsb = v('Q_dot_wenv_n_OFF'), Qe = v('Q_dot_wenv'), Tw1 = v('t_w_ex_1');
+    if (!isFinite(Qc)) return;
+    const H = '#dc2626', C = '#2563eb', Or = '#f97316', M = 'var(--cs-muted)', A = 'var(--cs-accent)';
+    const line = (p, col, w = 4, dash = '') => `<path d="${p}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="${dash}"/>`;
+    const head = (x, y, d, col) => `<path d="M${x} ${y}${{ r: 'l-12 -6v12z', u: 'l-6 12h12z' }[d]}" fill="${col}"/>`;
+    const found = (x, y, w, a, b) => `<rect x="${x}" y="${y}" width="${w}" height="48" rx="8" fill="var(--cs-card)" stroke="${A}" stroke-width="2.5"/>`
+      + txt(x + w / 2, y + 19, a, 'n') + txt(x + w / 2, y + 39, b, 'b', 'middle', `fill:${A}`);
+
+    let g = `<rect x="200" y="90" width="250" height="180" rx="12" fill="#94a3b8" fill-opacity=".15" stroke="#94a3b8" stroke-width="3"/>`
+      + `<rect x="215" y="115" width="70" height="130" rx="8" fill="#c2643f" fill-opacity=".22" stroke="#c2643f" stroke-width="3"/>`
+      + `<path d="M250 155q20 22 11 36q-4 9 -11 9q-15 -2 -14 -17q1 -9 8 -14q0 9 7 11q6 -11 -1 -25z" fill="${Or}"/>`;
+    g += line('M20 180H203', '#d97706') + head(215, 180, 'r', '#d97706') + txt(20, 170, 'fuel oil + air', '', 'start') + txt(20, 200, `${(Qc / 1000).toFixed(2)} kW`, 'b', 'start');
+    g += found(20, 215, 150, 'fuel flow', `${(1000 * v('M_dot_f')).toFixed(3)} g/s`);
+    g += line('M285 140H538', Or, 5) + head(550, 140, 'r', Or) + txt(530, 122, `flue gas ${v('t_g_ex').toFixed(0)} °C`, 'b', 'middle', `fill:${Or}`);
+    g += line('M620 215H380', C, 5) + `<path d="M380 215l12 -6v12z" fill="${C}"/>` + line('M380 215H330V300H608', H, 5) + head(620, 300, 'r', H);
+    g += txt(625, 238, `water in ${Tw.toFixed(0)} °C`, '', 'end') + txt(625, 322, `water out ${v('t_w_ex_ON').toFixed(2)} °C`, 'b', 'end', `fill:${H}`) + txt(625, 342, `${v('V_dot_w_l\\h').toFixed(0)} L/h`, 'n', 'end');
+    g += txt(292, 130, `flame ${v('t_adiab').toFixed(0)} °C`, '', 'start', `fill:${H}`) + found(340, 156, 105, 'gas-water AU', `${v('AU_gw').toFixed(1)} W/K`);
+    g += line('M400 90V60', H, 3) + head(400, 50, 'u', H) + txt(414, 62, `${Qe.toFixed(0)} W`, '', 'start');
+    g += found(200, 30, 140, 'envelope AU', `${v('AU_wenv').toFixed(2)} W/K`);
+    g += txt(20, 34, 'Given, burner on', 'b', 'start') + txt(20, 56, `efficiency ${(100 * eta).toFixed(1)} %`, '', 'start') + txt(20, 76, `useful ${(Qu / 1000).toFixed(2)} kW`, '', 'start');
+    g += txt(20, 350, 'Given, burner off (stand-by)', 'b', 'start') + txt(20, 372, `the boiler loses ${Qsb.toFixed(0)} W to its ${v('t_env').toFixed(0)} °C room, water leaves at ${v('t_w_ex_OFF').toFixed(2)} °C`, '', 'start');
+    $('boiler').innerHTML = g;
+
+    const flue = Qc - v('Q_dot_gw'), rows = [['useful heat', Qu, C], ['flue gas', flue, Or], ['envelope', Qe, H]];
+    let s = txt(10, 22, `fuel power ${(Qc / 1000).toFixed(2)} kW = 100 %`, 'b', 'start');
+    let x = 10;
+    for (const [, q, col] of rows) { s += `<rect x="${x}" y="34" width="${420 * q / Qc}" height="34" fill="${col}"/>`; x += 420 * q / Qc; }
+    const max = Math.max(flue, Qe) * 1.15;
+    rows.slice(1).forEach(([nm, q, col], i) => {
+      const y = 100 + 62 * i;
+      s += txt(10, y, `${nm} loss: ${(q / 1000).toFixed(2)} kW = ${(100 * q / Qc).toFixed(1)} %`, '', 'start') + `<rect x="10" y="${y + 8}" width="${420 * q / max}" height="24" fill="${col}"/>`;
+    });
+    s += txt(10, 232, `losses enlarged here; useful heat ${(100 * Qu / Qc).toFixed(1)} %`, 'n', 'start');
+    $('loss').innerHTML = s;
+
+    const k = v('epsilon_wenv') * v('C_dot_w'), te = v('t_env');
+    const X = (t) => 55 + 370 * (t - te) / (95 - te), top = Math.ceil(k * (95 - te) / 500) * 500, Y = (q) => 200 - 170 * q / top;
+    let e = '';
+    for (let q = 0; q <= top; q += 500) e += line(`M55 ${Y(q)}H425`, 'var(--cs-line)', 1) + txt(48, Y(q) + 4, q, 'n', 'end');
+    for (let t = 30; t <= 90; t += 15) e += txt(X(t), 218, t, 'n');
+    e += line(`M${X(te)} ${Y(0)}L${X(95)} ${Y(k * (95 - te))}`, 'var(--cs-s0)', 3);
+    e += `<circle cx="${X(Tw)}" cy="${Y(Qsb)}" r="7" fill="${C}"/><circle cx="${X(Tw1)}" cy="${Y(Qe)}" r="7" fill="${H}"/>`;
+    e += txt(X(Tw) + 12, Y(Qsb) + 16, `stand-by ${Qsb.toFixed(0)} W`, '', 'start', `fill:${C}`) + txt(X(Tw1) - 12, Y(Qe) - 10, `burner on ${Qe.toFixed(0)} W`, '', 'end', `fill:${H}`);
+    e += txt(48, 16, 'loss (W)', 'n', 'start') + txt(240, 236, 'water temperature at the envelope inlet (°C)', 'n');
+    $('env').innerHTML = e;
+    $('chain').textContent = `${(v('Q_dot_gw') / 1000).toFixed(2)} kW, at effectiveness ${v('epsilon_gw').toFixed(3)} (NTU ${v('NTU_gw').toFixed(2)}).`;
+  });
+</script>
+</body>
+</html>

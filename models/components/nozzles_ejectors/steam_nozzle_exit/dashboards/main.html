@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Steam nozzle</title>
+  <style>
+    #noz text, #en text { fill: var(--cs-fg); font: 14px system-ui, sans-serif; }
+    #noz .n, #en .n { fill: var(--cs-muted); font-size: 13px; }
+    #noz .b, #en .b { font-weight: 700; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+<header class="cs-header">
+  <h1>Steam nozzle: enthalpy turned into speed, with a small heat loss</h1>
+  <cs-status></cs-status>
+</header>
+<main class="cs-page">
+  <section class="cs-card cs-two-thirds">
+    <h2>Nozzle (arrow length follows the velocity; shape not to scale)</h2>
+    <svg id="noz" viewBox="0 0 640 270" role="img" aria-label="Converging steam nozzle with inlet and outlet states, velocities and heat lost to the surroundings"></svg>
+  </section>
+  <section class="cs-card cs-third">
+    <h2>Unknowns of the exercise</h2>
+    <div class="cs-kpis">
+      <cs-value name="c_in" label="Inlet velocity (m/s)" units="-" decimals="1"></cs-value>
+      <cs-value name="T_out" label="Outlet temperature" unit="°C" decimals="1"></cs-value>
+    </div>
+    <div class="cs-inputs" style="margin-top:14px">
+      <cs-input name="T_in" label="Inlet temperature" min="320" max="450" step="10"></cs-input>
+      <cs-input name="p_out" label="Outlet pressure" min="12" max="14.5" step="0.1" unit="bar"></cs-input>
+      <cs-input name="c_out" label="Outlet velocity (m/s)" min="150" max="300" step="2"></cs-input>
+      <cs-input name="q_m_in" label="Mass flow (kg/s)" min="3" max="6" step="0.01"></cs-input>
+      <cs-input name="q_dot_loss" label="Heat (negative = loss)" min="-5" max="0" step="0.01" unit="kJ/kg"></cs-input>
+    </div>
+    <div class="cs-buttons">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+  </section>
+  <section class="cs-card cs-half">
+    <h2>h-s diagram: 1 to 2</h2>
+    <cs-plot ref="hs" width="640" height="480"></cs-plot>
+  </section>
+  <section class="cs-card cs-half">
+    <h2>Energy balance per kg of steam (kJ/kg)</h2>
+    <svg id="en" viewBox="0 0 440 330" role="img" aria-label="Enthalpy drop plus inlet kinetic energy equals outlet kinetic energy plus heat lost"></svg>
+  </section>
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const txt = (x, y, t, c = '', a = 'middle', st = '') => `<text x="${x}" y="${y}" class="${c}" text-anchor="${a}" style="${st}">${t}</text>`;
+  CoolSolve.onData(() => {
+    const v = (n) => CoolSolve.value(n);
+    const c1 = v('c_in'), c2 = v('c_out'), q = -v('q_dot_loss') / 1000, dh = -v('Deltah') / 1000, ds = v('s[2]') - v('s[1]');
+    if (!isFinite(dh)) return;
+    const H = '#dc2626', C = '#2563eb', Or = '#f97316', S = '#94a3b8', M = 'var(--cs-muted)', F = 'var(--cs-fg)';
+    const line = (p, col, w = 4, dash = '') => `<path d="${p}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="${dash}"/>`;
+    const arrow = (x, y, len, col, w) => line(`M${x} ${y}h${len - 12}`, col, w) + `<path d="M${x + len} ${y}l-14 -9v18z" fill="${col}"/>`;
+    const cy = 120;
+    let g = `<path d="M180 ${cy - 65}C300 ${cy - 65} 340 ${cy - 30} 450 ${cy - 30}V${cy + 30}C340 ${cy + 30} 300 ${cy + 65} 180 ${cy + 65}Z" fill="${H}" fill-opacity=".10"/>`
+      + line(`M150 ${cy - 65}H180C300 ${cy - 65} 340 ${cy - 30} 450 ${cy - 30}H470M150 ${cy + 65}H180C300 ${cy + 65} 340 ${cy + 30} 450 ${cy + 30}H470`, S, 7);
+    g += line(`M140 ${cy}H480`, M, 1, '12 4 2 4');
+    g += arrow(160, cy, Math.max(20, c1 * 0.6), C, 7) + arrow(350, cy, c2 * 0.42, H, 7);
+    g += txt(165, cy - 16, `${c1.toFixed(1)} m/s`, 'b', 'start') + txt(420, cy - 16, `${c2.toFixed(0)} m/s`, 'b');
+    for (const x of [280, 320, 360]) g += line(`M${x} ${cy + 66}v18`, Or, 2.5) + `<path d="M${x} ${cy + 94}l-6 -11h12z" fill="${Or}"/>`;
+    g += txt(320, cy + 114, `heat lost ${(q * v('q_m_in')).toFixed(2)} kW (${q.toFixed(2)} kJ/kg)`);
+    const box = (x, n, p, T, h) => txt(x, cy - 40, n, 'b') + txt(x, cy - 16, `${(p / 1e5).toFixed(1)} bar`) + txt(x, cy + 6, `${T.toFixed(1)} °C`) + txt(x, cy + 28, `h ${(h / 1000).toFixed(1)}`, 'n') + txt(x, cy + 46, 'kJ/kg', 'n');
+    g += box(70, '1  inlet', v('p_in'), v('T_in'), v('h[1]')) + box(575, '2  outlet', v('p_out'), v('T_out'), v('h[2]'));
+    g += txt(320, 22, `${v('q_m_in').toFixed(2)} kg/s of steam through an inlet area of ${(1e4 * v('A_in')).toFixed(0)} cm²`);
+    g += txt(320, 260, `s₂ − s₁ = ${ds.toFixed(1)} J/kg·K`, 'n');
+    $('noz').innerHTML = g;
+
+    const k1 = c1 * c1 / 2000, k2 = c2 * c2 / 2000, tot = dh + k1, k = 180 / (Math.max(tot, k2 + q) * 1.05);
+    const stack = (x, parts, title) => {
+      let y = 280, s = '';
+      for (const [val, col] of parts) { s += `<rect x="${x}" y="${y - k * val}" width="100" height="${Math.max(0, k * val)}" fill="${col}"/>`; y -= k * val; }
+      return s + txt(x + 50, y - 8, (parts.reduce((a, p) => a + p[0], 0)).toFixed(2), 'b') + txt(x + 50, 300, title);
+    };
+    let e = line('M30 280H410', F, 1) + stack(50, [[dh, Or], [k1, C]], 'available') + stack(290, [[k2, H], [q, M]], 'where it goes') + txt(220, 160, '=', 'b');
+    const key = (x, y, col, t) => `<rect x="${x}" y="${y - 11}" width="12" height="12" fill="${col}"/>` + txt(x + 18, y, t, '', 'start');
+    e += key(20, 22, Or, `enthalpy drop ${dh.toFixed(2)}`) + key(20, 42, C, `inlet kinetic ${k1.toFixed(2)}`) + key(240, 22, H, `outlet kinetic ${k2.toFixed(2)}`) + key(240, 42, M, `heat lost ${q.toFixed(2)}`);
+    $('en').innerHTML = e;
+  });
+</script>
+</body>
+</html>

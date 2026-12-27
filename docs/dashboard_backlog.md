@@ -67,13 +67,13 @@ A small exercise deserves a small page: a drawing, two or three results, two sli
 
 - [x] `CSL-0006` boiler_mean_specific_heat · **G** · boiler with fuel, air, flue gas, water; bars useful heat, flue-gas loss, ambient loss
 - [x] `CSL-0080` condensing_boiler_refsim · **G** · condensing boiler: burner, exchanger, condensate drain, flue temperature against dew point; efficiency
-- [ ] `CSL-0219` boiler_full_load_chamber · **G** · combustion chamber followed by the two fictitious exchangers, gas temperature falling along them
-- [ ] `CSL-0263` fuel_oil_boiler_onoff_setpoint · **G** · boiler with on/off cycles drawn as a time strip (share theta), losses on and off
-- [ ] `CSL-0265` boiler_param_identification · **F** · nominal point given, parameters found; bars of the losses
-- [ ] `CSL-0118` air_nozzle_ejector · **B** · nozzle in section with the entrained air, velocities as arrow lengths
-- [ ] `CSL-0180` aircraft_engine_diffuser · **B** · diffuser in section, velocity falling and pressure rising along it
-- [ ] `CSL-0190` steam_nozzle_exit · **B** · nozzle in section, inlet and outlet states, velocity; h-s diagram of steam
-- [ ] `CSL-0310` isentropic_nozzle_critical · **B** · converging nozzle, exit pressure against critical pressure; flow against pressure ratio with the choked plateau
+- [x] `CSL-0219` boiler_full_load_chamber · **G** · combustion chamber followed by the two fictitious exchangers, gas temperature falling along them
+- [x] `CSL-0263` fuel_oil_boiler_onoff_setpoint · **G** · boiler with on/off cycles drawn as a time strip (share theta), losses on and off
+- [x] `CSL-0265` boiler_param_identification · **F** · nominal point given, parameters found; bars of the losses
+- [x] `CSL-0118` air_nozzle_ejector · **B** · nozzle in section with the entrained air, velocities as arrow lengths
+- [x] `CSL-0180` aircraft_engine_diffuser · **B** · diffuser in section, velocity falling and pressure rising along it
+- [x] `CSL-0190` steam_nozzle_exit · **B** · nozzle in section, inlet and outlet states, velocity; h-s diagram of steam
+- [x] `CSL-0310` isentropic_nozzle_critical · **B** · converging nozzle, exit pressure against critical pressure; flow against pressure ratio with the choked plateau
 - [x] `CSL-0325` ejector_two_phase_co2 · **B** ★ · ejector in section (motive nozzle, suction, mixing, diffuser) with pressures aligned below; p-h diagram of CO2
 - [x] `CSL-0386` area_mach_isentropic_nozzle · **B** · converging-diverging nozzle shaped by the area ratio; area ratio against Mach number, both branches, solved points
 - [x] `CSL-0401` choked_nozzle_mass_flow · **B** · converging-diverging nozzle, throat and exit; mass flow against back pressure with the choked plateau

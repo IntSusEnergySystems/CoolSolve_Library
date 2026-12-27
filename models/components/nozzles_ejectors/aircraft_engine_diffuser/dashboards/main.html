@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Aircraft-engine diffuser</title>
+  <style>
+    #dif text, #lim text, #en text { fill: var(--cs-fg); font: 14px system-ui, sans-serif; }
+    #dif .n, #lim .n, #en .n { fill: var(--cs-muted); font-size: 13px; }
+    #dif .b, #lim .b, #en .b { font-weight: 700; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+<header class="cs-header">
+  <h1>Aircraft-engine diffuser: velocity turned into pressure and temperature</h1>
+  <cs-status></cs-status>
+</header>
+<main class="cs-page">
+  <section class="cs-card cs-two-thirds">
+    <h2>Adiabatic diffuser, no work, outlet velocity neglected</h2>
+    <svg id="dif" viewBox="0 0 640 300" role="img" aria-label="Diverging duct with fast air at the inlet and nearly still air at the outlet, with the states of both ends"></svg>
+  </section>
+  <section class="cs-card cs-third">
+    <h2>Results</h2>
+    <div class="cs-kpis">
+      <cs-value name="q_m_in" label="Air mass flow" unit="kg/s" decimals="1"></cs-value>
+      <cs-value name="T_out" label="Outlet temperature" unit="°C" decimals="1"></cs-value>
+      <cs-value expr="(T_out-T_in)" label="Temperature rise (K)" units="-" decimals="1"></cs-value>
+    </div>
+    <div class="cs-inputs" style="margin-top:16px">
+      <cs-input name="c_in" label="Inlet velocity (m/s)" min="200" max="300" step="10"></cs-input>
+      <cs-input name="T_in" label="Inlet temperature" min="-40" max="10" step="5"></cs-input>
+      <cs-input name="p_in" label="Inlet pressure" min="80" max="95" step="1" unit="kPa"></cs-input>
+      <cs-input name="p_out" label="Outlet pressure" min="85.325" max="101.325" step="1" unit="kPa"></cs-input>
+      <cs-input name="A_in" label="Inlet area (m²)" min="0.2" max="0.6" step="0.05"></cs-input>
+    </div>
+    <div class="cs-buttons">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+  </section>
+  <section class="cs-card cs-half">
+    <h2>Energy per kg of air is only exchanged</h2>
+    <svg id="en" viewBox="0 0 440 270" role="img" aria-label="Kinetic energy at the inlet becomes an enthalpy rise at the outlet"></svg>
+  </section>
+  <section class="cs-card cs-half">
+    <h2>Highest outlet pressure the second law allows</h2>
+    <svg id="lim" viewBox="0 0 440 270" role="img" aria-label="Isentropic outlet pressure against inlet velocity, with the imposed outlet pressure of the model"></svg>
+  </section>
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const txt = (x, y, t, c = '', a = 'middle', st = '') => `<text x="${x}" y="${y}" class="${c}" text-anchor="${a}" style="${st}">${t}</text>`;
+  CoolSolve.onData(() => {
+    const v = (n) => CoolSolve.value(n);
+    const c = v('c_in'), T1 = v('T_in'), T2 = v('T_out'), p1 = v('p_in') / 1000, p2 = v('p_out') / 1000, ds = v('s[2]') - v('s[1]'), dh = v('Deltah') / 1000;
+    if (!isFinite(T2)) return;
+    const H = '#dc2626', C = '#2563eb', Or = '#f97316', S = '#94a3b8', M = 'var(--cs-muted)', F = 'var(--cs-fg)';
+    const line = (p, col, w = 4, dash = '') => `<path d="${p}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="${dash}"/>`;
+    const arrow = (x, y, len, col, w = 6) => line(`M${x} ${y}h${len - 12}`, col, w) + `<path d="M${x + len} ${y}l-14 -9v18z" fill="${col}"/>`;
+    const cy = 150, a = 42, b = 92;
+    let g = `<path d="M180 ${cy - a}C300 ${cy - a} 340 ${cy - b} 460 ${cy - b}V${cy + b}C340 ${cy + b} 300 ${cy + a} 180 ${cy + a}Z" fill="${S}" fill-opacity=".15"/>`
+      + line(`M150 ${cy - a}H180C300 ${cy - a} 340 ${cy - b} 460 ${cy - b}H490M150 ${cy + a}H180C300 ${cy + a} 340 ${cy + b} 460 ${cy + b}H490`, S, 7);
+    g += line(`M140 ${cy}H500`, M, 1, '12 4 2 4');
+    for (const y of [-20, 0, 20]) g += arrow(152, cy + y, 0.5 * c, C, 5);
+    g += txt(150 + 0.25 * c, cy - a - 14, `${c.toFixed(0)} m/s`, 'b');
+    for (const y of [-40, 0, 40]) g += `<circle cx="415" cy="${cy + y}" r="4" fill="${H}"/>`;
+    g += txt(415, cy - 62, 'velocity ≈ 0', 'b');
+    const box = (x, t, p, T) => txt(x, cy - 24, t, 'b') + txt(x, cy + 2, `${p.toFixed(1)} kPa`) + txt(x, cy + 24, `${T.toFixed(1)} °C`) ;
+    g += box(75, '1  inlet', p1, T1) + box(565, '2  outlet', p2, T2);
+    g += txt(320, 24, `flow ${v('q_m_in').toFixed(1)} kg/s through an inlet of ${v('A_in').toFixed(2)} m²`);
+    g += txt(320, 272, `entropy change s₂ − s₁ = ${ds.toFixed(1)} J/kg·K: ${ds < 0 ? 'below zero, not possible' : ds < 5 ? 'nearly reversible' : 'irreversible, pressure lost'}`, 'n') + txt(320, 292, 'diffuser shape not to scale', 'n');
+    $('dif').innerHTML = g;
+
+    const ke = c * c / 2000, top = Math.max(ke, dh) * 1.15, k = 180 / top;
+    const bar = (x, val, col, lab, sub) => `<rect x="${x}" y="${220 - k * val}" width="110" height="${k * val}" fill="${col}"/>` + txt(x + 55, 212 - k * val, `${val.toFixed(1)} kJ/kg`, 'b') + txt(x + 55, 240, lab) + txt(x + 55, 258, sub, 'n');
+    $('en').innerHTML = line('M40 220H400', F, 1) + bar(60, ke, C, 'kinetic, inlet', 'c₁²/2') + txt(220, 140, '→', 'b') + bar(270, dh, Or, 'enthalpy rise', 'h₂ − h₁');
+
+    const cp = v('Deltah') / (T2 - T1), K = T1 + 273.15, ps = (u) => p1 * Math.pow(1 + u * u / (2 * cp * K), 3.5);
+    const X = (u) => 55 + 365 * (u - 150) / 170, hi = Math.ceil(ps(320) / 10) * 10, lo = Math.floor(Math.min(p1, p2) / 10) * 10, Y = (p) => 215 - 180 * (p - lo) / (hi - lo);
+    let l = '';
+    for (let p = lo; p <= hi; p += 20) l += line(`M55 ${Y(p)}H420`, 'var(--cs-line)', 1) + txt(48, Y(p) + 4, p, 'n', 'end');
+    for (const u of [150, 200, 250, 300]) l += txt(X(u), 233, u, 'n');
+    let d = '';
+    for (let u = 150; u <= 320; u += 5) d += `${u > 150 ? 'L' : 'M'}${X(u)} ${Y(ps(u))}`;
+    l += `<path d="${d}L${X(320)} ${Y(hi)}L${X(150)} ${Y(hi)}Z" fill="${H}" opacity=".1"/>` + line(d, 'var(--cs-s0)', 3);
+    l += line(`M55 ${Y(p2)}H420`, F, 1.5, '6 4') + `<circle cx="${X(c)}" cy="${Y(p2)}" r="7" fill="${Or}"/>`;
+    l += txt(62, 40, 'impossible (entropy would fall)', '', 'start', `fill:${H}`) + txt(414, Y(p2) + 18, `model: ${p2.toFixed(1)} kPa`, 'b', 'end') + txt(62, 62, `isentropic limit at this velocity: ${ps(c).toFixed(1)} kPa`, '', 'start');
+    l += txt(48, 14, 'kPa', 'n', 'end') + txt(237, 252, 'inlet velocity (m/s)', 'n') + txt(225, 266, 'curve: ideal gas, cp from the solved states', 'n');
+    $('lim').innerHTML = l;
+  });
+</script>
+</body>
+</html>

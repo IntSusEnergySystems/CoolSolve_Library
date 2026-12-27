@@ -236,6 +236,7 @@ CoolSolve: 6* (the five temperatures added to the isentropic relations and
 - **Level**: equations 70 → 1; largest block 6 → 1; procedure present → 1;
   single component → 0; semi-empirical correlation (`epsilon_diff` polynomial)
   → 1; curated guesses + pipeline needed → 1. Score 5 → **level 3**.
+- **2026-12-27 — dashboard** `dashboards/main.html`: ejector in section with velocity arrows and static pressure, diffuser efficiency correlation and table of the stations. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

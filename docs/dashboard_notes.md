@@ -33,3 +33,42 @@ correct go to `roadmap.md` §1 once checked.
 - CSL-0158 gas_pipe_insulated_pressure_drop: done. Line with valves and states, cross-section to scale, pressure drop by cause, heat loss against insulation.
   Weakness: pipe$/lambda$ selectors not offered (column names contain commas); per-valve split uses row 9 K values hard-coded (falls back to one "all fittings" bar if they disagree).
   Model: PIPE_GAS uses epsilon=0.000046 m hard-coded and never uses e_mm from the pipe table (0.05 mm steel, 0.0015 mm copper); README calls it heat gain although Q is negative (discharge line loses heat).
+
+## Batch B02
+
+### CSL-0219 boiler_full_load_chamber (done)
+- Page: drawing of chamber / gas-water exchanger / casing with aligned gas and water temperature profiles, fuel power bar, table of the three regimes.
+- Weakness: the profile of the chamber is a schematic ramp (fictitious reaction); the water is almost flat at the gas temperature scale.
+- Model note (original assumption, not changed): chamber uses cpbar (1278 J/kg-K) but the gas-water exchanger uses cp_p_2 = 1300, so gas enthalpy does not close: Q_dot_gw 26.12 kW + flue (M_dot_p*1300*(T_g_ex-25) = 2.98 kW) = 29.1 kW for 28.73 kW of input (fuel + preheat), about 1.3 % too much. The page shows the rest as "not transferred" by difference (2.54 kW).
+- README "Results" values differ slightly from the .sol (e.g. Q_dot_utile 25753 vs 25757 W, T_g 1925.3 vs 1925.7): newer CoolSolve properties.
+
+### CSL-0263 fuel_oil_boiler_onoff_setpoint (done)
+- Page: boiler streams drawing, on/off time strip with water outlet, mean efficiency against theta (with the 80 C set point, theta = 50.5 %), mean fuel power split.
+- Weakness: the model has no cycle period, the time strip is in relative units.
+- Model: same gas-side simplification as CSL-0219 (cp_p_hex = 1300 vs cpbar 1285): Q_dot_1 50.59 kW + flue 5.61 kW exceed the 55.56 kW of fuel by about 1.2 %. Not an error of the conversion.
+
+### CSL-0265 boiler_param_identification (done)
+- Page: measurements and identified parameters on a boiler drawing, fuel power split, envelope loss line (stand-by point and burner-on point).
+- Weakness: no curve of AU_gw against efficiency (would need cpbar in the page).
+- README inaccuracy: says gas-water exchanger is the "cross-flow form"; the equation epsilon_gw=(1-exp(-NTU(1-w)))/(1-w*exp(-NTU(1-w))) is counterflow. README results show AU_gw 80.186 W/K, the .sol has 80.138 (t_adiab 1929.37 vs 1929.06).
+
+### CSL-0118 air_nozzle_ejector (done)
+- Page: ejector section with velocity arrows and aligned static pressure, correlation of diffuser efficiency, table of stations.
+- Weakness: diameters not to scale (the mixing tube has no diameter in the model).
+- README says it "sucks atmospheric air", but the equations put the suction side at p_0_su_ej = 752 kPa (7.5 bar), not atmosphere (p_0_su_noz = p_0_su_ej, only 48 kPa below the 8 bar supply).
+- Model oddity: D_thr_noz = D_in_ex_noz - 2 mm (18 mm) is used in beta_noz, but the flow area A_1_ex_noz uses the outlet diameter 20 mm.
+
+### CSL-0180 aircraft_engine_diffuser (done)
+- Page: diffuser drawing with both states, kinetic energy to enthalpy bars, isentropic limit of outlet pressure against inlet velocity.
+- Weakness: the limit curve is an ideal-gas estimate with cp from the solved states; shape of the diffuser not to scale.
+- Model: p_out is imposed, so other inputs can give an entropy decrease (second law violated), e.g. c_in < 200 m/s or T_in > 10 C with p_out = 101.325 kPa; the slider ranges were limited to stay physical. Title of the file says "Exercice 8" but collection path says exercise 10; statement says 108 C, equations 10 C (already in README).
+
+### CSL-0190 steam_nozzle_exit (done)
+- Page: nozzle drawing with states and velocities, h-s diagram (diagrams.json), energy balance per kg.
+- Weakness: outlet area unknown to the model, nozzle shape not to scale; the h-s diagram stays light in the dark snapshot.
+- Model: no error found (outlet velocity imposed, as stated).
+
+### CSL-0310 isentropic_nozzle_critical (done)
+- Page: reservoir, converging nozzle and receiver with throat state and choked message; mass flow against pressure ratio with choked plateau (ideal gas, solved gamma, matches the model point within 0.1 %).
+- Weakness: throat height in the drawing only roughly follows the diameter.
+- Model: no error found. README results table (gamma 1.40109, C_thr 130.98) differs slightly from the .sol (1.40063, 131.03).

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Air ejector with a primary nozzle</title>
+  <style>
+    #ej text, #corr text { fill: var(--cs-fg); font: 14px system-ui, sans-serif; }
+    #ej .n, #corr .n { fill: var(--cs-muted); font-size: 13px; }
+    #ej .b, #corr .b { font-weight: 700; }
+    #st { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    #st th, #st td { text-align: right; padding: 8px 4px; border-bottom: 1px solid var(--cs-line); }
+    #st th { color: var(--cs-muted); font-weight: 500; font-size: 12px; }
+    #st th:first-child, #st td:first-child { text-align: left; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+<header class="cs-header">
+  <h1>Air ejector: a primary jet drags a second air stream</h1>
+  <cs-status></cs-status>
+</header>
+<main class="cs-page">
+  <section class="cs-card cs-two-thirds">
+    <h2>Section of the ejector (arrow length follows the velocity) and static pressure</h2>
+    <svg id="ej" viewBox="0 0 640 440" role="img" aria-label="Section of an ejector with its primary nozzle, suction chamber and diffuser, velocity arrows and the static pressure along it"></svg>
+  </section>
+  <section class="cs-card cs-third">
+    <h2>Results</h2>
+    <div class="cs-kpis">
+      <cs-value name="DELTAp_su_ej" label="Suction effect" unit="kPa" decimals="1"></cs-value>
+      <cs-value name="DELTAp_ex_diff" label="Diffuser rise" unit="kPa" decimals="1"></cs-value>
+      <cs-value name="C_1_ex_noz" label="Jet velocity (m/s)" units="-" decimals="0"></cs-value>
+    </div>
+    <div class="cs-inputs" style="margin-top:16px">
+      <cs-input name="FF" label="Secondary fraction" min="0.1" max="0.46" step="0.02"></cs-input>
+      <cs-input name="FAD_tot" label="Total delivery (l/s)" min="130" max="265" step="5"></cs-input>
+      <cs-input name="p_1_su_ej" label="Primary supply" min="6.2" max="8.2" step="0.2" unit="bar"></cs-input>
+      <cs-input name="D_in_ex_noz" label="Nozzle outlet" min="18" max="20" step="0.5" unit="mm"></cs-input>
+      <cs-input name="T_1_su_ej" label="Primary temperature" min="10" max="90" step="10"></cs-input>
+    </div>
+    <div class="cs-buttons">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+    <h2 style="margin-top:16px">Diffuser efficiency correlation</h2>
+    <svg id="corr" viewBox="0 0 380 260" role="img" aria-label="Diffuser efficiency against secondary mass fraction for three nozzle diameters, with the solved point"></svg>
+  </section>
+  <section class="cs-card">
+    <h2>Stations</h2>
+    <table id="st"></table>
+    <p class="cs-muted" style="font-size:13px">The jet is treated as isentropic and both streams mix at the nozzle exit plane at the suction pressure (momentum of the primary jet only). The correlation was fitted for a secondary fraction of 0.18 to 0.46, so the default 0.1 is outside it.</p>
+  </section>
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const txt = (x, y, t, c = '', a = 'middle', st = '') => `<text x="${x}" y="${y}" class="${c}" text-anchor="${a}" style="${st}">${t}</text>`;
+  CoolSolve.onData(() => {
+    const v = (n) => CoolSolve.value(n);
+    const p1 = v('p_1_su_ej') / 1000, p0 = v('p_0_su_ej') / 1000, pd = v('p_mix_ex_diff') / 1000, D = v('D_in_ex_noz'), FF = v('FF');
+    if (!isFinite(p0)) return;
+    const H = '#dc2626', C = '#2563eb', Or = '#f97316', S = '#94a3b8', M = 'var(--cs-muted)', F = 'var(--cs-fg)';
+    const line = (p, col, w = 4, dash = '') => `<path d="${p}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="${dash}"/>`;
+    const arrow = (x, y, len, col, w = 5) => { const L = Math.max(14, len); return line(`M${x} ${y}h${L - 10}`, col, w) + `<path d="M${x + L} ${y}l-12 -7v14z" fill="${col}"/>`; };
+    const cy = 130, rn = D * 1000, r1 = 36, rd = 50;
+    // walls, mirrored about the axis
+    let g = '';
+    for (const s of [-1, 1]) {
+      const Y = (r) => cy + s * r;
+      g += `<path d="M30 ${Y(r1)}H150L260 ${Y(rn)}" fill="none" stroke="${S}" stroke-width="7" stroke-linejoin="round"/>`;
+      g += `<path d="M190 ${Y(80)}${s > 0 ? `H208M242 ${Y(80)}` : ''}H250C290 ${Y(80)} 280 ${Y(34)} 340 ${Y(34)}H390L500 ${Y(rd)}H610" fill="none" stroke="${S}" stroke-width="7" stroke-linejoin="round"/>`;
+      g += `<path d="M190 ${Y(80)}V${Y(62)}" stroke="${S}" stroke-width="7"/>`;
+    }
+    g += line(`M208 ${cy + 80}v34M242 ${cy + 80}v34`, S, 7);
+    g += line(`M20 ${cy}H620`, M, 1, '12 4 2 4');
+    g += arrow(45, cy - 14, v('C_1_su_noz'), H) + arrow(262, cy, v('C_1_ex_noz'), H, 6) + arrow(505, cy - 14, v('C_mix_ex_diff'), Or);
+    g += arrow(202, cy - 56, v('C_0_su_noz'), C) + arrow(202, cy + 56, v('C_0_su_noz'), C);
+    g += line(`M225 ${cy + 130 - 4}V${cy + 90}`, C, 5) + `<path d="M225 ${cy + 82}l-7 14h14z" fill="${C}"/>`;
+    g += txt(30, 24, 'primary air', 'b', 'start') + txt(30, 44, `${(1000 * v('M_dot_1')).toFixed(0)} g/s, ${v('T_1_su_ej').toFixed(0)} °C`, '', 'start') + txt(30, 62, `${v('C_1_su_noz').toFixed(1)} m/s`, 'n', 'start');
+    g += txt(300, 24, 'jet at the nozzle outlet', 'b') + txt(300, 44, `${v('C_1_ex_noz').toFixed(0)} m/s, ${v('T_1_ex_noz').toFixed(1)} °C`);
+    g += txt(610, 24, 'discharge', 'b', 'end') + txt(610, 44, `${(1000 * v('M_dot_tot')).toFixed(0)} g/s, ${v('C_mix_ex_diff').toFixed(1)} m/s`, '', 'end') + txt(610, 62, `after mixing ${v('C_mix_ex_noz').toFixed(0)} m/s`, 'n', 'end');
+    g += txt(240, cy + 144, `secondary air ${(1000 * v('M_dot_0')).toFixed(1)} g/s`, 'b', 'start') + txt(150, cy + 66, `Ø ${(1000 * D).toFixed(1)} mm`, '', 'end') + line(`M153 ${cy + 62}L255 ${cy + rn - 4}`, M, 1);
+    g += txt(330, cy + 62, 'mixing', 'n') + txt(445, cy + 74, 'diffuser', 'n') + txt(610, cy + 96, 'diameters not to scale', 'n', 'end');
+    // static pressure aligned with the stations
+    const lo = Math.floor((p0 - 10) / 10) * 10, hi = Math.ceil((p1 + 5) / 10) * 10, Y = (p) => 420 - 100 * (p - lo) / (hi - lo);
+    for (const p of [lo, hi]) g += line(`M62 ${Y(p)}H610`, 'var(--cs-line)', 1) + txt(56, Y(p) + 4, p, 'n', 'end');
+    g += line(`M62 ${Y(p1)}H150C200 ${Y(p1)} 225 ${Y(p0)} 260 ${Y(p0)}H390C420 ${Y(p0)} 455 ${Y(pd)} 500 ${Y(pd)}H610`, F, 3);
+    g += txt(62, 300, 'static pressure (kPa)', 'n', 'start') + txt(100, Y(p1) - 8, `${p1.toFixed(1)}`, 'b') + txt(325, Y(p0) - 8, `suction ${p0.toFixed(1)}`, 'b') + txt(560, Y(pd) - 8, pd.toFixed(1), 'b');
+    $('ej').innerHTML = g;
+
+    // correlation epsilon_diff = a + b D + c FF
+    const eps = (d, f) => -0.360546509 + 36.9564316 * d + 1.11527327 * f;
+    const X = (f) => 45 + 320 * (f - 0.05) / 0.45, top = 1, Ye = (e) => 215 - 190 * e / top;
+    let c = `<rect x="${X(0.18)}" y="${Ye(top)}" width="${X(0.46) - X(0.18)}" height="${190}" fill="var(--cs-line)" opacity=".45"/>`;
+    for (let e = 0; e <= 1.001; e += 0.25) c += line(`M45 ${Ye(e)}H365`, 'var(--cs-line)', 1) + txt(39, Ye(e) + 4, e.toFixed(2), 'n', 'end');
+    for (const f of [0.1, 0.2, 0.3, 0.4, 0.5]) c += txt(X(f), 233, f, 'n');
+    [[0.018, 'var(--cs-s1)'], [0.019, M], [0.02, 'var(--cs-s0)']].forEach(([d, col], i) => {
+      c += line(`M${X(0.05)} ${Ye(eps(d, 0.05))}L${X(0.5)} ${Ye(eps(d, 0.5))}`, col, 2.5) + line(`M${55 + 90 * i} 38h18`, col, 3) + txt(82 + 90 * i, 43, `${1000 * d} mm`, '', 'start');
+    });
+    c += `<circle cx="${X(FF)}" cy="${Ye(v('epsilon_diff'))}" r="7" fill="${Or}"/>` + txt(X(FF) + 10, Ye(v('epsilon_diff')) + 18, v('epsilon_diff').toFixed(3), 'b', 'start');
+    c += txt(45, 16, 'ε diffuser', 'n', 'start') + txt(190, 252, 'secondary mass fraction FF (grey: fitted range)', 'n');
+    $('corr').innerHTML = c;
+
+    const f = (a, d) => a.toFixed(d);
+    $('st').innerHTML = '<tr><th></th><th>Pressure (kPa)</th><th>Velocity (m/s)</th><th>Mass flow (g/s)</th></tr>'
+      + [['Primary supply', p1, v('C_1_su_noz'), v('M_dot_1')], ['Secondary supply', p0, v('C_0_su_noz'), v('M_dot_0')], ['Nozzle outlet', p0, v('C_1_ex_noz'), v('M_dot_1')], ['After mixing', p0, v('C_mix_ex_noz'), v('M_dot_tot')], ['Diffuser outlet', pd, v('C_mix_ex_diff'), v('M_dot_tot')]]
+        .map(([n, p, u, m]) => `<tr><td>${n}</td><td>${f(p, 1)}</td><td>${f(u, 1)}</td><td>${f(1000 * m, 1)}</td></tr>`).join('');
+  });
+</script>
+</body>
+</html>

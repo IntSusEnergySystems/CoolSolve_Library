@@ -173,6 +173,7 @@ Source file:
   semi-empirical, off-design or dynamic physics → 0; converges from the
   default guess (11 iterations, 3 with the stored solution) → 0. Score 1 →
   level 1.
+- **2026-12-27 — dashboard** `dashboards/main.html`: diverging diffuser with both states, energy exchange bars and the isentropic limit of the outlet pressure. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 
