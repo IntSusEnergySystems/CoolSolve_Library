@@ -8,7 +8,8 @@ dashboard_tool.py -- check, screenshot and slider-test the HTML dashboards of th
     python3 tools/dashboard_tool.py all    CSL-0043        # the three of them
     python3 tools/dashboard_tool.py info   CSL-0043        # inputs, arrays and fluids of a model, to start a page
     python3 tools/dashboard_tool.py diagram CSL-0043 "ph Water 1-2-3-4-1"   # write diagrams.json, see docs/dashboards.md
-    python3 tools/dashboard_tool.py sync                   # refresh the copies of csl-draw.js in the pages
+    python3 tools/dashboard_tool.py sync [CSL-0043]         # refresh the copy of csl-draw in the pages (all, or one)
+    python3 tools/dashboard_tool.py minify                 # after a change of csl-draw.js, before sync
     python3 tools/dashboard_tool.py list [--missing]       # models with / without a dashboard
 
 A model is given by its ID, its name or its folder; `check` without argument takes every dashboard.
@@ -19,6 +20,7 @@ Nothing is written in the model folders, except by `sync`. The method is in docs
 """
 
 import argparse
+import hashlib
 import html.parser
 import json
 import os
@@ -32,7 +34,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "work" / "dashboards"
-SNIPPET = ROOT / "templates" / "dashboard" / "csl-draw.js"
+SOURCE = ROOT / "templates" / "dashboard" / "csl-draw.js"     # edited by hand
+SNIPPET = ROOT / "templates" / "dashboard" / "csl-draw.min.js"  # what the pages carry, written by `minify`
 SNIPPET_RE = re.compile(r'(<script data-csl="draw">\n).*?(</script>)', re.S)
 MAX_BYTES = 30_000          # one page, the copy of csl-draw.js included
 TOTAL_BYTES = 4_000_000     # all the pages and their diagrams.json: they are embedded in CoolSolve
@@ -377,9 +380,25 @@ def cmd_diagram(cs, m, a):
     return ok
 
 
+def stamp():
+    return "/* csl-draw %s: minified copy of templates/dashboard/csl-draw.js, see docs/dashboards.md */\n" % (
+        hashlib.sha1(SOURCE.read_bytes()).hexdigest()[:10])
+
+
+def cmd_minify(a):
+    """csl-draw.min.js from csl-draw.js, with the esbuild of the CoolSolve GUI."""
+    esbuild = Path(a.coolsolve).resolve().parent.parent / "gui" / "node_modules" / ".bin" / "esbuild"
+    out = subprocess.run([str(esbuild), "--minify-whitespace", "--minify-syntax", "--charset=utf8", "--legal-comments=none"], input=SOURCE.read_text(encoding="utf-8"),
+                         capture_output=True, text=True, check=True).stdout
+    SNIPPET.write_text(stamp() + out, encoding="utf-8")
+    print("written", SNIPPET.relative_to(ROOT), SNIPPET.stat().st_size, "bytes; now run sync")
+
+
 def cmd_sync(a):
     new = SNIPPET.read_text(encoding="utf-8")
-    for p in sorted(ROOT.glob("models/**/dashboards/main.html")):
+    if not new.startswith(stamp()):
+        sys.exit("csl-draw.min.js is older than csl-draw.js: run minify first")
+    for p in [page_of(find(k)) for k in a.models] or sorted(ROOT.glob("models/**/dashboards/main.html")):
         text = p.read_text(encoding="utf-8")
         out = SNIPPET_RE.sub(lambda g: g.group(1) + new + g.group(2), text)
         if out != text:
@@ -389,7 +408,7 @@ def cmd_sync(a):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["check", "shot", "sweep", "all", "info", "diagram", "sync", "list"])
+    ap.add_argument("command", choices=["check", "shot", "sweep", "all", "info", "diagram", "sync", "minify", "list"])
     ap.add_argument("models", nargs="*")
     ap.add_argument("--coolsolve", default=os.environ.get("COOLSOLVE", str(ROOT.parent / "CoolSolve" / "build" / "coolsolve")))
     ap.add_argument("--set")
@@ -400,8 +419,8 @@ def main():
     a = ap.parse_args()
     a.specs = a.models[1:] if a.command == "diagram" else []
     a.models = a.models[:1] if a.command == "diagram" else a.models
-    if a.command == "sync":
-        return cmd_sync(a)
+    if a.command in ("sync", "minify"):
+        return globals()["cmd_" + a.command](a)
     if a.command == "list":
         for m in models():
             if m["status"] in ("verified", "modified") and page_of(m).exists() != a.missing:

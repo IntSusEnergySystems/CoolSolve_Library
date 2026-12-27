@@ -20,7 +20,7 @@ One model per session, so that the context stays small. Replace `CSL-0004` by th
 6. Run, and correct until clean:
 
    ```bash
-   python3 tools/dashboard_tool.py sync
+   python3 tools/dashboard_tool.py sync CSL-0004
    python3 tools/dashboard_tool.py check CSL-0004
    python3 tools/dashboard_tool.py shot CSL-0004
    python3 tools/dashboard_tool.py sweep CSL-0004

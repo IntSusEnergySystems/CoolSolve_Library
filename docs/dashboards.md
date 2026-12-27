@@ -92,7 +92,7 @@ arrays, profiles and functions with the helper `CSL`: put the two lines
 </script>
 ```
 
-after `coolsolve-dashboard.js`, run `python3 tools/dashboard_tool.py sync` (it fills the block, 7 kB), then:
+after `coolsolve-dashboard.js`, run `python3 tools/dashboard_tool.py sync CSL-0398` (it fills the block of this page, 7 kB), then:
 
 ```html
 <div id="profile"></div>

@@ -64,8 +64,8 @@ Refresh with `python3 tools/build_index.py` (models) and
 
 **Guide**: [docs/dashboards.md](docs/dashboards.md) (what a good page is, rules, checks). **Work list**: [docs/dashboard_backlog.md](docs/dashboard_backlog.md),
 one line per model with the type of page and what to draw, and a procedure written for a small local model.
-**Tool**: `tools/dashboard_tool.py` (`info`, `diagram`, `sync`, `check`, `shot`, `sweep`, `list`; it needs CoolSolve built in `../CoolSolve/build` and Playwright for
-the pictures). **Helper**: `templates/dashboard/csl-draw.js`, copied into the pages by `sync` (curves from arrays or equations, path on a saved diagram).
+**Tool**: `tools/dashboard_tool.py` (`info`, `diagram`, `sync`, `minify`, `check`, `shot`, `sweep`, `list`; it needs CoolSolve built in `../CoolSolve/build` and Playwright for
+the pictures). **Helper**: `templates/dashboard/csl-draw.js`, shortened by `minify` and copied into the pages by `sync` (curves from arrays or equations, path on a saved diagram).
 
 Rules kept: one page per model, 30 kB at most, no image and no other file than `diagrams.json`, 4 MB for all the pages (`check` refuses more).
 
@@ -91,7 +91,7 @@ their pictures and corrected. Every slider was solved at both ends of its range.
    watts followed by kW). `data-cs-value` converts. The check does not see it. To fix first.
 2. *Curves of a steady model*: a page can draw only integral or parametric specs, and the parametric studies are not embedded with the library. Plots from array
    ranges (`T[1..10]` against `x[1..10]`), from lookup tables and from parametric tables, with `data-cs` names, marks and shaded zones, would replace the
-   helper `CSL.chart` (9 kB in each page that uses it).
+   helper `CSL.chart` (7 kB in each page that uses it).
 3. *Saved diagram and animation*: `cursor` accepts names of columns only, not expressions; no trace behind the cursor; an operating point of a
    steady model cannot be added. The helper `CSL.trail` does it by hand.
 4. *Diagram definitions*: isolines have no labels unless `"labels": true, "rounding": true`; there is no T-s diagram for an ideal gas and none for a mixture; the
