@@ -107,7 +107,7 @@ def data_of(cs, folder, main):
 def set_inputs(code, values):
     """Rewrite `name = constant` in the code, outside comments. Returns the code and the names not found."""
     blank = lambda m: re.sub(r"[^\n]", " ", m.group())
-    bare = re.sub(r"\{.*?\}|\"[^\"\n]*\"", blank, code, flags=re.S)
+    bare = re.sub(r"\{.*?\}|\"[^\"]*\"", blank, code, flags=re.S)
     missing = []
     for name, value in values.items():
         num = r"'[^']*'" if isinstance(value, str) else r"[-+]?[\d.]+(?:[eE][-+]?\d+)?(?:[ \t]*[-+*/^][ \t]*[-+]?[\d.]+(?:[eE][-+]?\d+)?)*"
