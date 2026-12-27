@@ -19,7 +19,7 @@ and time constant, and the sensor and ambient temperatures at `t`.
 | **Source** | Nellis & Klein, *Heat Transfer*, Cambridge University Press, 2009, example 3.1-2 (EES example of F-Chart Software) |
 | **Authors** | G.F. Nellis and S.A. Klein (F-Chart Software) |
 | **License** | MIT |
-| **CoolSolve** | 0.4.0 — runs; verified against the EES stored solution (see *Verification*) |
+| **CoolSolve** | 0.6.0 — verified (see *Verification*) |
 
 ## Problem statement
 
@@ -48,11 +48,11 @@ is why the K → °C conversion of the original leaves the equations unchanged.
 
 | Inputs | Value | Outputs | Value |
 |---|---|---|---|
-| `T_infinity_bar` mean ambient | 320 °C | `Temp` sensor temperature at `t` | 323.138 °C |
-| `T_ini` initial temperature | 260 °C | `T_infinity` ambient at `t` | 345.201 °C |
+| `T_infinity_bar` mean ambient | 320 °C | `Temp` sensor temperature at `t` | 301.547 °C |
+| `T_ini` initial temperature | 260 °C | `T_infinity` ambient at `t` | 320.000 °C |
 | `DT_infinity` amplitude | 50 K | `tau` time constant | 0.7222 s |
-| `f` frequency | 3.141592654 rad/s (0.5 Hz) | `Bi` Biot number | 0.001846 |
-| `t` evaluation time | 10 s | `C_1` integration constant | −56.51 °C |
+| `f` frequency | 0.5 Hz | `Bi` Biot number | 0.001846 |
+| `t` evaluation time | 10 s | `C_1` integration constant | −41.55 °C |
 | `D`, `th_c` geometry | 1 mm, 100 micron | `R_conv`, `R_cond_c`, `R_cond_int` | 442.10, 132.63, 1.061 K/W |
 
 ## How to run
@@ -77,36 +77,26 @@ with self-heating (inventory row `EEX-383`, imported as `CSL-0381`
 
 ## Results
 
-At `t` = 10 s: the ambient is at 345.2 °C (25.2 °C above the mean, i.e.
-sin(2 pi f t) = 0.504), the sensor follows at 323.138 °C, lagging and
-attenuated by its 0.722 s time constant (tau * f * 2 pi = 2.27). The initial
-transient has decayed (exp(−t/tau) = 9.7e-7), so the sensor is in the periodic
-regime.
+At `t` = 10 s the ambient has done five full periods: it passes its mean, 320 °C,
+and rises. The sensor is at 301.547 °C: with 2 pi f tau = 2.27 it swings by ±20.2 K
+only (±50 K for the ambient) and lags by 0.37 s. The initial transient has decayed
+(exp(−t/tau) = 9.7e-7), so the sensor is in the periodic regime.
 
 <!-- FIGURE (added by the maintainer, docs/model_workflow.md §7): sensor and ambient temperature vs time (Parametric sweep over t or Integral),
      figures/coated_sensor_oscillating_time.png -->
 
 ## Verification
 
-Compared with the **stored solution of the original EES file** (single solve at
-t = 10 s, `.eez` raw file, `ees_variables.csv` with `--ees-units`):
+**Analytical.** The differential equation `tau*dT/dt = T_infinity(t) - T` was
+integrated numerically from 260 °C (Runge-Kutta, 200 000 steps, 2026-12-27): 301.54749 °C
+at 10 s, the value of the model to the digits shown (301.5474928 °C).
 
-```
-Converted EES reference values: T_infinity_bar (K->C), Temp (K->C), T_ini (K->C), T_infinity (K->C)
-
-| Variable | EES | CoolSolve | rel. diff | |
-|---|---:|---:|---:|---|
-
-24 common variables, 0 differ (rtol=0.001); only in EES: 2; only in CoolSolve: 1
-Only in EES reference: T_C, T_infinity_C
-```
-
-At a tolerance of 1e-12 the largest relative difference is **3.35e-09** (on
-`T_infinity`). `T_C`/`T_infinity_C` exist only in the reference because the °C
-aliases were dropped in the conversion (they equal `Temp`/`T_infinity`: EES
-stores 323.1377038 and 345.2010963 °C); the extra CoolSolve entry is the
-built-in `pi`. The time of the stored solution (t = 10 s) is the evaluation
-time of the model, so no closed-form hand check was needed.
+**Original file.** The stored EES solution (t = 10 s) has the frequency converted twice.
+With its value `f = 3.141592654` the model gives that solution back: 24 common variables,
+0 differ, largest relative difference 3.35e-09 (check of 2026-11-15; `Temp` = 323.138 °C,
+also found by the numerical integration at that frequency). With `f = 0.5`, only `f`,
+`Temp`, `T_infinity` and `C_1` differ. `T_C`/`T_infinity_C` exist only in the original:
+aliases in °C, dropped in the conversion.
 
 ## Source and attribution
 
@@ -148,6 +138,13 @@ collection, inventory row `EEX-017`).
   curated guesses (0) → score 1 → **level 1** (the inventory guessed level 2 /
   dynamic: the physics is transient but the model is an explicit evaluation at
   a given time, hence kind `steady`).
+- **2026-12-27 — correction of the frequency**. The original converts 0.5 Hz with
+  `Convert(Hz,rad/s)`, stores 3.14159, and multiplies it by `2*pi` again in the
+  equations: the ambient oscillated at 3.14 Hz. Now `f = 0.5` in Hz; the equations
+  are unchanged. `Temp` goes from 323.138 to 301.547 °C, `T_infinity` from 345.201 to
+  320 °C, `C_1` from −56.51 to −41.55 °C; nothing else changes. `.sol` renewed with
+  CoolSolve 0.6.0.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the coated sensor to scale with its resistance chain and the response of the sensor to the oscillating gas temperature over time. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

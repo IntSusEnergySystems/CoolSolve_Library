@@ -2,7 +2,7 @@
   "id": "CSL-0428",
   "name": "crossed_strings_view_factor",
   "title": "Crossed and uncrossed strings view factors in a cavity",
-  "summary": "View factors of a partial-width plate (surface 2) facing the walls and opening plane of a square cavity (surface 1), computed per unit length by the crossed and uncrossed strings method; the remaining view factors follow by reciprocity and the enclosure sum rule.",
+  "summary": "View factors of a partial-width plate (surface 2) facing the opening of a V-shaped cavity (surface 1), computed per unit length by the crossed and uncrossed strings method; the remaining view factors follow by reciprocity and the enclosure sum rule.",
   "kind": "steady",
   "level": 1,
   "status": "verified",
@@ -33,13 +33,16 @@
     "course": ""
   },
   "verification": {
-    "summary": "Solved in CoolSolve 0.5.0 and compared with the solution stored in the original .eez binary (ees_variables.csv from tools/ees_extract.py) via compare_solution.py --ees-units: all 15 common variables agree, 0 differ at rtol=0.001, maximum relative difference 2.2e-10 (on A[1], limited by the 10 digits EES stores).",
-    "checks": ["ees-stored-solution"],
-    "reference": "Stored EES solution of example_10.3-1_crossed_and_uncrossed_strings_method.eez",
-    "date": "2026-11-26",
-    "coolsolve_version": "0.5.0@b90fef3",
+    "summary": "F[2,1] = 0.52485 agrees with the direct integration of the view factor over the plate (1e-11) and with ray tracing (0.5255, 2 million rays). The 12 variables that the correction of F[2,1] does not touch agree with the solution stored in the original EES file (2.2e-10).",
+    "checks": [
+      "analytical",
+      "ees-stored-solution"
+    ],
+    "reference": "Direct integration and ray tracing of the same geometry; stored EES solution of example_10.3-1_crossed_and_uncrossed_strings_method.eez",
+    "date": "2026-12-27",
+    "coolsolve_version": "0.6.0@1611a8a",
     "max_rel_diff": 2.24e-10,
-    "notes": "Pure-geometry model: the RAD/K unit-system difference of the original has no effect (no trigonometric call, no temperature)."
+    "notes": "The original names L_bc in the place of L_bd: its F[2,1], F[1,2] and F[1,3] (0.0987, 0.0331, 0.4141) are wrong and differ on purpose. Before the correction all 15 variables agreed with it."
   },
   "missing_features": [],
   "related": [],
@@ -47,6 +50,7 @@
   "supersedes": [],
   "previous_paths": [],
   "history": [
-    {"date": "2026-11-26", "action": "added", "by": "glm (task C-519, EEX-121)"}
+    {"date": "2026-11-26", "action": "added", "by": "glm (task C-519, EEX-121)"},
+    {"date": "2026-12-27", "action": "corrected: crossed string L_bd in F[2,1] (the original names L_bc twice), F[2,1] 0.0987 -> 0.5248, F[1,2] and F[1,3] follow; cavity described as V-shaped; .sol renewed with CoolSolve 0.6.0", "by": "Claude for S. Quoilin"}
   ]
 }

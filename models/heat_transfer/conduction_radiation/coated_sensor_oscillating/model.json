@@ -36,13 +36,16 @@
     "notes": "Example 3.1-2 of Nellis & Klein, Heat Transfer, from the EES example set of F-Chart Software (plain-text MIT mirror: EES-Community/ees-examples, uncategorized/example_3.1-2_temperature_sensor.ees)."
   },
   "verification": {
-    "summary": "Compared with the EES stored solution of the original .eez (single solve at t = 10 s) using compare_solution.py --ees-units: 24 common variables, 0 differ (rtol=0.001); at rtol=1e-12 the largest relative difference is 3.35e-09 (on T_infinity). The stored time t = 10 s is the model evaluation time, so no closed-form hand check was needed.",
-    "checks": ["ees-stored-solution"],
-    "reference": "EES stored solution (ees_variables.csv) of example 3.1-2 temperature sensor.eez, Nellis & Klein Heat Transfer example 3.1-2",
-    "date": "2026-11-15",
-    "coolsolve_version": "0.4.0@00a4daa",
+    "summary": "Temp = 301.547 °C at 10 s agrees with a numerical integration of the sensor equation (1e-9). With the frequency of the original file (converted twice) the model gives its stored EES solution back: 24 common variables, largest relative difference 3.35e-09.",
+    "checks": [
+      "analytical",
+      "ees-stored-solution"
+    ],
+    "reference": "Runge-Kutta integration of tau*dT/dt = T_infinity(t) - T; EES stored solution (ees_variables.csv) of example 3.1-2 temperature sensor.eez, Nellis & Klein Heat Transfer example 3.1-2",
+    "date": "2026-12-27",
+    "coolsolve_version": "0.6.0@1611a8a",
     "max_rel_diff": 3.35e-09,
-    "notes": "Only in EES reference: T_C, T_infinity_C (dropped °C aliases of Temp/T_infinity, values equal). Only in CoolSolve: the built-in pi."
+    "notes": "f, Temp, T_infinity and C_1 differ from the stored solution on purpose (0.5 Hz instead of 3.14 Hz). Only in the EES reference: T_C, T_infinity_C (dropped °C aliases)."
   },
   "missing_features": [],
   "related": ["CSL-0381"],
@@ -50,6 +53,7 @@
   "supersedes": [],
   "previous_paths": [],
   "history": [
-    {"date": "2026-11-15", "action": "added", "by": "GLM (opencode) for S. Quoilin"}
+    {"date": "2026-11-15", "action": "added", "by": "GLM (opencode) for S. Quoilin"},
+    {"date": "2026-12-27", "action": "corrected: f = 0.5 Hz (the original converts it to rad/s and multiplies it by 2*pi again), Temp 323.138 -> 301.547 C, T_infinity 345.201 -> 320 C; .sol renewed with CoolSolve 0.6.0", "by": "Claude for S. Quoilin"}
   ]
 }
