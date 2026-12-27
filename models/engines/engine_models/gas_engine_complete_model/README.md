@@ -254,6 +254,7 @@ is handled correctly by this build (the `CS-BUG-INTERP-DESC` fix).
   guesses → level 3), lowered by one as for CSL-0034: about 50 of the 105
   equations are the copied `cpbar` routine and the exercise itself is a
   single operating point of explicit, mostly sequential bookkeeping balances.
+* **2026-12-27 — dashboard** `dashboards/main.html`: flow sheet of the engine with throttle, jacket, cooler and two recovery exchangers, bars of the fuel power and of the jacket water heat, gas temperature against the power it gives up. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations
 

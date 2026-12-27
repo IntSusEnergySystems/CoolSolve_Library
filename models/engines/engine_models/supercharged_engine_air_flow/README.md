@@ -245,6 +245,7 @@ licence (MIT).
   given data (no calibration, off-design map, part-load or dynamics) → 0;
   converges from the default guess in 121 iterations, without a tuned
   configuration → 0. Score 0 → **level 1**.
+- **2026-12-27 — dashboard** `dashboards/main.html`: air path with compressor, intercooler and the six cylinders, compressor outlet temperature against pressure ratio and the two volumetric efficiencies. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

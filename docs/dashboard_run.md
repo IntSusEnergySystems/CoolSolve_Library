@@ -11,10 +11,10 @@ pictures, sends corrections back and commits. State: `waiting`, `running`, `done
 | B03 | done | Boilers, nozzles, pipes | 0325 0386 0401 0075 0120 0122 0158 | 2026-12-27 |
 | B04 | done | Boilers, nozzles, pipes; Energy systems | 0170 0196 0311 0345 0394 0142 | 2026-12-27 |
 | B05 | done | Energy systems; Engines | 0146 0154 0233 0261 0323 0192 | 2026-12-27 |
-| B06 | running | Engines | 0034 0149 0152 0221 0223 0272 | 2026-12-27 |
+| B06 | done | Engines | 0034 0149 0152 0221 0223 0272 | 2026-12-27 |
 | B07 | running | Engines | 0151 0188 0244 0273 0274 0278 0279 0403 | 2026-12-27 |
 | B08 | running | Engines; Combustion | 0178 0185 0206 0275 0276 0277 0331 0046 | 2026-12-27 |
-| B09 | waiting | Combustion; Pistons and properties | 0139 0150 0264 0366 0376 0047 0285 0393 |  |
+| B09 | running | Combustion; Pistons and properties | 0139 0150 0264 0366 0376 0047 0285 0393 | 2026-12-27 |
 | B10 | waiting | Pistons and properties | 0044 0225 0237 0238 0241 0365 0399 0418 |  |
 | B11 | waiting | Pistons and properties; Second law | 0429 0446 0355 0045 0056 0057 0186 0193 |  |
 | B12 | waiting | Second law | 0197 0350 0359 0400 0405 0410 0449 |  |

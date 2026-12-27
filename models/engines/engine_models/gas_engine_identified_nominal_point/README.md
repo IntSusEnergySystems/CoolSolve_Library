@@ -187,6 +187,7 @@ maintainer's laboratory collection.
 - **Level**: equations 89 → 0; largest block 14 → 1; a procedure (`cpbar`) → 1;
   no multi-zone/discretisation, no calibration or part-load, no special
   numerics (30 iterations from the EES guesses) → 0. Score 2 → **level 2**.
+- **2026-12-27 — dashboard** `dashboards/main.html`: engine block, computed values against the data of exercise 1, identified characteristics as sliders, fuel power balance and full-load power against speed. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

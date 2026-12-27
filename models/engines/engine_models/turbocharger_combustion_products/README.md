@@ -188,6 +188,7 @@ Source file (EES X10.589, comments in French):
 - **Level justification** (taxonomy §3): 219 equations (1), largest block 10
   (1), functions + arrays (1), ≥ 3 coupled components (1), off-design
   matching physics (1), curated guesses needed (1) → score 6 → level 3.
+- **2026-12-27 — dashboard** `dashboards/main.html`: schematic of the five states from filter to muffler with the shaft between turbine and compressor, real and ideal compression and expansion against entropy, gas power against compressor power. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

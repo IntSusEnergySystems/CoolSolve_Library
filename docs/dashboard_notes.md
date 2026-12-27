@@ -100,3 +100,38 @@ correct go to `roadmap.md` §1 once checked.
   probably the distance between the plates. Header and README to check with the VDI Heat Atlas.
 - `CSL-0100`: the validity of Holling-Herwig is printed `1E5 < Ra < 1E5`, as in `ht`: the upper limit is a misprint.
 - `CSL-0092`: Carne gives three times the Nusselt number of the others over its whole range (842 against 170 to 260 at Ra = 7.1E9): check the coefficients 1.07 and 0.152 with Morgan (1975).
+
+## Batch B06 notes
+
+### CSL-0034 gas_engine_full_power_cpbar -- done
+- Page: SVG of the engine with its streams, fuel/indicated power bars, load line (both straight lines, from the model equations). Sliders W_dot_sh, rpm, f, T_m.
+- Weakness: sliders kept narrow (W_dot_sh 0-3 kW, rpm 400-800, f 0.051-0.058): further out a plain solve fails in block 22/42 from the .initials; CoolSolve --try-harder solves W_dot_sh=5 kW and rpm=1000. eta_in_act left out (fails at 0.28 and 0.38).
+- Model errors: title, first paragraph and card say "full-power / nominal point", but the model imposes W_dot_sh = 0 (stand-by, throttled to 0.18 bar); README "Related models" itself calls it the stand-by point. Gas leaves at 60 C (NTU_gw = 14, eps = 0.999999), and the water is not a closed loop (61.6 C out, 60 C imposed in).
+- Tool bug: set_inputs of dashboard_tool.py does not blank multi-line "..." comments and rewrites the last `name = ...` found: here `W_dot_sh = 90E3` inside a comment, so sweep/shot --set silently ignore W_dot_sh (checked by hand on copies instead).
+
+### CSL-0149 gas_engine_complete_model -- done
+- Page: full SVG flow sheet, two split bars (fuel power, jacket water heat), T against power taken from the gas (closes on the fuel power). Sliders rpm, throttle drop, f, eta_in_actif, recovery flow and delivery temperature.
+- Weakness: combined corners (low speed, throttled, high delivery temperature) give a negative water-water recovery (flagged on the page, warn-below); the jacket water has no closed loop.
+- Model findings: the two water circuits are open (60 C imposed in, 73.6 C out; recovery return T_w_recup_su = 71.0 C is an output); cp_p_78 = 1300 and cp_w_gw provisional constants kept from the original (documented); DELTAP_throttling_stb (engine map) is computed but not used; no guard stops the recovery exchanger working backwards.
+- CoolSolve: nothing missing.
+
+### CSL-0152 turbocharger_combustion_products -- done
+- Page: schematic with states 1-5 and shaft, two T-against-entropy charts (isobars with the solved mean cp, ideal against real), power bars. Sliders r_p_c, both efficiencies, eta_m_e, epsilon_hex, AFR.
+- Weakness: isobars of the charts are constant-cp lines (they pass through the solved states within about 1 K); no slider on k (model writes k = 1/3, an expression).
+- Model: no error found; physics worth knowing: the turbine inlet pressure reaches or passes the boost pressure for low efficiencies or rich AFR=30 (2.46 bar against 2.15). h_p_su_e is computed twice (T_p_su_e = T_pp_su_e).
+- CoolSolve/tool: the hand-drawn T-s triggers a checker warning if the text says T-s (title reworded).
+
+### CSL-0221 supercharged_engine_air_flow -- done
+- Page: drawn air path (compressor, intercooler, six cylinders), outlet temperature against pressure ratio, two volumetric-efficiency bars. Sliders boost, inlet temperature, speed, eps_v, compressor efficiency, ambient.
+- Weakness: at low boost with a cold ambient the intercooler duty goes negative (flagged red, warn-below); the engine itself has no other outputs.
+- Model: no error found; epsilon_s_cp = 0.92 is high for a turbocharger compressor (given data of the exercise).
+
+### CSL-0223 turbocharged_engine_expander -- done
+- Page: drawing of the V8 and the expander with shaft to a dashed compressor (not modelled), power line against the temperature drop, table ideal-gas air against program Air. Sliders dT, speed, eps_v, eta_mec, ambient T and p.
+- Weakness: the model has no expander inlet temperature nor a compressor, so no thermodynamic picture is possible (hint "temperatures before and after" not met by the equations).
+- Model: no error found (DELTAT_exp negative by convention of the original); README header says Fluids Air, O2, N2 only.
+
+### CSL-0272 gas_engine_identified_nominal_point -- done
+- Page: engine block, paired bars computed/exercise data (data written in the page), sliders on the identified parameters, fuel balance bar, power against speed (ideal-gas intake of the model, reproduces the solves at 1800 and 3600 rpm).
+- Weakness: the exercise data (90 kW, 22 kg/h, 90, 10, 8 kW) are constants of the page, not model variables.
+- README error: Results table says W_dot_sh = 90.03 kW, M_dot_f = 0.0061131 (22.01 kg/h), Q_dot_gw = 90.01 kW; both .sol files give 89.986 kW, 0.0061107 (22.00 kg/h), 90.017 kW.

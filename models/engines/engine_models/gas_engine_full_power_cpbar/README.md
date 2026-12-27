@@ -235,6 +235,7 @@ which reports
   exercise itself is a single operating point of explicit, mostly linear
   bookkeeping balances with no iteration and no off-design treatment.
 * **2026-10-11**: cpbar: 0/0 guard when the two temperatures coincide (mean cp evaluated over ±0.005 K).
+* **2026-12-27 — dashboard** `dashboards/main.html`: engine with throttle, fuel, exhaust, shaft and cooling water, power balance bars and the straight load line of power against fuel flow. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

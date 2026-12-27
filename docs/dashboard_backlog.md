@@ -99,12 +99,12 @@ A small exercise deserves a small page: a drawing, two or three results, two sli
 ### Engines
 
 - [x] `CSL-0192` otto_cycle_cengel · **J** · Otto cycle: p-v diagram computed with the exponents of the model, four states, heat and work; as `CSL-0049`
-- [ ] `CSL-0034` gas_engine_full_power_cpbar · **G** · engine as a block: fuel, air, exhaust, cooling water, shaft; heat balance bar
-- [ ] `CSL-0149` gas_engine_complete_model · **G** ★ · engine with throttle, coolant circuit, exhaust recovery; heat balance bar
-- [ ] `CSL-0152` turbocharger_combustion_products · **A** · turbine and compressor on one shaft, engine between them, states 1 to 4; compressor against turbine power
-- [ ] `CSL-0221` supercharged_engine_air_flow · **G** · compressor, engine, air flow; pressure ratio
-- [ ] `CSL-0223` turbocharged_engine_expander · **A** · turbocharger and engine, temperatures before and after the turbine
-- [ ] `CSL-0272` gas_engine_identified_nominal_point · **F** · engine block, nominal point, identified parameters; heat balance bar
+- [x] `CSL-0034` gas_engine_full_power_cpbar · **G** · engine as a block: fuel, air, exhaust, cooling water, shaft; heat balance bar
+- [x] `CSL-0149` gas_engine_complete_model · **G** ★ · engine with throttle, coolant circuit, exhaust recovery; heat balance bar
+- [x] `CSL-0152` turbocharger_combustion_products · **A** · turbine and compressor on one shaft, engine between them, states 1 to 4; compressor against turbine power
+- [x] `CSL-0221` supercharged_engine_air_flow · **G** · compressor, engine, air flow; pressure ratio
+- [x] `CSL-0223` turbocharged_engine_expander · **A** · turbocharger and engine, temperatures before and after the turbine
+- [x] `CSL-0272` gas_engine_identified_nominal_point · **F** · engine block, nominal point, identified parameters; heat balance bar
 - [ ] `CSL-0151` engine_derating_iso3046 · **K** · power available against altitude or ambient temperature, solved point marked
 - [ ] `CSL-0188` fuel_co2_per_km · **K** · car, litres per 100 km, grams CO2 per km; bar against a reference line only if the model has one
 - [ ] `CSL-0244` engine_dynamometer_test · **G** · engine and brake arm with force, torque, speed, power

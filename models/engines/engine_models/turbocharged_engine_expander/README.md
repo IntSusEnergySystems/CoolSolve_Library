@@ -268,6 +268,7 @@ licence (MIT).
   (no calibration, off-design, part-load or dynamics) → 0; converges from the
   default guess in 4 iterations, without a tuned configuration → 0. Score 0
   → **level 1**.
+- **2026-12-27 — dashboard** `dashboards/main.html`: engine with its flows and the exhaust expander driving the compressor, expander power against temperature drop and the two air-density evaluations side by side. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 
