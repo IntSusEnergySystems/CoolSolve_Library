@@ -199,6 +199,11 @@ def figures_of(folder):
     return sorted(p.name for p in fig.iterdir() if p.suffix.lower() in FIGURE_EXT) if fig.is_dir() else []
 
 
+def dashboards_of(folder):
+    """Names of the HTML dashboards of a model (dashboards/<name>.html)."""
+    return sorted(p.stem for p in (folder / "dashboards").glob("*.html"))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--check", action="store_true", help="validate only, write nothing")
@@ -238,6 +243,7 @@ def main(argv=None):
             "coolsolve_version": v.get("coolsolve_version", ""), "verified_on": v.get("date", ""),
             "verification_summary": v.get("summary", ""), "verification_checks": v.get("checks", []),
             "path": path, "main_file": meta.get("main_file"), "figures": len(figures_of(folder)),
+            "dashboards": dashboards_of(folder),
         })
         variants = sorted(p.name for p in folder.glob("*.eescode") if p.name != meta.get("main_file"))
         if variants:  # other .eescode files of the folder, e.g. the runnable <name>_coolsolve variant of a blocked model

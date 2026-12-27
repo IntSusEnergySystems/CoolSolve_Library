@@ -121,7 +121,7 @@ a.btn:hover { text-decoration: none; filter: brightness(1.08); }
 .include-line code { padding: 3px 8px; border: 1px solid var(--border, #ccc); border-radius: 4px; }
 .include-line button { cursor: pointer; padding: 3px 10px; border-radius: 4px; }
 .quick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 8px; }
-.quick .lbl { color: var(--muted); font-size: 12.5px; min-width: 52px; }
+.quick .lbl { color: var(--muted); font-size: 12.5px; min-width: 78px; }
 .toc { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 16px 0 22px; padding: 10px 0;
        border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
 .toc a { font-weight: 600; }
@@ -182,6 +182,7 @@ section.cat { margin: 0 0 30px; scroll-margin-top: 12px; }
       <select id="f-origin" aria-label="Origin"></select>
       <select id="f-gap" aria-label="CoolSolve gap"></select>
       <select id="f-check" aria-label="Verification check"></select>
+      <select id="f-dashboard" aria-label="HTML dashboard"></select>
       <button class="reset" id="reset">Reset</button>
       <span class="count" id="m-count"></span>
     </div>
@@ -236,9 +237,12 @@ const SERVED = (() => {
 /** CoolSolve opens the model (a whole folder: code, initials, tables, configuration) in a new tab with its own session. */
 const openUrl = (m, file) => SERVED.base + "?library=" + encodeURIComponent(m.id) + (file ? "&file=" + encodeURIComponent(file) : "");
 const servedReadmeUrl = (m) => SERVED.base + "docs/#" + encodeURIComponent("library/" + m.path + "/README.md");
+const dashboardUrl = (m, d) => SERVED.base + "library/" + m.path + "/dashboards/" + d + ".html";   // snapshot made by CoolSolve
 const registerUrl = (g) => D.register_url + (g && g.anchor ? "#" + g.anchor : "");
 const STATUS_ORDER = ["verified", "modified", "blocked", "failing", "stub"];
-const FILTER_KEYS = ["q", "category", "status", "kind", "level", "fluid", "origin", "gap", "check"];
+const FILTER_KEYS = ["q", "category", "status", "kind", "level", "fluid", "origin", "gap", "check", "dashboard"];
+const hasDashboard = (m) => (m.dashboards || []).length > 0;
+const DASHBOARD_FILTER = [["yes", "With dashboard"], ["no", "Without dashboard"]];
 const inCategory = (m, c) => !c || m.category === c || m.category.startsWith(c + "/");
 const icon = (label) => String(label).split(" ")[0];
 
@@ -251,7 +255,7 @@ function modelsHref(filters) {
 }
 
 // ---------------------------------------------------------------- state and routing
-const state = {view: "explore", q: "", category: "", status: "", kind: "", level: "", fluid: "", origin: "", gap: "", check: "",
+const state = {view: "explore", q: "", category: "", status: "", kind: "", level: "", fluid: "", origin: "", gap: "", check: "", dashboard: "",
                open: null, sort: {key: "id", dir: 1}, fq: "", fsort: {key: "function", dir: 1},
                gq: "", gstate: "used", gsort: {key: "n", dir: -1}};
 
@@ -390,6 +394,7 @@ function renderExplore() {
     quickLinks("Status", "status", STATUS_ORDER.filter((s) => status[s]).map((s) => [s, statusLabel(s), status[s]])) +
     quickLinks("Kind", "kind", Object.entries(D.labels.kinds).filter(([k]) => kinds[k]).map(([k, t]) => [k, t, kinds[k]])) +
     quickLinks("Level", "level", Object.entries(D.labels.levels).filter(([k]) => levels[k]).map(([k, t]) => [k, t, levels[k]])) +
+    quickLinks("Dashboard", "dashboard", DASHBOARD_FILTER.map(([k, t]) => [k, t, D.models.filter((m) => hasDashboard(m) === (k === "yes")).length])) +
     `<nav class="toc" aria-label="Categories">` + tops.map((t) =>
       `<a href="#cat-${esc(t.key)}" data-scroll="cat-${esc(t.key)}">${esc(t.title)} ` +
       `<span>${D.models.filter((m) => inCategory(m, t.key)).length}</span></a>`).join("") + `</nav>` +
@@ -446,6 +451,7 @@ function initFilters() {
   options("f-gap", "Any CoolSolve gap", gaps.map((g) => [g, g]));
   const checks = [...new Set(D.models.flatMap((m) => m.verification_checks || []))].sort();
   options("f-check", "Any verification check", checks.map((c) => [c, c]));
+  options("f-dashboard", "With or without dashboard", DASHBOARD_FILTER);
 }
 const MODEL_COLS = [
   {key: "id", label: "ID"}, {key: "title", label: "Model"}, {key: "category", label: "Category"},
@@ -474,6 +480,7 @@ function filteredModels() {
     (!state.level || String(m.level) === state.level) && (!state.fluid || m.fluids.includes(state.fluid)) &&
     (!state.origin || m.origin_type === state.origin) && (!state.gap || m.missing_features.includes(state.gap)) &&
     (!state.check || (m.verification_checks || []).includes(state.check)) &&
+    (!state.dashboard || hasDashboard(m) === (state.dashboard === "yes")) &&
     words.every((w) => modelIndex[m.id].includes(w)));
 }
 function headerRow(cols, sort, attr) {
@@ -560,6 +567,8 @@ function modelDetail(m) {
         <dt>Level</dt><dd>${esc(D.labels.levels[m.level] || m.level)}</dd>
         <dt>Size</dt><dd>${esc(m.n_equations || "?")} equations, largest block ${esc(m.largest_block || "?")}</dd>
         <dt>Figures</dt><dd>${m.figures}</dd>
+        <dt>Dashboard</dt><dd>${hasDashboard(m) ? m.dashboards.map((d) => SERVED
+          ? `<a href="${esc(dashboardUrl(m, d))}" target="_blank" rel="noopener">${m.dashboards.length > 1 ? "Open " + esc(d) : "Open the dashboard"}</a>` : "dashboards/" + esc(d) + ".html").join(", ") : "none"}</dd>
       </dl>
       <h3>Origin</h3><dl>
         <dt>Authors</dt><dd>${esc(m.authors.join("; "))}</dd><dt>Type</dt><dd>${esc(m.origin_type)}</dd>

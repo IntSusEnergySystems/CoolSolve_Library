@@ -148,7 +148,7 @@ The `model.json` of each model folder is the single source of truth.
   `models/` folders: one section per category, one card per subcategory with its
   models, and links to the table. The other views are sortable and filterable
   tables of the models (ID, title, category, kind, level, status, fluids, size,
-  verification), of every function and procedure of the library (to find
+  verification, with or without an HTML dashboard), of every function and procedure of the library (to find
   reusable building blocks), and of the CoolSolve gaps with the models they
   block; every view and filter has its own address (`library.html#/models?category=components/storage&status=blocked`,
   `library.html#CSL-0012`), so links can be shared. A click on a model shows its
