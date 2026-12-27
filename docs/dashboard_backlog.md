@@ -81,15 +81,15 @@ A small exercise deserves a small page: a drawing, two or three results, two sli
 - [x] `CSL-0120` ball_valve_authority · **B** · ball valve seen through, turned by the opening angle; flow share against angle
 - [x] `CSL-0122` nozzle_discharge_coefficients · **B** · nozzle in a duct, throat velocity; discharge coefficient against Reynolds number
 - [x] `CSL-0158` gas_pipe_insulated_pressure_drop · **B** · insulated pipe in section (steel, insulation) and along its length, pressure and temperature at both ends
-- [ ] `CSL-0170` return_duct_simplified · **B** · return duct in section, air in and out, leakage, heat gain
-- [ ] `CSL-0196` reference_pipe · **B** · pipe in section with insulation, heat loss, temperatures at both ends
-- [ ] `CSL-0311` return_duct_paramid · **F** · return duct, measured points against the model
-- [ ] `CSL-0345` r134a_isenthalpic_throttle · **B** · valve with upstream and downstream pipe of different speed; p-h diagram of R134a with the vertical line
-- [ ] `CSL-0394` water_subcooled_throttle · **B** · valve on a water pipe; p-h or T-s diagram of water, quality after the valve
+- [x] `CSL-0170` return_duct_simplified · **B** · return duct in section, air in and out, leakage, heat gain
+- [x] `CSL-0196` reference_pipe · **B** · pipe in section with insulation, heat loss, temperatures at both ends
+- [x] `CSL-0311` return_duct_paramid · **F** · return duct, measured points against the model
+- [x] `CSL-0345` r134a_isenthalpic_throttle · **B** · valve with upstream and downstream pipe of different speed; p-h diagram of R134a with the vertical line
+- [x] `CSL-0394` water_subcooled_throttle · **B** · valve on a water pipe; p-h or T-s diagram of water, quality after the valve
 
 ### Energy systems
 
-- [ ] `CSL-0142` district_heating_loop · **A** ★ · loop: heat source, feed pipe, consumer, return pipe, pump; pressure and temperature along the loop
+- [x] `CSL-0142` district_heating_loop · **A** ★ · loop: heat source, feed pipe, consumer, return pipe, pump; pressure and temperature along the loop
 - [ ] `CSL-0146` cgam_cogeneration · **A** ★ · gas turbine with air preheater and recovery boiler; energy split; exergy or cost bars when the model has them
 - [ ] `CSL-0154` investment_npv_payback · **K** · cash-flow bars year by year and cumulated discounted value crossing zero at the payback time
 - [ ] `CSL-0233` cogeneration_monthly_demand · **K** · twelve months: heat demand against cogeneration heat, bars; annual totals

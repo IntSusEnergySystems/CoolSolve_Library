@@ -113,6 +113,7 @@ Source:
 - The variable-information table also holds names of a longer duct calculation (friction factor, leakage geometry, `AirH2O` enthalpies). Those names are not in the equation window, so they are not equations of this model.
 - Comments are short English trailing comments. The original section titles are kept. No equation of the curve fit was rewritten.
 - **Level**: 25 equations (0), largest block 1 (0), no procedure or array (0), one component (0), the pressure drop and the effectiveness are power-law curve fits of the flow rate, so the off-design criterion scores 1, and the stored negative leakage is reached only from the shipped `.initials` (the default guesses converge on the other root of `abs`), so the numerics criterion scores 1 → score 2 → level 2.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the leaking duct with its supply and exit states, the curve-fit ratios and the exit temperature against the flow. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

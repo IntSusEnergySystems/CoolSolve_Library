@@ -162,6 +162,7 @@ within the "different property backend" tolerance of `ees_import.md` §11.
   (stored `.initials`) → 0. Score 4 → level 3; moved down to 2: a short,
   well-conditioned component model close to textbook material, in line with the
   `level_guess` of the inventory and the level 1 of `CSL-0170`.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the three duct sub-models in series, with pressure drop and effectiveness of the detailed model against the power-law fits of the original. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

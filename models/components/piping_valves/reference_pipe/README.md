@@ -125,6 +125,7 @@ Source: `~/Nextcloud/thermo_models/modeles/Pipe/Reference pipe model JL080103.EE
 - The variable-information table also holds names that are not in the equation window (CO2 fractions, leakage, and a fragment "Annexe 43"). No sentence of a report is in the equation window, so none is copied here. Those names are not equations of this model.
 - Comments are short English trailing comments. The original section titles are kept. No equation of either elementary model was rewritten.
 - **Level**: 55 equations (1), largest block 1 (0), no procedure or array (0), two elementary models, which is not three coupled components (0), no calibration, off-design sweep or dynamics (0), and the stored root is reached without curated guesses (0) → score 1 → level 1.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the insulated pipe with its section to scale, the thermal resistances, temperature along the pipe and pressure drop against flow. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

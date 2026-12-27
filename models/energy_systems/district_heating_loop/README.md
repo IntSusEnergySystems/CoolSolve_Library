@@ -273,6 +273,7 @@ Source file (Python, comments in English), local snapshot of S. Quoilin:
   components (1), no off-design/calibration (0), curated guesses needed (1) —
   gives level 3; moved down by one because the physics is the tutorial's
   (no off-design, no parameter identification) → **level 2**.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the loop schematic with the six states, pressure and temperature along the loop, the energy bars and the table of states. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

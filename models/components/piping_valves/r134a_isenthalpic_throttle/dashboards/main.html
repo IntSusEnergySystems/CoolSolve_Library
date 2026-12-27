@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>R134a throttle</title>
+  <style>
+    #d text, #bars text { fill: var(--cs-fg); font: 14px system-ui, sans-serif; }
+    #d .note, #bars .note { fill: var(--cs-muted); font-size: 12.5px; }
+    #d .h { font-weight: 700; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+
+<header class="cs-header">
+  <h1>Throttling R134a: the gas speeds up after the valve</h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+  <section class="cs-card cs-two-thirds">
+    <h2>Valve between two pipes of the same section</h2>
+    <svg id="d" viewBox="0 0 640 290" role="img" aria-label="Throttle valve in a pipe with inlet and outlet states, velocity arrows proportional to the velocity">
+      <rect x="20" y="100" width="270" height="80" fill="#f97316" opacity=".4"/>
+      <rect x="350" y="100" width="270" height="80" fill="#60a5fa" opacity=".3"/>
+      <path d="M20 97H290M20 183H290M350 97H620M350 183H620" stroke="#94a3b8" stroke-width="6"/>
+      <path d="M290 100L320 140L290 180ZM350 100L320 140L350 180Z" fill="#94a3b8" stroke="var(--cs-fg)" stroke-width="2"/>
+      <path d="M320 140V70M300 70H340" stroke="var(--cs-fg)" stroke-width="3" fill="none"/>
+      <path id="a1" stroke="var(--cs-fg)" stroke-width="3" fill="none"/>
+      <path id="a2" stroke="var(--cs-fg)" stroke-width="3" fill="none"/>
+      <text x="320" y="55" text-anchor="middle">adiabatic throttle</text>
+      <text x="30" y="30" class="h">1  inlet</text>
+      <text x="30" y="50"><tspan data-cs-value="P[1]" data-cs-unit="bar" data-cs-decimals="1"></tspan>, <tspan data-cs-value="T[1]" data-cs-decimals="1"></tspan></text>
+      <text x="30" y="70"><tspan data-cs-value="Vel[1]" data-cs-decimals="1" data-cs-hide-unit></tspan> m/s</text>
+      <text x="610" y="30" text-anchor="end" class="h">2  outlet</text>
+      <text x="610" y="50" text-anchor="end"><tspan data-cs-value="P[2]" data-cs-unit="bar" data-cs-decimals="1"></tspan>, <tspan data-cs-value="T[2]" data-cs-decimals="1"></tspan></text>
+      <text x="610" y="70" text-anchor="end"><tspan data-cs-value="Vel[2]" data-cs-decimals="1" data-cs-hide-unit></tspan> m/s</text>
+      <text x="30" y="212">v = <tspan data-cs-value="v[1]" data-cs-scale="1000" data-cs-hide-unit data-cs-decimals="1"></tspan> L/kg</text>
+      <text x="610" y="212" text-anchor="end">v = <tspan data-cs-value="v[2]" data-cs-scale="1000" data-cs-hide-unit data-cs-decimals="1"></tspan> L/kg</text>
+      <text x="320" y="212" text-anchor="middle">same mass flow</text>
+      <text x="320" y="232" text-anchor="middle"><tspan data-cs-value="m_dot[1]" data-cs-decimals="2"></tspan></text>
+      <text x="320" y="275" text-anchor="middle" class="note">arrow lengths proportional to the velocity; A = <tspan data-cs-value="A" data-cs-scale="10000" data-cs-hide-unit data-cs-decimals="0"></tspan> cm² on both sides</text>
+    </svg>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Outlet and inputs</h2>
+    <div class="cs-kpis">
+      <cs-value name="T[2]" label="Temperature" decimals="1"></cs-value>
+      <cs-value name="Vel[2]" label="Velocity [m/s]" decimals="0" hide-unit></cs-value>
+      <cs-value name="m_dot[1]" label="Mass flow" decimals="2"></cs-value>
+    </div>
+    <div class="cs-inputs" style="margin-top:12px">
+      <cs-input name="T[1]" label="Inlet temperature" min="45" max="90" step="1"></cs-input>
+      <cs-input name="P[1]" label="Inlet pressure" unit="bar" min="6" max="12" step="0.5"></cs-input>
+      <cs-input name="P[2]" label="Outlet pressure" unit="bar" min="0.8" max="5" step="0.1"></cs-input>
+      <cs-input name="Vel[1]" label="Inlet velocity" min="5" max="20" step="1"></cs-input>
+    </div>
+    <div class="cs-buttons"><cs-button action="solve"></cs-button><cs-button action="reset-inputs"></cs-button></div>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>p-h diagram</h2>
+    <cs-plot ref="ph"></cs-plot>
+    <p class="cs-muted">State 2 lies left of state 1, not below it: the enthalpy that is missing is now kinetic energy.</p>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Where the enthalpy goes</h2>
+    <svg id="bars" viewBox="0 0 480 190" role="img" aria-label="Kinetic energy at inlet and outlet and drop of enthalpy"></svg>
+    <cs-table rows="1..2" columns="h[i], s[i]" names="inlet; outlet"></cs-table>
+    <p class="cs-muted">h₁ + V₁²/2 = h₂ + V₂²/2 (no heat, no work). Entropy rises: the throttle is irreversible.</p>
+  </section>
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script>
+  CoolSolve.onData(() => {
+    const g = (n) => CoolSolve.value(n), v1 = g('Vel[1]'), v2 = g('Vel[2]'), h1 = g('h[1]'), h2 = g('h[2]');
+    if (!isFinite(v1 + v2 + h1 + h2)) return;
+    const k = 200 / Math.max(v2, v1, 1);
+    const arrow = (x, l) => `M${x} 140h${Math.max(6, l)}m-9 -8l9 8l-9 8`;
+    document.getElementById('a1').setAttribute('d', arrow(40, v1 * k));
+    document.getElementById('a2').setAttribute('d', arrow(375, v2 * k));
+    const rows = [['kinetic energy at 1', v1 * v1 / 2000], ['kinetic energy at 2', v2 * v2 / 2000], ['enthalpy drop h₁ − h₂', (h1 - h2) / 1000]], max = Math.max(...rows.map((r) => r[1]), 1e-9);
+    document.getElementById('bars').innerHTML = rows.map(([n, x], i) => `<text x="0" y="${18 + i * 62}">${n}</text><rect x="0" y="${26 + i * 62}" width="${Math.max(2, 370 * x / max)}" height="20" fill="var(--cs-s${i === 2 ? 1 : 0})"/><text x="${Math.max(2, 370 * x / max) + 8}" y="${41 + i * 62}">${x.toFixed(2)} kJ/kg</text>`).join('');
+  });
+</script>
+</body>
+</html>

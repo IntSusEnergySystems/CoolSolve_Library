@@ -122,6 +122,7 @@ the stored solution used as verification reference.
 - **Level**: 8 equations (< 50) → 0; largest block 1 (≤ 5) → 0; no
   functions/arrays structures → 0; no multi-zone → 0; no calibration/off-design
   → 0; no curated guesses → 0. Score 0 → level 1.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the valve with the flashed outlet, the p-h path, the liquid and vapour shares and the table of the two states (with `diagrams.json`). The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

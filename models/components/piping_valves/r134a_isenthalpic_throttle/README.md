@@ -183,6 +183,7 @@ S.A. Klein, F-Chart Software klein}`).
   → 0; no function, procedure or array → 0; no multi-zone model → 0; no
   semi-empirical, off-design or dynamic physics → 0; converges with the default
   guesses → 0) → level 1.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the throttle with velocity arrows, outlet state, p-h path and the conversion of enthalpy into kinetic energy (with `diagrams.json`). The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Water throttle</title>
+  <style>
+    #d text { fill: var(--cs-fg); font: 14px system-ui, sans-serif; }
+    #d .note { fill: var(--cs-muted); font-size: 12.5px; }
+    #d .h { font-weight: 700; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+
+<header class="cs-header">
+  <h1>Water throttled from condenser to evaporator</h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+  <section class="cs-card cs-two-thirds">
+    <h2>Valve between the condenser and the evaporator of a water chiller</h2>
+    <svg id="d" viewBox="0 0 640 270" role="img" aria-label="Valve on a water pipe: liquid before, liquid with vapour bubbles after">
+      <rect x="20" y="100" width="270" height="70" fill="#60a5fa"/>
+      <rect x="350" y="100" width="270" height="70" fill="#60a5fa" opacity=".8"/>
+      <g id="bub" fill="#fff" stroke="#1d4ed8"></g>
+      <path d="M20 97H290M20 173H290M350 97H620M350 173H620" stroke="#94a3b8" stroke-width="6"/>
+      <path d="M290 100L320 135L290 170ZM350 100L320 135L350 170Z" fill="#94a3b8" stroke="var(--cs-fg)" stroke-width="2"/>
+      <path d="M320 135V68M300 68H340" stroke="var(--cs-fg)" stroke-width="3" fill="none"/>
+      <path d="M90 135h60m-11 -8l11 8l-11 8" stroke="#000" stroke-width="3" fill="none"/>
+      <text x="30" y="28" class="h">1  from the condenser</text>
+      <text x="30" y="50"><tspan data-cs-value="P[1]" data-cs-unit="kPa" data-cs-decimals="1"></tspan>, <tspan data-cs-value="T[1]" data-cs-decimals="1"></tspan></text>
+      <text x="30" y="72">saturation at <tspan data-cs-value="T_sat[1]" data-cs-decimals="1"></tspan></text>
+      <text x="610" y="28" text-anchor="end" class="h">2  to the evaporator</text>
+      <text x="610" y="50" text-anchor="end"><tspan data-cs-value="P[2]" data-cs-unit="kPa" data-cs-decimals="2"></tspan>, <tspan data-cs-value="T[2]" data-cs-decimals="2"></tspan></text>
+      <text x="610" y="72" text-anchor="end" id="ph2"></text>
+      <text x="320" y="206" text-anchor="middle">h₂ = h₁ = <tspan data-cs-value="h[1]" data-cs-unit="kJ/kg" data-cs-decimals="1"></tspan></text>
+      <text x="320" y="252" text-anchor="middle" class="note">bubbles only suggest the vapour: a small mass fraction fills most of the volume</text>
+    </svg>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Outlet and inputs</h2>
+    <div class="cs-kpis">
+      <cs-value name="T[2]" label="Outlet temperature" decimals="2"></cs-value>
+      <cs-value expr="T_sat[1]-T[1]" units="K" label="Inlet subcooling" decimals="1"></cs-value>
+      <div><div class="cs-muted">Outlet quality</div><div id="qk" style="font-size:22px;font-weight:700"></div></div>
+    </div>
+    <div class="cs-inputs" style="margin-top:12px">
+      <cs-input name="T[1]" label="Inlet temperature" min="2" max="45" step="1"></cs-input>
+      <cs-input name="P[1]" label="Condenser pressure" unit="kPa" min="10" max="50" step="1"></cs-input>
+      <cs-input name="P[2]" label="Evaporator pressure" unit="kPa" min="0.7" max="5" step="0.1"></cs-input>
+    </div>
+    <div class="cs-buttons"><cs-button action="solve"></cs-button><cs-button action="reset-inputs"></cs-button></div>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>p-h diagram</h2>
+    <cs-plot ref="ph"></cs-plot>
+    <p class="cs-muted">The curve is saturated liquid: liquid to its left, liquid + vapour to its right.</p>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Mass leaving the valve</h2>
+    <svg id="bar" viewBox="0 0 480 90" role="img" aria-label="Share of liquid and vapour after the valve"></svg>
+    <cs-table rows="1..2" columns="P[i] in kPa, T[i], h[i]" names="inlet; outlet"></cs-table>
+    <p class="cs-muted">The throttle keeps the enthalpy. Water that is hotter than saturation at the low pressure flashes: part of it evaporates and cools the rest to the evaporator temperature. Cold enough water (very subcooled) stays liquid.</p>
+  </section>
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script>
+  CoolSolve.onData(() => {
+    const q = CoolSolve.value('Q[2]');
+    if (!isFinite(q)) return;
+    const two = q >= 0 && q <= 1, x = two ? q : 0;
+    document.getElementById('qk').textContent = two ? `${(100 * x).toFixed(1)} %` : 'liquid';
+    document.getElementById('ph2').textContent = two ? `liquid + vapour, quality ${(100 * x).toFixed(1)} %` : 'all liquid (no flashing)';
+    const n = two ? Math.min(60, Math.round(400 * x)) : 0;
+    document.getElementById('bub').innerHTML = Array.from({ length: n }, (_, i) => `<circle cx="${362 + ((i * 0.618) % 1) * 248}" cy="${108 + ((i * 0.381 + i * i * 0.07) % 1) * 54}" r="${3 + (i * 7) % 5}"/>`).join('');
+    const w = 460 * x;
+    document.getElementById('bar').innerHTML = `<rect x="0" y="30" width="460" height="28" fill="#60a5fa"/><rect x="${460 - w}" y="30" width="${w}" height="28" fill="#94a3b8"/><text class="cs-axis" x="0" y="20">liquid ${(100 * (1 - x)).toFixed(1)} %</text><text class="cs-axis" x="460" y="20" text-anchor="end">vapour ${(100 * x).toFixed(1)} %</text>`;
+  });
+</script>
+</body>
+</html>
