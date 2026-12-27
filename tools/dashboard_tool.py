@@ -112,7 +112,7 @@ def set_inputs(code, values):
     missing = []
     for name, value in values.items():
         num = r"'[^']*'" if isinstance(value, str) else r"[-+]?[\d.]+(?:[eE][-+]?\d+)?(?:[ \t]*[-+*/^][ \t]*[-+]?[\d.]+(?:[eE][-+]?\d+)?)*"
-        hits = list(re.finditer(r"(?im)(?:^|;)[ \t]*%s[ \t]*=[ \t]*(%s)" % (re.escape(name), num), bare))
+        hits = list(re.finditer(r"(?im)(?:^|;)[ \t]*%s[ \t]*=[ \t]*(%s)(?=[ \t\r]*(?:\[|;|$))" % (re.escape(name), num), bare))
         if not hits:
             missing.append(name)
             continue
