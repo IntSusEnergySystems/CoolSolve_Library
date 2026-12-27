@@ -127,6 +127,7 @@ Original authors of the model: S. Quoilin and A. Desideri (see the git history o
   - **Added here** (not in the original): `Q_loss` and `err_bal`, the energy-balance closure diagnostic quoted above, and the `Eps_g` assignment, moved up with the other optical parameters.
 - **2026-10-06 — arithmetic check of the source**: the comment of `SolarField_Forristal.mo` states that its optical parameter values give `eta_opt = 0.7263`; their product is `0.9754·0.994·0.98·0.962566845·0.981283422·0.96·0.935 = 0.8054` at normal incidence (0.8025 at 5°). The parameters are kept as they are and the comment is not reproduced.
 - **2026-10-06 — level**: taxonomy §3 — criterion "number of coupled subsystems": one (the receiver), 1/3; "property calls / external tools": none, 0/3; "non-linear couplings needing an iterative scheme": the 20-variable algebraic loop of the radiation balance, 2/3; "arrays / discretisation": none, 0/2; "optimisation": none, 0/2. Total 3/13 → **level 2** (the level-3 threshold is 5).
+- **2026-12-27 — dashboard** `dashboards/main.html`: the receiver in section with its heat flows, the radial temperature profile and the loss against fluid temperature with and without vacuum. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

@@ -188,6 +188,7 @@ Source:
   `DUPLICATE` (0), one fan (0), quadratics at a speed other than the
   catalogue speed, with part-load motor and VFD curves (1), converges from
   the default guesses in 17 iterations (0) → score 1 → level 1.
+- **2026-12-27 — dashboard** `dashboards/main.html`: fan between its ducts with the power chain from the grid to the air, fan curves with an assumed quadratic duct, and powers against speed. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

@@ -238,6 +238,7 @@ for their own triage.
   table; lowered by one to **level 2** because the model is a single-zone
   component with one small implicit loop and no off-design or multi-zone
   treatment — the same profile as `CSL-0074`, also rated level 2.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the tower in section, the water and air wet-bulb temperatures against the heat transferred and the air on a psychrometric chart. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

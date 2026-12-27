@@ -366,6 +366,7 @@ Source files (collection of S. Quoilin):
   values); without them the 34-equation block does not converge. The loop
   over the 28 points is the shell loop of *How to run* (CoolSolve has no
   table runs): every point converged. Results unchanged otherwise.
+- **2026-12-27 — dashboard** `dashboards/main.html`: animated scrolls, chain of losses of the semi-empirical model, p-h diagram, inputs. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

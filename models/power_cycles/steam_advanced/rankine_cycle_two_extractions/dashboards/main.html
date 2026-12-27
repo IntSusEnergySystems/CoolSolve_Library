@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Rankine cycle with two extractions</title>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+
+<header class="cs-header">
+  <h1>Regenerative Rankine cycle with two closed feedwater heaters</h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+
+  <section class="cs-card cs-two-thirds">
+    <h2>Performance</h2>
+    <div class="cs-kpis">
+      <cs-value name="eta_th" label="Thermal efficiency" unit="%" decimals="2"></cs-value>
+      <cs-value name="P_grid" label="Net power" unit="MW" decimals="1"></cs-value>
+      <cs-value name="Q_sg" label="Heat input" unit="MW" decimals="1"></cs-value>
+    </div>
+    <h2 style="margin:18px 0 6px;font-size:1.05em">Steam through the turbines and bleeds</h2>
+    <svg id="flows" viewBox="0 0 640 130" role="img" aria-label="Mass flow through the three turbines and the two extractions"></svg>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Inputs</h2>
+    <div class="cs-inputs">
+      <cs-input name="p_2" label="Extraction 1 pressure" unit="bar" min="10" max="40" step="1"></cs-input>
+      <cs-input name="p_4" label="Extraction 2 pressure" unit="bar" min="1" max="8" step="0.5"></cs-input>
+      <cs-input name="p_1" label="Live steam pressure" unit="bar" min="60" max="160" step="5"></cs-input>
+      <cs-input name="T_1" label="Live steam temperature" min="500" max="650" step="10"></cs-input>
+      <cs-input name="T_cw_out" label="Cooling water outlet" min="24" max="40" step="1"></cs-input>
+    </div>
+    <div class="cs-buttons">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+  </section>
+
+  <section class="cs-card">
+    <h2>Plant</h2>
+    <cs-schematic>
+      <cs-unit id="sg" type="boiler" at="1,1" label="Steam generator" values="Q_sg"></cs-unit>
+      <cs-unit id="hpt" type="turbine" at="2,1" label="HP turbine" values="W_hpt"></cs-unit>
+      <cs-unit id="s1" type="splitter" at="3,1" label="Extraction 1"></cs-unit>
+      <cs-unit id="mpt" type="turbine" at="4,1" label="MP turbine" values="W_mpt"></cs-unit>
+      <cs-unit id="s2" type="splitter" at="5,1" label="Extraction 2"></cs-unit>
+      <cs-unit id="lpt" type="turbine" at="5,2" label="LP turbine" values="W_lpt"></cs-unit>
+      <cs-unit id="cd" type="condenser" at="5,3" label="Condenser" values="Q_con, water: m_cw"></cs-unit>
+      <cs-unit id="pu1" type="pump" at="5,4" label="Feed pump" values="W_pu1"></cs-unit>
+      <cs-unit id="fwh1" type="exchanger" at="4,3" label="FWH 1" values="Q_fwh1"></cs-unit>
+      <cs-unit id="mx1" type="mixer" at="3,3" label="Mix 1"></cs-unit>
+      <cs-unit id="fwh2" type="exchanger" at="2,3" label="FWH 2" values="Q_fwh2"></cs-unit>
+      <cs-unit id="dsh" type="exchanger" at="2,2" label="Desuperheater"></cs-unit>
+      <cs-unit id="mx2" type="mixer" at="1,2" label="Mix 2"></cs-unit>
+      <cs-unit id="pu3" type="pump" at="3,4" label="Drain pump 3" values="W_pu3"></cs-unit>
+      <cs-unit id="pu2" type="pump" at="1,3" label="Drain pump 2" values="W_pu2"></cs-unit>
+
+      <cs-pipe from="sg" to="hpt" state="1" values="T[1], P[1], m_1"></cs-pipe>
+      <cs-pipe from="hpt" to="s1" state="2" values="T[2], P[2]"></cs-pipe>
+      <cs-pipe from="s1" to="mpt" state="3" values="m_3"></cs-pipe>
+      <cs-pipe from="mpt" to="s2" state="4" values="T[4], P[4]"></cs-pipe>
+      <cs-pipe from="s2" to="lpt" state="5" values="m_5"></cs-pipe>
+      <cs-pipe from="lpt" to="cd" state="6" values="T[6], P[6]"></cs-pipe>
+      <cs-pipe from="cd" to="pu1" state="7" values="T[7]"></cs-pipe>
+      <cs-pipe from="pu1" to="fwh1" state="8" values="T[8], P[8]"></cs-pipe>
+      <cs-pipe from="fwh1" to="mx1" state="9" values="T[9]"></cs-pipe>
+      <cs-pipe from="mx1" to="fwh2" state="10" values="T[10]"></cs-pipe>
+      <cs-pipe from="fwh2" to="dsh" state="11" values="T[11]"></cs-pipe>
+      <cs-pipe from="dsh" to="mx2" state="12" values="T[12]"></cs-pipe>
+      <cs-pipe from="mx2" to="sg" state="13" values="T[13], P[13]"></cs-pipe>
+      <cs-pipe from="s1" to="dsh" state="21" values="m_21"></cs-pipe>
+      <cs-pipe from="dsh" to="fwh2" state="22" values="p_22"></cs-pipe>
+      <cs-pipe from="fwh2" to="pu2" state="23"></cs-pipe>
+      <cs-pipe from="pu2" to="mx2" state="24"></cs-pipe>
+      <cs-pipe from="s2" to="fwh1" state="31" values="m_31"></cs-pipe>
+      <cs-pipe from="fwh1" to="pu3" state="32"></cs-pipe>
+      <cs-pipe from="pu3" to="mx1" state="33"></cs-pipe>
+    </cs-schematic>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Expansion line (h-s)</h2>
+    <cs-plot ref="hs"></cs-plot>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Temperature - entropy diagram</h2>
+    <cs-plot ref="ts"></cs-plot>
+  </section>
+
+  <section class="cs-card">
+    <h2>Main line state points</h2>
+    <cs-table rows="1..13" columns="T[i] in °C, P[i] in bar, h[i] in kJ/kg, s[i] in kJ/kg-K" names="Live steam; HP exhaust; MP inlet; MP exhaust; LP inlet; LP exhaust; Condenser out; Feed pump out; FWH 1 out; After mix 1; FWH 2 out; Desuperheater out; Steam generator in"></cs-table>
+  </section>
+
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script>
+  CoolSolve.onData(() => {
+    const v = (n) => CoolSolve.value(n), m1 = v('m_1'), k = 34 / m1;
+    const stage = [['HP', v('m_1')], ['MP', v('m_3')], ['LP', v('m_5')]];
+    let g = '';
+    stage.forEach(([n, m], i) => {
+      const x = 20 + 215 * i, h = m * k;
+      g += `<rect x="${x}" y="${46 - h / 2}" width="180" height="${h}" rx="3" fill="var(--cs-cycle)" opacity=".8"/>` +
+        `<text x="${x + 90}" y="18" text-anchor="middle" font-size="14" fill="var(--cs-fg)">${n} turbine: ${m.toFixed(1)} kg/s</text>`;
+    });
+    [['m_21', 'to FWH 2'], ['m_31', 'to FWH 1']].forEach(([n, t], i) => {
+      const x = 207 + 215 * i, w = v(n) * k;
+      g += `<path d="M${x} 46V92" stroke="var(--cs-s1)" stroke-width="${w}"/><path d="M${x - w} 90L${x} 104L${x + w} 90Z" fill="var(--cs-s1)"/>` +
+        `<text x="${x}" y="122" text-anchor="middle" font-size="14" fill="var(--cs-fg)">${v(n).toFixed(1)} kg/s ${t} (${(100 * v(n) / m1).toFixed(1)} %)</text>`;
+    });
+    document.getElementById('flows').innerHTML = g;
+  });
+</script>
+</body>
+</html>

@@ -121,6 +121,7 @@ inner `Example 2.4.EES` was extracted before running `ees_extract.py`).
   equations).
 - **Level**: score 0 of docs/taxonomy.md §3 (< 50 equations, all explicit,
   no function/array, single zone, no calibration or tuning) → level 1.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the two layers in series or in parallel with their resistance circuit, the temperature through the wall and the heat rate against the conductivity of B. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Intake stroke of a spark-ignition engine</title>
+  <style>
+    .draw text { font: 14px system-ui, sans-serif; fill: var(--cs-fg); }
+    .draw .k { fill: var(--cs-muted); font-size: 13px; }
+    .metal { fill: #94a3b8; stroke: #475569; stroke-width: 1.5; }
+    .dark { fill: #64748b; stroke: #334155; stroke-width: 1.5; }
+    .port { fill: #cbd5e1; stroke: #475569; stroke-width: 1.5; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+<header class="cs-header">
+  <h1>Intake stroke of a spark-ignition engine</h1>
+  <p>crank-angle resolved, from the opening to the closing of the intake valve</p>
+  <cs-status></cs-status>
+</header>
+<main class="cs-page">
+  <section class="cs-card cs-half">
+    <h2>Cylinder</h2>
+    <svg class="draw" viewBox="0 0 560 560" role="img" aria-label="Section of the cylinder with piston, connecting rod, crank and intake valve">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L10 5L0 10Z" fill="context-stroke"/></marker></defs>
+      <path d="M140 330V420A110 110 0 0 0 360 420V330" fill="none" stroke="var(--cs-line)" stroke-width="4"/>
+      <rect id="gas" x="170" y="92" width="160" data-cs-fill="T" data-cs-colormap="300:#93c5fd,500:#c7d2fe,900:#fdba74,1400:#ef4444"/>
+      <g id="dots" fill="#0f172a" opacity=".55"></g>
+      <rect class="metal" x="154" y="92" width="16" height="250"/><rect class="metal" x="330" y="92" width="16" height="250"/>
+      <line id="rod" stroke="#64748b" stroke-width="15" stroke-linecap="round"/>
+      <g id="piston"><rect class="metal" x="172" y="0" width="156" height="66" rx="4"/><path d="M172 9H328M172 17H328" stroke="#475569"/><circle class="dark" cx="250" cy="28" r="9"/></g>
+      <g id="crank"><path class="dark" d="M-46 28A54 54 0 0 0 46 28L16 -80A17 17 0 0 0 -16 -80Z"/><circle cy="-80" r="10" fill="#e2e8f0" stroke="#334155"/><circle r="14" fill="#e2e8f0" stroke="#334155"/></g>
+      <rect class="metal" x="140" y="34" width="220" height="58"/>
+      <path class="port" d="M36 46H188Q214 46 219 91H189Q187 71 170 70H36Z"/><path class="port" d="M464 46H312Q286 46 281 91H311Q313 71 330 70H464Z"/>
+      <path d="M44 58H176Q196 60 203 86" fill="none" stroke="#2563eb" stroke-width="4" data-cs-flow="M_dot" data-cs-flow-ref="0.05" data-cs-show="M_dot > 0"/>
+      <g id="iv"><path d="M204 6V88" stroke="#334155" stroke-width="6"/><path d="M187 93H221L211 85H197Z" fill="#2563eb" stroke="#1e3a8a"/></g>
+      <path d="M296 6V88" stroke="#334155" stroke-width="6"/><path d="M279 93H313L303 85H289Z" fill="#dc2626" stroke="#7f1d1d"/>
+      <text class="k" x="36" y="36">intake</text><text class="k" x="464" y="36" text-anchor="end">exhaust, closed</text>
+      <!-- heat to or from the wall -->
+      <path id="qw" stroke="#ea580c" stroke-width="6" marker-end="url(#ah)"/><text id="qt" x="400" y="152"></text><text class="k" id="ql" x="400" y="171"></text>
+      <text class="k" x="30" y="150">pressure</text><text x="30" y="170" data-cs-value="p" data-cs-unit="bar" data-cs-decimals="3"></text>
+      <text class="k" x="30" y="204">temperature</text><text x="30" y="224" id="tt"></text>
+      <text class="k" x="30" y="258">mass of gas</text><text x="30" y="278" data-cs-value="m" data-cs-unit="mg" data-cs-decimals="0"></text>
+      <text class="k" x="400" y="258">intake flow</text><text x="400" y="278" data-cs-value="M_dot" data-cs-unit="g/s" data-cs-decimals="1"></text>
+      <text class="k" x="400" y="312">crank angle</text><text x="400" y="332" id="ang"></text>
+    </svg>
+  </section>
+  <section class="cs-card cs-half">
+    <h2>At the end of the stroke</h2>
+    <div class="cs-kpis" id="kpi"></div>
+    <h2 style="font-size:1.05em;margin:18px 0 8px">Inputs</h2>
+    <div class="cs-inputs">
+      <cs-input name="R_v" label="Compression ratio" min="7" max="13" step="0.5"></cs-input>
+      <cs-input name="T_w" label="Wall temperature [K]" min="320" max="500" step="10"></cs-input>
+      <cs-input name="U_w" label="Wall heat transfer" min="0" max="1500" step="50"></cs-input>
+      <cs-input name="T_c" label="Residual gas [K]" min="800" max="1800" step="50"></cs-input>
+    </div>
+    <div class="cs-buttons"><cs-button action="solve"></cs-button><cs-button action="reset-inputs"></cs-button></div>
+    <h2 style="font-size:1.05em;margin:18px 0 4px">Mass of gas and its temperature</h2>
+    <cs-plot x="theta" y="m" y-unit="mg" cursor height="185"></cs-plot>
+    <cs-plot x="theta" y="T" cursor height="185"></cs-plot>
+  </section>
+  <section class="cs-card"><cs-player duration="8" autoplay></cs-player></section>
+  <section class="cs-card cs-half"><h2>Heat to the wall and work on the piston</h2><cs-plot x="theta" y="Q_dot_w, W_dot" y-unit="kW" cursor height="250"></cs-plot></section>
+  <section class="cs-card cs-half"><h2>Pressure and volume</h2><cs-plot x="V" y="p" x-unit="cm3" y-unit="bar" cursor height="250" y-range="0; 1.4"></cs-plot></section>
+  <section class="cs-card"><p class="cs-muted" style="margin:0">The model integrates the intake stroke only, from -360° to -180° of crank angle. The Weibe combustion, set between -20° and 20°, is outside this window: no fuel burns here. Temperatures are absolute, as in the original model.</p></section>
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id), HEAD = 92, CX = 250;
+  let s = 11; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647, P = Array.from({ length: 150 }, () => [178 + 144 * rnd(), rnd()]);
+  $('dots').innerHTML = P.map(([x]) => `<circle cx="${x.toFixed(0)}" r="2.2"/>`).join('');
+  CoolSolve.onData((d) => {
+    const c = d.integral?.columns; if (!c) return;
+    const n = c.m.length - 1, v = CoolSolve.value, k = (l, x, u) => `<div><div class="cs-muted" style="font-size:.9em">${l}</div><span style="font-size:1.7em;font-weight:650">${x}</span> <span class="cs-muted" style="font-size:.85em">${u}</span></div>`;
+    const fresh = c.m[n] - c.m[0];
+    $('kpi').innerHTML = k('Fresh charge', (fresh * 1e6).toFixed(0), 'mg') + k('Filling of the swept volume', (100 * fresh / v('m_s')).toFixed(0), '%') + k('Temperature', c.T[n].toFixed(0), 'K') + k('Work on the piston', v('W_tot').toFixed(0), 'J');
+  });
+  CoolSolve.onFrame((ctx) => {
+    const g = ctx.get, D = g('D'), L = g('L'), B = g('B'), th = g('theta');
+    if (!isFinite(D) || !isFinite(th)) return;
+    const a = th * Math.PI / 180, k = 160 / D, R = L / 2, x = B + R - (R * Math.cos(a) + Math.sqrt(B * B - (R * Math.sin(a)) ** 2));
+    const crown = HEAD + L / (g('R_v') - 1) * k + x * k, cy = HEAD + L / (g('R_v') - 1) * k + 28 + (B + R) * k, px = CX + R * k * Math.sin(a), py = cy - R * k * Math.cos(a);
+    $('gas').setAttribute('height', (crown - HEAD).toFixed(1));
+    $('piston').setAttribute('transform', `translate(0 ${crown.toFixed(1)})`);
+    for (const [n, q] of [['x1', CX], ['y1', crown + 28], ['x2', px], ['y2', py]]) $('rod').setAttribute(n, q.toFixed(1));
+    $('crank').setAttribute('transform', `translate(${CX} ${cy.toFixed(1)}) rotate(${th.toFixed(1)}) scale(${(R * k / 80).toFixed(3)})`);
+    const o = (th - g('theta_ivo')) / (g('theta_ivc') - g('theta_ivo'));
+    $('iv').setAttribute('transform', `translate(0 ${(11 * Math.sin(Math.PI * Math.max(0, Math.min(1, o)))).toFixed(1)})`);
+    const n = Math.round(150 * Math.min(1, g('m') / 1.1e-3)); // one dot for 7 mg of gas
+    [...$('dots').children].forEach((c, i) => { c.style.display = i < n ? '' : 'none'; c.setAttribute('cy', (HEAD + 4 + P[i][1] * (crown - HEAD - 8)).toFixed(1)); });
+    const Q = g('Q_dot_w'), w = Math.min(40, Math.abs(Q) / 100);
+    $('qw').setAttribute('d', w < 3 ? '' : Q > 0 ? `M348 146h${w}` : `M${348 + w} 146h${-w}`);
+    $('qt').textContent = `${(Math.abs(Q) / 1000).toFixed(2)} kW`; $('ql').textContent = Q > 0 ? 'to the wall' : 'from the wall';
+    $('tt').textContent = `${g('T').toFixed(0)} K`; $('ang').textContent = `${th.toFixed(0)}°`;
+  });
+</script>
+</body>
+</html>

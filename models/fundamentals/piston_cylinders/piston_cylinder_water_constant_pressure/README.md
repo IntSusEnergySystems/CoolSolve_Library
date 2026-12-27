@@ -157,6 +157,7 @@ of Liège), not the author. Source file:
   semi-empirical, off-design or dynamic physics → 0; converges without
   curated guesses (11 iterations from the default guess, 3 with the stored
   solution) → 0. Score 1 → level 1.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the cylinder before and after heating with volumes to scale, the T-s diagram of the two states and the shares of liquid and vapour. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>SEGS solar thermal power plant</title>
+  <style>
+    #plant text { font: 14px system-ui, sans-serif; fill: var(--cs-fg); }
+    #plant .b { font-weight: 600; }
+    #plant .k { fill: var(--cs-muted); font-size: 13px; }
+    #plant .box { fill: var(--cs-card); stroke: var(--cs-fg); stroke-width: 2.2; stroke-linejoin: round; }
+    #plant .p { fill: none; stroke-width: 5; stroke-linejoin: round; }
+    #plant .gap { fill: none; stroke: var(--cs-card); stroke-width: 12; }
+    #plant .oh { stroke: #ea580c; } #plant .oc { stroke: #fbbf24; }
+    #plant .st { stroke: #dc2626; } #plant .ex { stroke: #94a3b8; stroke-width: 3.5; } #plant .fw { stroke: #2563eb; } #plant .cw { stroke: #06b6d4; }
+    #plant .dr { stroke: #60a5fa; stroke-width: 2.5; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+<header class="cs-header">
+  <h1>SEGS solar thermal power plant</h1>
+  <p>parabolic troughs with thermal oil, reheat steam cycle, five preheaters and a deaerator</p>
+  <cs-status></cs-status>
+</header>
+<main class="cs-page">
+  <section class="cs-card cs-two-thirds">
+    <h2>Performance</h2>
+    <div class="cs-kpis">
+      <cs-value name="P_net" label="Net power" unit="MW" decimals="1"></cs-value>
+      <cs-value name="Q_sol" label="Heat from the solar field" unit="MW" decimals="1"></cs-value>
+      <cs-value expr="P_net/Q_sol*100" label="Heat to net power [%]" decimals="1"></cs-value>
+      <cs-value name="m_70" label="Oil flow" unit="kg/s" decimals="0"></cs-value>
+    </div>
+    <h2 style="font-size:1.05em;margin:18px 0 4px">Where the solar heat goes</h2>
+    <svg id="split" viewBox="0 0 780 118" role="img" aria-label="Share of the solar heat to net power, condenser and other uses"></svg>
+  </section>
+  <section class="cs-card cs-third">
+    <h2>Inputs</h2>
+    <div class="cs-inputs">
+      <cs-input name="T_70" label="Oil from the field" min="382" max="400" step="1"></cs-input>
+      <cs-input name="T_1" label="Live steam" min="340" max="380" step="1"></cs-input>
+      <cs-input name="m_3" label="Steam flow" min="25" max="50" step="1"></cs-input>
+      <cs-input name="p_16" label="Condenser" unit="bar" min="0.06" max="0.15" step="0.005"></cs-input>
+    </div>
+    <div class="cs-buttons"><cs-button action="solve"></cs-button><cs-button action="reset-inputs"></cs-button></div>
+  </section>
+  <section class="cs-card">
+    <h2>Plant</h2>
+    <svg id="plant" viewBox="0 0 1260 610" role="img" aria-label="Flow diagram of the solar field, steam generator, turbines, condenser and preheaters"></svg>
+  </section>
+  <section class="cs-card cs-half">
+    <h2>Steam cycle, temperature - entropy</h2>
+    <cs-plot ref="ts"></cs-plot>
+  </section>
+  <section class="cs-card cs-half">
+    <h2>Steam generator: temperatures against heat transferred</h2>
+    <div id="tq"></div>
+    <p class="cs-muted" style="margin:6px 0 0">The oil can cool only to the evaporation temperature plus the pinch at the entrance of the evaporator: this sets the oil flow.</p>
+  </section>
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script data-csl="draw">
+/* csl-draw 2: curves from arrays, profiles and functions of the solved values. Copied into the pages by tools/dashboard_tool.py sync; edit the original in templates/dashboard/. */
+const CSL = {
+  colors: ['var(--cs-s0)', 'var(--cs-cycle)', '#9333ea', 'var(--cs-ok)'],
+  v: (n, k = 1) => CoolSolve.value(n) * k,
+  /* values of name[a] .. name[b], times k plus o */
+  arr(n, a, b, k = 1, o = 0) { const r = []; for (let i = a; i <= b; i++) r.push(CoolSolve.value(`${n}[${i}]`) * k + o); return r; },
+  zip: (x, y) => x.map((v, i) => [v, y[i]]),
+  /* n + 1 points of the function f between a and b */
+  fn: (f, a, b, n = 80) => Array.from({ length: n + 1 }, (_, i) => { const x = a + (b - a) * i / n; return [x, f(x)]; }),
+  num: (v) => !isFinite(v) ? '–' : v === 0 ? '0' : Math.abs(v) >= 1e5 || Math.abs(v) < 1e-3 ? v.toExponential(2) : String(+v.toPrecision(4)),
+  ticks(a, b, n) {
+    const r = (b - a) / n, p = 10 ** Math.floor(Math.log10(r)), s = [1, 2, 2.5, 5, 10].find((m) => m * p >= r * 0.999) * p, t = [];
+    for (let v = Math.ceil(a / s - 1e-9) * s; v <= b + s * 1e-9; v += s) t.push(+v.toPrecision(10));
+    return t;
+  },
+  /* chart('id', { x: {label, range, log}, y: {label, range, log}, height, width,
+       series: [{ name, pts: [[x, y], ...], color, dash, dots, line, step }],
+       marks: [{ x, y, label, color }], vlines: [{ x, label }], hlines: [{ y, label }], bands: [{ from, to, label }] }) */
+  chart(id, o) {
+    const el = document.getElementById(id), W = o.width || 560, H = o.height || 300, C = CSL.colors;
+    const S = o.series.map((s, i) => ({ ...s, color: s.color || C[i % 4], pts: s.pts.filter((p) => isFinite(p[0]) && isFinite(p[1])) }));
+    const M = (o.marks || []).filter((m) => isFinite(m.x) && isFinite(m.y));
+    const all = S.flatMap((s) => s.pts).concat(M.map((m) => [m.x, m.y]));
+    if (!all.length) { el.innerHTML = '<p class="cs-muted">Solve the model to see this chart.</p>'; return; }
+    const lim = (k, ax) => {
+      const v = all.map((p) => p[k]).filter((u) => !ax.log || u > 0), r = ax.range || [];
+      let a = r[0] ?? Math.min(...v), b = r[1] ?? Math.max(...v);
+      if (ax.log) return [Math.log10(a), Math.log10(b) > Math.log10(a) ? Math.log10(b) : Math.log10(a) + 1];
+      const d = (b - a) || Math.abs(b) || 1;
+      if (k && r[0] == null) a = a >= 0 && a < 0.25 * d ? 0 : a - 0.06 * d;
+      if (k && r[1] == null) b += 0.08 * d;
+      return b > a ? [a, b] : [a - d / 2, a + d / 2];
+    };
+    const X = o.x || {}, Y = o.y || {}, [x0, x1] = lim(0, X), [y0, y1] = lim(1, Y);
+    const tk = (a, b, l, n) => l ? Array.from({ length: Math.floor(b + 1e-9) - Math.ceil(a - 1e-9) + 1 }, (_, i) => 10 ** (Math.ceil(a - 1e-9) + i)) : CSL.ticks(a, b, n);
+    const tx = tk(x0, x1, X.log, 7), ty = tk(y0, y1, Y.log, 5);
+    const lg = S.length > 1 ? 20 : 4, L = 28 + 7 * Math.max(...ty.map((t) => CSL.num(t).length)) + 4, R = 18, T = lg + 6, B = 40;
+    const px = (v) => L + ((X.log ? Math.log10(v) : v) - x0) / (x1 - x0) * (W - L - R), py = (v) => H - B - ((Y.log ? Math.log10(v) : v) - y0) / (y1 - y0) * (H - T - B);
+    const f = (v) => v.toFixed(1), clip = `${id}-c`, esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    let g = `<defs><clipPath id="${clip}"><rect x="${L - 6}" y="${T - 6}" width="${W - L - R + 12}" height="${H - T - B + 12}"/></clipPath></defs>`;
+    for (const b of o.bands || []) { const a = px(b.from), c = px(b.to); g += `<rect x="${f(Math.min(a, c))}" y="${T}" width="${f(Math.abs(c - a))}" height="${H - T - B}" fill="${b.color || 'var(--cs-muted)'}" opacity=".12"/><text class="cs-tick" x="${f((a + c) / 2)}" y="${T + 13}" text-anchor="middle">${esc(b.label || '')}</text>`; }
+    for (const t of tx) g += `<path class="cs-grid" d="M${f(px(t))} ${T}V${H - B}"/><text class="cs-tick" x="${f(px(t))}" y="${H - B + 15}" text-anchor="middle">${CSL.num(t)}</text>`;
+    for (const t of ty) g += `<path class="cs-grid" d="M${L} ${f(py(t))}H${W - R}"/><text class="cs-tick" x="${L - 6}" y="${f(py(t) + 4)}" text-anchor="end">${CSL.num(t)}</text>`;
+    g += `<path class="cs-frame" d="M${L} ${T}V${H - B}H${W - R}"/><text class="cs-axis" x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">${esc(X.label || '')}</text><text class="cs-axis" transform="translate(15 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle">${esc(Y.label || '')}</text><g clip-path="url(#${clip})">`;
+    for (const h of o.hlines || []) g += `<path d="M${L} ${f(py(h.y))}H${W - R}" stroke="var(--cs-muted)" stroke-dasharray="5 4"/><text class="cs-tick" x="${W - R - 4}" y="${f(py(h.y) - 5)}" text-anchor="end">${esc(h.label || '')}</text>`;
+    for (const h of o.vlines || []) g += `<path d="M${f(px(h.x))} ${T}V${H - B}" stroke="var(--cs-muted)" stroke-dasharray="5 4"/><text class="cs-tick" x="${f(px(h.x) + 5)}" y="${T + 13}">${esc(h.label || '')}</text>`;
+    for (const s of S) {
+      if (s.line !== false) g += `<path fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" ${s.dash ? 'stroke-dasharray="6 4"' : ''} d="${s.pts.map((p, i) => i && s.step ? `H${f(px(p[0]))}V${f(py(p[1]))}` : `${i ? 'L' : 'M'}${f(px(p[0]))} ${f(py(p[1]))}`).join('')}"/>`;
+      if (s.dots) g += s.pts.map((p) => `<circle cx="${f(px(p[0]))}" cy="${f(py(p[1]))}" r="4" fill="${s.color}" stroke="var(--cs-card)" stroke-width="1.5"/>`).join('');
+    }
+    g += '</g>';
+    /* a label goes to the corner of its point where it meets the fewest curves */
+    const dots = S.filter((s) => s.line !== false).flatMap((s) => s.pts.slice(1).flatMap((p, i) => { const q = s.pts[i], n = Math.min(60, Math.ceil(Math.abs(px(p[0]) - px(q[0])) / 4) + 1); return Array.from({ length: n }, (_, k) => [px(q[0]) + (px(p[0]) - px(q[0])) * k / n, py(q[1]) + (py(p[1]) - py(q[1])) * k / n]); })).concat(M.map((m) => [px(m.x), py(m.y)]), (o.hlines || []).flatMap((h) => CSL.fn(() => py(h.y), L, W, 99)));
+    for (const m of M) {
+      const t = String(m.label || ''), w = 6.8 * t.length, cx = px(m.x), cy = py(m.y);
+      const c = [[10, -8], [-10 - w, -8], [10, 18], [-10 - w, 18], [-w / 2, -13], [-w / 2, 23]].map(([a, b], i) => { const l = cx + a, y = cy + b; return [dots.filter((p) => p[0] > l - 3 && p[0] < l + w + 3 && p[1] > y - 13 && p[1] < y + 4).length + (l < L + 2 || l + w > W || y - 12 < T || y > H - B - 2 ? 1000 : 0) + i / 10, l, y]; }).sort((a, b) => a[0] - b[0])[0];
+      g += `<circle cx="${f(cx)}" cy="${f(cy)}" r="5.5" fill="${m.color || 'var(--cs-fg)'}" stroke="var(--cs-card)" stroke-width="2"/><text class="cs-axis" x="${f(c[1] + w / 2)}" y="${f(c[2])}" text-anchor="middle">${esc(t)}</text>`;
+      dots.push([c[1] + w / 4, c[2] - 5], [c[1] + w / 2, c[2] - 5], [c[1] + 3 * w / 4, c[2] - 5]);
+    }
+    if (S.length > 1) { let u = L; for (const s of S) { g += `<path d="M${u} 11h18" stroke="${s.color}" stroke-width="3" ${s.dash ? 'stroke-dasharray="6 4"' : ''}/><text class="cs-axis" x="${u + 23}" y="15">${esc(s.name)}</text>`; u += 40 + 6.4 * s.name.length; } }
+    el.innerHTML = `<svg class="cs-plot-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.title || Y.label || '')}">${g}<path class="cs-cursor-line" d=""/><g></g><rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/></svg>`;
+    const svg = el.firstChild, box = svg.lastChild, tip = box.previousSibling, cur = tip.previousSibling;
+    box.onpointerleave = () => { tip.innerHTML = ''; cur.setAttribute('d', ''); };
+    box.onpointermove = (e) => {
+      const q = svg.getBoundingClientRect(), mx = (e.clientX - q.left) * W / q.width;
+      const hit = S.filter((s) => s.pts.length).map((s) => [s, s.pts.reduce((a, p) => Math.abs(px(p[0]) - mx) < Math.abs(px(a[0]) - mx) ? p : a)]);
+      const cx = px(hit[0][1][0]), rows = [`${X.label || 'x'}: ${CSL.num(hit[0][1][0])}`, ...hit.map(([s, p]) => `${s.name || Y.label || 'y'}: ${CSL.num(p[1])}`)];
+      const w = 14 + 6.3 * Math.max(...rows.map((r) => r.length)), bx = cx + w + 12 > W ? cx - w - 8 : cx + 8;
+      cur.setAttribute('d', `M${f(cx)} ${T}V${H - B}`);
+      tip.innerHTML = `<rect x="${f(bx)}" y="${T + 4}" width="${f(w)}" height="${rows.length * 15 + 8}" rx="5" fill="var(--cs-card)" stroke="var(--cs-line)"/>` + rows.map((r, i) => `<text class="cs-axis" x="${f(bx + 7)}" y="${T + 19 + 15 * i}">${esc(r)}</text>`).join('') + hit.map(([s, p]) => `<circle cx="${f(px(p[0]))}" cy="${f(py(p[1]))}" r="4" fill="${s.color}"/>`).join('');
+    };
+    return { svg, px, py }; // to add a moving point: positions in the drawing of a value of x, of y
+  },
+  /* path on the saved diagram <cs-plot ref="...">: pts in the units of its axes, the first n in full with a dot at the end, the others pale */
+  trail(ref, pts, n = pts.length, color = 'var(--cs-cycle)') {
+    const s = document.querySelector(`cs-plot[ref="${ref}"] svg.cs-diagram`), b = s && s.querySelector('.cp-background');
+    if (!b) return;
+    const a = (k) => +b.getAttribute(k), at = (z, v, p, w) => {
+      const [l, h] = s.getAttribute(`data-${z}-limits`).split(' ').map(Number);
+      return p + w * (s.getAttribute(`data-${z}-log`) === '1' ? Math.log(v / l) / Math.log(h / l) : (v - l) / (h - l));
+    };
+    const d = (P) => P.length ? 'M' + P.map(([x, y]) => `${at('x', x, a('x'), a('width')).toFixed(1)} ${at('y', y, a('y') + a('height'), -a('height')).toFixed(1)}`).join('L') : '';
+    let g = s.querySelector('.csl-trail');
+    if (!g) {
+      (s.querySelector('.cs-diagram-overlay') || s.lastChild).insertAdjacentHTML('beforebegin', `<g class="csl-trail" fill="none" stroke="${color}" stroke-width="3"><path opacity=".3"/><path/><circle r="6.5" fill="${color}" stroke="#fff" stroke-width="2"/></g>`);
+      g = s.querySelector('.csl-trail');
+    }
+    const c = d(pts.slice(0, n)), e = (n ? c : 'M-9 -9').split(/[ML ]/).slice(-2);
+    g.children[0].setAttribute('d', d(pts)); g.children[1].setAttribute('d', c); g.children[2].setAttribute('cx', e[0]); g.children[2].setAttribute('cy', e[1]);
+  },
+};
+</script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const val = (e, u, d, x, y, c = '', a = 'start') => `<text x="${x}" y="${y}" class="${c}" text-anchor="${a}" data-cs-value="${e}" data-cs-unit="${u}" data-cs-decimals="${d}"></text>`;
+  const pipe = (c, d, m) => `<path class="p ${c}" d="${d}"/>` + (m ? `<path d="${d}" fill="none" stroke="#fff" stroke-width="2" stroke-opacity=".85" data-cs-flow="${m[0]}" data-cs-flow-ref="${m[1]}"/>` : '');
+  const box = (x, y, w, h, t, s) => `<rect class="box" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/><text x="${x + w / 2}" y="${y + h / 2 + (s ? -2 : 5)}" text-anchor="middle" class="b">${t}</text>${s ? `<text x="${x + w / 2}" y="${y + h / 2 + 16}" text-anchor="middle" class="k">${s}</text>` : ''}`;
+  const pump = (x, y, r = 15) => `<circle class="box" cx="${x}" cy="${y}" r="${r}"/><path d="M${x + 6} ${y - r + 2}L${x - r} ${y}L${x + 6} ${y + r - 2}" fill="none" stroke="var(--cs-fg)" stroke-width="2"/>`;
+  let g = '';
+  // solar field: four loops of troughs
+  g += '<circle cx="112" cy="34" r="17" fill="#facc15"/>' + Array.from({ length: 8 }, (_, i) => `<path d="M112 34m0 -23v-7" stroke="#facc15" stroke-width="3" transform="rotate(${45 * i} 112 34)"/>`).join('');
+  g += pipe('oc', 'M320 470H26V108', ['m_70', 400]) + pipe('oh', 'M206 108V372M206 108V70H300V108', ['m_70', 400]);
+  for (let i = 0; i < 4; i++) {
+    const y = 108 + 88 * i;
+    g += `<path d="M44 ${y + 20}Q56 ${y - 28} 70 ${y - 22}H190Q178 ${y - 26} 166 ${y + 20}Z" fill="#bae6fd" stroke="#64748b" stroke-width="1.5"/><path d="M44 ${y + 20}H166" stroke="#64748b" stroke-width="4"/>`;
+    g += `<path d="M26 ${y}H206" stroke="url(#oil)" stroke-width="5" fill="none"/><path d="M26 ${y}H206" fill="none" stroke="#fff" stroke-width="2" data-cs-flow="m_70" data-cs-flow-ref="400"/>`;
+  }
+  g = '<defs><linearGradient id="oil" gradientUnits="userSpaceOnUse" x1="26" x2="206" y1="0" y2="0"><stop stop-color="#fbbf24"/><stop offset="1" stop-color="#ea580c"/></linearGradient></defs>' + g;
+  // steam generator, oil going down, water going up; reheater in parallel
+  g += pipe('oh', 'M300 70H430V240', ['m_76', 60]) + pipe('oh', 'M300 108V420') + pipe('oc', 'M430 290V470H320', ['m_77', 60]) + pipe('oc', 'M300 400V470');
+  g += `<path class="gap" d="M352 130H470"/><path class="gap" d="M380 300V440"/>`;
+  g += pipe('st', 'M352 130H478V150', ['m_1', 40]) + pipe('fw', 'M650 540H380V370H352', ['m_31', 40]);
+  g += box(248, 104, 104, 56, 'Superheater') + box(248, 212, 104, 64, 'Evaporator', 'and drum') + box(248, 340, 104, 56, 'Economiser') + box(384, 238, 92, 56, 'Reheater');
+  g += pump(232, 470) + '<text x="232" y="502" text-anchor="middle" class="k">oil pump</text>';
+  g += val('T_70', '°C', 0, 214, 60, 'b') + val('T_79', '°C', 0, 40, 496, 'b') + val('T_73', '°C', 0, 292, 190, 'k', 'end') + '<text x="292" y="312" class="k" text-anchor="end"><tspan data-cs-value="T_74" data-cs-hide-unit data-cs-decimals="0"></tspan> °C</text>' + val('T_75', '°C', 0, 292, 428, 'k', 'end') + val('T_77', '°C', 0, 422, 330, 'k', 'end');
+  g += val('T_1', '°C', 0, 360, 118, 'b') + val('T_31', '°C', 0, 388, 492, 'k');
+  // turbines: the stage limits stand above the preheaters fed by their extractions
+  const tb = (x) => x < 640 ? 24 + (x - 470) * 0.24 : 28 + (x - 662) * 0.115, cut = (x) => `<path d="M${x} ${150 - tb(x)}V${150 + tb(x)}" stroke="var(--cs-muted)" stroke-dasharray="4 3"/>`;
+  g += '<path d="M470 150H1180" stroke="var(--cs-fg)" stroke-width="5"/>';
+  g += `<path class="box" d="M478 ${150 - tb(478)}L610 ${150 - tb(610)}V${150 + tb(610)}L478 ${150 + tb(478)}Z"/><path class="box" d="M670 ${150 - tb(670)}L1050 ${150 - tb(1050)}V${150 + tb(1050)}L670 ${150 + tb(670)}Z"/>`;
+  g += [540, 740, 825, 905, 985].map(cut).join('') + '<circle class="box" cx="1200" cy="150" r="26"/><text x="1200" y="156" text-anchor="middle" class="b" style="font-size:17px">G</text>';
+  g += '<text x="544" y="82" text-anchor="middle" class="b">High pressure</text><text x="850" y="56" text-anchor="middle" class="b">Low pressure</text><text x="850" y="76" text-anchor="middle" class="k">in each stage: shaft power, MW</text><text x="1200" y="112" text-anchor="middle" class="k">net power</text>' + val('P_net', 'MW', 1, 1200, 198, 'b', 'middle');
+  [['hpt1', 509], ['hpt2', 575], ['lpt1', 705], ['lpt2', 783], ['lpt3', 865], ['lpt4', 945], ['lpt5', 1018]].forEach(([n, x]) => { g += val(`P_${n}`, 'MW', 1, x, 155, 'k', 'middle').replace('data-cs-value', 'data-cs-hide-unit data-cs-value'); });
+  // reheat
+  g += pipe('ex', `M610 ${150 + tb(610)}V282H476`, ['m_6', 35]) + pipe('st', 'M476 256H640V130H670', ['m_7', 35]);
+  g += val('T_7', '°C', 0, 662, 118, 'b', 'end');
+  // extractions: x, pressure, flow, name, water outlet temperature
+  const H = [[540, 'p_36', 'm_36', 'HP 2', 'T_31', 540], [610, 'p_40', 'm_40', 'HP 1', 'T_29', 610], [740, 'p_45', 'm_45', 'Deaerator', 'T[12]', 740], [825, 'p_46', 'm_46', 'LP 3', 'T_25', 825], [905, 'p_50', 'm_50', 'LP 2', 'T_23', 905], [985, 'p_55', 'm_55', 'LP 1', 'T_21', 985]];
+  g += pipe('fw', 'M1105 372V540H650', ['m_18', 35]);
+  H.forEach(([x, p, m, n, t]) => {
+    const y0 = x === 610 ? 282 : 150 + tb(x);
+    if (x === 540) g += `<path class="gap" d="M540 246V292"/>`;
+    g += pipe('ex', `M${x} ${y0}V512`, [m, 2.5]);
+    g += val(p, 'bar', 1, x + 7, 388, 'k') + val(m, 'kg/s', 2, x + 7, 406, 'k');
+    g += (x === 740 ? `<rect class="box" x="716" y="508" width="48" height="62" rx="20"/>` : `<rect class="box" x="${x - 21}" y="512" width="42" height="56" rx="4"/><path d="M${x - 21} 540h10l5 -11 11 22 5 -11h11" fill="none" stroke="var(--cs-fg)" stroke-width="2"/>`);
+    g += `<text x="${x + 7}" y="${476}" class="b">${n}</text>` + val(t, '°C', 0, x + 7, 494, 'k');
+  });
+  // drains
+  g += pipe('dr', 'M540 568V590H590V552') + pipe('dr', 'M610 568V590H728V566') + pipe('dr', 'M825 568V590H885V552') + pipe('dr', 'M905 568V590H965V552') + pipe('dr', 'M985 568V590H1150V372');
+  g += '<text x="1000" y="606" class="k">drains</text>';
+  g += pump(675, 540) + pump(1050, 540) + '<text x="675" y="576" text-anchor="middle" class="k">feed</text><text x="1050" y="576" text-anchor="middle" class="k">condensate</text>';
+  // condenser and cooling tower
+  g += pipe('ex', `M1050 176H1105V316`, ['m_16', 35]) + pipe('cw', 'M1160 330H1212V400', ['m_60', 2200]) + pipe('cw', 'M1212 500V520H1170V360H1160', ['m_60', 2200]);
+  g += box(1060, 316, 100, 56, 'Condenser') + `<path class="box" d="M1186 396H1238Q1226 440 1246 504H1178Q1198 440 1186 396Z"/><path d="M1194 388q8 -14 18 -4q10 -14 20 2" fill="none" stroke="var(--cs-muted)" stroke-width="2.5"/>`;
+  g += val('p_16', 'bar', 2, 1098, 268, 'k', 'end') + val('T[11]', '°C', 1, 1098, 400, 'k', 'end') + val('T_60', '°C', 0, 1170, 320, 'k') + val('T_62', '°C', 0, 1196, 540, 'k') + '<text x="1254" y="572" text-anchor="end" class="k">cooling tower</text>';
+  $('plant').innerHTML = g;
+
+  CoolSolve.onData(() => {
+    const v = CSL.v, Q = v('Q_sol', 1e-6), N = v('P_net', 1e-6), C = v('m_17') * (v('h_17') - v('h_18')) / 1e6;
+    if (!isFinite(Q)) return;
+    let x = 10; const k = 760 / Q;
+    $('split').innerHTML = [['net power', N, '#f97316'], ['condenser', C, '#2563eb'], ['cooling fan and pump, generator and motor losses', Q - N - C, '#94a3b8']].map(([n, q, c], i) => {
+      const w = q * k, s = `<rect x="${x.toFixed(1)}" y="8" width="${Math.max(0, w - 2).toFixed(1)}" height="44" rx="4" fill="${c}"/><rect x="${[10, 160, 310][i]}" y="80" width="14" height="14" rx="3" fill="${c}"/><text x="${[30, 180, 330][i]}" y="92" style="font:15px system-ui;fill:var(--cs-fg)">${n}</text>` + (w > 90 ? `<text x="${(x + w / 2).toFixed(1)}" y="36" text-anchor="middle" style="font:600 16px system-ui;fill:#fff">${q.toFixed(1)} MW, ${(100 * q / Q).toFixed(0)} %</text>` : `<text x="770" y="92" text-anchor="end" style="font:15px system-ui;fill:var(--cs-fg)">${q.toFixed(1)} MW</text>`);
+      x += w; return s;
+    }).join('');
+    const m = v('m_72') / 1e6, q = [75, 74, 73, 72].map((i) => m * (v(`h_${i}`) - v('h_75')));
+    CSL.chart('tq', { height: 372, x: { label: 'Heat transferred [MW]' }, y: { label: 'Temperature [°C]' },
+      series: [{ name: 'thermal oil', pts: [[q[0], v('T_75')], [q[1], v('T_74')], [q[2], v('T_73')], [q[3], v('T_70')]], dots: true, color: '#ea580c' },
+               { name: 'water and steam', pts: [[q[0], v('T_31')], [q[1], v('T_32')], [q[1], v('T_33')], [q[2], v('T_33')], [q[3], v('T_1')]], dots: true, color: 'var(--cs-s0)' }],
+      bands: [{ from: q[0], to: q[1], label: 'economiser' }, { from: q[2], to: q[3], label: 'superheater' }],
+      vlines: [{ x: q[1], label: `evaporator, pinch ${v('ttd_eva').toFixed(0)} K` }] });
+  });
+</script>
+</body>
+</html>

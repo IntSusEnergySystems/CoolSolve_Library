@@ -241,6 +241,7 @@ are the model's substance.
   at the cold outlet `h_c[1]` as in the source, row-companion `u_h` set to the
   source run's 6.718 m/s, row-companion `.initials` replaced by the source's
   converged row states (instrumented re-run). No other equation changed.
+- **2026-12-27 — dashboard** `dashboards/main.html`: thermosyphon bank drawn in section with its zones, thermal resistances and operating limits of a chosen row, profiles over the rows. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Results of the source example (re-run of the reference)
 

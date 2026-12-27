@@ -168,6 +168,7 @@ appliquée* (ULiège, MECA0002), repetition 2, 2022-2023. EES X10.836.
 - **Case**: the original calls `volume(AIR, ...)`, `temperature(air, ...)` and `pressure(air, ...)`. The calls are written `volume(Air, T=T_0-273.15, P=p_0)`, `temperature(Air, P=p_0, V=v_1)+273.15` and `pressure(Air, T=T_2-273.15, V=v_1)`. The parentheses around `T_1_gp` in the original assignment are omitted.
 - **Fluid**: `AIR` and `air` written `Air` (the same ideal gas in the source). CoolSolve warns that moist air would be `AirH2O`. The source is dry air, so the fluid stays `Air`.
 - **Level**: equations 17 → 0; largest block 1 → 0; no function, procedure, array or `DUPLICATE` → 0; one closed system, not discretised → 0; no calibration, off-design or dynamics → 0; explicit, 0 iterations with or without guesses → 0. Score 0 → level 1.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the three states of the piston down to its stops and the p-V and T-V paths. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

@@ -330,6 +330,7 @@ EES-Community/ees-examples. Published under the MIT licence of the library.
 - **Level**: equations 28 → 0, largest algebraic block ≤ 5 → 0, a `FUNCTION`
   (`cpg`) → 1, not multi-zone → 0, dynamics → 1, no curated guess needed →
   0 → score 2 → **level 2** (as the triage of the candidate).
+- **2026-12-27 — dashboard** `dashboards/main.html`: animated ball in the tube with the forces on it, position over time, p-V line of the gas, velocity against position. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

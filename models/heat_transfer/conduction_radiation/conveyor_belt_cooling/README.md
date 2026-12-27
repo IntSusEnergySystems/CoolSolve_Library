@@ -126,6 +126,7 @@ plain-text source `uncategorized/example_3.1-1_design_of_a_conveyor_belt.ees`.
 - **Level**: equations 17 < 50 → 0; largest block 1 → 0; no functions/arrays → 0;
   not multi-zone → 0; no semi-empirical physics → 0; no curated guesses → 0;
   score 0 → level 1.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the belt with the parts cooling along it, the temperature profile and the belt speed against the handling temperature. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

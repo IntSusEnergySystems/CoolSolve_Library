@@ -139,6 +139,7 @@ Source file (EES X8.198, comments in French), collection of S. Quoilin:
 - **Level**: equations 22 (< 50: 0) + largest block 1 (0) + arrays `t[1]`,
   `alpha_s[1]` (1) + single-zone, explicit physics (0) + no curated guesses
   needed (0) = score 1 → level 1.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the sky dome with the sun path, a polar sun-path diagram and the altitude and wall incidence over the day. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations
 

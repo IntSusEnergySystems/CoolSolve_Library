@@ -316,6 +316,7 @@ Source file (EES X7.458, comments in French), collection of S. Quoilin:
   one point: the difficulty is pedagogical, not numerical — the implicit loop is
   a single block of 11 variables and the model is an exercise, as in the
   inventory guess and in CSL-0006, which uses the same combustion library.
+- **2026-12-27 — dashboard** `dashboards/main.html`: machine schematic and compressor map (pressure ratio and efficiency) with the operating point. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

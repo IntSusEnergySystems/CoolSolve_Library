@@ -158,6 +158,7 @@ Source file (EES 8.940), collection of S. Quoilin:
   procedures present (→ 1), multi-zone (three zones → 1), semi-empirical
   correlations (→ 1), numerics: solves from the inputs alone (→ 0);
   score 3 → level 2.
+- **2026-12-27 — dashboard** `dashboards/main.html`: a chevron plate with its three zones in proportion to their area, the temperature profile with the pinch and the coefficients of each zone, recomputed with the correlations of the model. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

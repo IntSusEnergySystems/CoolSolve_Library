@@ -161,6 +161,7 @@ No student names or personal data involved.
 - **2026-10-05 — curated initials**: the shipped `.initials` file is
   seeded with the LaboThapPy reference solution; the block fails from
   default guesses (`LineSearchFailed`).
+- **2026-12-27 — dashboard** `dashboards/main.html`: the counterflow condenser cut in its three zones, the three candidate pinch points, the temperature profile and the pressure-enthalpy diagram of CO2. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Water heated at constant pressure in a piston-cylinder</title>
+  <style>
+    .draw text { font: 14px system-ui, sans-serif; fill: var(--cs-fg); }
+    .draw .k { fill: var(--cs-muted); font-size: 13px; }
+    .draw .b { font-weight: 600; }
+
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+<header class="cs-header">
+  <h1>Water heated at constant pressure in a piston-cylinder</h1>
+  <cs-status></cs-status>
+</header>
+<main class="cs-page">
+  <section class="cs-card cs-two-thirds">
+    <h2>Before and after heating, at the same pressure</h2>
+    <svg class="draw" viewBox="0 0 780 440" role="img" aria-label="The same cylinder with a weighted piston before and after heating, heights in proportion to the volumes">
+      <g id="c1"></g><g id="c2"></g><g id="zoom"></g>
+      <path id="zl" stroke="var(--cs-muted)" stroke-dasharray="4 4" fill="none"/>
+      <path d="M560 428V404m-7 9l7-10l7 10" stroke="#dc2626" stroke-width="5" fill="none"/>
+      <text x="580" y="424" class="b">heat at constant p = <tspan data-cs-value="p" data-cs-unit="kPa" data-cs-decimals="0"></tspan></text>
+      <text x="560" y="20" text-anchor="middle" class="b">2 · superheated vapour</text>
+      <text x="312" y="20" text-anchor="middle" class="b">1 · liquid and vapour in equilibrium</text>
+    </svg>
+  </section>
+  <section class="cs-card cs-third">
+    <h2>Results</h2>
+    <div class="cs-kpis">
+      <cs-value name="T_init" label="Initial temperature" decimals="1"></cs-value>
+      <cs-value name="m_tot" label="Total mass" decimals="1"></cs-value>
+      <cs-value name="V_final" label="Final volume" decimals="2"></cs-value>
+    </div>
+    <p class="cs-muted" id="note"></p>
+    <h2 style="font-size:1.05em;margin:18px 0 8px">Inputs</h2>
+    <div class="cs-inputs">
+      <cs-input name="p" label="Pressure" unit="kPa" min="200" max="1500" step="50"></cs-input>
+      <cs-input name="T_final" label="Final temperature" min="250" max="500" step="10"></cs-input>
+      <cs-input name="V_f" label="Liquid volume" min="0.02" max="0.3" step="0.01"></cs-input>
+      <cs-input name="V_g" label="Vapour volume" min="0.3" max="2" step="0.1"></cs-input>
+    </div>
+    <div class="cs-buttons"><cs-button action="solve"></cs-button><cs-button action="reset-inputs"></cs-button></div>
+  </section>
+  <section class="cs-card cs-two-thirds">
+    <h2>Heating in the temperature - entropy diagram</h2>
+    <cs-plot ref="ts" width="640" height="400"></cs-plot>
+  </section>
+  <section class="cs-card cs-third">
+    <h2>States</h2>
+    <cs-table rows="1..2" columns="T[i], h[i], s[i]" names="initial mixture; after heating"></cs-table>
+    <h2 style="font-size:1.05em;margin:22px 0 8px">Initial content: volume against mass</h2>
+    <svg class="draw" id="bars" viewBox="0 0 380 150" role="img" aria-label="Shares of liquid and vapour by volume and by mass"></svg>
+  </section>
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id), v = (n) => CoolSolve.value(n), f = (x, d) => x.toFixed(d);
+  const gas = 'fill="#60a5fa" fill-opacity=".22"';
+  const dots = (x, y, w, h, n) => { let s = 5, o = ''; const r = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < n; i++) o += `<circle cx="${f(x + 5 + r() * (w - 10), 1)}" cy="${f(y + 4 + r() * Math.max(0, h - 8), 1)}" r="2" fill="#2563eb" opacity=".6"/>`; return o; };
+  /* cylinder with its floor at y = 385: gas of height hg above liquid of height hl, piston and weight on top */
+  const cyl = (x, hl, hg, n) => {
+    const y = 385 - hl - hg;
+    return `<rect x="${x}" y="${f(y, 1)}" width="160" height="${f(hg, 1)}" ${gas}/>${dots(x, y, 160, hg, n)}<rect x="${x}" y="${f(385 - hl, 1)}" width="160" height="${f(hl, 1)}" fill="#2563eb"/>`
+      + `<path d="M${x - 4} 40V389H${x + 164}V40" fill="none" stroke="#94a3b8" stroke-width="8"/>`
+      + `<rect x="${x}" y="${f(y - 10, 1)}" width="160" height="10" fill="#475569"/><rect x="${x + 55}" y="${f(y - 28, 1)}" width="50" height="18" rx="3" fill="#475569"/>`;
+  };
+  CoolSolve.onData(() => {
+    const V1 = v('V_f') + v('V_g'), V2 = v('V_final'), H = 310 / Math.max(V2, V1), hl = v('V_f') * H, hg = v('V_g') * H;
+    $('c1').innerHTML = cyl(232, hl, hg, 6);
+    $('c2').innerHTML = cyl(480, 0, V2 * H, 150);
+    const y2 = 385 - V2 * H, y1 = 385 - hl - hg;
+    // enlarged view of the initial charge
+    const k = 190 / V1, zl = v('V_f') * k, zg = v('V_g') * k, y = 70;
+    let z = `<rect x="20" y="${y}" width="110" height="${f(zg, 1)}" fill="var(--cs-card)"/><rect x="20" y="${y}" width="110" height="${f(zg, 1)}" ${gas}/>${dots(20, y, 110, zg, 34)}<rect x="20" y="${f(y + zg, 1)}" width="110" height="${f(zl, 1)}" fill="#2563eb"/><rect x="20" y="${y}" width="110" height="190" fill="none" stroke="#94a3b8" stroke-width="3"/>`;
+    z += `<text x="142" y="${y + 24}" class="b">vapour</text><text x="142" y="${y + 42}">${f(v('V_g'), 2)} m³</text><text x="142" y="${y + 60}">${f(v('m_g'), 2)} kg</text>`;
+    z += `<text x="142" y="${y + 150}" class="b">liquid</text><text x="142" y="${y + 168}">${f(v('V_f'), 2)} m³</text><text x="142" y="${y + 186}">${f(v('m_f'), 1)} kg</text>`;
+    z += `<text x="75" y="${y - 12}" text-anchor="middle" class="k">enlarged</text>`;
+    $('zoom').innerHTML = z;
+    $('zl').setAttribute('d', `M232 ${f(y1, 1)}L20 ${y + 190}M392 ${f(y1, 1)}L130 ${y + 190}`);
+    $('c1').insertAdjacentHTML('beforeend', `<text x="404" y="375" class="k">${f(V1, 2)} m³</text>`);
+    $('c2').insertAdjacentHTML('beforeend', `<path d="M652 ${f(y2, 1)}H664V385H652" stroke="var(--cs-muted)" fill="none"/><text x="672" y="${f((y2 + 385) / 2, 1)}" class="b">${f(V2, 2)} m³</text><text x="672" y="${f((y2 + 385) / 2 + 20, 1)}">${f(v('T_final'), 0)} °C</text>`);
+    $('note').textContent = `The volume grows ${f(V2 / V1, 1)} times. Initial vapour mass fraction: ${f(100 * v('x_1'), 1)} %.`;
+    const bar = (y, a, label, la, lb) => `<text x="0" y="${y - 7}" class="k">${label}</text><rect x="0" y="${y}" width="${f(380 * a, 1)}" height="24" fill="#2563eb"/><rect x="${f(380 * a, 1)}" y="${y}" width="${f(380 * (1 - a), 1)}" height="24" ${gas}/><text x="0" y="${y + 41}">${la}</text><text x="380" y="${y + 41}" text-anchor="end">${lb}</text>`;
+    const a = v('V_f') / V1, b = v('m_f') / v('m_tot');
+    $('bars').innerHTML = bar(22, a, 'by volume', `liquid ${f(100 * a, 0)} %`, `vapour ${f(100 * (1 - a), 0)} %`) + bar(92, b, 'by mass', `liquid ${f(100 * b, 0)} %`, `vapour ${f(100 * (1 - b), 0)} %`);
+  });
+</script>
+</body>
+</html>

@@ -122,6 +122,7 @@ solution). License MIT.
 - **Level**: equations 23 < 50 → 0; largest block 1 ≤ 5 → 0; no
   functions/arrays → 0; no multi-zone → 0; no off-design → 0; no tuned
   guesses → 0. Score 0 → level 1.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the fin coloured by its temperature, its cross-section in the flow, the temperature along the fin and the heat rate against the fin length. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

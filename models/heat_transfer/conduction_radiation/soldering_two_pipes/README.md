@@ -109,6 +109,7 @@ repository. Published in the library under MIT.
 - **Level**: score of docs/taxonomy.md §3: equations 20 (< 50) → 0; largest block 1 → 0;
   no functions/arrays → 0; no multi-zone → 0; no semi-empirical physics → 0; no curated
   guesses → 0; total 0 → level 1 (the inventory guessed level 2).
+- **2026-12-27 — dashboard** `dashboards/main.html`: the two pipes and the torch, bare and with sleeves, the temperature along them and the torch heat against the heat transfer coefficient. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

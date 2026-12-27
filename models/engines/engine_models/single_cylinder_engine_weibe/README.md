@@ -266,6 +266,7 @@ Sources (not copied into the library):
   has no ideal-gas diagram (`CS-FEAT-DIAGRAM-IDEAL`); the figure will be a plot
   of the trajectory (p and T vs θ, *Integral* tab or the
   `single_cylinder_engine_weibe-integral.csv` file).
+- **2026-12-27 — dashboard** `dashboards/main.html`: animated cylinder, crank and intake valve during the intake stroke, mass, temperature, heat, work and p-V curves. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

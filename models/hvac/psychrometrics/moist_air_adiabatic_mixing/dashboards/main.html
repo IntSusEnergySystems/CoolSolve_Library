@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Mixing of room air and outdoor air</title>
+  <style>
+    #duct text, #lever text { fill: var(--cs-fg); font: 14px system-ui, sans-serif; }
+    #duct .note, #lever .note { fill: var(--cs-muted); font-size: 13px; }
+    #duct .b, #lever .b { font-weight: 700; }
+    #st { width: 100%; border-collapse: collapse; margin-top: 14px; font-variant-numeric: tabular-nums; }
+    #st th, #st td { text-align: right; padding: 3px 4px; border-bottom: 1px solid var(--cs-line); }
+    #st th { color: var(--cs-muted); font-weight: 500; font-size: 12px; }
+    #st th:first-child, #st td:first-child { text-align: left; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+
+<header class="cs-header">
+  <h1>Adiabatic mixing of recirculated room air and outdoor air</h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+  <section class="cs-card cs-two-thirds">
+    <h2>Air handling loop (duct width follows the dry-air flow)</h2>
+    <svg id="duct" viewBox="0 0 640 385" role="img" aria-label="Room with an extraction duct to a mixing box, where outdoor air enters, and a supply duct back to the room"></svg>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Supply air</h2>
+    <div class="cs-kpis">
+      <cs-value name="T_3" label="Temperature" decimals="1"></cs-value>
+      <cs-value expr="1000*w_3" label="Humidity (g/kg)" units="-" decimals="2"></cs-value>
+      <cs-value name="h_a_3" label="Enthalpy" unit="kJ/kg" decimals="1"></cs-value>
+    </div>
+    <div class="cs-inputs" style="margin-top:16px">
+      <cs-input name="T_1" label="Room air" min="18" max="28" step="0.5"></cs-input>
+      <cs-input name="T_h_1" label="Room wet bulb" min="11" max="17.5" step="0.1"></cs-input>
+      <cs-input name="T_2" label="Outdoor air" min="0" max="35" step="1"></cs-input>
+      <cs-input name="phi_2" label="Outdoor RH" min="20" max="95" step="5" unit="%"></cs-input>
+      <cs-input name="m_dot_a_2" label="Outdoor flow" min="10" max="600" step="10" unit="g/s"></cs-input>
+      <cs-input name="m_dot_a_3" label="Supply flow" min="0.62" max="2" step="0.01"></cs-input>
+    </div>
+    <div class="cs-buttons">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+    <table id="st"></table>
+  </section>
+
+  <section class="cs-card cs-two-thirds">
+    <h2>Psychrometric chart: 3 lies on the straight line from 1 to 2</h2>
+    <cs-plot ref="wt" width="640" height="420"></cs-plot>
+  </section>
+  <section class="cs-card cs-third">
+    <h2>Lever rule</h2>
+    <svg id="lever" viewBox="0 0 320 370" role="img" aria-label="Segment from room air to outdoor air, the mixture divides it in the ratio of the dry-air flows"></svg>
+  </section>
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const txt = (x, y, t, c = '', a = 'middle', st = '') => `<text x="${x}" y="${y}" class="${c}" text-anchor="${a}" style="${st}">${t}</text>`;
+  CoolSolve.onData(() => {
+    const v = (n) => CoolSolve.value(n);
+    const m1 = v('m_dot_a_1'), m2 = v('m_dot_a_2'), m3 = v('m_dot_a_3'), T1 = v('T_1'), T2 = v('T_2'), T3 = v('T_3');
+    if (!isFinite(T3)) return;
+    const R = T1 <= T2 ? '#2563eb' : '#dc2626', O = T1 <= T2 ? '#dc2626' : '#2563eb', M = 'var(--cs-cycle)', wd = (m) => Math.max(5, 46 * m / m3);
+    const duct = (d, m, c) => `<path d="${d}" fill="none" stroke="${c}" stroke-opacity=".28" stroke-width="${wd(m)}"/><path d="${d}" fill="none" stroke="${c}" stroke-width="2"/>`;
+    const head = (x, y, dir, c) => `<path d="M${x} ${y}l${-12 * dir} -8v16z" fill="${c}"/>`;
+    const tag = (x, y, n, c) => `<circle cx="${x}" cy="${y}" r="13" fill="var(--cs-card)" stroke="${c}" stroke-width="2.5"/>` + txt(x, y + 5, n, 'b');
+    let g = `<rect x="14" y="40" width="160" height="310" rx="8" fill="var(--cs-muted)" fill-opacity=".08" stroke="var(--cs-muted)" stroke-width="2"/>`
+      + txt(94, 180, 'Room', 'b') + txt(94, 202, `${T1.toFixed(1)} °C`) + txt(94, 222, `wet bulb ${v('T_h_1').toFixed(1)} °C`, 'note');
+    g += duct('M174 100H420', m1, R) + duct('M626 100H500', m2, O) + duct('M420 290H174', m3, M);
+    g += head(330, 100, 1, R) + head(548, 100, -1, O) + head(232, 290, -1, M);
+    g += `<rect x="420" y="66" width="80" height="258" rx="8" fill="var(--cs-card)" stroke="var(--cs-fg)" stroke-width="2"/>`
+      + `<path d="M428 100C466 100 460 150 460 195S460 290 428 290" fill="none" stroke="${R}" stroke-width="2" stroke-dasharray="5 4"/><path d="M492 100C466 100 460 150 460 195" fill="none" stroke="${O}" stroke-width="2" stroke-dasharray="5 4"/>`
+      + txt(460, 345, 'mixing box, adiabatic', 'note');
+    g += tag(270, 100, '1', R) + tag(586, 100, '2', O) + tag(330, 290, '3', M);
+    g += txt(294, 26, 'extracted room air', 'b') + txt(294, 46, `${(1000 * m1).toFixed(0)} g/s of dry air`);
+    g += txt(570, 26, 'outdoor air', 'b') + txt(570, 46, `${(1000 * m2).toFixed(0)} g/s`);
+    g += txt(570, 146, `${T2.toFixed(1)} °C`) + txt(570, 166, `RH ${(100 * v('phi_2')).toFixed(0)} %`);
+    g += txt(294, 236, 'supply air', 'b') + txt(294, 256, `${(1000 * m3).toFixed(0)} g/s, ${T3.toFixed(1)} °C, RH ${(100 * v('phi_3')).toFixed(0)} %`);
+    g += txt(294, 344, `recirculated fraction ${v('r_q').toFixed(1)} %`, 'note');
+    if (v('phi_3') > 1) g += txt(294, 374, 'Supersaturated: water would condense in the box', 'b', 'middle', `fill:${O}`);
+    $('duct').innerHTML = g;
+
+    const col = [['Dry bulb (°C)', [T1, T2, T3], 1, 2], ['Humidity (g/kg)', [v('w_1'), v('w_2'), v('w_3')], 1000, 2], ['Enthalpy (kJ/kg)', [v('h_a_1'), v('h_a_2'), v('h_a_3')], 0.001, 2], ['Dry air (g/s)', [m1, m2, m3], 1000, 0], ['Vapour (g/s)', [v('m_dot_v_1'), v('m_dot_v_2'), v('m_dot_v_3')], 1000, 2]];
+    $('st').innerHTML = '<tr><th></th><th>1 room</th><th>2 outdoor</th><th>3 supply</th></tr>' + col.map(([n, a, k, d]) => `<tr><td>${n}</td>${a.map((u) => `<td>${(k * u).toFixed(d)}</td>`).join('')}</tr>`).join('');
+
+    // lever rule
+    const f = m2 / m3, x = 30 + 260 * f;
+    let l = `<path d="M30 70H290" stroke="var(--cs-muted)" stroke-width="4"/><path d="M30 70H${x}" stroke="${R}" stroke-width="4"/><path d="M${x} 70H290" stroke="${O}" stroke-width="4"/>`
+      + `<path d="M${x} 80l-12 20h24z" fill="var(--cs-fg)"/>`
+      + [[30, '1', R], [290, '2', O], [x, '3', M]].map(([a, n, c]) => `<circle cx="${a}" cy="70" r="11" fill="var(--cs-card)" stroke="${c}" stroke-width="2.5"/>` + txt(a, 75, n, 'b')).join('')
+      + txt(160, 24, `3 is ${(100 * f).toFixed(1)} % of the way from 1 to 2`, 'b') + txt(160, 46, `= outdoor share of the supply flow`, 'note');
+    const rows = [['Dry bulb', T1, T3, T2, '°C', 2], ['Humidity', 1000 * v('w_1'), 1000 * v('w_3'), 1000 * v('w_2'), 'g/kg', 2], ['Enthalpy', v('h_a_1') / 1000, v('h_a_3') / 1000, v('h_a_2') / 1000, 'kJ/kg', 1]];
+    rows.forEach(([n, a, b, c, u, d], i) => {
+      const y = 148 + 62 * i, p = 30 + 260 * Math.min(1, Math.max(0, Math.abs(c - a) > 1e-9 ? (b - a) / (c - a) : f));
+      l += txt(30, y, `${n} (${u})`, 'note', 'start') + `<path d="M30 ${y + 16}H290" stroke="var(--cs-line)" stroke-width="6"/><path d="M30 ${y + 16}H${p}" stroke="${M}" stroke-width="6"/><circle cx="${p}" cy="${y + 16}" r="6" fill="${M}"/>`
+        + txt(30, y + 40, a.toFixed(d), '', 'start', `fill:${R}`) + txt(160, y + 40, b.toFixed(d), 'b') + txt(290, y + 40, c.toFixed(d), '', 'end', `fill:${O}`);
+    });
+    l += txt(160, 352, `dew point of 3: ${v('T_r3').toFixed(1)} °C, ${(T3 - v('T_r3')).toFixed(1)} K below T`, 'note');
+    $('lever').innerHTML = l;
+  });
+</script>
+</body>
+</html>

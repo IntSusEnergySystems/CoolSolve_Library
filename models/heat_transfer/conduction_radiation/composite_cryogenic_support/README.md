@@ -164,6 +164,7 @@ Published under MIT.
 - **Level**: equations 19 (< 50 → 0), largest block 7 (6–30 → 1), functions
   present (→ 1), no discretisation (0), no calibration (0), curated guesses
   needed (→ 1); score 3 → **level 2**.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the two-material link with its temperature profile, the conductivities and the heat leak against the cold-end temperature for both orders. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

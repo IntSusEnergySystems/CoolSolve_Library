@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Refrigerator-freezer on R134a</title>
+  <style>
+    #cab { width: 100%; max-width: 640px; display: block; margin: auto; }
+    #cab text { fill: var(--cs-fg); font-size: 13px; }
+    #cab .t { font-weight: 600; font-size: 15px; }
+    #cab .m { fill: var(--cs-muted); }
+    #cab .st { fill: var(--cs-card); font-size: 12px; font-weight: 700; }
+    table.q { width: 100%; border-collapse: collapse; }
+    table.q td { padding: 3px 0; border-bottom: 1px solid var(--cs-line); }
+    table.q td + td { text-align: right; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+
+<header class="cs-header">
+  <h1>Domestic refrigerator-freezer on R134a: one compressor, two evaporators in series</h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+
+  <section class="cs-card cs-half">
+    <h2>The appliance and its refrigerant circuit</h2>
+    <svg id="cab" viewBox="0 0 540 590" role="img" aria-label="Refrigerator-freezer cabinet with freezer above fridge, their evaporator coils, the condenser at the back and the compressor below">
+      <rect x="40" y="20" width="270" height="480" rx="10" fill="none" stroke="#94a3b8" stroke-width="10"/>
+      <rect x="45" y="25" width="260" height="182" data-cs-fill="T_freezer" data-cs-colormap="-30:#2563eb,-10:#60a5fa,0:#93c5fd" opacity=".28"/>
+      <rect x="45" y="217" width="260" height="278" data-cs-fill="T_fridge" data-cs-colormap="-10:#60a5fa,3:#93c5fd,12:#fde68a" opacity=".28"/>
+      <path d="M45 212H305" stroke="#94a3b8" stroke-width="10"/>
+
+      <text class="t" x="80" y="48">Freezer</text>
+      <text x="80" y="67">evaporation <tspan data-cs-value="T_freezer" data-cs-decimals="0"></tspan></text>
+      <text x="80" y="84">load <tspan data-cs-value="Q_dot_freezer" data-cs-unit="W" data-cs-decimals="0"></tspan></text>
+      <text class="t" x="80" y="240">Fridge</text>
+      <text x="80" y="259">evaporation <tspan data-cs-value="T_fridge" data-cs-decimals="0"></tspan></text>
+      <text x="80" y="276">load <tspan data-cs-value="Q_dot_fridge" data-cs-unit="W" data-cs-decimals="0"></tspan></text>
+
+      <g fill="none" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+        <!-- 4-5 fridge coil, 5-6 valve 2, 6-1 freezer coil -->
+        <path stroke="#60a5fa" d="M262 430H110V400H270V370H110V340H270V310H262V222"/>
+        <path stroke="#2563eb" d="M262 196V165H110V140H270V115H110V100H64V548H232"/>
+        <!-- 1-2 discharge, condenser -->
+        <path stroke="#dc2626" d="M298 548H470V60H420"/>
+        <path stroke="#dc2626" d="M420 60H350V95H420V130H350V165H420V200H350V235H420V270H350"/>
+        <path stroke="#f97316" d="M350 270V305H420V340H350V375H420V410H385"/>
+        <path stroke="#d97706" d="M385 410V430H338"/>
+        <path stroke="#60a5fa" d="M312 430H262"/>
+      </g>
+      <g fill="none" stroke="var(--cs-card)" stroke-width="2" data-cs-flow="m_dot_r" data-cs-flow-ref="0.011">
+        <path d="M262 430H110V400H270V370H110V340H270V310H262V222M262 196V165H110V140H270V115H110V100H64V548H232M298 548H470V60H420H350V95H420V130H350V165H420V200H350V235H420V270H350V305H420V340H350V375H420V410H385V430H262"/>
+      </g>
+
+      <!-- valves -->
+      <g fill="var(--cs-card)" stroke="var(--cs-fg)" stroke-width="2">
+        <path d="M312 420V440L338 420V440Z"/>
+        <path d="M252 196H272L252 222H272Z"/>
+        <circle cx="265" cy="548" r="32"/>
+        <path d="M249 520L292 535M249 576L292 561"/>
+      </g>
+      <text x="325" y="462" text-anchor="middle">valve 1</text>
+      <text x="246" y="194" text-anchor="end">valve 2</text>
+      <text x="220" y="528" text-anchor="end">compressor</text>
+      <text class="m" x="385" y="36" text-anchor="middle">condenser at <tspan data-cs-value="T_cd" data-cs-decimals="0"></tspan></text>
+
+      <!-- states -->
+      <g fill="var(--cs-fg)">
+        <circle cx="64" cy="515" r="10"/><circle cx="470" cy="515" r="10"/><circle cx="361" cy="430" r="10"/>
+        <circle cx="286" cy="430" r="10"/><circle cx="262" cy="292" r="10"/><circle cx="262" cy="180" r="10"/>
+      </g>
+      <text class="st" x="64" y="519" text-anchor="middle" style="fill:var(--cs-card)">1</text>
+      <text class="st" x="470" y="519" text-anchor="middle" style="fill:var(--cs-card)">2</text>
+      <text class="st" x="361" y="434" text-anchor="middle" style="fill:var(--cs-card)">3</text>
+      <text class="st" x="286" y="434" text-anchor="middle" style="fill:var(--cs-card)">4</text>
+      <text class="st" x="262" y="296" text-anchor="middle" style="fill:var(--cs-card)">5</text>
+      <text class="st" x="262" y="184" text-anchor="middle" style="fill:var(--cs-card)">6</text>
+
+      <!-- heat arrows: width follows the power -->
+      <g id="arrows"></g>
+      <text x="508" y="190" text-anchor="middle">heat out</text>
+      <text class="t" x="508" y="210" text-anchor="middle"><tspan data-cs-value="-Q_dot_cd/1000" data-cs-decimals="2"></tspan> kW</text>
+      <text x="315" y="574">electric power <tspan data-cs-value="W_dot_cp" data-cs-decimals="0"></tspan></text>
+      <text class="m" x="22" y="120" text-anchor="middle" transform="rotate(-90 14 120)">heat leak into freezer</text>
+      <text class="m" x="22" y="340" text-anchor="middle" transform="rotate(-90 14 340)">heat leak into fridge</text>
+    </svg>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Performance</h2>
+    <div class="cs-kpis">
+      <cs-value expr="Q_dot_cool/W_dot_cp" units="-" label="COP" decimals="2"></cs-value>
+      <cs-value name="W_dot_cp" label="Compressor power" unit="W" decimals="0"></cs-value>
+      <cs-value name="m_dot_r" label="R134a flow" unit="g/s" decimals="2"></cs-value>
+      <cs-value name="T_ex_cp" label="Discharge temperature" decimals="1"></cs-value>
+    </div>
+    <h2 style="margin:20px 0 8px;font-size:1.05em">Inputs</h2>
+    <div class="cs-inputs">
+      <cs-input name="T_fridge" label="Fridge evaporation" min="-5" max="10" step="1"></cs-input>
+      <cs-input name="T_freezer" label="Freezer evaporation" min="-30" max="-10" step="1"></cs-input>
+      <cs-input name="T_cd" label="Condensation" min="25" max="55" step="1"></cs-input>
+      <cs-input name="Q_dot_cool" label="Total cooling capacity" unit="W" min="200" max="2000" step="100"></cs-input>
+      <cs-input name="eta_is_cp" label="Compressor isentropic eff." min="0.4" max="0.85" step="0.05"></cs-input>
+    </div>
+    <div class="cs-buttons">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+    <h2 style="margin:20px 0 6px;font-size:1.05em">Vapour quality along the two evaporators</h2>
+    <div id="qual"></div>
+    <h2 style="margin:14px 0 6px;font-size:1.05em">Volume flow entering the valves</h2>
+    <table class="q">
+      <tr><td>Valve 1, liquid (state 3)</td><td><cs-value name="V_dot_3" unit="L/s" decimals="4"></cs-value></td></tr>
+      <tr><td>Valve 2, two-phase (state 5)</td><td><cs-value name="V_dot_5" unit="L/s" decimals="3"></cs-value></td></tr>
+    </table>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Cycle</h2>
+    <cs-schematic>
+      <cs-unit id="v1" type="valve" at="1,1" label="Valve 1"></cs-unit>
+      <cs-unit id="cd" type="condenser" at="2,1" label="Condenser" values="Q (kW): -Q_dot_cd/1000"></cs-unit>
+      <cs-unit id="fr" type="evaporator" at="1,2" label="Fridge evaporator" values="Q_dot_fridge"></cs-unit>
+      <cs-unit id="cp" type="compressor" at="3,2" label="Compressor" values="W_dot_cp"></cs-unit>
+      <cs-unit id="v2" type="valve" at="1,3" label="Valve 2"></cs-unit>
+      <cs-unit id="fz" type="evaporator" at="2,3" label="Freezer evaporator" values="Q_dot_freezer"></cs-unit>
+
+      <cs-pipe from="cp" to="cd" state="2" values="T[2], p[2]"></cs-pipe>
+      <cs-pipe from="cd" to="v1" state="3" values="T[3]"></cs-pipe>
+      <cs-pipe from="v1" to="fr" state="4" values="T[4], p[4]"></cs-pipe>
+      <cs-pipe from="fr" to="v2" state="5" values="x: x[5]"></cs-pipe>
+      <cs-pipe from="v2" to="fz" state="6" values="T[6], p[6]"></cs-pipe>
+      <cs-pipe from="fz" to="cp" state="1" values="T[1]"></cs-pipe>
+    </cs-schematic>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>p-h diagram: two evaporating pressures</h2>
+    <cs-plot ref="ph" width="560" height="440"></cs-plot>
+  </section>
+
+  <section class="cs-card">
+    <h2>State points</h2>
+    <cs-table rows="1..6" columns="T[i] in °C, p[i] in bar, h[i] in kJ/kg, s[i] in kJ/kg-K" names="Compressor inlet (saturated vapour); Condenser inlet; Condenser outlet (saturated liquid); Fridge evaporator inlet; Fridge evaporator outlet; Freezer evaporator inlet"></cs-table>
+  </section>
+
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script>
+  CoolSolve.onData(() => {
+    const v = (n) => CoolSolve.value(n);
+    const arrow = (x, y, len, q, col) => {
+      const w = Math.max(3, Math.min(26, q / 90));
+      return `<path d="M${x} ${y}h${len}" stroke="${col}" stroke-width="${w}"/><path d="M${x + len - 1} ${y - w / 2 - 6}l${w / 2 + 8} ${w / 2 + 6}l${-w / 2 - 8} ${w / 2 + 6}z" fill="${col}"/>`;
+    };
+    document.getElementById('arrows').innerHTML = arrow(18, 120, 30, v('Q_dot_freezer'), '#f97316') +
+      arrow(18, 340, 30, v('Q_dot_fridge'), '#f97316') + arrow(482, 245, 32, -v('Q_dot_cd'), '#dc2626');
+    const X = (x) => 10 + 520 * x, x4 = v('x[4]'), x5 = v('x[5]'), x6 = v('x[6]');
+    const seg = (a, b, y, c) => `<rect x="${X(a)}" y="${y}" width="${Math.max(0, X(b) - X(a))}" height="14" fill="${c}"/>`;
+    const t = (x, y, s, a = 'middle') => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="12.5" fill="var(--cs-fg)">${s}</text>`;
+    const n = (x) => x.toFixed(2);
+    document.getElementById('qual').innerHTML = `<svg viewBox="0 0 540 82" style="width:100%" role="img" aria-label="Vapour quality from the fridge evaporator inlet to the freezer evaporator outlet">` +
+      `<path d="M10 46H530" stroke="var(--cs-line)" stroke-width="2"/>` + seg(x4, x5, 22, '#60a5fa') + seg(x6, 1, 48, '#2563eb') +
+      t((X(x4) + X(x5)) / 2, 16, `fridge: x ${n(x4)} to ${n(x5)}`) + t((X(x6) + X(1)) / 2, 77, `freezer: x ${n(x6)} to 1`) +
+      `<path d="M${X(x5)} 36L${X(x6)} 48" stroke="var(--cs-fg)" stroke-dasharray="4 3" fill="none"/>` +
+      t(X(x6) + 6, 37, 'valve 2: flash', 'start') + t(10, 77, 'x = 0 (liquid)', 'start') + t(530, 16, 'x = 1 (vapour)', 'end') + '</svg>';
+  });
+</script>
+</body>
+</html>

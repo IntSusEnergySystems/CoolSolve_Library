@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>CO2 transcritical booster</title>
+  <style>
+    #split svg { width: 100%; display: block; }
+    #split text { fill: var(--cs-fg); font-size: 12.5px; }
+    #split .m { fill: var(--cs-muted); }
+    table.flows { width: 100%; border-collapse: collapse; margin-top: 4px; }
+    table.flows td { padding: 3px 0; border-bottom: 1px solid var(--cs-line); }
+    table.flows td + td { text-align: right; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+
+<header class="cs-header">
+  <h1>CO2 booster refrigeration system of a supermarket</h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+
+  <section class="cs-card cs-two-thirds">
+    <h2>Performance</h2>
+    <div class="cs-kpis">
+      <cs-value name="COP" label="COP (cold + recovered heat)" decimals="2"></cs-value>
+      <cs-value name="P_dot_tot" label="Compressor power" unit="kW" decimals="1"></cs-value>
+      <cs-value expr="-Q_dot_hrhx" units="W" label="Heat recovered to water" unit="kW" decimals="1"></cs-value>
+      <cs-value name="flash_gas_fraction" label="Flash gas by-passed" unit="%" decimals="1"></cs-value>
+    </div>
+    <h2 style="margin:18px 0 6px;font-size:1.05em">Where the energy goes</h2>
+    <div id="split"></div>
+    <h2 style="margin:14px 0 6px;font-size:1.05em">CO2 mass flows</h2>
+    <table class="flows">
+      <tr><td>Total, gas cooler and MT compressor</td><td><cs-value name="m_c3" unit="kg/s" decimals="3"></cs-value></td></tr>
+      <tr><td>MT evaporator</td><td><cs-value name="m_c14" unit="kg/s" decimals="3"></cs-value></td></tr>
+      <tr><td>LT evaporator and LT compressor</td><td><cs-value name="m_c7" unit="kg/s" decimals="3"></cs-value></td></tr>
+      <tr><td>Flash gas by-pass</td><td><cs-value name="m_c16" unit="kg/s" decimals="3"></cs-value></td></tr>
+    </table>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Inputs</h2>
+    <div class="cs-inputs">
+      <cs-input name="p_c10" label="Gas cooler pressure" unit="bar" min="55" max="105" step="0.1"></cs-input>
+      <cs-input name="T_c1" label="Gas cooler outlet" min="5" max="18" step="1"></cs-input>
+      <cs-input name="p_c3" label="Receiver pressure" unit="bar" min="29" max="45" step="1"></cs-input>
+      <cs-input name="p_c6" label="LT pressure" unit="bar" min="10" max="18" step="0.5"></cs-input>
+      <cs-input name="Q_dot_mt" label="MT load" unit="kW" min="30" max="150" step="5"></cs-input>
+      <cs-input name="Q_dot_lt" label="LT load" unit="kW" min="5" max="60" step="5"></cs-input>
+    </div>
+    <div class="cs-buttons">
+      <button data-cs-set="p_c10 = 100e5; T_c1 = 35" data-cs-action="solve">Summer, transcritical</button>
+      <button data-cs-set="p_c10 = 57.3e5; T_c1 = 15" data-cs-action="solve">Mild day</button>
+    </div>
+    <div class="cs-buttons">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+  </section>
+
+  <section class="cs-card">
+    <h2>Plant: two evaporating levels, one receiver</h2>
+    <cs-schematic>
+      <cs-unit id="wi" type="source" at="3,1" label="Water in"></cs-unit>
+      <cs-unit id="wo" type="sink" at="5,1" label="Hot water"></cs-unit>
+      <cs-unit id="hpv" type="valve" at="1,2" label="HP valve"></cs-unit>
+      <cs-unit id="gc" type="condenser" at="2,2" label="Gas cooler" values="Q (kW): -Q_dot_gc/1000"></cs-unit>
+      <cs-unit id="hr" type="exchanger" at="4,2" label="Heat recovery" values="Q (kW): -Q_dot_hrhx/1000"></cs-unit>
+      <cs-unit id="rec" type="separator" at="1,3" label="Receiver" values="x_flash"></cs-unit>
+      <cs-unit id="bpv" type="valve" at="3,3" label="Flash-gas valve"></cs-unit>
+      <cs-unit id="mtcp" type="compressor" at="5,3" label="MT compressor" values="P_dot_mt"></cs-unit>
+      <cs-unit id="sp" type="splitter" at="1,4" label="Liquid split"></cs-unit>
+      <cs-unit id="mtv" type="valve" at="2,4" label="MT valve"></cs-unit>
+      <cs-unit id="mtev" type="evaporator" at="3,4" label="MT evaporator" values="Q_dot_mt"></cs-unit>
+      <cs-unit id="mx1" type="mixer" at="4,4" label="Mix"></cs-unit>
+      <cs-unit id="mx2" type="mixer" at="5,4" label="Suction"></cs-unit>
+      <cs-unit id="ltv" type="valve" at="2,5" label="LT valve"></cs-unit>
+      <cs-unit id="ltev" type="evaporator" at="3,5" label="LT evaporator" values="Q_dot_lt"></cs-unit>
+      <cs-unit id="ltcp" type="compressor" at="5,5" label="LT compressor" values="P_dot_lt"></cs-unit>
+
+      <cs-pipe from="mtcp" to="hr" state="9" values="T[9], P[9]"></cs-pipe>
+      <cs-pipe from="hr" to="gc" state="1" values="T[1]"></cs-pipe>
+      <cs-pipe from="gc" to="hpv" state="2" values="T[2]"></cs-pipe>
+      <cs-pipe from="hpv" to="rec" state="3" values="P[3]"></cs-pipe>
+      <cs-pipe from="rec" to="sp" state="4" values="T[4]"></cs-pipe>
+      <cs-pipe from="rec" to="bpv" state="5" values="m_c16"></cs-pipe>
+      <cs-pipe from="bpv" to="mx1" state="6"></cs-pipe>
+      <cs-pipe from="sp" to="mtv" state="14"></cs-pipe>
+      <cs-pipe from="mtv" to="mtev" state="15" values="T[15], P[15]"></cs-pipe>
+      <cs-pipe from="mtev" to="mx1" state="16" values="T[16]"></cs-pipe>
+      <cs-pipe from="mx1" to="mx2" state="7"></cs-pipe>
+      <cs-pipe from="sp" to="ltv" state="10"></cs-pipe>
+      <cs-pipe from="ltv" to="ltev" state="11" values="T[11], P[11]"></cs-pipe>
+      <cs-pipe from="ltev" to="ltcp" state="12" values="T[12]"></cs-pipe>
+      <cs-pipe from="ltcp" to="mx2" state="13" values="T[13]"></cs-pipe>
+      <cs-pipe from="mx2" to="mtcp" state="8" values="T[8]"></cs-pipe>
+      <cs-pipe from="wi" to="hr" color="water" values="T_w1, m_w"></cs-pipe>
+      <cs-pipe from="hr" to="wo" color="water" values="T_w2"></cs-pipe>
+    </cs-schematic>
+  </section>
+
+  <section class="cs-card">
+    <h2>Pressure - enthalpy diagram (numbers of the schematic)</h2>
+    <cs-plot ref="ph" width="1100" height="520"></cs-plot>
+  </section>
+
+  <section class="cs-card">
+    <h2>State points</h2>
+    <cs-table rows="1..16" columns="T[i] in °C, P[i] in bar, h[i] in kJ/kg, s[i] in kJ/kg-K" names="Heat recovery out; Gas cooler out; Receiver inlet; Receiver liquid; Flash gas; Flash gas after valve; MT outlet + flash gas; MT compressor suction; MT compressor discharge; LT liquid; LT valve out; LT compressor suction; LT compressor discharge; MT liquid; MT valve out; MT evaporator out"></cs-table>
+  </section>
+
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script>
+  CoolSolve.onData(() => {
+    const v = (n) => CoolSolve.value(n) / 1000;
+    const rows = [['In', [['MT load', v('Q_dot_mt'), '#2563eb'], ['LT load', v('Q_dot_lt'), '#60a5fa'], ['MT comp.', v('P_dot_mt'), '#94a3b8'], ['LT comp.', v('P_dot_lt'), '#64748b']]],
+                  ['Out', [['Water', -v('Q_dot_hrhx'), '#dc2626'], ['Gas cooler', -v('Q_dot_gc'), '#f97316']]]];
+    const tot = rows[0][1].reduce((a, p) => a + p[1], 0);
+    let g = '';
+    rows.forEach(([name, parts], r) => {
+      let x = 40; const y = 4 + 58 * r;
+      g += `<text x="0" y="${y + 19}">${name}</text>`;
+      parts.forEach(([n, q, c], i) => {
+        const w = Math.max(0, q / tot * 590);
+        g += `<rect x="${x}" y="${y}" width="${w}" height="26" fill="${c}"/>`;
+        x += w;
+      });
+      let lx = 40;
+      parts.forEach(([n, q, c]) => {
+        const t = `${n} ${Math.abs(q) < 0.05 ? 0 : q.toFixed(1)} kW`;
+        g += `<rect x="${lx}" y="${y + 33}" width="10" height="10" fill="${c}"/><text x="${lx + 15}" y="${y + 43}">${t}</text>`;
+        lx += 32 + 6.6 * t.length;
+      });
+    });
+    document.getElementById('split').innerHTML = `<svg viewBox="0 0 640 112" role="img" aria-label="Energy balance: loads and compressor powers against heat recovered and gas cooler duty">${g}</svg>`;
+  });
+</script>
+</body>
+</html>

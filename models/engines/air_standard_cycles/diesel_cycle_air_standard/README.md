@@ -202,6 +202,7 @@ models.
   largest block 13 (6-30) = 1, arrays present = 1, no multi-zone = 0, no
   semi-empirical/off-design = 0, needs curated guesses (convergence fails
   without `.initials`) = 1 → 3 → **level 2**.
+- **2026-12-27 — dashboard** `dashboards/main.html`: cylinder at top dead centre, end of injection and bottom dead centre to scale, p-v and T-s diagrams, efficiency against compression and cut-off ratios. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

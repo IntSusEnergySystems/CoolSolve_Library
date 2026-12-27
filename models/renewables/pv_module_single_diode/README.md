@@ -153,6 +153,7 @@ ULiège course data.
   DUPLICATE equations are an output curve sweep (largest block 1, each point
   independent), the model itself is a 37-equation explicit parameter update
   plus one scalar implicit diode equation per point, with default guesses.
+- **2026-12-27 — dashboard** `dashboards/main.html`: module and equivalent circuit, I-V and P-V curves with the maximum power point. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

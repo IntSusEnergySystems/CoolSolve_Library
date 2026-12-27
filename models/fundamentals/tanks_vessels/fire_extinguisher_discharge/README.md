@@ -147,6 +147,7 @@ from the SI exact ones in the 8th digit). Checks: `ees-stored-solution`,
   dynamics → 1; solves from built-in defaults → 0. Score 2 → level 2 (the
   inventory guessed 2; a chapter-2 textbook exercise, but the coupled
   two-zone ODE system goes beyond a single-process level-1 exercise).
+- **2026-12-27 — dashboard** `dashboards/main.html`: animated tank, gauge and jet, expansion of the air in the p-V diagram with the work done so far, pressure and water volume over time. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

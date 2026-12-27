@@ -218,6 +218,7 @@ CoolSolve_Library MIT licence (decision D3), with credit to the authors of the o
 - **Level**: equations 291 → 1, largest block 69 → 2, `FUNCTION` → 1, ≥ 3 coupled components → 1, off-design → 1, curated
   initials needed → 1: score 7 → level 4, lowered to 3: the size comes from solving the same machine twice (design + one operating
   point), nothing is calibrated and no discretisation is involved.
+- **2026-12-27 — dashboard** `dashboards/main.html`: design against off-design results, plant schematic, drum and pumped evaporator, p-h diagram of the design point. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

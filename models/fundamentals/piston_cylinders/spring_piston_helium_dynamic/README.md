@@ -274,6 +274,7 @@ EES-Community/ees-examples. Published under the MIT licence of the library.
 - **Level**: equations 24 → 0, largest algebraic block ≤ 5 → 0, no
   function/array structure → 0, not multi-zone → 0, dynamics → 1, no curated
   guess needed → 0 → score 1 → **level 1**.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the animated cylinder with its piston and spring to scale, the forces, the p-V path and the histories of position and temperature. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

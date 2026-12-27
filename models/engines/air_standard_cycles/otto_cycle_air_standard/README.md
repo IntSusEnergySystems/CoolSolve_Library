@@ -288,6 +288,7 @@ reference of the *Verification* section).
   semi-empirical calibration, off-design or dynamics (0); curated guesses
   needed (1). Score 2 → **level 2**, consistent with the level of the
   inventory row.
+- **2026-12-27 — dashboard** `dashboards/main.html`: cylinder at both dead centres to scale, p-v and T-s diagrams, efficiency against compression ratio and table of the states. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

@@ -127,6 +127,7 @@ carried the stored solution used as verification reference.
 - **Level**: 8 equations (< 50) → 0; largest block 1 (≤ 5) → 0; no
   functions/arrays → 0; no multi-zone → 0; no off-design/dynamics → 0; no
   curated guesses → 0. Score 0 → level 1.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the curved temperature profile in the wall against the straight line of a constant conductivity, with k(x) and the gradient. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

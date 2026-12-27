@@ -250,6 +250,7 @@ Python", J. Open Source Softw. 5(49), 2178 (2020), doi:10.21105/joss.02178.
   as the inventory's `level_guess` 3 anticipated.
 - Comments paraphrase the notebooks'; the `.initials` files hold round-number
   guesses, not stored values of another tool.
+- **2026-12-27 — dashboard** `dashboards/main.html`: temperature ladder of the two loops, one schematic per loop, temperature-heat profiles with the pinches, p-h diagram and state tables (main file only). The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

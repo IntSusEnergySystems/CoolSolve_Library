@@ -174,6 +174,7 @@ and storage date): no `thermo_models` row is decided on by this card.
   CoolSolve example solve to the same values (COP 4.4745 both).
 - Level 1 (card L1): 55 equations, all explicit (largest block 1); arrays
   only for the diagram state points.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the groundwater heat pump with its wells and heat flows, refrigerant schematic, p-h diagram and state table. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Cooling coil with contact factor</title>
+  <style>
+    #coil text, #split text { fill: var(--cs-fg); font: 14px system-ui, sans-serif; }
+    #coil .note, #split .note { fill: var(--cs-muted); font-size: 13px; }
+    #coil .b, #split .b { font-weight: 700; }
+    #st { width: 100%; border-collapse: collapse; margin-top: 14px; font-variant-numeric: tabular-nums; }
+    #st th, #st td { text-align: right; padding: 3px 4px; border-bottom: 1px solid var(--cs-line); }
+    #st th { color: var(--cs-muted); font-weight: 500; font-size: 12px; }
+    #st th:first-child, #st td:first-child { text-align: left; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+
+<header class="cs-header">
+  <h1>Cooling and dehumidifying coil: the contact-factor method</h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+  <section class="cs-card cs-two-thirds">
+    <h2>Part of the air touches the coil, the rest bypasses it</h2>
+    <svg id="coil" viewBox="0 0 640 410" role="img" aria-label="Air duct with a finned cooling coil, part of the air streamlines are cooled to the coil temperature and the others pass unchanged, condensate drips into a tray"></svg>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Per kg of dry air</h2>
+    <div class="cs-kpis">
+      <cs-value name="q" label="Heat removed" unit="kJ/kg" decimals="2"></cs-value>
+      <cs-value expr="1000*DELTAw" label="Condensate (g/kg)" units="-" decimals="2"></cs-value>
+      <cs-value name="epsilon_c" label="Contact factor" decimals="3"></cs-value>
+    </div>
+    <div class="cs-inputs" style="margin-top:16px">
+      <cs-input name="T_su" label="Supply air" min="26" max="36" step="1"></cs-input>
+      <cs-input name="RH_su" label="Supply RH" min="35" max="55" step="5" unit="%"></cs-input>
+      <cs-input name="T_ex" label="Outlet air" min="16" max="24" step="0.5"></cs-input>
+      <cs-input name="T_c" label="Coil surface" min="2" max="9" step="0.5"></cs-input>
+    </div>
+    <div class="cs-buttons">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+    <table id="st"></table>
+    <p class="cs-muted" style="font-size:13px;margin:14px 0 0">The contact factor ε = (1 − 2) / (1 − 3) is the same for temperature and humidity. A coil with more rows would have a larger ε and leave the air closer to state 3.</p>
+  </section>
+
+  <section class="cs-card cs-two-thirds">
+    <h2>Psychrometric chart: outlet 2 on the line from supply 1 to contact point 3</h2>
+    <cs-plot ref="wt" width="640" height="430"></cs-plot>
+  </section>
+  <section class="cs-card cs-third">
+    <h2>Where the heat comes from</h2>
+    <svg id="split" viewBox="0 0 320 400" role="img" aria-label="Sensible and latent parts of the heat removed, and the contact factor read on the temperature and humidity scales"></svg>
+  </section>
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const txt = (x, y, t, c = '', a = 'middle', st = '') => `<text x="${x}" y="${y}" class="${c}" text-anchor="${a}" style="${st}">${t}</text>`;
+  CoolSolve.onData(() => {
+    const v = (n) => CoolSolve.value(n), e = v('epsilon_c'), Ts = v('T_su'), Te = v('T_ex'), Tc = v('T_c'), ws = 1000 * v('w_su'), we = 1000 * v('w_ex'), wc = 1000 * v('w_c');
+    if (!isFinite(e)) return;
+    const H = '#dc2626', C = '#2563eb', Mx = '#f97316', n = 9, nc = Math.round(e * n);
+    let g = `<rect x="10" y="66" width="620" height="220" fill="var(--cs-muted)" fill-opacity=".07"/><path d="M10 66H630M10 286H258M382 286H630" stroke="var(--cs-muted)" stroke-width="4" fill="none"/>`;
+    // streamlines: nc of n touch the coil (spread over the height)
+    for (let i = 0; i < n; i++) {
+      const y = 86 + i * 22.5, hit = Math.floor((i + 1) * nc / n) > Math.floor(i * nc / n);
+      g += `<path d="M20 ${y}H262" stroke="${H}" stroke-width="2.5"/>`;
+      g += hit ? `<path d="M262 ${y}H378" stroke="${C}" stroke-width="2.5" stroke-dasharray="7 4"/><path d="M378 ${y}H470" stroke="${C}" stroke-width="2.5"/>`
+        : `<path d="M262 ${y}H470" stroke="${H}" stroke-width="2.5"/>`;
+      g += `<path d="M470 ${y}C500 ${y} 505 ${y} 530 ${y}H604" stroke="${Mx}" stroke-width="2.5" fill="none"/><path d="M618 ${y}l-14 -6v12z" fill="${Mx}"/>`;
+    }
+    // finned coil
+    for (let x = 270; x <= 370; x += 12.5) g += `<rect x="${x - 1.5}" y="72" width="3" height="208" fill="#94a3b8"/>`;
+    for (let k = 0; k < 4; k++) g += `<circle cx="${k % 2 ? 345 : 295}" cy="${101 + 50 * k}" r="11" fill="${C}" stroke="#d97706" stroke-width="4"/>`;
+    // condensate
+    for (const [x, y] of [[282, 296], [320, 307], [357, 294], [301, 318], [339, 322]]) g += `<path d="M${x} ${y - 8}q7 9 0 12q-7 -3 0 -12z" fill="#60a5fa"/>`;
+    g += `<path d="M258 286l12 56h100l12 -56" fill="none" stroke="var(--cs-muted)" stroke-width="3"/><path d="M267 328h106l-3 14h-100z" fill="#60a5fa"/>`;
+    g += txt(320, 364, `condensate ${(ws - we).toFixed(2)} g per kg of dry air`, 'b');
+    g += txt(320, 30, `coil surface at ${Tc.toFixed(1)} °C`, 'b') + txt(320, 52, `saturated contact state 3: ${wc.toFixed(2)} g/kg`, 'note');
+    g += txt(20, 30, '1  supply air', 'b', 'start', `fill:${H}`) + txt(20, 52, `${Ts.toFixed(1)} °C, ${ws.toFixed(2)} g/kg`, '', 'start');
+    g += txt(620, 30, '2  leaving air', 'b', 'end', `fill:${Mx}`) + txt(620, 52, `${Te.toFixed(1)} °C, ${we.toFixed(2)} g/kg`, '', 'end');
+    g += txt(20, 312, `RH ${(100 * v('RH_su')).toFixed(0)} %, ${(v('P') / 1e5).toFixed(2)} bar`, 'note', 'start');
+    g += txt(20, 394, `In contact: ε = ${(100 * e).toFixed(1)} % of the air leaves as state 3; ${(100 - 100 * e).toFixed(1)} % bypasses and stays as state 1.`, '', 'start');
+    $('coil').innerHTML = g;
+
+    $('st').innerHTML = '<tr><th></th><th>1 supply</th><th>2 outlet</th><th>3 contact</th></tr>'
+      + [['Dry bulb (°C)', [Ts, Te, Tc], 1], ['Humidity (g/kg)', [ws, we, wc], 2], ['Enthalpy (kJ/kg)', [v('h_su') / 1000, v('h_ex') / 1000, NaN], 2]]
+        .map(([nm, a, d]) => `<tr><td>${nm}</td>${a.map((u) => `<td>${isFinite(u) ? u.toFixed(d) : '–'}</td>`).join('')}</tr>`).join('');
+
+    const q = v('q') / 1000, qs = v('q_s') / 1000, ql = v('q_l') / 1000, k = 140 / Math.max(q, qs + ql);
+    const bar = (x, y0, y1, col) => `<rect x="${x}" y="${y1}" width="62" height="${Math.max(0, y0 - y1)}" fill="${col}"/>`;
+    let s = bar(50, 190, 190 - k * qs, '#f97316') + bar(50, 190 - k * qs, 190 - k * (qs + ql), '#60a5fa') + bar(236, 190, 190 - k * q, 'var(--cs-muted)')
+      + `<path d="M20 190H300" stroke="var(--cs-fg)"/>`
+      + txt(81, 208, 'parts') + txt(267, 208, 'total q') + txt(81, 182 - k * (qs + ql), (qs + ql).toFixed(2)) + txt(267, 182 - k * q, q.toFixed(2), 'b')
+      + txt(122, 190 - k * qs / 2, `sensible ${qs.toFixed(2)}`, '', 'start') + txt(122, 196 - k * (qs + ql / 2), `latent ${ql.toFixed(2)}`, '', 'start')
+      + txt(160, 232, `kJ/kg; sensible heat ratio ${(qs / (qs + ql)).toFixed(2)}`, 'note');
+    s += txt(160, 252, `(the parts miss q by ${(q - qs - ql).toFixed(2)}: approximations)`, 'note');
+    const line = (y, name, a, c, b, u, d) => txt(30, y, name, 'b', 'start') + `<path d="M30 ${y + 20}H290" stroke="var(--cs-line)" stroke-width="8"/><path d="M30 ${y + 20}H${30 + 260 * e}" stroke="${C}" stroke-width="8"/>`
+      + `<circle cx="${30 + 260 * e}" cy="${y + 20}" r="7" fill="${Mx}"/>` + txt(30, y + 46, `${a.toFixed(d)} ${u}`, '', 'start', `fill:${H}`) + txt(30 + 260 * e, y + 46, c.toFixed(d), 'b') + txt(290, y + 46, `${b.toFixed(d)}`, '', 'end', `fill:${C}`);
+    s += line(284, 'Temperature: 1 to 2 to 3', Ts, Te, Tc, '°C', 1) + line(350, 'Humidity: same fraction', ws, we, wc, 'g/kg', 2);
+    $('split').innerHTML = s;
+  });
+</script>
+</body>
+</html>

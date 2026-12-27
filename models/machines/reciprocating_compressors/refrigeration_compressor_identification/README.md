@@ -161,6 +161,7 @@ repository as a test case.
   predicts. Impact on the library model: none (TM-0016 imported as is).
   The maintainer may want to fix the example in CoolSolve (one character:
   `M_dot_1` → `M_dot_2` in `V_dot_su_2`).
+- **2026-12-27 — dashboard** `dashboards/main.html`: flow from the two catalogue points through the identified parameters to the predicted point, the power and volumetric efficiency laws, indicator loops and the p-h cycles. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

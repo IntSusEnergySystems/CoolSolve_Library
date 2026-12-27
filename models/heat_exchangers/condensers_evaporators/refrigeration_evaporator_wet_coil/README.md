@@ -259,6 +259,7 @@ mentions these five rows and states that they stay `todo` for their own cards;
   default guesses (0 + 0) → score 1 → **level 1**, one below the L2 estimate
   of the card, allowed by `docs/taxonomy.md` §3 (±1): the model is a single
   fully algebraic design point with no implicit loop and no procedures.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the wet finned coil with its condensate, the air on the psychrometric chart and the wet-bulb temperature along the coil. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

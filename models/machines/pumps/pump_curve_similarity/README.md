@@ -343,6 +343,7 @@ No student names or personal data involved.
   the three `.sol` baselines are unchanged (the default point, `N_rot` =
   `N_rot_rated`, is untouched; the `mode_MN` solution diff against the
   committed baseline is empty). No `missing_features` (verified, none blocking).
+- **2026-12-27 — dashboard** `dashboards/main.html`: pump drawing, operating point on the head-flow curves at several speeds built from the catalogue table by the similarity laws, efficiency and NPSH curves. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

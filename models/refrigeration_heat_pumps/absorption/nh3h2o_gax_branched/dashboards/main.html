@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Branched GAX ammonia-water absorption cycle</title>
+  <style>
+    .draw text { font: 14px system-ui, sans-serif; fill: var(--cs-fg); }
+    .draw .b { font-weight: 600; } .draw .k { fill: var(--cs-muted); font-size: 13px; }
+    .draw .n { fill: var(--cs-card); font-weight: 700; font-size: 12px; } .draw .w { fill: #fff; font-weight: 600; }
+    #cycle .p { fill: none; stroke-width: 4; stroke-linejoin: round; } #cycle .v { stroke: #94a3b8; } #cycle .s { stroke: #9333ea; } #cycle .l { stroke: #2563eb; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+<header class="cs-header">
+  <h1>Branched GAX ammonia-water absorption cycle</h1>
+  <cs-status></cs-status>
+</header>
+<main class="cs-page">
+  <section class="cs-card">
+    <h2>The cycle, each component placed at its temperature</h2>
+    <svg id="cycle" class="draw" viewBox="0 0 1240 590" role="img" aria-label="Absorption cycle on a temperature axis: the hot end of the absorber heats the cold end of the desorber"></svg>
+  </section>
+  <section class="cs-card cs-half">
+    <h2>Performance</h2>
+    <div class="cs-kpis">
+      <cs-value name="COP" label="COP, cooling" decimals="3"></cs-value>
+      <cs-value name="Q_dot_evap" label="Cooling" unit="kW" decimals="0"></cs-value>
+      <cs-value name="Q_dot_gen" label="Heat to supply" unit="kW" decimals="0"></cs-value>
+      <cs-value expr="Q_dot_evap/(Q_dot_gentot+W_dot_p+W_dot_p1)" label="COP without the exchange" decimals="3"></cs-value>
+    </div>
+    <h2 style="font-size:1.05em;margin:18px 0 4px">Energy balance</h2>
+    <svg id="bal" class="draw" viewBox="0 0 580 190" role="img" aria-label="Energy entering and leaving the cycle"></svg>
+    <h2 style="font-size:1.05em;margin:14px 0 8px">Inputs</h2>
+    <div class="cs-inputs">
+      <cs-input name="T[11]" label="Evaporator outlet" min="0" max="10" step="1"></cs-input>
+      <cs-input name="T[8]" label="Condenser outlet" min="35" max="43" step="1"></cs-input>
+      <cs-input name="T[1]" label="Absorber outlet" min="35" max="45" step="1"></cs-input>
+      <cs-input name="DELTA_x" label="Rich minus poor solution" min="0.3" max="0.4" step="0.01"></cs-input>
+      <cs-input name="esc" label="Precooler effectiveness" min="0.3" max="0.9" step="0.1"></cs-input>
+    </div>
+    <div class="cs-buttons"><cs-button action="solve"></cs-button><cs-button action="reset-inputs"></cs-button></div>
+  </section>
+  <section class="cs-card cs-half">
+    <h2>State points</h2>
+    <cs-table rows="1, 17, 2, 3, 4, 15, 16, 5, 6, 7, 8, 9, 10, 11, 12" columns="T[i] in °C, P[i] in bar, x[i], h[i] in kJ/kg, m_dot[i] in kg/s" names="Absorber outlet; Pump outlet; To the desorber; Poor solution; To the absorber; Branch, from absorber; Branch, to desorber; Desorber vapour; Reflux; To the condenser; Condensate; Subcooled; To the evaporator; From the evaporator; To the absorber"></cs-table>
+  </section>
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id), v = (n) => CoolSolve.value(n), kW = (n) => v(n) / 1000;
+  CoolSolve.onData(() => {
+    const T = (i) => v(`T[${i}]`); if (!isFinite(T(3)) || !isFinite(kW('Q_dot_avail'))) return;
+    const T1 = Math.max(180, T(3) + 12), X = (t) => 60 + 1140 * t / T1, H = 160, A = 400, h = 46; // rows: high and low pressure
+    const f = (n) => n.toFixed(1), pipe = (c, d) => `<path class="p" d="${d}" stroke="var(--cs-card)" style="stroke-width:11"/><path class="p ${c}" d="${d}" marker-end="url(#m${c})"/>`;
+    const st = (n, x, y) => `<circle cx="${f(x)}" cy="${f(y)}" r="11" fill="var(--cs-fg)"/><text x="${f(x)}" y="${f(y + 4.5)}" text-anchor="middle" class="n">${n}</text>`;
+    const bar = (a, b, y, c, t) => `<rect x="${f(X(a))}" y="${y}" width="${f(Math.max(16, X(b) - X(a)))}" height="${h}" rx="5" fill="${c}"/>` + (t ? `<text x="${f((X(a) + X(b)) / 2)}" y="${y + 28}" text-anchor="middle" class="w">${t}</text>` : '');
+    const heat = (x, y0, y1, q, c) => { const w = Math.max(5, Math.min(30, q / 18)), s = Math.sign(y1 - y0), k = w * 0.9 + 4; return `<path d="M${f(x - w / 2)} ${y0}V${y1 - s * k}H${f(x - k)}L${f(x)} ${y1}L${f(x + k)} ${y1 - s * k}H${f(x + w / 2)}V${y0}Z" fill="${c}"/>`; };
+    const lab = (x, y, a, b, an = 'middle') => `<text x="${f(x)}" y="${y}" text-anchor="${an}" class="b">${a}</text><text x="${f(x)}" y="${y + 18}" text-anchor="${an}">${b}</text>`;
+    const pump = (x, y) => `<circle cx="${f(x)}" cy="${y}" r="13" fill="var(--cs-card)" stroke="var(--cs-fg)" stroke-width="2"/><path d="M${f(x - 11)} ${y + 6}L${f(x)} ${y - 13}L${f(x + 11)} ${y + 6}" fill="none" stroke="var(--cs-fg)" stroke-width="2"/>`;
+    const valve = (x, y) => `<path d="M${f(x - 9)} ${y - 12}H${f(x + 9)}L${f(x - 9)} ${y + 12}H${f(x + 9)}Z" fill="var(--cs-card)" stroke="var(--cs-fg)" stroke-width="2" stroke-linejoin="round"/>`;
+    let g = '<defs>' + [['v', '#94a3b8'], ['s', '#9333ea'], ['l', '#2563eb']].map(([n, c]) => `<marker id="m${n}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10Z" fill="${c}"/></marker>`).join('') + '</defs>';
+    const a = T(13), b = T(14), ov = b > a, xa = X(a), xb = X(b);
+    for (let t = 0; t <= T1; t += 20) g += `<path d="M${f(X(t))} 76V540" stroke="var(--cs-line)"/><text x="${f(X(t))}" y="558" text-anchor="middle" class="k">${t}</text>`;
+    g += '<text x="630" y="582" text-anchor="middle" class="k">temperature, °C</text>';
+    if (ov) g += `<rect x="${f(xa)}" y="76" width="${f(xb - xa)}" height="464" fill="#f97316" opacity=".13"/><text x="${f((xa + xb) / 2)}" y="96" text-anchor="middle" class="b">overlap, ${f(b - a)} K</text>`;
+    g += `<text x="1232" y="${H + 28}" text-anchor="end" class="k">${f(v('P_high') / 1e5)} bar</text><text x="1232" y="${A + 28}" text-anchor="end" class="k">${f(v('P_low') / 1e5)} bar</text>`;
+    // streams, then components
+    g += pipe('l', `M${f(X(T(8)))} ${H + 23}H${f(X(T(9)))}V${A + 12}H${f(X(T(11)) + 12)}`) + pipe('v', `M${f(X(T(11)) + 8)} ${A + 34}H${f(X(T(1)) - 2)}`);
+    const xr = X(T(2)) - 9, yr = 330, xc = X(T(1)) + 14;
+    g += pipe('s', `M${f(xc)} ${A}V${yr}H${f(xr + 14)}V${H + h + 2}`) + pipe('s', `M${f(X(T(3)) - 10)} ${H + h}V${290}H${f(X(T(4)) + 30)}V${A + 23}H${f(X(T(4)) + 2)}`);
+    if (v('m_dot[15]') > 1e-4) g += pipe('s', `M${f(xa + 36)} ${A}V${H + h + 2}`) + pump(xa + 36, 300) + st(15, xa + 36, 372) + st(16, xa + 36, 244);
+    // heats inside the cycle
+    if (ov) for (const u of [0.55, 0.74, 0.93]) g += heat(xa + u * (xb - xa), A - 2, H + h + 4, kW('Q_dot_avail') / 3, '#f97316');
+    for (const u of [0.35, 0.65]) g += heat(xc + u * (xr - xc), A - 2, yr + 5, kW('Q_dot_recirc') / 2, '#fdba74');
+    g += bar(T(8), T(7), H, '#2563eb', 'Condenser') + bar(T(7), T(5), H, '#64748b', '') + bar(T(2), T(3), H, '#dc2626', 'Desorber') + bar(T(1), T(4), A, '#0f766e', 'Absorber') + bar(T(10), T(11), A, '#0891b2', '');
+    g += pump(xc, 366) + valve(X(T(4)) + 30, 350) + valve(X(T(9)), 330);
+    // heats exchanged with the outside
+    const xg = X((Math.max(b, a) + T(3)) / 2), xk = X((T(8) + T(7)) / 2), xq = X((T(7) + T(5)) / 2), xo = X((T(1) + a) / 2);
+    g += heat(xg, 92, H - 3, kW('Q_dot_gen'), '#dc2626') + lab(xg, 36, 'heat supplied', `${kW('Q_dot_gen').toFixed(0)} kW`);
+    g += heat(xk, H - 3, 92, kW('Q_dot_cond'), '#2563eb') + lab(xk, 36, 'condenser', `${kW('Q_dot_cond').toFixed(0)} kW`) + heat(xq, H - 3, 92, kW('Q_dot_rect'), '#64748b') + lab(xq, 36, 'rectifier', `${kW('Q_dot_rect').toFixed(0)} kW`);
+    g += heat(xo, A + h + 3, 502, kW('Q_dot_abs'), '#0f766e') + lab(xo + 34, 480, 'absorber cooling', `${kW('Q_dot_abs').toFixed(0)} kW`, 'start');
+    const xe = X((T(10) + T(11)) / 2) + 3; g += heat(xe, 502, A + h + 3, kW('Q_dot_evap'), '#0891b2') + lab(xe + 40, 480, 'cooling effect', `${kW('Q_dot_evap').toFixed(0)} kW`, 'start') + `<text x="${f(xe - 14)}" y="${A - 14}" text-anchor="middle" class="b">Evaporator</text>`;
+    // precooler between streams 8-9 and 11-12
+    const xp = X((T(9) + Math.min(T(12), T(8))) / 2) + 10; g += `<path d="M${f(xp)} ${H + 30}V${A + 26}" stroke="#fdba74" stroke-width="4" stroke-dasharray="7 5"/><rect x="${f(xp - 58)}" y="262" width="116" height="44" rx="5" fill="var(--cs-card)" stroke="var(--cs-line)"/><text x="${f(xp)}" y="280" text-anchor="middle" class="b">precooler</text><text x="${f(xp)}" y="298" text-anchor="middle">${kW('Q_dot_CE').toFixed(0)} kW</text>`;
+    // labels of the internal exchanges
+    const tag = (x, y, t, q) => `<rect x="${f(x - 74)}" y="${y - 17}" width="148" height="42" rx="5" fill="var(--cs-card)" stroke="var(--cs-line)"/>` + lab(x, y, t, `${q.toFixed(0)} kW`);
+    g += tag((xc + xr) / 2 + 6, 284, 'solution heating', kW('Q_dot_recirc')) + (ov ? tag(xa + 0.74 * (xb - xa) + 6, 284, 'GAX exchange', kW('Q_dot_avail')) : '');
+    g += st(1, xc, A + 12) + st(17, xc, yr) + st(2, xr + 14, 232) + st(3, X(T(3)) - 10, 232) + st(4, X(T(4)) + 30, A + 4) + st(8, X(T(8)) - 14, H + 23) + st(9, X(T(9)), H + 40) + st(10, X(T(9)), 368) + st(11, X(T(11)) + 30, A + 34) + st(12, X(T(1)) - 26, A + 34) + st(7, X(T(7)), H + 34) + st(5, X(T(5)) + 2, H + 12);
+    $('cycle').innerHTML = g;
+
+    const I = [['desorber', kW('Q_dot_gen'), '#dc2626'], ['evaporator', kW('Q_dot_evap'), '#0891b2'], ['pumps', kW('W_dot_p') + kW('W_dot_p1'), '#64748b']], O = [['condenser', kW('Q_dot_cond'), '#2563eb'], ['absorber', kW('Q_dot_abs'), '#0f766e'], ['rectifier', kW('Q_dot_rect'), '#64748b']];
+    const S = 500 / I.reduce((s, q) => s + q[1], 0);
+    $('bal').innerHTML = [[I, 'in', 8], [O, 'out', 104]].map(([L, n, y]) => { let x = 44; return `<text x="0" y="${y + 24}" class="b">${n}</text>` + L.map(([t, q, c]) => { const w = q * S, s = `<rect x="${f(x)}" y="${y}" width="${f(Math.max(1, w - 2))}" height="38" rx="4" fill="${c}"/>` + (w > 70 ? `<text x="${f(x + w / 2)}" y="${y + 24}" text-anchor="middle" class="w">${q.toFixed(0)} kW</text><text x="${f(x + w / 2)}" y="${y + 58}" text-anchor="middle">${t}</text>` : `<text x="560" y="${y + 58}" text-anchor="end">${t} ${q.toFixed(q < 10 ? 1 : 0)} kW</text>`); x += w; return s; }).join(''); }).join('');
+  });
+</script>
+</body>
+</html>

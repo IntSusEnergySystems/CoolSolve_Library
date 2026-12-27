@@ -153,6 +153,7 @@ is the CoolSolve example derived from it).
   component-by-component with state arrays, 0.2 bar condenser): all five
   rows are marked `duplicate` of this model (same system, other input
   values — reproducible with `P_3a = 14E5`).
+- **2026-12-27 — dashboard** `dashboards/main.html`: plant schematic with the open feedwater heater, water T-s diagram, state table and split of the boiler heat, with sliders for the steam conditions. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

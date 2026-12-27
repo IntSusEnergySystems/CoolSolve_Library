@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>R22 groundwater heat pump, 30 kW</title>
+  <style>
+    #site { width: 100%; display: block; }
+    #site text { fill: var(--cs-fg); font-size: 14px; }
+    #site .t { font-weight: 600; font-size: 15px; }
+    #site .b { font-weight: 700; font-size: 17px; }
+    #site .m { fill: var(--cs-muted); }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+
+<header class="cs-header">
+  <h1>Groundwater heat pump on R22 delivering 30 kW</h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+
+  <section class="cs-card cs-two-thirds">
+    <h2>Where the heat comes from</h2>
+    <svg id="site" viewBox="0 0 760 430" role="img" aria-label="Groundwater is pumped from an aquifer to the heat pump, which heats a building; the arrows show the heat flows">
+      <rect x="0" y="262" width="760" height="168" fill="#c2643f" opacity=".16"/>
+      <rect x="0" y="352" width="760" height="60" fill="#60a5fa" opacity=".35"/>
+      <path d="M0 262H760" stroke="var(--cs-muted)" stroke-width="2"/>
+      <text class="m" x="740" y="420" text-anchor="end">aquifer</text>
+
+      <!-- building -->
+      <path d="M470 262V110L590 45L710 110V262" fill="none" stroke="var(--cs-fg)" stroke-width="3"/>
+      <rect x="545" y="195" width="90" height="42" rx="4" fill="#dc2626" opacity=".85"/>
+      <path d="M560 200v32M575 200v32M590 200v32M605 200v32M620 200v32" stroke="#fff" stroke-width="3"/>
+      <text class="t" x="590" y="130" text-anchor="middle">Building</text>
+
+      <!-- heat pump -->
+      <rect x="240" y="120" width="140" height="130" rx="10" fill="var(--cs-card)" stroke="#94a3b8" stroke-width="5"/>
+      <text class="t" x="310" y="150" text-anchor="middle">Heat pump</text>
+      <text x="310" y="175" text-anchor="middle">COP <tspan data-cs-value="COP" data-cs-decimals="2"></tspan></text>
+      <text class="m" x="310" y="202" text-anchor="middle">evaporates <tspan data-cs-value="T_ev" data-cs-decimals="0"></tspan></text>
+      <text class="m" x="310" y="224" text-anchor="middle">condenses <tspan data-cs-value="T_cond" data-cs-decimals="0"></tspan></text>
+
+      <!-- wells -->
+      <g fill="none" stroke-width="7">
+        <path d="M90 395V215H240" stroke="#60a5fa"/>
+        <path d="M240 240H170V395" stroke="#2563eb"/>
+      </g>
+      <g fill="none" stroke="#fff" stroke-width="2" data-cs-flow="M_dot_w" data-cs-flow-ref="2.8">
+        <path d="M90 395V215H240M240 240H170V395"/>
+      </g>
+      <circle cx="90" cy="300" r="13" fill="var(--cs-card)" stroke="var(--cs-fg)" stroke-width="2"/><path d="M82 305L90 289L98 305Z" fill="var(--cs-fg)"/>
+      <text x="80" y="185">supply <tspan data-cs-value="T_w_su" data-cs-decimals="1"></tspan></text>
+      <text x="182" y="335">return <tspan data-cs-value="T_w_ex" data-cs-decimals="1"></tspan></text>
+      <text class="m" x="100" y="306" dx="14">pump</text>
+      <text x="130" y="383" text-anchor="middle" dx="160">groundwater <tspan data-cs-value="V_dot_w" data-cs-decimals="1" data-cs-hide-unit></tspan> m³/h</text>
+
+      <!-- energy arrows -->
+      <g id="flows"></g>
+      <text x="370" y="320">from the ground</text>
+      <text class="b" x="370" y="343"><tspan data-cs-value="Q_dot_41/1000" data-cs-decimals="1"></tspan> kW</text>
+      <text x="245" y="34">electricity (shaft)</text>
+      <text class="b" x="245" y="56"><tspan data-cs-value="W_dot_cp/1000" data-cs-decimals="1"></tspan> kW</text>
+      <text x="425" y="105" text-anchor="middle">heating</text>
+      <text class="b" x="425" y="128" text-anchor="middle"><tspan data-cs-value="-Q_dot_23/1000" data-cs-decimals="1"></tspan> kW</text>
+    </svg>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Results</h2>
+    <div class="cs-kpis">
+      <cs-value name="COP" label="COP" decimals="2"></cs-value>
+      <cs-value name="M_dot_r" label="R22 flow" unit="kg/s" decimals="3"></cs-value>
+      <cs-value name="V_dot_w" label="Groundwater (m³/h)" hide-unit decimals="1"></cs-value>
+    </div>
+    <h2 style="margin:16px 0 8px;font-size:1.05em">Inputs</h2>
+    <div class="cs-inputs">
+      <cs-input name="T_cond" label="Condensation" min="35" max="65" step="1"></cs-input>
+      <cs-input name="T_ev" label="Evaporation" min="1" max="8" step="1"></cs-input>
+      <cs-input name="DELTA_T_sc" label="Subcooling" min="1" max="20" step="1"></cs-input>
+      <cs-input name="epsilon_s_cp" label="Compressor isentropic eff." min="0.5" max="0.9" step="0.05"></cs-input>
+      <cs-input name="T_w_su" label="Groundwater temperature" min="9" max="15" step="0.5"></cs-input>
+      <cs-input name="Q_dot_23" label="Condenser heat (negative: given off)" unit="kW" min="-60" max="-5" step="5"></cs-input>
+    </div>
+    <div class="cs-buttons">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Refrigerant circuit</h2>
+    <cs-schematic>
+      <cs-unit id="cd" type="condenser" at="2,1" label="Condenser" values="Q (kW): -Q_dot_23/1000"></cs-unit>
+      <cs-unit id="xv" type="valve" at="1,2" label="Expansion valve"></cs-unit>
+      <cs-unit id="cp" type="compressor" at="3,2" label="Compressor" values="W_dot_cp"></cs-unit>
+      <cs-unit id="ev" type="evaporator" at="2,3" label="Evaporator" values="Q_dot_41"></cs-unit>
+      <cs-unit id="wi" type="source" at="3,3" label="Groundwater"></cs-unit>
+      <cs-unit id="wo" type="sink" at="1,3" label="Return"></cs-unit>
+
+      <cs-pipe from="cp" to="cd" state="2" values="T[2], P[2]"></cs-pipe>
+      <cs-pipe from="cd" to="xv" state="3" values="T[3]"></cs-pipe>
+      <cs-pipe from="xv" to="ev" state="4" values="T[4], x: x_4"></cs-pipe>
+      <cs-pipe from="ev" to="cp" state="1" values="T[1], P[1]"></cs-pipe>
+      <cs-pipe from="wi" to="ev" color="water" values="T_w_su, M_dot_w"></cs-pipe>
+      <cs-pipe from="ev" to="wo" color="water" values="T_w_ex"></cs-pipe>
+    </cs-schematic>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>p-h diagram</h2>
+    <cs-plot ref="ph" width="560" height="430"></cs-plot>
+  </section>
+
+  <section class="cs-card">
+    <h2>State points</h2>
+    <cs-table rows="1..4" columns="T[i] in °C, P[i] in bar, h[i] in kJ/kg, s[i] in kJ/kg-K" names="Compressor inlet (saturated vapour); Compressor outlet; Condenser outlet; Evaporator inlet"></cs-table>
+  </section>
+
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script>
+  CoolSolve.onData(() => {
+    const v = (n) => CoolSolve.value(n);
+    /* arrow from (x, y) of length len at angle a, width proportional to the power */
+    const arrow = (x, y, len, a, q, c) => {
+      const w = Math.max(3, Math.min(34, q / 1000 * 0.85)), h = w / 2 + 7;
+      return `<g transform="translate(${x} ${y}) rotate(${a})" fill="${c}" opacity=".9"><rect x="0" y="${-w / 2}" width="${len - h}" height="${w}"/><path d="M${len - h} ${-h}L${len} 0L${len - h} ${h}Z"/></g>`;
+    };
+    document.getElementById('flows').innerHTML = arrow(345, 345, 93, -90, v('Q_dot_41'), '#f97316') +
+      arrow(220, 25, 93, 90 - 28, v('W_dot_cp'), '#9333ea') + arrow(382, 160, 86, 0, -v('Q_dot_23'), '#dc2626');
+  });
+</script>
+</body>
+</html>

@@ -141,6 +141,7 @@ from `ees-examples-raw/Case_Study/example_4.2.eez` of the same repository.
 - **Level**: equations 11 (< 50 → 0), largest block 1 (≤ 5 → 0), no
   functions/arrays (→ 0), no multi-zone (→ 0), no calibration/off-design
   (→ 0), explicit numerics, no curated guesses (→ 0); score 0 → **level 1**.
+- **2026-12-27 — dashboard** `dashboards/main.html`: soil cross-section with isotherms and flow lines between the two tubes, the resistances in series, the temperature between the centres and the heat leak against the spacing. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

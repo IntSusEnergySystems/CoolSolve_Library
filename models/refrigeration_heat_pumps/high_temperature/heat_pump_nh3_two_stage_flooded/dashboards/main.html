@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Two-stage ammonia heat pump with flooded evaporator</title>
+  <style>
+    #drum { width: 100%; display: block; }
+    #drum text { fill: var(--cs-fg); font-size: 14px; }
+    #drum .t { font-weight: 600; }
+    #drum .m { fill: var(--cs-muted); }
+    table.cmp { width: 100%; border-collapse: collapse; }
+    table.cmp th, table.cmp td { padding: 4px 6px; border-bottom: 1px solid var(--cs-line); text-align: right; }
+    table.cmp th { color: var(--cs-muted); font-weight: 600; }
+    table.cmp td:first-child, table.cmp th:first-child { text-align: left; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+
+<header class="cs-header">
+  <h1>Ammonia heat pump heating water to 105 °C: flooded evaporator, two compression stages</h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+
+  <section class="cs-card cs-two-thirds">
+    <h2>The same machine at its design point and off design</h2>
+    <table class="cmp">
+      <tr><th></th><th>Design</th><th>Off design</th></tr>
+      <tr><td>COP (heating)</td><td><cs-value name="COP_d" decimals="3"></cs-value></td><td><cs-value name="COP_o" decimals="3"></cs-value></td></tr>
+      <tr><td>Water supply temperature</td><td><cs-value name="T_sink_d" decimals="0"></cs-value></td><td><cs-value name="T_sink_o" decimals="0"></cs-value></td></tr>
+      <tr><td>Source water flow</td><td><cs-value name="M_dot_11_d" decimals="1"></cs-value></td><td><cs-value name="M_dot_11_o" decimals="1"></cs-value></td></tr>
+      <tr><td>Condenser heat</td><td><cs-value name="Q_dot_cd_d" unit="kW" decimals="1"></cs-value></td><td><cs-value name="Q_dot_cd_o" unit="kW" decimals="1"></cs-value></td></tr>
+      <tr><td>Compressor power, both stages</td><td><cs-value name="W_dot_el_d" unit="kW" decimals="1"></cs-value></td><td><cs-value name="W_dot_el_o" unit="kW" decimals="1"></cs-value></td></tr>
+      <tr><td>Evaporator heat</td><td><cs-value name="Q_dot_ev_d" unit="kW" decimals="1"></cs-value></td><td><cs-value name="Q_dot_ev_o" unit="kW" decimals="1"></cs-value></td></tr>
+      <tr><td>Intercooler heat, lost to its water</td><td><cs-value name="Q_dot_ic_d" unit="kW" decimals="1"></cs-value></td><td><cs-value name="Q_dot_ic_o" unit="kW" decimals="1"></cs-value></td></tr>
+      <tr><td>Ammonia vapour flow</td><td><cs-value name="m_nh3_d" unit="kg/s" decimals="3"></cs-value></td><td><cs-value name="m_nh3_o" unit="kg/s" decimals="3"></cs-value></td></tr>
+      <tr><td>Heated water flow</td><td><cs-value name="m_17_d" unit="kg/s" decimals="2"></cs-value></td><td><cs-value name="m_17_o" unit="kg/s" decimals="2"></cs-value></td></tr>
+    </table>
+    <p class="cs-muted">Off design: exchanger UA, pressure drops and efficiencies follow characteristic lines of the design machine.</p>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Inputs</h2>
+    <p class="cs-muted" style="margin:0 0 6px">Off-design point</p>
+    <div class="cs-inputs">
+      <cs-input name="T_sink_o" label="Water supply temp." min="80" max="105" step="5"></cs-input>
+      <cs-input name="M_dot_11_o" label="Source water flow" min="16" max="27" step="1"></cs-input>
+    </div>
+    <p class="cs-muted" style="margin:12px 0 6px">Design (both cases change)</p>
+    <div class="cs-inputs">
+      <cs-input name="p_2" label="Intermediate pressure" unit="bar" min="10" max="15" step="0.5"></cs-input>
+      <cs-input name="p_4" label="Condenser pressure" unit="bar" min="57" max="65" step="1"></cs-input>
+      <cs-input name="T_3_set" label="Intercooler outlet" min="40" max="55" step="5"></cs-input>
+    </div>
+    <div class="cs-buttons">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+  </section>
+
+  <section class="cs-card">
+    <h2>Plant at the design point</h2>
+    <cs-schematic>
+      <cs-unit id="bld" type="building" at="2,1" label="Heat user" values="Q_dot_cons_d"></cs-unit>
+      <cs-unit id="rp" type="pump" at="4,1" label="Water pump" values="W_dot_rp_d"></cs-unit>
+      <cs-unit id="xv" type="valve" at="1,2" label="Valve"></cs-unit>
+      <cs-unit id="cd" type="condenser" at="3,2" label="Condenser" values="Q_dot_cd_d"></cs-unit>
+      <cs-unit id="cp2" type="compressor" at="4,2" label="Compressor 2" values="W_dot_cp2_d"></cs-unit>
+      <cs-unit id="dr" type="separator" at="1,3" label="Drum" values="P: p_dr_d"></cs-unit>
+      <cs-unit id="su" type="exchanger" at="2,3" label="Superheater" values="Q_dot_su_d"></cs-unit>
+      <cs-unit id="cp1" type="compressor" at="3,3" label="Compressor 1" values="W_dot_cp1_d"></cs-unit>
+      <cs-unit id="ic" type="exchanger" at="4,3" label="Intercooler" values="Q_dot_ic_d"></cs-unit>
+      <cs-unit id="wic_o" type="sink" at="5,3" label="Water out"></cs-unit>
+      <cs-unit id="pu" type="pump" at="1,4" label="NH3 pump" values="W_dot_pu_d"></cs-unit>
+      <cs-unit id="ev" type="evaporator" at="2,4" label="Flooded evaporator" values="Q_dot_ev_d"></cs-unit>
+      <cs-unit id="src" type="source" at="3,4" label="Source water"></cs-unit>
+      <cs-unit id="wic_i" type="source" at="4,4" label="Cooling water"></cs-unit>
+      <cs-unit id="snk" type="sink" at="2,5" label="Source return"></cs-unit>
+
+      <cs-pipe from="su" to="cp1" state="1" values="T[1], P[1]"></cs-pipe>
+      <cs-pipe from="cp1" to="ic" state="2" values="T[2], P[2]"></cs-pipe>
+      <cs-pipe from="ic" to="cp2" state="3" values="T[3]"></cs-pipe>
+      <cs-pipe from="cp2" to="cd" state="4" values="T[4], P[4]"></cs-pipe>
+      <cs-pipe from="cd" to="xv" state="5" values="T[5]"></cs-pipe>
+      <cs-pipe from="xv" to="dr" state="6" values="x: x_6_d"></cs-pipe>
+      <cs-pipe from="dr" to="su" state="7" values="T[7]"></cs-pipe>
+      <cs-pipe from="dr" to="pu" values="m: m_cir_d"></cs-pipe>
+      <cs-pipe from="pu" to="ev" values="T: T_8_d"></cs-pipe>
+      <cs-pipe from="ev" to="dr" values="x: x_9_d"></cs-pipe>
+      <cs-pipe from="src" to="su" color="water" values="T_11, M_dot_11_d"></cs-pipe>
+      <cs-pipe from="su" to="ev" color="water" values="T: T_12_d"></cs-pipe>
+      <cs-pipe from="ev" to="snk" color="water" values="T: T_13_d"></cs-pipe>
+      <cs-pipe from="wic_i" to="ic" color="water" values="T_14, M_dot_14"></cs-pipe>
+      <cs-pipe from="ic" to="wic_o" color="water" values="T: T_15_d"></cs-pipe>
+      <cs-pipe from="bld" to="rp" color="water" values="T: T_16_d"></cs-pipe>
+      <cs-pipe from="rp" to="cd" color="water" values="T: T_17_d"></cs-pipe>
+      <cs-pipe from="cd" to="bld" color="water" values="T: T_18_d, m: m_17_d"></cs-pipe>
+    </cs-schematic>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Drum and pumped evaporator (design)</h2>
+    <svg id="drum" viewBox="0 0 640 440" role="img" aria-label="Drum separating vapour and liquid, with the liquid pumped through the flooded evaporator; pipe widths follow the mass flows">
+      <path d="M180 150H460V165Q460 195 430 195H210Q180 195 180 165Z" fill="#60a5fa" opacity=".55"/>
+      <rect x="180" y="105" width="280" height="90" rx="40" fill="none" stroke="#94a3b8" stroke-width="6"/>
+      <text class="t" x="320" y="132" text-anchor="middle">vapour</text>
+      <text class="t" x="320" y="178" text-anchor="middle">liquid</text>
+      <rect x="380" y="310" width="150" height="56" rx="8" fill="var(--cs-card)" stroke="#94a3b8" stroke-width="4"/>
+      <text class="t" x="455" y="343" text-anchor="middle">evaporator</text>
+      <circle cx="240" cy="338" r="24" fill="var(--cs-card)" stroke="var(--cs-fg)" stroke-width="2"/>
+      <path d="M232 325L254 338L232 351Z" fill="var(--cs-fg)"/>
+      <g id="dp"></g>
+
+      <text class="t" x="10" y="30">6: from the valve</text>
+      <text x="10" y="50">quality <tspan data-cs-value="x_6_d" data-cs-decimals="2"></tspan></text>
+      <text class="t" x="630" y="30" text-anchor="end">7: saturated vapour</text>
+      <text x="630" y="50" text-anchor="end"><tspan data-cs-value="m_nh3_d" data-cs-decimals="3"></tspan></text>
+      <text class="m" x="630" y="70" text-anchor="end">to the superheater</text>
+      <text x="630" y="150" text-anchor="end"><tspan data-cs-value="T_10" data-cs-decimals="0"></tspan>, <tspan data-cs-value="p_dr_d" data-cs-unit="bar" data-cs-decimals="2"></tspan></text>
+      <text x="10" y="265">pumped liquid</text>
+      <text x="10" y="285"><tspan data-cs-value="m_cir_d" data-cs-decimals="2"></tspan></text>
+      <text class="m" x="10" y="305"><tspan data-cs-value="circ" data-cs-decimals="0"></tspan> × the vapour</text>
+      <text x="510" y="232">back to the drum</text>
+      <text x="510" y="252">quality <tspan data-cs-value="x_9_d" data-cs-decimals="3"></tspan></text>
+      <text x="455" y="398" text-anchor="middle">heat from water <tspan data-cs-value="Q_dot_ev_d" data-cs-unit="kW" data-cs-decimals="0"></tspan></text>
+      <text class="m" x="455" y="420" text-anchor="middle">water <tspan data-cs-value="T_12_d" data-cs-decimals="1"></tspan> to <tspan data-cs-value="T_13_d" data-cs-decimals="1"></tspan></text>
+    </svg>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>p-h diagram of the design point</h2>
+    <cs-plot ref="ph" width="560" height="450"></cs-plot>
+  </section>
+
+  <section class="cs-card">
+    <h2>Main loop states, design point</h2>
+    <cs-table rows="1..7" columns="T[i] in °C, P[i] in bar, h[i] in kJ/kg, s[i] in kJ/kg-K" names="Compressor 1 inlet; Compressor 1 outlet; Compressor 2 inlet; Compressor 2 outlet; Condenser outlet; Drum inlet (valve outlet); Vapour leaving the drum"></cs-table>
+  </section>
+
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script>
+  CoolSolve.onData(() => {
+    const v = (n) => CoolSolve.value(n), k = 18 / v('m_cir_d');
+    const p = (d, m, c, end) => {
+      const w = Math.max(3, m * k), h = w / 2 + 6;
+      return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>` +
+        (end ? `<path d="M0 ${-h}L${h + 3} 0L0 ${h}Z" fill="${c}" transform="translate(${end[0]} ${end[1]}) rotate(${end[2]})"/>` : '');
+    };
+    document.getElementById('dp').innerHTML =
+      p('M150 25H230V98', v('m_nh3_d'), '#7c83db', [230, 92, 90]) +
+      p('M400 105V25H470', v('m_nh3_d'), '#f97316', [462, 25, 0]) +
+      p('M240 196V308', v('m_cir_d'), '#2563eb', [240, 258, 90]) +
+      p('M266 338H374', v('m_cir_d'), '#2563eb', [326, 338, 0]) +
+      p('M490 308V165H464', v('m_cir_d'), '#7c83db', [490, 235, -90]);
+  });
+</script>
+</body>
+</html>

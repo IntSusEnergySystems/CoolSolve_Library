@@ -174,6 +174,7 @@ model (its `.initials` were used to start the crossflow variant).
 - **2026-10-05 — merge of the duplicate group**: TM-0264 (counterflow) and
   TM-0265 (crossflow) kept as variant files; TM-0258/59/60 (second copies
   in the model data bank) not imported; CSX-008 superseded.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the finned coil with each zone as wide as its share of the surface, the temperatures against the heat with the pinch, and the heat, AU and effectiveness of each zone. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

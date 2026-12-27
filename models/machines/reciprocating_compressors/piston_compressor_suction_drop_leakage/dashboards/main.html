@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Piston compressor with suction pressure drop and leakage</title>
+  <style>
+    .draw text { font: 14px system-ui, sans-serif; fill: var(--cs-fg); }
+    .draw .k { fill: var(--cs-muted); font-size: 13px; }
+    .draw .b { font-weight: 600; }
+    .metal { fill: #94a3b8; stroke: #475569; stroke-width: 1.5; }
+    .pipe { fill: none; stroke: var(--cs-muted); stroke-width: 16; stroke-linejoin: round; }
+    .bore { fill: none; stroke: var(--cs-card); stroke-width: 12; stroke-linejoin: round; }
+    .row { display: flex; justify-content: space-between; align-items: baseline; }
+    h3 { font-size: 1.05em; margin: 16px 0 8px; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+<header class="cs-header">
+  <h1>Piston air compressor with suction pressure drop and internal leakage</h1>
+  <cs-status></cs-status>
+</header>
+<main class="cs-page">
+  <section class="cs-card cs-half">
+    <div class="row"><h2 style="margin:0;font-size:1.05em">Cylinder and the two equivalent nozzles</h2><label><input type="checkbox" id="run" checked> move</label></div>
+    <svg class="draw" viewBox="0 0 640 566" role="img" aria-label="Section of the piston compressor with the suction nozzle, the discharge line and the leakage path">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#9333ea"/></marker></defs>
+      <path class="pipe" d="M14 118H290V150M390 150V118H626M205 118V44H470V118"/>
+      <path class="bore" d="M14 118H290V150M390 150V118H626M205 118V44H470V118"/>
+      <!-- equivalent nozzles: admission and leakage -->
+      <g class="metal"><path d="M70 108Q96 109 108 115H118V108ZM70 128Q96 127 108 121H118V128Z"/><path d="M322 34Q332 36 336 41H344Q348 36 358 34ZM322 54Q332 52 336 47H344Q348 52 358 54Z"/></g>
+      <path id="leak" fill="none" stroke="#9333ea" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#ah)"/>
+      <text class="k" x="340" y="22" text-anchor="middle">leakage nozzle</text>
+      <text x="340" y="78" text-anchor="middle" class="b" id="ml"></text>
+      <text x="340" y="96" text-anchor="middle" class="k" id="md"></text>
+      <text class="k" x="14" y="88">suction line</text>
+      <text x="14" y="149"><tspan data-cs-value="P_su" data-cs-unit="bar" data-cs-decimals="2"></tspan>, <tspan data-cs-value="T_su" data-cs-decimals="0"></tspan></text>
+      <text class="k" x="96" y="178" text-anchor="middle">admission nozzle</text>
+      <text x="96" y="197" text-anchor="middle" data-cs-value="C_thr_1" data-cs-decimals="0"></text>
+      <text class="k" x="14" y="238">internal suction (after mixing)</text>
+      <text x="14" y="258" class="b"><tspan data-cs-value="P_su_1" data-cs-unit="bar" data-cs-decimals="3"></tspan>, <tspan data-cs-value="T_su_2" data-cs-decimals="1"></tspan></text>
+      <text class="k" x="626" y="88" text-anchor="end">discharge line</text>
+      <text x="626" y="149" text-anchor="end" data-cs-value="P_ex" data-cs-unit="bar" data-cs-decimals="1"></text>
+      <!-- cylinder -->
+      <rect id="gas" x="232" y="150" width="216"/>
+      <rect class="metal" x="218" y="150" width="14" height="262"/><rect class="metal" x="448" y="150" width="14" height="262"/>
+      <line id="rod" stroke="#64748b" stroke-width="15" stroke-linecap="round"/>
+      <g id="piston"><rect class="metal" x="234" y="0" width="212" height="52" rx="4"/><path d="M234 9H446M234 17H446" stroke="#475569"/><circle cx="340" cy="25" r="9" fill="#64748b" stroke="#334155"/></g>
+      <circle cx="340" cy="452" r="90" fill="none" stroke="var(--cs-line)" stroke-dasharray="4 4"/>
+      <line id="arm" x1="340" y1="452" stroke="#475569" stroke-width="24" stroke-linecap="round"/>
+      <circle cx="340" cy="452" r="12" fill="#e2e8f0" stroke="#334155"/><circle id="pin" r="9" fill="#e2e8f0" stroke="#334155"/>
+      <path id="iv" d="M290 130V150M272 152H308" stroke="#2563eb" stroke-width="7" fill="none"/>
+      <path id="ev" d="M390 130V150M372 152H408" stroke="#dc2626" stroke-width="7" fill="none"/>
+      <text class="k" x="14" y="312">in the cylinder</text>
+      <text x="14" y="334" id="cyl" class="b"></text>
+      <text x="14" y="356" id="phase"></text>
+      <text class="k" x="626" y="210" text-anchor="end">swept volume</text>
+      <text x="626" y="230" text-anchor="end" data-cs-value="V_s" data-cs-unit="L" data-cs-decimals="2"></text>
+      <text class="k" x="626" y="264" text-anchor="end">clearance volume</text>
+      <text x="626" y="284" text-anchor="end" data-cs-value="C*V_s" data-cs-unit="L" data-cs-decimals="2"></text>
+      <text class="k" x="626" y="318" text-anchor="end">internal volume ratio</text>
+      <text x="626" y="338" text-anchor="end" data-cs-value="r_v_2" data-cs-decimals="2"></text>
+      <text class="k" x="626" y="372" text-anchor="end">clearance vol. eff.</text>
+      <text x="626" y="392" text-anchor="end" data-cs-value="epsilon_v_2" data-cs-unit="%" data-cs-decimals="1"></text>
+    </svg>
+    <div class="cs-muted">Slow motion; bore, stroke, valves and nozzles not to scale.</div>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Performance</h2>
+    <div class="cs-kpis">
+      <cs-value name="M_dot" label="Delivered air flow" unit="g/s" decimals="1"></cs-value>
+      <cs-value name="W_dot" label="Shaft power" unit="kW" decimals="2"></cs-value>
+      <cs-value name="P_su_1" label="Pressure after the drop" unit="bar" decimals="3"></cs-value>
+      <cs-value name="M_dot_l" label="Leakage flow" unit="g/s" decimals="1"></cs-value>
+    </div>
+    <h3>Inputs</h3>
+    <div class="cs-inputs">
+      <cs-input name="rpm" label="Speed" min="700" max="1500" step="50"></cs-input>
+      <cs-input name="P_ex" label="Discharge pressure" min="3" max="7" step="0.5" unit="bar"></cs-input>
+      <cs-input name="T_su" label="Suction temperature" min="15" max="40" step="1"></cs-input>
+      <cs-input name="epsilon_v" label="Volumetric efficiency" min="55" max="75" step="1" unit="%"></cs-input>
+      <cs-input name="epsilon_s" label="Isentropic efficiency" min="45" max="70" step="1" unit="%"></cs-input>
+      <cs-input name="C" label="Dead-volume factor" min="0.02" max="0.1" step="0.01"></cs-input>
+    </div>
+    <div class="cs-buttons"><cs-button action="solve"></cs-button><cs-button action="reset-inputs"></cs-button></div>
+    <p class="cs-muted">The admission nozzle area is fixed: its choked flow is reached just above 1500 rpm at 75 % volumetric efficiency, so the model has no solution beyond.</p>
+    <p class="cs-muted">A negative leakage flow means that the model sends air from the suction side to the discharge side (as the original exercise does). It turns positive at low speed or low volumetric efficiency.</p>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Indicator diagram of the internal cycle</h2>
+    <div id="pv"></div>
+    <div class="cs-muted" id="area"></div>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Where the shaft power goes</h2>
+    <svg class="draw" id="power" viewBox="0 0 560 112" role="img" aria-label="Shares of the shaft power"></svg>
+    <h3>States of the air</h3>
+    <cs-table rows="1..6" columns="P[i] in bar, T[i]" names="suction line; admission throat; after mixing with the leak; internal discharge; leakage throat; isentropic reference of the efficiency"></cs-table>
+  </section>
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script data-csl="draw">
+/* csl-draw 2: curves from arrays, profiles and functions of the solved values. Copied into the pages by tools/dashboard_tool.py sync; edit the original in templates/dashboard/. */
+const CSL = {
+  colors: ['var(--cs-s0)', 'var(--cs-cycle)', '#9333ea', 'var(--cs-ok)'],
+  v: (n, k = 1) => CoolSolve.value(n) * k,
+  /* values of name[a] .. name[b], times k plus o */
+  arr(n, a, b, k = 1, o = 0) { const r = []; for (let i = a; i <= b; i++) r.push(CoolSolve.value(`${n}[${i}]`) * k + o); return r; },
+  zip: (x, y) => x.map((v, i) => [v, y[i]]),
+  /* n + 1 points of the function f between a and b */
+  fn: (f, a, b, n = 80) => Array.from({ length: n + 1 }, (_, i) => { const x = a + (b - a) * i / n; return [x, f(x)]; }),
+  num: (v) => !isFinite(v) ? '–' : v === 0 ? '0' : Math.abs(v) >= 1e5 || Math.abs(v) < 1e-3 ? v.toExponential(2) : String(+v.toPrecision(4)),
+  ticks(a, b, n) {
+    const r = (b - a) / n, p = 10 ** Math.floor(Math.log10(r)), s = [1, 2, 2.5, 5, 10].find((m) => m * p >= r * 0.999) * p, t = [];
+    for (let v = Math.ceil(a / s - 1e-9) * s; v <= b + s * 1e-9; v += s) t.push(+v.toPrecision(10));
+    return t;
+  },
+  /* chart('id', { x: {label, range, log}, y: {label, range, log}, height, width,
+       series: [{ name, pts: [[x, y], ...], color, dash, dots, line, step }],
+       marks: [{ x, y, label, color }], vlines: [{ x, label }], hlines: [{ y, label }], bands: [{ from, to, label }] }) */
+  chart(id, o) {
+    const el = document.getElementById(id), W = o.width || 560, H = o.height || 300, C = CSL.colors;
+    const S = o.series.map((s, i) => ({ ...s, color: s.color || C[i % 4], pts: s.pts.filter((p) => isFinite(p[0]) && isFinite(p[1])) }));
+    const M = (o.marks || []).filter((m) => isFinite(m.x) && isFinite(m.y));
+    const all = S.flatMap((s) => s.pts).concat(M.map((m) => [m.x, m.y]));
+    if (!all.length) { el.innerHTML = '<p class="cs-muted">Solve the model to see this chart.</p>'; return; }
+    const lim = (k, ax) => {
+      const v = all.map((p) => p[k]).filter((u) => !ax.log || u > 0), r = ax.range || [];
+      let a = r[0] ?? Math.min(...v), b = r[1] ?? Math.max(...v);
+      if (ax.log) return [Math.log10(a), Math.log10(b) > Math.log10(a) ? Math.log10(b) : Math.log10(a) + 1];
+      const d = (b - a) || Math.abs(b) || 1;
+      if (k && r[0] == null) a = a >= 0 && a < 0.25 * d ? 0 : a - 0.06 * d;
+      if (k && r[1] == null) b += 0.08 * d;
+      return b > a ? [a, b] : [a - d / 2, a + d / 2];
+    };
+    const X = o.x || {}, Y = o.y || {}, [x0, x1] = lim(0, X), [y0, y1] = lim(1, Y);
+    const tk = (a, b, l, n) => l ? Array.from({ length: Math.floor(b + 1e-9) - Math.ceil(a - 1e-9) + 1 }, (_, i) => 10 ** (Math.ceil(a - 1e-9) + i)) : CSL.ticks(a, b, n);
+    const tx = tk(x0, x1, X.log, 7), ty = tk(y0, y1, Y.log, 5);
+    const lg = S.length > 1 ? 20 : 4, L = 28 + 7 * Math.max(...ty.map((t) => CSL.num(t).length)) + 4, R = 18, T = lg + 6, B = 40;
+    const px = (v) => L + ((X.log ? Math.log10(v) : v) - x0) / (x1 - x0) * (W - L - R), py = (v) => H - B - ((Y.log ? Math.log10(v) : v) - y0) / (y1 - y0) * (H - T - B);
+    const f = (v) => v.toFixed(1), clip = `${id}-c`, esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    let g = `<defs><clipPath id="${clip}"><rect x="${L - 6}" y="${T - 6}" width="${W - L - R + 12}" height="${H - T - B + 12}"/></clipPath></defs>`;
+    for (const b of o.bands || []) { const a = px(b.from), c = px(b.to); g += `<rect x="${f(Math.min(a, c))}" y="${T}" width="${f(Math.abs(c - a))}" height="${H - T - B}" fill="${b.color || 'var(--cs-muted)'}" opacity=".12"/><text class="cs-tick" x="${f((a + c) / 2)}" y="${T + 13}" text-anchor="middle">${esc(b.label || '')}</text>`; }
+    for (const t of tx) g += `<path class="cs-grid" d="M${f(px(t))} ${T}V${H - B}"/><text class="cs-tick" x="${f(px(t))}" y="${H - B + 15}" text-anchor="middle">${CSL.num(t)}</text>`;
+    for (const t of ty) g += `<path class="cs-grid" d="M${L} ${f(py(t))}H${W - R}"/><text class="cs-tick" x="${L - 6}" y="${f(py(t) + 4)}" text-anchor="end">${CSL.num(t)}</text>`;
+    g += `<path class="cs-frame" d="M${L} ${T}V${H - B}H${W - R}"/><text class="cs-axis" x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">${esc(X.label || '')}</text><text class="cs-axis" transform="translate(15 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle">${esc(Y.label || '')}</text><g clip-path="url(#${clip})">`;
+    for (const h of o.hlines || []) g += `<path d="M${L} ${f(py(h.y))}H${W - R}" stroke="var(--cs-muted)" stroke-dasharray="5 4"/><text class="cs-tick" x="${W - R - 4}" y="${f(py(h.y) - 5)}" text-anchor="end">${esc(h.label || '')}</text>`;
+    for (const h of o.vlines || []) g += `<path d="M${f(px(h.x))} ${T}V${H - B}" stroke="var(--cs-muted)" stroke-dasharray="5 4"/><text class="cs-tick" x="${f(px(h.x) + 5)}" y="${T + 13}">${esc(h.label || '')}</text>`;
+    for (const s of S) {
+      if (s.line !== false) g += `<path fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" ${s.dash ? 'stroke-dasharray="6 4"' : ''} d="${s.pts.map((p, i) => i && s.step ? `H${f(px(p[0]))}V${f(py(p[1]))}` : `${i ? 'L' : 'M'}${f(px(p[0]))} ${f(py(p[1]))}`).join('')}"/>`;
+      if (s.dots) g += s.pts.map((p) => `<circle cx="${f(px(p[0]))}" cy="${f(py(p[1]))}" r="4" fill="${s.color}" stroke="var(--cs-card)" stroke-width="1.5"/>`).join('');
+    }
+    g += '</g>';
+    /* a label goes to the corner of its point where it meets the fewest curves */
+    const dots = S.filter((s) => s.line !== false).flatMap((s) => s.pts.slice(1).flatMap((p, i) => { const q = s.pts[i], n = Math.min(60, Math.ceil(Math.abs(px(p[0]) - px(q[0])) / 4) + 1); return Array.from({ length: n }, (_, k) => [px(q[0]) + (px(p[0]) - px(q[0])) * k / n, py(q[1]) + (py(p[1]) - py(q[1])) * k / n]); })).concat(M.map((m) => [px(m.x), py(m.y)]), (o.hlines || []).flatMap((h) => CSL.fn(() => py(h.y), L, W, 99)));
+    for (const m of M) {
+      const t = String(m.label || ''), w = 6.8 * t.length, cx = px(m.x), cy = py(m.y);
+      const c = [[10, -8], [-10 - w, -8], [10, 18], [-10 - w, 18], [-w / 2, -13], [-w / 2, 23]].map(([a, b], i) => { const l = cx + a, y = cy + b; return [dots.filter((p) => p[0] > l - 3 && p[0] < l + w + 3 && p[1] > y - 13 && p[1] < y + 4).length + (l < L + 2 || l + w > W || y - 12 < T || y > H - B - 2 ? 1000 : 0) + i / 10, l, y]; }).sort((a, b) => a[0] - b[0])[0];
+      g += `<circle cx="${f(cx)}" cy="${f(cy)}" r="5.5" fill="${m.color || 'var(--cs-fg)'}" stroke="var(--cs-card)" stroke-width="2"/><text class="cs-axis" x="${f(c[1] + w / 2)}" y="${f(c[2])}" text-anchor="middle">${esc(t)}</text>`;
+      dots.push([c[1] + w / 4, c[2] - 5], [c[1] + w / 2, c[2] - 5], [c[1] + 3 * w / 4, c[2] - 5]);
+    }
+    if (S.length > 1) { let u = L; for (const s of S) { g += `<path d="M${u} 11h18" stroke="${s.color}" stroke-width="3" ${s.dash ? 'stroke-dasharray="6 4"' : ''}/><text class="cs-axis" x="${u + 23}" y="15">${esc(s.name)}</text>`; u += 40 + 6.4 * s.name.length; } }
+    el.innerHTML = `<svg class="cs-plot-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.title || Y.label || '')}">${g}<path class="cs-cursor-line" d=""/><g></g><rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/></svg>`;
+    const svg = el.firstChild, box = svg.lastChild, tip = box.previousSibling, cur = tip.previousSibling;
+    box.onpointerleave = () => { tip.innerHTML = ''; cur.setAttribute('d', ''); };
+    box.onpointermove = (e) => {
+      const q = svg.getBoundingClientRect(), mx = (e.clientX - q.left) * W / q.width;
+      const hit = S.filter((s) => s.pts.length).map((s) => [s, s.pts.reduce((a, p) => Math.abs(px(p[0]) - mx) < Math.abs(px(a[0]) - mx) ? p : a)]);
+      const cx = px(hit[0][1][0]), rows = [`${X.label || 'x'}: ${CSL.num(hit[0][1][0])}`, ...hit.map(([s, p]) => `${s.name || Y.label || 'y'}: ${CSL.num(p[1])}`)];
+      const w = 14 + 6.3 * Math.max(...rows.map((r) => r.length)), bx = cx + w + 12 > W ? cx - w - 8 : cx + 8;
+      cur.setAttribute('d', `M${f(cx)} ${T}V${H - B}`);
+      tip.innerHTML = `<rect x="${f(bx)}" y="${T + 4}" width="${f(w)}" height="${rows.length * 15 + 8}" rx="5" fill="var(--cs-card)" stroke="var(--cs-line)"/>` + rows.map((r, i) => `<text class="cs-axis" x="${f(bx + 7)}" y="${T + 19 + 15 * i}">${esc(r)}</text>`).join('') + hit.map(([s, p]) => `<circle cx="${f(px(p[0]))}" cy="${f(py(p[1]))}" r="4" fill="${s.color}"/>`).join('');
+    };
+    return { svg, px, py }; // to add a moving point: positions in the drawing of a value of x, of y
+  },
+  /* path on the saved diagram <cs-plot ref="...">: pts in the units of its axes, the first n in full with a dot at the end, the others pale */
+  trail(ref, pts, n = pts.length, color = 'var(--cs-cycle)') {
+    const s = document.querySelector(`cs-plot[ref="${ref}"] svg.cs-diagram`), b = s && s.querySelector('.cp-background');
+    if (!b) return;
+    const a = (k) => +b.getAttribute(k), at = (z, v, p, w) => {
+      const [l, h] = s.getAttribute(`data-${z}-limits`).split(' ').map(Number);
+      return p + w * (s.getAttribute(`data-${z}-log`) === '1' ? Math.log(v / l) / Math.log(h / l) : (v - l) / (h - l));
+    };
+    const d = (P) => P.length ? 'M' + P.map(([x, y]) => `${at('x', x, a('x'), a('width')).toFixed(1)} ${at('y', y, a('y') + a('height'), -a('height')).toFixed(1)}`).join('L') : '';
+    let g = s.querySelector('.csl-trail');
+    if (!g) {
+      (s.querySelector('.cs-diagram-overlay') || s.lastChild).insertAdjacentHTML('beforebegin', `<g class="csl-trail" fill="none" stroke="${color}" stroke-width="3"><path opacity=".3"/><path/><circle r="6.5" fill="${color}" stroke="#fff" stroke-width="2"/></g>`);
+      g = s.querySelector('.csl-trail');
+    }
+    const c = d(pts.slice(0, n)), e = (n ? c : 'M-9 -9').split(/[ML ]/).slice(-2);
+    g.children[0].setAttribute('d', d(pts)); g.children[1].setAttribute('d', c); g.children[2].setAttribute('cx', e[0]); g.children[2].setAttribute('cy', e[1]);
+  },
+};
+</script>
+<script>
+  const $ = (id) => document.getElementById(id), PI = Math.PI;
+  let c = null, cv = null, dot = null, th = 1.9;
+  const press = (V, up) => up ? Math.min(c.pex, c.p1 * (c.Vb / V) ** c.k) : Math.max(c.p1, c.pex * (c.Vc / V) ** c.k);
+  function draw() {
+    if (!c) return;
+    const R = 90, L = 170, a = th % (2 * PI), x = R + L - (R * Math.cos(a) + Math.sqrt(L * L - (R * Math.sin(a)) ** 2));
+    const cl = 180 * c.C, crown = 150 + cl + x, V = c.Vc + c.Vs * x / 180, up = a > PI, p = press(V, up);
+    const open = !up && p <= c.p1 * 1.0001 ? 1 : up && p >= c.pex * 0.9999 ? 2 : 0;
+    const k = Math.max(0, Math.min(1, ((c.T1 + 273.15) * (p / c.p1) ** ((c.k - 1) / c.k) - 230) / 200));
+    $('gas').setAttribute('height', (crown - 150).toFixed(1));
+    $('gas').setAttribute('fill', `rgb(${Math.round(147 + 100 * k)},${Math.round(197 - 80 * k)},${Math.round(253 - 200 * k)})`);
+    $('piston').setAttribute('transform', `translate(0 ${crown.toFixed(1)})`);
+    const px = 340 + R * Math.sin(a), py = 452 - R * Math.cos(a);
+    for (const [n, v] of [['x1', 340], ['y1', crown + 25], ['x2', px], ['y2', py]]) $('rod').setAttribute(n, v.toFixed(1));
+    $('arm').setAttribute('x2', px.toFixed(1)); $('arm').setAttribute('y2', py.toFixed(1));
+    $('pin').setAttribute('cx', px.toFixed(1)); $('pin').setAttribute('cy', py.toFixed(1));
+    $('iv').setAttribute('transform', `translate(0 ${open === 1 ? 9 : 0})`);
+    $('ev').setAttribute('transform', `translate(0 ${open === 2 ? 9 : 0})`);
+    $('cyl').textContent = `${p.toFixed(2)} bar, ${V.toFixed(2)} L`;
+    $('phase').textContent = open === 1 ? 'suction, inlet valve open' : open === 2 ? 'discharge, outlet valve open' : up ? 'compression' : 're-expansion of the dead volume';
+    if (dot) { dot.setAttribute('cx', cv.px(V)); dot.setAttribute('cy', cv.py(p)); }
+  }
+  CoolSolve.onData(() => {
+    const v = CoolSolve.value;
+    if (!isFinite(v('r_v_2'))) return;
+    const C = v('C'), Vs = v('V_s') * 1000, p1 = v('P_su_1') / 1e5, pex = v('P_ex') / 1e5, rv = v('r_v_2');
+    c = { C, Vs, Vc: C * Vs, Vb: (1 + C) * Vs, p1, pex, rv, k: Math.log(pex / p1) / Math.log(rv), T1: v('T_su_2') };
+    const Va = c.Vc * rv, Vd = c.Vb / rv;
+    cv = CSL.chart('pv', { height: 370, x: { label: 'Cylinder volume [L]', range: [0, c.Vb * 1.05] }, y: { label: 'Pressure [bar]', range: [0, pex * 1.18] },
+      series: [{ name: 'compression', pts: CSL.fn((V) => c.p1 * (c.Vb / V) ** c.k, c.Vb, Vd, 40) },
+        { name: 'discharge', pts: [[Vd, pex], [c.Vc, pex]] },
+        { name: 're-expansion', pts: CSL.fn((V) => pex * (c.Vc / V) ** c.k, c.Vc, Va, 40) },
+        { name: 'suction', pts: [[Va, p1], [c.Vb, p1]] }],
+      hlines: [{ y: v('P_su') / 1e5, label: 'suction line, before the pressure drop' }],
+      vlines: [{ x: c.Vc, label: 'dead volume' }] });
+    cv.svg.lastChild.insertAdjacentHTML('beforebegin', '<circle r="6" fill="var(--cs-fg)" stroke="var(--cs-card)" stroke-width="2"/>');
+    dot = cv.svg.lastChild.previousSibling;
+    // area of the loop: integral of V dp
+    const area = (p1 * 1e5) * (c.Vb - Va) / 1000 * c.k / (c.k - 1) * ((pex / p1) ** ((c.k - 1) / c.k) - 1);
+    $('area').textContent = `Area of the loop times ${v('N').toFixed(1)} rev/s: ${(area * v('N') / 1000).toFixed(2)} kW. Internal power of the model: ${(v('W_dot_in') / 1000).toFixed(2)} kW.`;
+    const W = v('W_dot'), Wi = v('W_dot_in');
+    const parts = [['internal compression', Wi, '#2563eb'], ['proportional loss', v('alpha') * Wi, '#9333ea'], ['constant loss', v('W_dot_loss_0'), '#64748b']];
+    let x = 0, g = '';
+    parts.forEach(([n, q, col], i) => {
+      const w = Math.max(0, q / W * 560), lx = i * 190;
+      g += `<rect x="${x.toFixed(1)}" y="4" width="${Math.max(0, w - 2).toFixed(1)}" height="38" rx="3" fill="${col}"/><rect x="${lx}" y="58" width="13" height="13" rx="3" fill="${col}"/><text class="k" x="${lx + 19}" y="69">${n}</text><text x="${lx + 19}" y="88" class="b">${(q / 1000).toFixed(2)} kW</text>`;
+      x += w;
+    });
+    $('power').innerHTML = g + `<text class="k" x="0" y="108">Isentropic power from suction to discharge pressure: ${(v('W_dot_s') / 1000).toFixed(2)} kW</text>`;
+    const ml = v('M_dot_l') * 1000;
+    $('leak').setAttribute('d', ml >= 0 ? 'M462 110V44H213V106' : 'M213 110V44H462V106');
+    $('ml').textContent = `${ml.toFixed(1)} g/s leak, ${v('C_thr_2').toFixed(0)} m/s`;
+    $('md').textContent = `delivered ${(v('M_dot') * 1000).toFixed(1)}, compressed ${(v('M_dot_in') * 1000).toFixed(1)} g/s`;
+    draw();
+  });
+  let last = 0;
+  function tick(t) {
+    if ($('run').checked && last) { th += Math.min(t - last, 100) / 1000 * 2 * PI * 0.25; draw(); }
+    last = t; requestAnimationFrame(tick);
+  }
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) $('run').checked = false;
+  requestAnimationFrame(tick);
+</script>
+</body>
+</html>

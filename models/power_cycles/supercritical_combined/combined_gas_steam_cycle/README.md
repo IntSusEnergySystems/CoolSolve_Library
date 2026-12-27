@@ -251,6 +251,7 @@ model was verified against the EES stored solution alone.
 - No figure of a thermodynamic diagram is expected for the gas cycle (ideal
   gas): the figure of this model is a parametric sweep (workflow §7, decision
   D7).
+- **2026-12-27 — dashboard** `dashboards/main.html`: schematic of both cycles, energy-flow diagram per kg of gas, T-s of the air cycle and T-s of the steam cycle. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

@@ -149,6 +149,7 @@ licence of the library.
 - **Level**: 0 (equations 18 < 50 → 0; largest block 1 ≤ 5 → 0; no function
   and no array → 0; no multi-zone → 0; no calibration/off-design → 0; no
   curated guesses → 0) → **level 1**.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the velocity and thermal boundary layers over the plate, the local heat-transfer coefficient and the effect of the unheated length. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

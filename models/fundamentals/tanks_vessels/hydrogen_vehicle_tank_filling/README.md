@@ -138,6 +138,7 @@ paraphrased, not copied.
 - **Level**: equations 33 (< 50) → 0; largest algebraic block ≈ 6 (6–30) → 1;
   no functions/arrays → 0; no multi-zone → 0; dynamics → 1; converges with
   default guesses → 0. Score 2 → **level 2**.
+- **2026-12-27 — dashboard** `dashboards/main.html`: animated filling of the tanks, gauge, path of the hydrogen in the temperature-density diagram, temperature and pressure over time. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

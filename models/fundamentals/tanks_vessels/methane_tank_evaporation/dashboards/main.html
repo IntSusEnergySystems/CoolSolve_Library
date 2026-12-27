@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Boil-off from a tank of liquid methane</title>
+  <style>
+    .draw text { font: 14px system-ui, sans-serif; fill: var(--cs-fg); }
+    .draw .k { fill: var(--cs-muted); font-size: 13px; }
+    .draw .b { font-weight: 600; }
+
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+<header class="cs-header">
+  <h1>Boil-off from a tank of liquid methane</h1>
+  <cs-status></cs-status>
+</header>
+<main class="cs-page">
+  <section class="cs-card cs-two-thirds">
+    <h2>Tank, boil-off and heater: the level drop of one hour</h2>
+    <svg class="draw" viewBox="0 0 780 430" role="img" aria-label="Insulated tank of liquid methane with its level drop, vapour outlet and heater">
+      <rect x="54" y="84" width="276" height="320" rx="30" fill="#fde68a" fill-opacity=".75"/>
+      <rect x="72" y="102" width="240" height="284" rx="14" fill="var(--cs-card)" stroke="#94a3b8" stroke-width="5"/>
+      <g id="liq"></g>
+      <path id="pipe" d="M192 102V60H470" fill="none" stroke="#94a3b8" stroke-width="14"/>
+      <path d="M192 102V60H470M570 60H750" fill="none" stroke="#93c5fd" stroke-width="5" data-cs-flow="q_v" data-cs-flow-ref="0.00045"/>
+      <rect x="470" y="34" width="100" height="52" rx="6" fill="#f97316" fill-opacity=".25" stroke="#f97316" stroke-width="2"/>
+      <path d="M478 60l14-16l14 32l14-32l14 32l14-32l14 16" fill="none" stroke="#f97316" stroke-width="3"/>
+      <path d="M738 52l18 8l-18 8z" fill="#93c5fd"/>
+      <text x="520" y="24" text-anchor="middle" class="b">heater</text>
+      <text x="520" y="106" text-anchor="middle">≈ <tspan data-cs-value="m_evap*(h[3]-h[2])/DELTAt" data-cs-unit="W" data-cs-decimals="0"></tspan></text>
+      <text x="650" y="46" text-anchor="middle" class="k">to the user</text>
+      <text x="660" y="86" text-anchor="middle" class="b">3 · <tspan data-cs-value="T_r" data-cs-decimals="1"></tspan></text>
+      <text x="660" y="106" text-anchor="middle"><tspan data-cs-value="q_v" data-cs-unit="m^3/h" data-cs-decimals="2"></tspan></text>
+      <text x="212" y="42" class="b">2 · saturated vapour, <tspan data-cs-value="T[2]" data-cs-decimals="1"></tspan></text>
+      <g stroke="#dc2626" stroke-width="4" fill="none"><path d="M8 190h58m-12-8l12 8l-12 8M8 300h58m-12-8l12 8l-12 8M376 300h-58m12-8l-12 8l12 8"/></g>
+      <text x="192" y="425" text-anchor="middle">heat leak through the insulation ≈ <tspan class="b" data-cs-value="m_evap*(h[2]-h[1])/DELTAt" data-cs-unit="W" data-cs-decimals="0"></tspan></text>
+      <g id="lv"></g>
+    </svg>
+    <p class="cs-muted" style="margin:6px 0 0">Tank diameter and level drop are to the same scale; the liquid depth is not given. The two heat rates (≈) are estimated by this page from the enthalpies of states 1, 2 and 3; the model does not solve them.</p>
+  </section>
+  <section class="cs-card cs-third">
+    <h2>Results</h2>
+    <div class="cs-kpis">
+      <cs-value name="m_evap" label="Evaporated in one hour" decimals="2"></cs-value>
+      <cs-value name="q_v" label="Gas flow at the outlet" unit="m^3/h" decimals="2"></cs-value>
+      <cs-value name="V_gaz" label="Gas volume in one hour" decimals="2"></cs-value>
+    </div>
+    <h2 style="font-size:1.05em;margin:20px 0 8px">Inputs</h2>
+    <div class="cs-inputs">
+      <cs-input name="DELTAh" label="Level drop in 1 h" unit="mm" min="5" max="100" step="5"></cs-input>
+      <cs-input name="A_t" label="Tank cross-section" min="0.2" max="1.2" step="0.05"></cs-input>
+      <cs-input name="T_r" label="Heater outlet" min="-40" max="40" step="1"></cs-input>
+    </div>
+    <div class="cs-buttons">
+      <button data-cs-set="p_t = 150000; p_r = 150000" data-cs-action="solve">1.5 bar</button>
+      <button data-cs-set="p_t = 500000; p_r = 500000" data-cs-action="solve">5 bar</button>
+      <button data-cs-set="p_t = 1500000; p_r = 1500000" data-cs-action="solve">15 bar</button>
+    </div>
+    <div class="cs-buttons"><cs-button action="solve"></cs-button><cs-button action="reset-inputs"></cs-button></div>
+  </section>
+  <section class="cs-card cs-two-thirds">
+    <h2>Evaporation and reheat in the pressure - enthalpy diagram</h2>
+    <cs-plot ref="ph" width="640" height="400"></cs-plot>
+  </section>
+  <section class="cs-card cs-third">
+    <h2>States</h2>
+    <cs-table rows="1..3" columns="T[i], h[i]" names="liquid in the tank; vapour leaving; heater outlet"></cs-table>
+    <h2 style="font-size:1.05em;margin:22px 0 8px">One kilogram of methane, liquid and gas volume</h2>
+    <svg class="draw" id="vol" viewBox="0 0 380 208" role="img" aria-label="Volume of one kilogram as liquid and as gas at the outlet"></svg>
+  </section>
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id), v = (n) => CoolSolve.value(n), f = (x, d) => x.toFixed(d);
+  CoolSolve.onData(() => {
+    const D = Math.sqrt(4 * v('A_t') / Math.PI), dy = Math.min(60, 240 * v('DELTAh') / D), y0 = 220, y1 = y0 + dy;
+    let s = 3, o = ''; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+    o += `<rect x="75" y="${f(y1, 1)}" width="234" height="${f(383 - y1, 1)}" rx="8" fill="#60a5fa"/>`;
+    o += `<rect x="75" y="${y0}" width="234" height="${f(dy, 1)}" fill="#60a5fa" fill-opacity=".25"/><path d="M75 ${y0}H309" stroke="var(--cs-fg)" stroke-dasharray="6 4" fill="none"/>`;
+    for (let i = 0; i < 26; i++) o += `<circle cx="${f(86 + r() * 212, 1)}" cy="${f(y1 + 8 + r() * (370 - y1), 1)}" r="${f(2 + 3 * r(), 1)}" fill="#fff" opacity=".7"/>`;
+    for (let i = 0; i < 24; i++) o += `<circle cx="${f(86 + r() * 212, 1)}" cy="${f(114 + r() * (y0 - 124), 1)}" r="2" fill="#2563eb"/>`;
+    $('liq').innerHTML = o;
+    $('lv').innerHTML = `<path d="M312 ${y0}H400M312 ${f(y1, 1)}H400M392 ${y0 - 16}V${y0}m-4-7l4 7l4-7M392 ${f(y1 + 16, 1)}V${f(y1, 1)}m-4 7l4-7l4 7" stroke="var(--cs-muted)" fill="none"/>`
+      + `<text x="410" y="${y0 - 2}" class="b">drop ${f(1000 * v('DELTAh'), 0)} mm = ${f(1000 * v('V_evap'), 1)} L of liquid</text><text x="410" y="${y0 + 18}">${f(v('m_evap'), 2)} kg boil off in one hour</text>`
+      + `<text x="410" y="${y0 + 60}">tank: ⌀ ${f(D, 2)} m, section ${f(v('A_t'), 2)} m²</text><text x="410" y="${y0 + 80}">pressure ${f(v('p_t') / 1e5, 1)} bar</text><text x="410" y="${y0 + 100}">liquid at <tspan class="b">${f(v('T[1]'), 1)} °C</tspan> (state 1)</text>`;
+    // cubes of edge proportional to the cube root of the volume
+    const vv = [v('v_l'), v('v_g')], k = 115 / Math.cbrt(Math.max(...vv)), a = vv.map((u) => k * Math.cbrt(u));
+    const cube = (x, e, c) => { const d = e * 0.25, y = 160 - e; return `<g stroke="var(--cs-muted)" fill="${c}" fill-opacity=".55"><rect x="${x}" y="${f(y, 1)}" width="${f(e, 1)}" height="${f(e, 1)}"/><path d="M${x} ${f(y, 1)}l${f(d, 1)} ${f(-d, 1)}h${f(e, 1)}l${f(-d, 1)} ${f(d, 1)}zM${f(x + e, 1)} ${f(y, 1)}l${f(d, 1)} ${f(-d, 1)}v${f(e, 1)}l${f(-d, 1)} ${f(d, 1)}z"/></g>`; };
+    $('vol').innerHTML = cube(40, a[0], '#2563eb') + cube(180, a[1], '#93c5fd')
+      + `<text x="70" y="180" text-anchor="middle">liquid: ${f(1000 * vv[0], 2)} L</text><text x="${f(180 + a[1] / 2, 1)}" y="180" text-anchor="middle">gas at outlet: ${f(1000 * vv[1], 0)} L</text><text x="190" y="199" text-anchor="middle" class="k">${f(vv[1] / vv[0], 0)} times more volume</text>`;
+  });
+</script>
+</body>
+</html>

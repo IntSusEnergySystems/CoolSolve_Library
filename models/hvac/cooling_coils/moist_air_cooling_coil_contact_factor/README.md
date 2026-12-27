@@ -148,6 +148,7 @@ model and also stays `todo`.
   (`CS-FEAT-PSYCHRO`), so the original `T[i]`/`w[i]` arrays (supply, outlet,
   contact) are kept as-is and the figure will be a parametric sweep (see
   placeholder above, roadmap decision D7).
+- **2026-12-27 — dashboard** `dashboards/main.html`: the coil with contacting and bypassing air, the psychrometric chart with the contact point and the sensible and latent parts. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

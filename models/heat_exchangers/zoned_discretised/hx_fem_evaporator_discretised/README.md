@@ -140,6 +140,7 @@ revision. The header names the EES licence of the J. Lebrun laboratory
   cell loop → 1; discretised structure → 1; physics (no calibration/off-design
   law, U values imposed) → 0; numerics (solves without curated guesses) → 0.
   Score 2 → **level 2**.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the counterflow evaporator cell by cell (liquid fraction, U, heat, temperatures), recomputed with the loop of the procedure for p = 20 bar. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

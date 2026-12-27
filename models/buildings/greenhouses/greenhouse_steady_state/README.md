@@ -286,6 +286,7 @@ the library license (MIT) with full credit to the original authors.
 - **Level**: equations 147 (1) + largest block 36 (2) + multi-zone, five
   coupled components (1) + no dynamics/calibration (0) + solves from default
   guesses (0) = 4 → level 3.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the greenhouse with its heating and losses, the temperatures on one scale and the balance of each node. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

@@ -232,6 +232,7 @@ Candidate row EEX-084 of `sources/ees_examples/inventory.csv`.
   ≥ 3 coupled components (absorber + recirculation + GAX overlap + branch +
   desorber + rectifier + precooler) → 1; no off-design/dynamics → 0; needs
   curated `.initials` (reference-state shift) → 1. Score 4 → **level 3**.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the cycle with each component placed at its temperature, the overlap between absorber and desorber and the heat exchanged in it, energy balance, table of the states. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

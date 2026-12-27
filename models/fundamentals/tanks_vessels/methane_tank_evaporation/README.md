@@ -124,6 +124,7 @@ exercise).
   implied by the exercise statement but not computed by the original
   equations; it was added in post-processing only. The results of the model
   are unchanged.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the tank with its level drop, the heater, the p-h diagram of the three states and the liquid and gas volumes. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

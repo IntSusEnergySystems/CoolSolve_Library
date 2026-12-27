@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Two-stage ammonia compression with liquid quench</title>
+  <style>
+    #vessel { width: 100%; display: block; }
+    #vessel text { fill: var(--cs-fg); font-size: 14px; }
+    #vessel .t { font-weight: 600; }
+    #vessel .m { fill: var(--cs-muted); }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+
+<header class="cs-header">
+  <h1>Ammonia two-stage compression with a liquid-quench desuperheater</h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+
+  <section class="cs-card cs-two-thirds">
+    <h2>Between the two stages</h2>
+    <cs-schematic>
+      <cs-unit id="liq" type="source" at="2,1" label="Condenser liquid"></cs-unit>
+      <cs-unit id="xv" type="valve" at="3,1" label="Quench valve"></cs-unit>
+      <cs-unit id="ev" type="source" at="1,2" label="Evaporator"></cs-unit>
+      <cs-unit id="c1" type="compressor" at="2,2" label="LP compressor" values="W_dot_c_1"></cs-unit>
+      <cs-unit id="ds" type="separator" at="3,2" label="Desuperheater"></cs-unit>
+      <cs-unit id="c2" type="compressor" at="4,2" label="HP compressor" values="W_dot_c_2"></cs-unit>
+      <cs-unit id="cd" type="sink" at="4,1" label="Condenser"></cs-unit>
+
+      <cs-pipe from="ev" to="c1" state="1" values="T[1], P[1], m: m_dot[1]"></cs-pipe>
+      <cs-pipe from="c1" to="ds" state="2" values="T[2], P[2]"></cs-pipe>
+      <cs-pipe from="liq" to="xv" state="3" values="T[3], P[3]"></cs-pipe>
+      <cs-pipe from="xv" to="ds" state="4" values="T[4], m: m_dot[4]"></cs-pipe>
+      <cs-pipe from="ds" to="c2" state="5" values="T[5], m: m_dot[5]"></cs-pipe>
+      <cs-pipe from="c2" to="cd" state="6" values="T[6], P[6]"></cs-pipe>
+    </cs-schematic>
+    <p class="cs-muted">The evaporator and the condenser are not part of the model: states 1 and 3 are given.</p>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Results</h2>
+    <div class="cs-kpis">
+      <cs-value name="m_dot[4]" label="Quench liquid" unit="g/s" decimals="2"></cs-value>
+      <cs-value name="W_dot_c_1" label="LP power" unit="kW" decimals="2"></cs-value>
+      <cs-value name="W_dot_c_2" label="HP power" unit="kW" decimals="2"></cs-value>
+    </div>
+    <h2 style="margin:16px 0 8px;font-size:1.05em">Inputs</h2>
+    <div class="cs-inputs">
+      <cs-input name="T[1]" label="LP suction temp." min="-35" max="-10" step="1"></cs-input>
+      <cs-input name="P[2]" label="Intermediate pressure" unit="bar" min="5" max="10" step="0.5"></cs-input>
+      <cs-input name="T[2]" label="LP discharge temp." min="40" max="120" step="5"></cs-input>
+      <cs-input name="T[6]" label="HP discharge temp." min="55" max="110" step="5"></cs-input>
+      <cs-input name="P[3]" label="Liquid pressure" unit="bar" min="14" max="17" step="0.5"></cs-input>
+    </div>
+    <div class="cs-buttons">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Inside the desuperheater</h2>
+    <svg id="vessel" viewBox="0 0 600 430" role="img" aria-label="Desuperheater vessel: hot gas from the low pressure compressor, throttled liquid sprayed from the top, saturated vapour leaving">
+      <defs>
+        <linearGradient id="g" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#dc2626" stop-opacity=".25"/><stop offset=".7" stop-color="#f97316" stop-opacity=".12"/><stop offset="1" stop-color="#60a5fa" stop-opacity=".12"/></linearGradient>
+      </defs>
+      <rect x="220" y="80" width="170" height="240" rx="45" fill="url(#g)" stroke="#94a3b8" stroke-width="6"/>
+      <g id="pipes"></g>
+      <g fill="#60a5fa">
+        <circle cx="305" cy="118" r="5"/><circle cx="288" cy="138" r="5"/><circle cx="322" cy="140" r="5"/><circle cx="272" cy="164" r="4"/><circle cx="305" cy="162" r="4"/><circle cx="340" cy="167" r="4"/>
+        <circle cx="258" cy="193" r="3"/><circle cx="290" cy="190" r="3"/><circle cx="322" cy="194" r="3"/><circle cx="355" cy="196" r="3"/><circle cx="276" cy="220" r="2"/><circle cx="312" cy="218" r="2"/><circle cx="343" cy="222" r="2"/>
+      </g>
+      <path d="M293 100h24" stroke="var(--cs-fg)" stroke-width="3"/>
+
+      <text class="t" x="322" y="20">4: throttled liquid</text>
+      <text x="322" y="39"><tspan data-cs-value="m_dot[4]" data-cs-unit="g/s" data-cs-decimals="2"></tspan>, <tspan data-cs-value="T[4]" data-cs-decimals="1"></tspan></text>
+      <text class="m" x="322" y="57">quality <tspan data-cs-value="x[4]" data-cs-decimals="3"></tspan></text>
+
+      <text class="t" x="10" y="232">2: hot gas in</text>
+      <text x="10" y="251"><tspan data-cs-value="m_dot[2]" data-cs-unit="g/s" data-cs-decimals="1"></tspan></text>
+      <text x="10" y="315"><tspan data-cs-value="T[2]" data-cs-decimals="1"></tspan></text>
+      <text class="m" x="10" y="334">superheated by <tspan data-cs-value="T[2]-T[5]" data-cs-decimals="0" data-cs-hide-unit></tspan> K</text>
+
+      <text class="t" x="425" y="86">5: saturated vapour</text>
+      <text x="425" y="105"><tspan data-cs-value="m_dot[5]" data-cs-unit="g/s" data-cs-decimals="1"></tspan></text>
+      <text x="425" y="162"><tspan data-cs-value="T[5]" data-cs-decimals="1"></tspan></text>
+
+      <text class="t" x="300" y="355" text-anchor="middle">Heat exchanged in the vessel: <tspan data-cs-value="m_dot[2]*(h[2]-h[5])/1000" data-cs-decimals="2"></tspan> kW</text>
+      <text x="300" y="380" text-anchor="middle">given up by the gas, <tspan data-cs-value="m_dot[2]" data-cs-unit="g/s" data-cs-decimals="1"></tspan> × <tspan data-cs-value="(h[2]-h[5])/1000" data-cs-decimals="0" data-cs-hide-unit></tspan> kJ/kg</text>
+      <text x="300" y="401" text-anchor="middle">= taken by the liquid, <tspan data-cs-value="m_dot[4]" data-cs-unit="g/s" data-cs-decimals="2"></tspan> × <tspan data-cs-value="(h[5]-h[4])/1000" data-cs-decimals="0" data-cs-hide-unit></tspan> kJ/kg</text>
+    </svg>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>p-h diagram</h2>
+    <cs-plot ref="ph" width="560" height="430"></cs-plot>
+  </section>
+
+  <section class="cs-card">
+    <h2>State points</h2>
+    <cs-table rows="1..6" columns="T[i] in °C, P[i] in bar, h[i] in kJ/kg, s[i] in kJ/kg-K" names="LP compressor inlet; LP compressor outlet; Liquid at the valve inlet; Valve outlet (quench); Desuperheater outlet; HP compressor outlet"></cs-table>
+  </section>
+
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script>
+  CoolSolve.onData(() => {
+    const v = (n) => CoolSolve.value(n), k = 26 / v('m_dot[5]');
+    const flow = (d, m, c) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${Math.max(3, m * k)}"/>`;
+    const head = (x, y, m, c, a) => { const w = Math.max(3, m * k) / 2 + 6; return `<path d="M0 ${-w}L${w + 4} 0L0 ${w}Z" fill="${c}" transform="translate(${x} ${y}) rotate(${a})"/>`; };
+    document.getElementById('pipes').innerHTML =
+      flow('M10 280H235', v('m_dot[2]'), '#dc2626') + head(232, 280, v('m_dot[2]'), '#dc2626', 0) +
+      flow('M305 8V98', v('m_dot[4]'), '#2563eb') + head(305, 60, v('m_dot[4]'), '#2563eb', 90) +
+      flow('M388 130H560', v('m_dot[5]'), '#f97316') + head(555, 130, v('m_dot[5]'), '#f97316', 0);
+  });
+</script>
+</body>
+</html>

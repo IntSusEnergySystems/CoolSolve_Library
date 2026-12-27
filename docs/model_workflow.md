@@ -544,6 +544,9 @@ contains the state-point arrays (§3, step 5). This procedure was tested on
 
 ### Dashboards (`T-DASHBOARD`, optional)
 
+**Read [dashboards.md](dashboards.md) first** (what a good page is, rules, tool, checks); the models still to do are in
+[dashboard_backlog.md](dashboard_backlog.md). What follows is the short version, for a page written from the GUI.
+
 A model can have an HTML dashboard, `dashboards/main.html`: schematic, sliders,
 results, diagrams, opened from the *Dashboards* menu of CoolSolve (CoolSolve
 `docs/dashboards.md`). It reads the model and never changes it.

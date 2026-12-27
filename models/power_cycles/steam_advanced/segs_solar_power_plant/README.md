@@ -200,6 +200,7 @@ test (`test_exergy_analysis`) is out of scope — only the thermodynamic model
 - Dependencies of the card: the Stodola cone law (C-180/`CSL-0135`) is not
   needed (all turbines are design-point with fixed exhaust pressures) and
   there is no combustion in the solar plant, so C-184/C-191 do not apply.
+- **2026-12-27 — dashboard** `dashboards/main.html`: flow sheet of the whole plant (solar field, steam generator, seven turbine stages, six heaters, cooling tower), split of the solar heat, T-s diagram, temperature profiles of the steam generator with the pinch. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations
 

@@ -166,6 +166,7 @@ recorded here and in `model.json`.
 - State-point arrays `T[i]`, `P[i]`, `h[i]`, `s[i]` (16 points, process
   order) added for the diagram overlay (post-processing, no effect on the
   results).
+- **2026-12-27 — dashboard** `dashboards/main.html`: schematic of the booster plant, energy balance and CO2 mass flows, p-h diagram and state table, with a transcritical preset. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Level justification (taxonomy §3 score)
 

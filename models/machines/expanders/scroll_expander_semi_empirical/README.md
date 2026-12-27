@@ -154,6 +154,7 @@ Source files (MIT, collection of S. Quoilin):
   `coolsolve.conf` adds TrustRegion (8 iterations). Deep-search
   (multi-start) also recovers the solution from rough guesses, giving the
   same point.
+- **2026-12-27 — dashboard** `dashboards/main.html`: enthalpy staircase of the six steps from supply to exhaust, waterfall from the isentropic power to the shaft, heat balance of the wall and p-h diagram. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

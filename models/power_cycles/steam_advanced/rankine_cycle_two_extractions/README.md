@@ -142,6 +142,7 @@ baseline is the design point.
   optimisation*). Connection variables `(m, p, h)` renamed `m_<n>`/`p_<n>`/`h_<n>`
   with `<n>` = the tutorial connection label; the `INCOMP::Water` cooling water
   replaced by the real-fluid `Water` (CoolSolve has no incompressible library).
+- **2026-12-27 — dashboard** `dashboards/main.html`: schematic with the two closed feedwater heaters, drain pumps and desuperheater, bleed flows, h-s expansion line, T-s diagram and state table. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Level justification
 

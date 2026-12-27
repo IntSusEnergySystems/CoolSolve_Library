@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Scroll expander, semi-empirical model</title>
+  <style>
+    .draw text { font: 13px system-ui, sans-serif; fill: var(--cs-fg); }
+    .draw .k { fill: var(--cs-muted); font-size: 12.5px; }
+    .draw .b { font-weight: 600; }
+    #steps .b, #steps .k { paint-order: stroke; stroke: var(--cs-card); stroke-width: 4px; }
+    h3 { font-size: 1.05em; margin: 16px 0 8px; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+<header class="cs-header">
+  <h1>Scroll expander: where the enthalpy goes, from supply to exhaust</h1>
+  <cs-status></cs-status>
+</header>
+<main class="cs-page">
+  <section class="cs-card cs-two-thirds">
+    <h2>Enthalpy of the R123 along the machine</h2>
+    <svg class="draw" id="steps" viewBox="0 0 800 520" role="img" aria-label="Staircase of the enthalpy of the working fluid through the six steps of the model"></svg>
+    <div class="cs-muted">Heights are to scale in enthalpy. The leak bypasses the expansion and is mixed back at the exhaust.</div>
+  </section>
+  <section class="cs-card cs-third">
+    <h2>Performance</h2>
+    <div class="cs-kpis">
+      <cs-value name="W_dot_sh_exp" label="Shaft power" unit="kW" decimals="2"></cs-value>
+      <cs-value name="epsilon_s_exp" label="Isentropic effectiveness" unit="%" decimals="1"></cs-value>
+      <cs-value name="M_dot_r_exp" label="Flow rate" unit="g/s" decimals="1"></cs-value>
+      <cs-value name="t_r_ex_exp" label="Exhaust" decimals="1"></cs-value>
+    </div>
+    <h3>Inputs</h3>
+    <div class="cs-inputs">
+      <cs-input name="P_r_su_exp" label="Supply pressure" min="7" max="12" step="0.2" unit="bar"></cs-input>
+      <cs-input name="T_r_su_exp" label="Supply temp." min="135" max="190" step="1"></cs-input>
+      <cs-input name="P_r_ex_exp" label="Exhaust pressure" min="1" max="2" step="0.1" unit="bar"></cs-input>
+      <cs-input name="N_rot_exp" label="Speed" min="1200" max="3500" step="100"></cs-input>
+      <cs-input name="r_v_in" label="Volume ratio" min="3" max="5" step="0.05"></cs-input>
+      <cs-input name="T_m" label="Loss torque" min="0" max="1" step="0.05"></cs-input>
+    </div>
+    <div class="cs-buttons"><cs-button action="solve"></cs-button><cs-button action="reset-inputs"></cs-button></div>
+    <div class="cs-list" style="margin-top:14px">
+      <cs-value name="M_dot_r_leak_exp" label="Leakage flow" unit="g/s" decimals="1"></cs-value>
+      <cs-value name="DELTAT_oh_su_exp" label="Supply superheat" unit="K" decimals="1"></cs-value>
+      <cs-value expr="P_r_su_exp/P_r_ex_exp" label="Pressure ratio" decimals="2"></cs-value>
+      <cs-value name="r_p_in" label="Built-in pressure ratio" decimals="2"></cs-value>
+    </div>
+  </section>
+  <section class="cs-card cs-half">
+    <h2>From the isentropic power to the shaft</h2>
+    <svg class="draw" id="fall" viewBox="0 0 560 250" role="img" aria-label="Waterfall from the isentropic power to the shaft power"></svg>
+    <h3>Heat balance of the isothermal wall</h3>
+    <svg class="draw" id="wall" viewBox="0 0 560 170" role="img" aria-label="Heat flows into and out of the wall"></svg>
+  </section>
+  <section class="cs-card cs-half">
+    <h2>Pressure-enthalpy diagram</h2>
+    <cs-plot ref="ph" height="480"></cs-plot>
+  </section>
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const MARK = '<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10Z" fill="context-stroke"/></marker></defs>';
+  CoolSolve.onData(() => {
+    const v = CoolSolve.value;
+    if (!isFinite(v('h_r_ex_exp'))) return;
+    const kJ = (n) => v(n) / 1000, bar = (n) => v(n) / 1e5;
+    const hs = kJ('h_r_ex_exp_s');
+    const st = [
+      ['su', kJ('h_r_su_exp'), bar('P_r_su_exp'), v('t_r_su_exp')], ['su1', kJ('h_r_su1_exp'), bar('P_r_su1_exp'), v('t_r_su1_exp')],
+      ['in', kJ('h_r_in_exp'), bar('P_r_in_exp')], ['ex2', kJ('h_r_ex2_exp'), bar('P_r_ex_exp')],
+      ['ex1', kJ('h_r_ex1_exp'), bar('P_r_ex_exp'), v('t_r_ex1_exp')], ['ex', kJ('h_r_ex_exp'), bar('P_r_ex_exp'), v('t_r_ex_exp')]];
+    const all = st.map((s) => s[1]).concat(hs), lo = Math.min(...all), hi = Math.max(...all);
+    const Y = (h) => 86 + (hi - h) / (hi - lo) * 330, X = (i) => 70 + i * 132;
+    const col = ['#f97316', '#2563eb', '#2563eb', '#9333ea', '#f97316'];
+    const names = [['throttle and', 'supply wall'], ['isentropic', 'expansion'], ['constant-volume', 'expansion'], ['mixing with', 'the leak'], ['exhaust', 'wall']];
+    let g = MARK;
+    // isentropic reference of the efficiency
+    g += `<path d="M40 ${Y(hs).toFixed(1)}H760" stroke="var(--cs-muted)" stroke-width="1.5" stroke-dasharray="6 4"/><text class="k" x="42" y="${(Y(hs) + 17).toFixed(1)}">isentropic exhaust, ${hs.toFixed(1)} kJ/kg</text>`;
+    for (let i = 0; i < 5; i++) {
+      const a = Y(st[i][1]), b = Y(st[i + 1][1]), x = X(i) + 66, d = st[i + 1][1] - st[i][1], w = Math.abs(b - a);
+      g += `<path d="M${X(i) + 34} ${a.toFixed(1)}H${x}M${x} ${b.toFixed(1)}H${X(i + 1) - 34}" stroke="var(--cs-muted)" stroke-dasharray="3 3"/>`;
+      if (w > 12) g += `<path d="M${x} ${a.toFixed(1)}V${b.toFixed(1)}" stroke="${col[i]}" stroke-width="6" marker-end="url(#ah)"/>`;
+      else g += `<path d="M${x} ${a.toFixed(1)}V${b.toFixed(1)}" stroke="${col[i]}" stroke-width="6"/>`;
+      g += `<text class="b" x="${w > 12 ? x + 9 : x - 7}" text-anchor="${w > 12 ? 'start' : 'end'}" y="${((a + b) / 2 + (w > 12 ? 4 : -6)).toFixed(1)}">${d > 0 ? '+' : ''}${d.toFixed(1)}</text>`;
+      g += `<text class="k" x="${x}" y="18" text-anchor="middle">${names[i][0]}</text><text class="k" x="${x}" y="33" text-anchor="middle">${names[i][1]}</text><path d="M${x} 40V52" stroke="var(--cs-line)"/>`;
+    }
+    st.forEach((s, i) => {
+      const x = X(i), y = Y(s[1]), up = y > 300;
+      const lines = [s[2].toFixed(2) + ' bar'].concat(s[3] != null ? [s[3].toFixed(1) + ' °C'] : [], i === 0 || i === 5 ? [s[1].toFixed(1) + ' kJ/kg'] : []);
+      // labels under the level when it is high up, above it when it is low
+      g += `<rect x="${x - 34}" y="${(y - 4).toFixed(1)}" width="68" height="8" rx="4" fill="var(--cs-fg)"/>`;
+      let ty = up ? y - 14 - 16 * lines.length : y + 22;
+      g += `<text class="b" x="${x}" y="${ty.toFixed(1)}" text-anchor="middle">${s[0]}</text>` + lines.map((t, k) => `<text x="${x}" y="${(ty + 16 * (k + 1)).toFixed(1)}" text-anchor="middle">${t}</text>`).join('');
+    });
+    const M = v('M_dot_r_exp'), Ml = v('M_dot_r_leak_exp');
+    g += `<path d="M${X(1)} 446V470H${X(3) + 66}V456" fill="none" stroke="#9333ea" stroke-width="${(2 + 14 * Ml / M).toFixed(1)}" stroke-dasharray="8 5" marker-end="url(#ah)"/><text x="${(X(1) + X(3) + 66) / 2}" y="494" text-anchor="middle">leak ${(Ml * 1000).toFixed(1)} g/s, ${(100 * Ml / M).toFixed(1)} % of the flow, throat at ${bar('P_r_thr').toFixed(2)} bar</text>`;
+    $('steps').innerHTML = g.replace(/<text /g, '<text paint-order="stroke" stroke="var(--cs-card)" stroke-width="5" stroke-linejoin="round" ');
+
+    // waterfall of the power
+    const Ws = v('W_dot_sh_exp_s'), Mi = v('M_dot_r_in_exp'), ws = v('w_in_exp_s');
+    const bars = [['isentropic', Ws, 0, '#94a3b8'], ['leakage', -Ml * ws, 0, '#9333ea'], ['drop, walls, ratio', -Mi * (ws - v('w_in_exp')), 0, '#f97316'], ['mechanical', -v('W_dot_loss_exp'), 0, '#64748b'], ['shaft', v('W_dot_sh_exp'), 0, '#2563eb']];
+    let level = 0, f = '';
+    bars.forEach(([n, q], i) => {
+      const total = i === 0 || i === 4, a = total ? q : level, b = total ? 0 : level + q;
+      level = total ? (i ? level : q) : level + q;
+      const Yp = (w) => 204 - w / Ws * 168, x = 20 + i * 108;
+      f += `<rect x="${x}" y="${Yp(Math.max(a, b)).toFixed(1)}" width="84" height="${Math.max(2, Math.abs(a - b) / Ws * 168).toFixed(1)}" rx="3" fill="${bars[i][3]}"/><text class="b" x="${x + 42}" y="${(Yp(Math.max(a, b)) - 7).toFixed(1)}" text-anchor="middle">${(q / 1000).toFixed(2)} kW</text><text class="k" x="${x + 42}" y="228" text-anchor="middle">${n}</text>`;
+      if (i < 4) f += `<path d="M${x + 84} ${Yp(level).toFixed(1)}h24" stroke="var(--cs-muted)" stroke-dasharray="3 3"/>`;
+    });
+    $('fall').innerHTML = f + '<path d="M10 204H550" stroke="var(--cs-line)"/>';
+
+    // wall
+    const su = v('Q_dot_r_wall_su_exp'), ex = v('Q_dot_r_wall_ex_exp'), L = v('W_dot_loss_exp'), amb = v('Q_dot_exp_amb');
+    const flows = [['supply gas', su], ['friction', L], ['exhaust gas', ex], ['ambient', -amb]]; // positive: into the wall
+    let w = MARK + `<rect x="20" y="62" width="520" height="42" rx="8" fill="#94a3b8" opacity=".35"/><text class="b" x="280" y="88" text-anchor="middle">wall, ${v('t_wall_exp').toFixed(1)} °C</text>`;
+    flows.forEach(([n, q], i) => {
+      const x = 80 + i * 134, top = i < 3, into = q >= 0, t = Math.max(2, Math.min(12, 2 + Math.abs(q) / 80));
+      const far = top ? 30 : 136, near = top ? 60 : 106;
+      w += `<path d="M${x} ${into ? far : near}V${into ? near : far}" stroke="#ea580c" stroke-width="${t.toFixed(1)}" marker-end="url(#ah)"/><text x="${x}" y="${top ? 18 : 158}" text-anchor="middle">${n} ${Math.abs(q).toFixed(0)} W</text>`;
+    });
+    $('wall').innerHTML = w;
+  });
+</script>
+</body>
+</html>

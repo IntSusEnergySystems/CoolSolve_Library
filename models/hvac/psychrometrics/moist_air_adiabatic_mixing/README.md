@@ -149,6 +149,7 @@ Source file (EES 10.836, comments in French), collection of S. Quoilin:
     equations. No equation changed otherwise; the model is faithful.
   - **Level justification** (taxonomy.md §3 score): equations 28 (0) +
     largest block 1 (0) + arrays present (1) = 1 → level 1.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the recirculation loop with duct widths following the dry-air flows, the psychrometric chart and the lever rule. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

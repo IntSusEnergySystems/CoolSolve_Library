@@ -118,6 +118,7 @@ unpacked to the binary `.EES` before extraction).
   no conversion). `pi` and `sigma#` are CoolSolve built-ins.
 - **Level**: 0 equations-criterion (14 < 50) + 0 largest block (1) + 0
   structure + 0 multi-zone + 0 physics + 0 numerics = 0 → level 1.
+- **2026-12-27 — dashboard** `dashboards/main.html`: object, shield and enclosure with the radiative resistances of both cases, and the heat rate against the shield emissivity. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

@@ -191,6 +191,7 @@ recorded as `duplicate`).
   assignments `PPD[1]`/`PMV_abs[1]`; explicit empirical model, solves
   from default guesses).
 - No `$UnitSystem` directive (library convention; already SI-C-Pa-J).
+- **2026-12-27 — dashboard** `dashboards/main.html`: the heat flows from the body to the room, the thermal sensation scale, the PPD-PMV curve of the model and the heat balance. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

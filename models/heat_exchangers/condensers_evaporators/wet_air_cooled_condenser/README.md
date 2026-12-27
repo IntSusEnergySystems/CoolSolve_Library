@@ -140,6 +140,7 @@ example stays in the CoolSolve repository as a test case.
   structure/numerics); rated level 2 (+1, within the ±1 rule) for the
   psychrometric property calls and the fictitious wet-bulb-fluid
   representation, in line with the level of the source inventories.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the spray-cooled condenser, the air on the psychrometric chart and the wet-bulb temperature along the coil. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

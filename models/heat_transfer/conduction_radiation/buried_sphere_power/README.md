@@ -128,6 +128,7 @@ of the same repository (saved by EES X11.909). Textbook: Nellis & Klein,
 - **Level**: equations 9 (< 50 → 0), largest block 1 (≤ 5 → 0), no
   functions/arrays (0), no discretisation (0), no calibration/off-design (0),
   no curated guesses (0): score 0 → level 1.
+- **2026-12-27 — dashboard** `dashboards/main.html`: isotherms and flow lines around the buried sphere, the temperature below it and the heat rate against the depth. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

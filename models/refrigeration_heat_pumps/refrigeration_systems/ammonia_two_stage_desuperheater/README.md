@@ -187,6 +187,7 @@ recomputation of the stale records from the stored enthalpies). The five
   present → 1; ≥ 3 coupled components (two compressors, valve, mixer) → 1;
   no semi-empirical/off-design physics → 0; default guesses converge → 0.
   Score 2 → **level 2** (matches the level guessed in the inventory row).
+- **2026-12-27 — dashboard** `dashboards/main.html`: schematic between the two stages, the quench vessel with its mass flows and heat balance, p-h diagram and state table. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

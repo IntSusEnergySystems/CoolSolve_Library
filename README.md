@@ -49,10 +49,14 @@ CoolSolve_Library/
 ├── sources/                inventories of the source collections (the backlog)
 ├── docs/
 │   ├── taxonomy.md         categories, kinds, complexity levels, status, naming rules
-│   └── model_workflow.md   how models are triaged, imported, verified and documented
+│   ├── model_workflow.md   how models are triaged, imported, verified and documented
+│   ├── dashboards.md       how the HTML dashboards are written and checked
+│   └── dashboard_backlog.md  models that have no dashboard yet, with what to draw
 ├── templates/model/        README, model.json and .eescode header templates
+├── templates/dashboard/    drawing helper copied into the dashboards
 ├── tools/
 │   ├── build_index.py      validates the library, regenerates the index files
+│   ├── dashboard_tool.py   checks, pictures and slider tests of the dashboards
 │   ├── library_dashboard.html  template of library.html
 │   ├── move_model.py       moves/renames models by ID (taxonomy changes: git mv,
 │   │                        previous_paths, link rewrites, new categories, rebuild)

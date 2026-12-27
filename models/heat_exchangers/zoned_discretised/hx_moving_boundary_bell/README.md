@@ -162,6 +162,7 @@ pressure drop", Applied Thermal Engineering 79 (2015) — the oracle of
 - **Level**: multi-zone semi-empirical model with property calls, a
   smoothing FUNCTION and careful guesses (taxonomy §3: content level 3)
   → level 3.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the five exchanger sizes with their zone boundaries, the temperature profile of the chosen one, the heat against the area and the zone areas. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

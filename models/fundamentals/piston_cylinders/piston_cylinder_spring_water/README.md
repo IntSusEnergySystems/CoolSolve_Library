@@ -207,6 +207,7 @@ French edition of Cengel. The comments in the source are French.
   component → 0; no semi-empirical, off-design or dynamic physics → 0;
   explicit, 2 iterations with guesses and 3 without, no `coolsolve.conf` → 0.
   Score 1 → level 1.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the four states of the piston and spring to scale and the p-V path with the work of each stage. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

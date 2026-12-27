@@ -199,6 +199,7 @@ Source file: `~/Nextcloud/thermo_models/thermodynamique appliquee/2022-2023/R6/a
   dynamics or calibration (the `T_pc` sweep is a parameter study, the solved
   point is design) → 0; converges with no curated-guess requirement (61
   iterations without initials, no `coolsolve.conf`) → 0. Score 2 → level 2.
+- **2026-12-27 — dashboard** `dashboards/main.html`: longitudinal section of the engine with total temperature and pressure at the seven stations, and thrust and consumption against pressure ratio with and without afterburning. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

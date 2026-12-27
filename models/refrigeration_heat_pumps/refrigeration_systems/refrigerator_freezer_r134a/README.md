@@ -240,6 +240,7 @@ S. Quoilin:
   explicit (largest block 1), no iteration, no correlation and no property loop
   has to be resolved — the same pedagogical intent as `CSL-0001` and
   `CSL-0015`.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the appliance drawn with its two compartments and coils, cycle schematic, p-h diagram and vapour quality along the two evaporators. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

@@ -210,6 +210,7 @@ EES original.
   exercise, same course and same model family (equivalent-nozzle leakage,
   identified parameter imposed, speed sweep) as the level-2 `CSL-0020`.
 - **2026-10-14 — status `runs` merged into `verified`**: verification field added (no equation changed).
+- **2026-12-27 — dashboard** `dashboards/main.html`: animated cylinder with the admission and leakage nozzles, indicator p-V diagram computed with the equations of the model, shares of the shaft power and table of the states. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

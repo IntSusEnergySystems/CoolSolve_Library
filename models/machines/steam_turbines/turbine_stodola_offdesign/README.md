@@ -266,6 +266,7 @@ inventory candidate `TSP-003`).
   level 2 because the model is a machine characteristic read from a data
   table (the level-1 models of the library have no data tables and no
   off-design coupling).
+- **2026-12-27 — dashboard** `dashboards/main.html`: turbine with design and off-design values, expansion lines in the h-s diagram, Stodola ellipse and efficiency lines with both points. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

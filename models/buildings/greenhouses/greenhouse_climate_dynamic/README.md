@@ -240,6 +240,7 @@ RK4 without it diverges. BDF's step follows the tolerance.
 - **Level**: equations 186 (1) + largest block 64 (2) + no function or
   array (0) + multi-zone (1) + dynamics (1) + default guesses (0) = 5
   → level 3.
+- **2026-12-27 — dashboard** `dashboards/main.html`: greenhouse in section with sky, crop, heating pipe and heat fluxes following the day, climate curves. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

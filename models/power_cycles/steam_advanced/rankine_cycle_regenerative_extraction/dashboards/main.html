@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Steam cycle with regenerative extraction</title>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+
+<header class="cs-header">
+  <h1>60 MW steam plant with one extraction and an open feedwater heater</h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+
+  <section class="cs-card cs-two-thirds">
+    <h2>Performance</h2>
+    <div class="cs-kpis">
+      <cs-value name="eta" label="Plant efficiency" unit="%" decimals="2"></cs-value>
+      <cs-value name="M_dot_steam" label="Live steam flow" unit="kg/s" decimals="1"></cs-value>
+      <cs-value expr="M_dot_steam_s/M_dot_steam" units="-" unit="%" label="Share extracted" decimals="1"></cs-value>
+    </div>
+    <div class="cs-list">
+      <cs-value name="W_dot_el" label="Net electrical power" unit="MW" decimals="1"></cs-value>
+      <cs-value name="Q_dot_boiler" label="Boiler heat release" unit="MW" decimals="1"></cs-value>
+      <cs-value name="Q_dot_cd" label="Condenser duty" unit="MW" decimals="1"></cs-value>
+      <cs-value name="W_dot_p" label="Pumps (electrical)" unit="MW" decimals="2"></cs-value>
+      <cs-value name="x_4" label="Turbine exit vapour quality" decimals="3" warn-below="0.88"></cs-value>
+    </div>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Inputs</h2>
+    <div class="cs-inputs">
+      <cs-input name="P_3a" label="Extraction pressure" unit="bar" min="2" max="50" step="1"></cs-input>
+      <cs-input name="P_3" label="Live steam pressure" unit="bar" min="55" max="120" step="5"></cs-input>
+      <cs-input name="T_3" label="Live steam temperature" min="450" max="600" step="10"></cs-input>
+      <cs-input name="p_cd" label="Condenser pressure" unit="bar" min="0.04" max="0.3" step="0.01"></cs-input>
+      <cs-input name="epsilon_s_t" label="Turbine isentropic efficiency" min="0.75" max="0.92" step="0.01"></cs-input>
+    </div>
+    <div class="cs-buttons">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+  </section>
+
+  <section class="cs-card">
+    <h2>Plant</h2>
+    <cs-schematic>
+      <cs-unit id="boiler" type="boiler" at="1,1" label="Boiler" values="Q_dot_boiler"></cs-unit>
+      <cs-unit id="hp" type="turbine" at="2,1" label="HP stage" values="W_dot_t_1"></cs-unit>
+      <cs-unit id="bleed" type="splitter" at="3,1" label="Extraction"></cs-unit>
+      <cs-unit id="lp" type="turbine" at="4,1" label="LP stage" values="W_dot_t_2"></cs-unit>
+      <cs-unit id="cd" type="condenser" at="5,2" label="Condenser" values="Q_dot_cd, water: M_dot_w_cd"></cs-unit>
+      <cs-unit id="p1" type="pump" at="4,2" label="Pump 1" values="W_dot_p_1"></cs-unit>
+      <cs-unit id="fwh" type="tank" at="3,2" label="Feedwater heater"></cs-unit>
+      <cs-unit id="p2" type="pump" at="1,2" label="Pump 2" values="W_dot_p_2"></cs-unit>
+
+      <cs-pipe from="boiler" to="hp" state="5" values="T[5], P[5]"></cs-pipe>
+      <cs-pipe from="hp" to="bleed" state="6" values="T[6], P[6]"></cs-pipe>
+      <cs-pipe from="bleed" to="lp" values="to LP: M_dot_steam-M_dot_steam_s in kg/s"></cs-pipe>
+      <cs-pipe from="lp" to="cd" state="7" values="T[7], P[7]"></cs-pipe>
+      <cs-pipe from="cd" to="p1" state="1" values="T[1], P[1]"></cs-pipe>
+      <cs-pipe from="p1" to="fwh" state="2" values="T[2]"></cs-pipe>
+      <cs-pipe from="bleed" to="fwh" values="M_dot_steam_s"></cs-pipe>
+      <cs-pipe from="fwh" to="p2" state="3" values="T[3], P[3]"></cs-pipe>
+      <cs-pipe from="p2" to="boiler" state="4" values="T[4], P[4], M_dot_steam"></cs-pipe>
+    </cs-schematic>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Temperature - entropy diagram</h2>
+    <cs-plot ref="ts"></cs-plot>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>State points</h2>
+    <cs-table rows="1..7" columns="T[i] in °C, P[i] in bar, h[i] in kJ/kg, s[i] in kJ/kg-K" names="Condenser out; Pump 1 out; Heater out; Pump 2 out; Live steam; Extraction; Turbine exit"></cs-table>
+    <h2 style="margin-top:22px">Where the heat of the fuel goes</h2>
+    <svg id="bars" viewBox="0 0 560 166" role="img" aria-label="Shares of the boiler heat release"></svg>
+  </section>
+
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script>
+  CoolSolve.onData(() => {
+    const v = (n) => CoolSolve.value(n), Q = v('Q_dot_boiler');
+    const rows = [['Condenser', v('Q_dot_cd'), '#2563eb'], ['Net electricity', v('W_dot_el'), '#f97316'],
+      ['Boiler losses', Q * (1 - v('eta_boiler')), '#dc2626'], ['Alternator losses', v('W_dot_t') - v('W_dot_el'), '#94a3b8']];
+    const note = `<text x="0" y="158" font-size="12" fill="var(--cs-muted)">The pumps add back ${(v('W_dot_p') * v('eta_m') / 1e6).toFixed(1)} MW of shaft work to the water.</text>`;
+    document.getElementById('bars').innerHTML = note + rows.map(([n, q, c], i) => {
+      const y = 8 + 36 * i, w = 300 * q / Q;
+      return `<text x="0" y="${y + 16}" font-size="14" fill="var(--cs-fg)">${n}</text><rect x="140" y="${y}" width="${Math.max(1, w)}" height="22" rx="3" fill="${c}"/>` +
+        `<text x="${148 + w}" y="${y + 16}" font-size="14" fill="var(--cs-fg)">${(q / 1e6).toFixed(1)} MW · ${(100 * q / Q).toFixed(1)} %</text>`;
+    }).join('');
+  });
+</script>
+</body>
+</html>

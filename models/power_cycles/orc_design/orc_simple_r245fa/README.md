@@ -191,6 +191,7 @@ solution of 186 variables, no tables).
   heat source and sink, `therminol66` here, and the second-law block also
   differ), and no variant file is shipped. Its earlier copy with a
   diagram window (`TM-0322`) is recorded as a duplicate.
+- **2026-12-27 — dashboard** `dashboards/main.html`: cycle schematic, R245fa T-s diagram and temperature profiles of evaporator and condenser with the pinch. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

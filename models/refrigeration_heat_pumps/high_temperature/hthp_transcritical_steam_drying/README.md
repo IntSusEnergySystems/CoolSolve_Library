@@ -187,6 +187,7 @@ the authors' GitHub repository at `~/Nextcloud/thermo_models/zetropic_HTHP_ahmed
   `DUPLICATE` → 1; ≥ 3 coupled components → 1; no semi-empirical physics → 0; needs `.initials` →
   1. Total 7 → level 4 by the rubric, moved to **level 3**: the block size is the 40-node search
   grid (3 equations per node), the physics is a single-stage cycle.
+- **2026-12-27 — dashboard** `dashboards/main.html`: schematic of the heat pump, T-s diagram, temperature profile of the steam generation with the pinch. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

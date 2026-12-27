@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Greenhouse heat balance</title>
+  <style>
+    #gh text, #out text, #lvl text, #nodes text { fill: var(--cs-fg); font: 14px system-ui, sans-serif; }
+    #gh .note, #out .note, #lvl .note, #nodes .note { fill: var(--cs-muted); font-size: 13px; }
+    #gh .b, #out .b, #lvl .b, #nodes .b { font-weight: 700; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+
+<header class="cs-header">
+  <h1>What a greenhouse needs to stay warm: steady heat balance per m² of floor</h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+  <section class="cs-card cs-two-thirds">
+    <h2>Heat in by the pipe rail, heat out by five paths</h2>
+    <svg id="gh" viewBox="0 0 640 470" role="img" aria-label="Venlo greenhouse in section with the pipe rail, the crop and the floor, and arrows for the heat leaving to the sky, to the wind, by leakage and into the ground"></svg>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Heating demand</h2>
+    <div class="cs-kpis">
+      <cs-value name="Q_pip" label="Pipe power (W/m²)" units="-" decimals="1"></cs-value>
+      <cs-value name="T_pip" label="Pipe temperature" decimals="1"></cs-value>
+      <cs-value name="K_glob" label="K global (W/m²K)" units="-" decimals="2"></cs-value>
+    </div>
+    <div class="cs-inputs" style="margin-top:16px">
+      <cs-input name="T_air" label="Set point" min="12" max="24" step="1"></cs-input>
+      <cs-input name="T_out" label="Outdoor" min="-20" max="10" step="1"></cs-input>
+      <cs-input name="T_sky" label="Sky" min="-35" max="-10" step="1"></cs-input>
+      <cs-input name="u_wind" label="Wind (m/s)" min="0" max="10" step="0.5"></cs-input>
+      <cs-input name="I_glob" label="Sun (W/m²)" min="0" max="200" step="10"></cs-input>
+      <cs-input name="RH_out" label="Outdoor RH (%)" min="30" max="100" step="5"></cs-input>
+    </div>
+    <div class="cs-buttons">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+    <svg id="out" viewBox="0 0 340 190" role="img" aria-label="Share of each heat loss path"></svg>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Temperatures from the sky to the pipes</h2>
+    <svg id="lvl" viewBox="0 0 520 420" role="img" aria-label="Temperature of each part of the greenhouse and of its surroundings on one scale"></svg>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Each part is in balance: gains above, losses below</h2>
+    <svg id="nodes" viewBox="0 0 520 420" role="img" aria-label="Gains and losses of the air, the crop, the cover and the floor"></svg>
+  </section>
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const txt = (x, y, t, c = '', a = 'middle', st = '') => `<text x="${x}" y="${y}" class="${c}" text-anchor="${a}" style="${st}">${t}</text>`;
+  CoolSolve.onData(() => {
+    const v = (n) => CoolSolve.value(n), Qp = v('Q_pip');
+    if (!isFinite(Qp)) return;
+    const sky = v('q_rad_cov_sky'), wind = v('q_cnv_cov_out'), leak = v('h_sens_air_out'), gnd = v('q_cnd_flr_soil'), vap = v('MV_air_out') * v('DELTAh_fg');
+    const sun = v('q_swr_air') + v('q_swr_can') + v('q_swr_cov') + v('q_swr_flr');
+    const COL = { sky: '#9333ea', wind: '#2563eb', leak: '#60a5fa', gnd: '#c2643f', vap: '#94a3b8' };
+    const arrow = (d, x, y, ang, q, col) => { const w = Math.max(1.5, Math.abs(q) / 6), h = 9 + w * 0.7; return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" opacity=".9"/><path d="M${h} 0L-1 ${-(w / 2 + 6)}V${w / 2 + 6}Z" fill="${col}" transform="translate(${x} ${y}) rotate(${q < 0 ? ang + 180 : ang})"/>`; };
+    // house: three Venlo spans
+    let g = `<rect x="6" y="370" width="628" height="94" fill="#c2643f" opacity=".14"/>`;
+    g += `<path d="M110 370V220L180 180L250 220L320 180L390 220L460 180L530 220V370" fill="var(--cs-accent)" fill-opacity=".05" stroke="var(--cs-fg)" stroke-width="2.5" stroke-linejoin="round"/><path d="M250 220V370M390 220V370" stroke="var(--cs-line)" stroke-width="2"/>`;
+    g += `<rect x="110" y="370" width="420" height="10" fill="#94a3b8"/>`;
+    for (let x = 140; x < 520; x += 46) g += `<path d="M${x} 346v-52" stroke="#16a34a" stroke-width="3"/>` + [0, 1, 2].map((i) => `<ellipse cx="${x - 9}" cy="${302 + 14 * i}" rx="10" ry="5" fill="#16a34a"/><ellipse cx="${x + 9}" cy="${296 + 14 * i}" rx="10" ry="5" fill="#16a34a"/>`).join('');
+    for (let x = 163; x < 500; x += 46) g += `<circle cx="${x}" cy="358" r="7" fill="#dc2626"/>`;
+    // losses
+    g += arrow('M320 180V84', 320, 84, -90, sky, COL.sky) + arrow('M495 200C530 180 540 150 580 150', 580, 150, 0, wind, COL.wind)
+      + arrow('M530 280H584', 584, 280, 0, leak, COL.leak) + arrow('M530 342H584', 584, 342, 0, vap, COL.vap) + arrow('M320 380V420', 320, 420, 90, gnd, COL.gnd)
+      + arrow('M14 352H86', 86, 352, 0, Qp, '#dc2626');
+    if (sun > 0) g += arrow('M80 90L170 170', 170, 170, 41.6, sun, '#f59e0b') + txt(20, 60, 'sun absorbed', 'b', 'start') + txt(20, 80, `${sun.toFixed(1)} W/m²`, '', 'start');
+    g += txt(320, 32, `to the sky (radiation) ${sky.toFixed(1)} W/m²`, 'b') + txt(320, 54, `sky at ${v('T_sky').toFixed(0)} °C`, 'note');
+    g += txt(632, 104, 'to the wind', 'b', 'end') + txt(632, 124, `${wind.toFixed(1)} W/m²`, '', 'end');
+    g += txt(632, 242, `${leak.toFixed(1)} W/m²`, 'b', 'end') + txt(632, 260, 'leaking air', 'note', 'end') + txt(632, 308, `${vap.toFixed(1)} W/m²`, 'b', 'end') + txt(632, 326, 'as vapour', 'note', 'end');
+    g += txt(336, 440, `into the ground ${gnd.toFixed(1)} W/m²`, 'b') + txt(336, 460, `deep soil ${v('T_so_deep').toFixed(0)} °C`, 'note');
+    g += txt(14, 298, 'pipe rail', 'b', 'start') + txt(14, 318, `${Qp.toFixed(1)} W/m²`, '', 'start');
+    g += txt(14, 190, `outside ${v('T_out').toFixed(0)} °C`, '', 'start') + txt(14, 210, `wind ${v('u_wind').toFixed(1)} m/s`, 'note', 'start');
+    g += txt(320, 244, `air ${v('T_air').toFixed(1)} °C, RH ${v('RH_air').toFixed(0)} %`, 'b') + txt(320, 268, `crop ${v('T_can').toFixed(1)} °C, floor ${v('T_flr').toFixed(1)} °C`) + txt(250, 168, `glass ${v('T_cov').toFixed(1)} °C`);
+    $('gh').innerHTML = g;
+
+    // losses bar
+    const list = [['sky', sky, COL.sky], ['wind on the cover', wind, COL.wind], ['ground', gnd, COL.gnd], ['leaking air', leak, COL.leak], ['vapour', vap, COL.vap]], tot = list.reduce((a, l) => a + Math.max(0, l[1]), 0);
+    let o = '', x = 4;
+    for (const [, q, c] of list) { const w = 332 * Math.max(0, q) / tot; o += `<rect x="${x}" y="28" width="${w}" height="24" fill="${c}"/>`; x += w; }
+    o += txt(4, 18, `losses ${tot.toFixed(1)} W/m²`, 'b', 'start');
+    list.forEach(([n, q, c], i) => { const y = 76 + 22 * i; o += `<rect x="4" y="${y - 11}" width="12" height="12" fill="${c}"/>` + txt(24, y, n, '', 'start') + txt(260, y, q.toFixed(1), '', 'end') + txt(332, y, `${(100 * q / tot).toFixed(0)} %`, 'note', 'end'); });
+    o += txt(4, 186, `= pipes ${Qp.toFixed(1)} + sun ${sun.toFixed(1)}`, 'note', 'start');
+    $('out').innerHTML = o;
+
+    // temperature scale
+    const T = [['pipe rail', v('T_pip'), '#dc2626'], ['air', v('T_air'), 'var(--cs-fg)'], ['crop', v('T_can'), '#16a34a'], ['floor surface', v('T_flr'), '#c2643f'], ['deep soil', v('T_so_deep'), '#c2643f'], ['glass cover', v('T_cov'), 'var(--cs-accent)'], ['outdoor air', v('T_out'), COL.wind], ['sky', v('T_sky'), COL.sky]].sort((a, b) => b[1] - a[1]);
+    const hi = Math.max(30, Math.ceil((T[0][1] + 5) / 10) * 10), lo = Math.floor((T[T.length - 1][1] - 3) / 10) * 10, Y = (t) => 400 - 380 * (t - lo) / (hi - lo);
+    let l = '<path d="M70 14V404" stroke="var(--cs-muted)" stroke-width="1.5"/>';
+    for (let t = lo; t <= hi; t += 10) l += `<path d="M64 ${Y(t)}H70" stroke="var(--cs-muted)"/>` + txt(58, Y(t) + 4, `${t} °C`, 'note', 'end');
+    const ys = T.map((r) => Y(r[1]));                      // spread the labels
+    for (let i = 1; i < ys.length; i++) ys[i] = Math.max(ys[i], ys[i - 1] + 24);
+    for (let i = ys.length - 1; i >= 0; i--) ys[i] = Math.min(ys[i], i === ys.length - 1 ? 408 : ys[i + 1] - 24);
+    T.forEach(([n, t, c], i) => { l += `<path d="M70 ${Y(t)}H130L170 ${ys[i]}H184" fill="none" stroke="${c}" stroke-width="2"/><circle cx="70" cy="${Y(t)}" r="5" fill="${c}"/>` + txt(192, ys[i] + 5, n, 'b', 'start') + txt(330, ys[i] + 5, `${t.toFixed(1)} °C`, '', 'start'); });
+    $('lvl').innerHTML = l;
+
+    // node balances: every flow with its sign as a gain of the node
+    const q = (n) => v(n);
+    const nodes = [
+      ['air', [['pipes', q('q_cnv_pip_air')], ['crop', q('q_cnv_can_air')], ['sun', q('q_swr_air')], ['cover', -q('q_cnv_air_cov')], ['floor', -q('q_cnv_air_flr')], ['leakage', -leak]]],
+      ['crop', [['pipes', q('q_rad_pip_can')], ['sun', q('q_swr_can')], ['air', -q('q_cnv_can_air')], ['transpiration', -q('q_lat_can_air')], ['cover', -q('q_rad_can_cov')], ['floor', -q('q_rad_can_flr')]]],
+      ['cover', [['air', q('q_cnv_air_cov')], ['crop', q('q_rad_can_cov')], ['pipes', q('q_rad_pip_cov')], ['floor', q('q_rad_flr_cov')], ['condensation', q('q_lat_air_cov')], ['sun', q('q_swr_cov')], ['sky', -sky], ['wind', -wind]]],
+      ['floor', [['pipes', q('q_rad_pip_flr')], ['air', q('q_cnv_air_flr')], ['crop', q('q_rad_can_flr')], ['sun', q('q_swr_flr')], ['cover', -q('q_rad_flr_cov')], ['ground', -gnd]]]];
+    const col = { pipes: '#dc2626', crop: '#16a34a', sun: '#f59e0b', cover: 'var(--cs-accent)', floor: '#c2643f', leakage: COL.leak, air: '#f97316', transpiration: '#60a5fa', condensation: '#60a5fa', sky: COL.sky, wind: COL.wind, ground: '#c2643f' };
+    const max = Math.max(...nodes.map(([, a]) => a.reduce((s, f) => s + Math.max(0, f[1]), 0))), k = 350 / max;
+    let m = '';
+    nodes.forEach(([name, flows], i) => {
+      const y = 4 + 104 * i;
+      for (const [j, sign] of [[0, 1], [1, -1]]) {
+        const part = flows.map(([n, f]) => [n, f * sign]).filter((f) => f[1] > 0.05), total = part.reduce((s, f) => s + f[1], 0), yy = y + 6 + 42 * j;
+        let x = 70;
+        for (const [n, f] of part) { const w = k * f; m += `<rect x="${x}" y="${yy}" width="${w}" height="20" fill="${col[n]}" stroke="var(--cs-card)"/>`; x += w; }
+        m += txt(x + 8, yy + 15, total.toFixed(1), '', 'start') + txt(70, yy + 35, part.map(([n, f]) => `${n} ${f.toFixed(f < 10 ? 1 : 0)}`).join(' · '), 'note', 'start');
+      }
+      m += txt(4, y + 40, name, 'b', 'start');
+    });
+    $('nodes').innerHTML = m;
+  });
+</script>
+</body>
+</html>

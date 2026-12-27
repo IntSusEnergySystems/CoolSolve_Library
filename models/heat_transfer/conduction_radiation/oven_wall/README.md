@@ -120,6 +120,7 @@ garbage bytes, which were not copied.
   garbage of the collection's plain-text file not copied. No other equation changed.
 - **Level**: score 0 (8 equations → 0; largest block ≤ 5 → 0; no functions/arrays → 0;
   no multi-zone → 0; no calibration/off-design → 0; no curated guesses → 0) → level 1.
+- **2026-12-27 — dashboard** `dashboards/main.html`: cross-section and oblique view of the brick wall with its temperature line, heat loss against thickness and the thickness needed for a given loss. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 
