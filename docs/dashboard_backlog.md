@@ -113,18 +113,18 @@ A small exercise deserves a small page: a drawing, two or three results, two sli
 - [x] `CSL-0278` vehicle_exhaust_emissions · **K** · exhaust composition as a stacked bar, emissions in g/km or g/kWh
 - [x] `CSL-0279` engine_bsfc_bore_stroke_afr · **G** · cylinder with bore and stroke to scale; bmep, torque, consumption
 - [x] `CSL-0403` road_load_power · **B** · car with rolling resistance and drag arrows; power against speed, both parts and the total
-- [ ] `CSL-0178` intake_valve_sizing · **B** · cylinder head from below with the intake valve to scale; gas speed in the valve
-- [ ] `CSL-0185` diesel_injection_sizing · **J** · crank circle with the injection sector; injected volume, duration
-- [ ] `CSL-0206` gasoline_double_injection · **J** · crank circle with the two injection sectors
-- [ ] `CSL-0275` square_v6_engine_exercise · **B** · V6 block with bore and stroke, displacement, mean piston speed
-- [ ] `CSL-0276` valve_overlap_timing · **J** · valve timing circle with opening and closing angles, overlap sector
-- [ ] `CSL-0277` fuel_injection_ci_engine · **J** · crank circle with injection sector, injected mass, nozzle hole
-- [ ] `CSL-0331` engine_cylinder_count · **K** · power against number of cylinders, choice marked; bore and stroke drawing
+- [x] `CSL-0178` intake_valve_sizing · **B** · cylinder head from below with the intake valve to scale; gas speed in the valve
+- [x] `CSL-0185` diesel_injection_sizing · **J** · crank circle with the injection sector; injected volume, duration
+- [x] `CSL-0206` gasoline_double_injection · **J** · crank circle with the two injection sectors
+- [x] `CSL-0275` square_v6_engine_exercise · **B** · V6 block with bore and stroke, displacement, mean piston speed
+- [x] `CSL-0276` valve_overlap_timing · **J** · valve timing circle with opening and closing angles, overlap sector
+- [x] `CSL-0277` fuel_injection_ci_engine · **J** · crank circle with injection sector, injected mass, nozzle hole
+- [x] `CSL-0331` engine_cylinder_count · **K** · power against number of cylinders, choice marked; bore and stroke drawing
 
 ### Combustion
 
 - [ ] `CSL-0005` cpbar_combustion_products · **H** · mean specific heat against temperature for several excess-air values
-- [ ] `CSL-0046` octane_combustion_400pct_air · **G** · combustion chamber, fuel and air in, products out; composition bars; heat released
+- [x] `CSL-0046` octane_combustion_400pct_air · **G** · combustion chamber, fuel and air in, products out; composition bars; heat released
 - [ ] `CSL-0139` combustion_chamber · **G** · chamber with fuel, air, flue gas; composition bars
 - [ ] `CSL-0150` adiabatic_flame_dissociation · **G** · flame temperature with and without dissociation, two bars; composition of the products
 - [ ] `CSL-0264` temperature_pressure_effects_dissociation · **K** · composition of the products as stacked bars; effect of temperature and pressure from the arrays

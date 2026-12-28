@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>How many cylinders for 400 kW?</title>
+  <style>
+    .draw text { font: 14px system-ui, sans-serif; fill: var(--cs-fg); }
+    .draw .k { fill: var(--cs-muted); font-size: 13px; }
+    .draw .b { font-weight: 700; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+<header class="cs-header"><h1>How many cylinders for 400 kW?</h1><cs-status></cs-status></header>
+<main class="cs-page">
+  <section class="cs-card cs-two-thirds">
+    <h2>Power against number of cylinders</h2>
+    <svg class="draw" id="bars" viewBox="0 0 660 390" role="img" aria-label="Bars of engine power against the number of cylinders, with the required rated power and the chosen number"></svg>
+    <div class="cs-muted">Each cylinder gives the same power at the rated mean effective pressure; the count is rounded up, so the pressure needed is a little lower.</div>
+  </section>
+  <section class="cs-card cs-third">
+    <h2>Engine chosen</h2>
+    <div class="cs-kpis">
+      <cs-value name="N_cyl" label="Cylinders" decimals="0"></cs-value>
+      <cs-value name="n_c" label="Before rounding" decimals="2"></cs-value>
+      <cs-value name="DELTAp_bar_e_new" label="Mean effective pressure" unit="bar" decimals="2"></cs-value>
+    </div>
+    <div class="cs-inputs" style="margin-top:14px">
+      <cs-input name="W_dot_sh_n" label="Rated power (negative: delivered)" min="-550" max="-340" step="10" unit="kW"></cs-input>
+      <cs-input name="DELTAp_bar_e_n" label="Rated pme" min="11" max="18" step="0.5" unit="bar"></cs-input>
+      <cs-input name="D" label="Bore" min="100" max="130" step="1" unit="mm"></cs-input>
+      <cs-input name="L" label="Stroke" min="130" max="170" step="1" unit="mm"></cs-input>
+      <cs-input name="C_m_n" label="Mean piston speed" min="14" max="19" step="0.5"></cs-input>
+      <cs-input name="p_inlet" label="Inlet pressure" min="1.6" max="2.2" step="0.05" unit="bar"></cs-input>
+    </div>
+    <div class="cs-buttons"><cs-button action="solve"></cs-button><cs-button action="reset-inputs"></cs-button></div>
+  </section>
+  <section class="cs-card cs-half">
+    <h2>One cylinder</h2>
+    <svg class="draw" id="cyl" viewBox="0 0 520 240" role="img" aria-label="Cylinder with bore and stroke to scale"></svg>
+  </section>
+  <section class="cs-card cs-half">
+    <h2>Submerged running, 300 kW, H<sub>2</sub> with O<sub>2</sub> and steam</h2>
+    <div class="cs-list">
+      <cs-value name="N_2" label="Speed (power as N³)" decimals="0"></cs-value>
+      <cs-value name="DELTAp_bar_e_2" label="Mean effective pressure" unit="bar" decimals="2"></cs-value>
+      <cs-value name="M_dot_f" label="Hydrogen flow" unit="g/s" decimals="2"></cs-value>
+      <cs-value name="M_dot_oxydant" label="Oxidiser flow (30 % O2)" unit="g/s" decimals="0"></cs-value>
+      <cs-value name="rho_inlet" label="Mixture density at inlet" decimals="3"></cs-value>
+      <cs-value name="epsilon_v" label="Volumetric efficiency" decimals="3" warn-above="1"></cs-value>
+    </div>
+    <div class="cs-muted">Inlet at 114.85 °C. A volumetric efficiency above 1 (shown in warning colour) asks for more inlet pressure.</div>
+  </section>
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  CoolSolve.onData(() => {
+    const v = CoolSolve.value, P = -v('W_dot_sh_n') / 1000, nc = v('n_c'), N = v('N_cyl'), one = P / nc, D = v('D') * 1000, L = v('L') * 1000;
+    if (!isFinite(one)) return;
+    const n0 = Math.max(1, Math.min(N - 4, Math.floor(N / 2))), n1 = Math.max(N + 3, 12), count = n1 - n0 + 1, top = one * n1 * 1.05, x0 = 60, y0 = 340, H = 290, sw = 580 / count;
+    const Y = (p) => y0 - H * p / top;
+    let g = '', step = [100, 200, 250, 500].find((s) => top / s <= 6) || 500;
+    for (let p = 0; p <= top; p += step) g += `<path d="M${x0} ${Y(p)}H645" stroke="var(--cs-line)"/><text class="k" x="${x0 - 8}" y="${Y(p) + 4}" text-anchor="end">${p}</text>`;
+    for (let n = n0, i = 0; n <= n1; n++, i++) {
+      const p = one * n, x = x0 + i * sw + sw * 0.18, c = n === N ? 'var(--cs-cycle)' : n < N ? 'var(--cs-muted)' : '#2563eb';
+      g += `<rect x="${x.toFixed(1)}" y="${Y(p).toFixed(1)}" width="${(sw * 0.64).toFixed(1)}" height="${(y0 - Y(p)).toFixed(1)}" fill="${c}" fill-opacity="${n === N ? 1 : 0.45}"/><text class="${n === N ? 'b' : ''}" x="${(x + sw * 0.32).toFixed(1)}" y="${y0 + 20}" text-anchor="middle">${n}</text>`;
+      if (n === N) g += `<text class="b" x="${(x + sw * 0.32).toFixed(1)}" y="${(Y(p) - 8).toFixed(1)}" text-anchor="middle">${p.toFixed(0)} kW</text>`;
+    }
+    g += `<path d="M${x0} ${Y(P)}H645" stroke="#dc2626" stroke-width="2" stroke-dasharray="7 4"/><text x="${x0 + 6}" y="${Y(P) - 8}" style="fill:#dc2626">required ${P.toFixed(0)} kW</text>`;
+    g += `<text class="k" x="16" y="22">power [kW]</text><text class="k" x="355" y="385" text-anchor="middle">number of cylinders (${one.toFixed(1)} kW each)</text>`;
+    $('bars').innerHTML = g;
+    const k = 0.9, w = D * k, s = L * k, x = 130, top2 = 30, tdc = 30;
+    let c = `<rect x="${x - w / 2}" y="${top2}" width="${w}" height="${tdc}" fill="#f97316" fill-opacity=".4"/><rect x="${x - w / 2}" y="${top2 + tdc}" width="${w}" height="${s}" fill="var(--cs-muted)" fill-opacity=".12"/><path d="M${x - w / 2 - 5} ${top2 + tdc + s + 30}V${top2 - 5}H${x + w / 2 + 5}V${top2 + tdc + s + 30}" fill="none" stroke="#94a3b8" stroke-width="9"/><rect x="${x - w / 2}" y="${top2 + tdc}" width="${w}" height="24" fill="#94a3b8" stroke="#475569"/>`;
+    const sx = x + w / 2 + 24;
+    c += `<path d="M${sx} ${top2 + tdc}v${s}M${sx - 6} ${top2 + tdc}h12M${sx - 6} ${top2 + tdc + s}h12" stroke="var(--cs-muted)" fill="none"/><text x="${sx + 12}" y="${top2 + tdc + s / 2}">stroke ${L.toFixed(0)} mm</text>`;
+    c += `<text x="${x}" y="18" text-anchor="middle">bore ${D.toFixed(0)} mm</text><text class="b" x="330" y="50">${(v('V_s') * 1000).toFixed(2)} L per cylinder</text><text x="330" y="76">${(v('V_s') * 1000 * N).toFixed(1)} L for ${N.toFixed(0)}</text><text x="330" y="102">rated speed ${v('N_1').toFixed(0)} 1/min</text>`;
+    $('cyl').innerHTML = c;
+  });
+</script>
+</body>
+</html>

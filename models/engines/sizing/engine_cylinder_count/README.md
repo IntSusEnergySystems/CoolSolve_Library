@@ -89,6 +89,7 @@ fuel flow agree to the stored digits.
 - **Level**: score 0 on the taxonomy count, raised to level 2 because the
   exercise joins a sizing closure and a combustion stoichiometry (inventory
   level 2).
+- **2026-12-27 — dashboard** `dashboards/main.html`: power against the number of cylinders with the chosen count, one cylinder with bore and stroke to scale, and the submerged H2 operating point. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations
 

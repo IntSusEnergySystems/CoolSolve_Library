@@ -205,6 +205,7 @@ ULiège course MCI, TP5, exercise 4. Published under the library licence (MIT).
   richness are given data (no calibration, off-design, part-load or
   dynamics) → 0; converges from the default guess in 4 iterations, without a
   tuned configuration → 0. Score 0 → **level 1**.
+- **2026-12-27 — dashboard** `dashboards/main.html`: crank circle with the injection sector, its share of the 720° cycle, duration, injected mass and injector flow against duration. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

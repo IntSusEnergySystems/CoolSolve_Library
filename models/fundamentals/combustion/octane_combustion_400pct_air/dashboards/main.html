@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Octane burning with a large excess of air</title>
+  <style>
+    .draw text { font: 14px system-ui, sans-serif; fill: var(--cs-fg); }
+    .draw .k { fill: var(--cs-muted); font-size: 13px; }
+    .draw .b { font-weight: 700; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+<header class="cs-header"><h1>Octane burning with a large excess of air</h1><cs-status></cs-status></header>
+<main class="cs-page">
+  <section class="cs-card cs-two-thirds">
+    <h2>Adiabatic combustion chamber, per kmol of octane</h2>
+    <svg class="draw" id="ch" viewBox="0 0 660 330" role="img" aria-label="Combustion chamber with fuel and air entering and the products leaving at the flame temperature"></svg>
+  </section>
+  <section class="cs-card cs-third">
+    <h2>Flame</h2>
+    <div class="cs-kpis">
+      <cs-value name="TAF" label="Flame temperature" decimals="0"></cs-value>
+      <cs-value name="far" label="Fuel-air ratio" decimals="4"></cs-value>
+      <cs-value name="far_st" label="Stoichiometric" decimals="4"></cs-value>
+    </div>
+    <div class="cs-inputs" style="margin-top:14px">
+      <cs-input name="lambda" label="Air / theoretical air" min="1.2" max="8" step="0.1"></cs-input>
+    </div>
+    <div class="cs-buttons"><cs-button action="solve"></cs-button><cs-button action="reset-inputs"></cs-button></div>
+    <div class="cs-buttons">
+      <button data-cs-set="h_0f_f = -249952000" data-cs-action="solve">Liquid octane</button>
+      <button data-cs-set="h_0f_f = -208450000" data-cs-action="solve">Octane vapour</button>
+    </div>
+    <div class="cs-muted">The two buttons change the formation enthalpy of the fuel.</div>
+  </section>
+  <section class="cs-card cs-half">
+    <h2>What goes in and what comes out (mole %)</h2>
+    <svg class="draw" id="comp" viewBox="0 0 520 190" role="img" aria-label="Mole fractions of reactants and products"></svg>
+    <h2>Where the heat of reaction goes</h2>
+    <svg class="draw" id="heat" viewBox="0 0 520 120" role="img" aria-label="Share of the heat of reaction that heats each product"></svg>
+  </section>
+  <section class="cs-card cs-half">
+    <h2>More air, colder flame</h2>
+    <div id="chart"></div>
+    <div class="cs-muted">Dots: solutions of this model for liquid octane (the sweep of its description).</div>
+  </section>
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script data-csl="draw">
+/* csl-draw 2fbaf8cafe: minified copy of templates/dashboard/csl-draw.js, see docs/dashboards.md */
+const CSL={colors:["var(--cs-s0)","var(--cs-cycle)","#9333ea","var(--cs-ok)"],v:(n,k=1)=>CoolSolve.value(n)*k,arr(n,a,b,k=1,o=0){const r=[];for(let i=a;i<=b;i++)r.push(CoolSolve.value(`${n}[${i}]`)*k+o);return r},zip:(x,y)=>x.map((v,i)=>[v,y[i]]),fn:(f,a,b,n=80)=>Array.from({length:n+1},(_,i)=>{const x=a+(b-a)*i/n;return[x,f(x)]}),num:v=>isFinite(v)?v===0?"0":Math.abs(v)>=1e5||Math.abs(v)<.001?v.toExponential(2):String(+v.toPrecision(4)):"–",tick:(t,l)=>l&&(t>9e4||t<9e-4)?"10"+String(Math.round(Math.log10(t))).replace(/./g,c=>"⁻⁰¹²³⁴⁵⁶⁷⁸⁹"["-0123456789".indexOf(c)]):CSL.num(t),ticks(a,b,n){const r=(b-a)/n,p=10**Math.floor(Math.log10(r)),s=[1,2,2.5,5,10].find(m=>m*p>=r*.999)*p,t=[];for(let v=Math.ceil(a/s-1e-9)*s;v<=b+s*1e-9;v+=s)t.push(+v.toPrecision(10));return t},chart(id,o){const el=document.getElementById(id),W=o.width||560,H=o.height||300,C=CSL.colors,S=o.series.map((s,i)=>({...s,color:s.color||C[i%4],pts:s.pts.filter(p=>isFinite(p[0])&&isFinite(p[1]))})),M=(o.marks||[]).filter(m=>isFinite(m.x)&&isFinite(m.y)),all=S.flatMap(s=>s.pts).concat(M.map(m=>[m.x,m.y]));if(!all.length){el.innerHTML='<p class="cs-muted">Solve the model to see this chart.</p>';return}const lim=(k,ax)=>{const v=all.map(p=>p[k]).filter(u=>!ax.log||u>0),r=ax.range||[];let a=r[0]??Math.min(...v),b=r[1]??Math.max(...v);if(ax.log)return[Math.log10(a),Math.log10(b)>Math.log10(a)?Math.log10(b):Math.log10(a)+1];const d=b-a||Math.abs(b)||1;return k&&r[0]==null&&(a=a>=0&&a<.25*d?0:a-.06*d),k&&r[1]==null&&(b+=.08*d),b>a?[a,b]:[a-d/2,a+d/2]},X=o.x||{},Y=o.y||{},[x0,x1]=lim(0,X),[y0,y1]=lim(1,Y),tk=(a,b,l,n)=>l?Array.from({length:Math.floor(b+1e-9)-Math.ceil(a-1e-9)+1},(_,i)=>10**(Math.ceil(a-1e-9)+i)):CSL.ticks(a,b,n),tx=tk(x0,x1,X.log,7),ty=tk(y0,y1,Y.log,5),N=S.filter(s=>s.name),lg=N.length>1?20:4,L=28+7*Math.max(...ty.map(t=>CSL.tick(t,Y.log).length))+4,R=18,T=lg+6,B=40,px=v=>L+((X.log?Math.log10(v):v)-x0)/(x1-x0)*(W-L-R),py=v=>H-B-((Y.log?Math.log10(v):v)-y0)/(y1-y0)*(H-T-B),f=v=>v.toFixed(1),clip=`${id}-c`,esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");let g=`<defs><clipPath id="${clip}"><rect x="${L-6}" y="${T-6}" width="${W-L-R+12}" height="${H-T-B+12}"/></clipPath></defs>`;for(const b of o.bands||[]){const a=px(b.from),c=px(b.to);g+=`<rect x="${f(Math.min(a,c))}" y="${T}" width="${f(Math.abs(c-a))}" height="${H-T-B}" fill="${b.color||"var(--cs-muted)"}" opacity=".12"/><text class="cs-tick" x="${f((a+c)/2)}" y="${T+13}" text-anchor="middle">${esc(b.label||"")}</text>`}for(const t of tx)g+=`<path class="cs-grid" d="M${f(px(t))} ${T}V${H-B}"/><text class="cs-tick" x="${f(px(t))}" y="${H-B+15}" text-anchor="middle">${CSL.tick(t,X.log)}</text>`;for(const t of ty)g+=`<path class="cs-grid" d="M${L} ${f(py(t))}H${W-R}"/><text class="cs-tick" x="${L-6}" y="${f(py(t)+4)}" text-anchor="end">${CSL.tick(t,Y.log)}</text>`;g+=`<path class="cs-frame" d="M${L} ${T}V${H-B}H${W-R}"/><text class="cs-axis" x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle">${esc(X.label||"")}</text><text class="cs-axis" transform="translate(15 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle">${esc(Y.label||"")}</text><g clip-path="url(#${clip})">`;for(const h of o.hlines||[])g+=`<path d="M${L} ${f(py(h.y))}H${W-R}" stroke="var(--cs-muted)" stroke-dasharray="5 4"/><text class="cs-tick" x="${W-R-4}" y="${f(py(h.y)-5)}" text-anchor="end">${esc(h.label||"")}</text>`;for(const h of o.vlines||[])g+=`<path d="M${f(px(h.x))} ${T}V${H-B}" stroke="var(--cs-muted)" stroke-dasharray="5 4"/><text class="cs-tick" x="${f(px(h.x)+5)}" y="${T+13}">${esc(h.label||"")}</text>`;for(const s of S)s.line!==!1&&(g+=`<path fill="none" stroke="${s.color}" stroke-width="${s.width||2}" stroke-linejoin="round" ${s.dash?'stroke-dasharray="6 4"':""} d="${s.pts.map((p,i)=>i&&s.step?`H${f(px(p[0]))}V${f(py(p[1]))}`:`${i?"L":"M"}${f(px(p[0]))} ${f(py(p[1]))}`).join("")}"/>`),s.dots&&(g+=s.pts.map(p=>`<circle cx="${f(px(p[0]))}" cy="${f(py(p[1]))}" r="4" fill="${s.color}" stroke="var(--cs-card)" stroke-width="1.5"/>`).join(""));g+="</g>";const dots=S.filter(s=>s.line!==!1).flatMap(s=>s.pts.slice(1).flatMap((p,i)=>{const q=s.pts[i],n=Math.min(60,Math.ceil(Math.abs(px(p[0])-px(q[0]))/4)+1);return Array.from({length:n},(_,k)=>[px(q[0])+(px(p[0])-px(q[0]))*k/n,py(q[1])+(py(p[1])-py(q[1]))*k/n])})).concat(M.map(m=>[px(m.x),py(m.y)]),(o.hlines||[]).flatMap(h=>CSL.fn(()=>py(h.y),L,W,99)));for(const m of M){const t=String(m.label||""),w=6.8*t.length,cx=px(m.x),cy=py(m.y),c=[[10,-8],[-10-w,-8],[10,18],[-10-w,18],[-w/2,-13],[-w/2,23]].map(([a,b],i)=>{const l=cx+a,y=cy+b;return[dots.filter(p=>p[0]>l-3&&p[0]<l+w+3&&p[1]>y-13&&p[1]<y+4).length+(l<L+2||l+w>W||y-12<T||y>H-B-2?1e3:0)+i/10,l,y]}).sort((a,b)=>a[0]-b[0])[0];g+=`<circle cx="${f(cx)}" cy="${f(cy)}" r="5.5" fill="${m.color||"var(--cs-fg)"}" stroke="var(--cs-card)" stroke-width="2"/><text class="cs-axis" x="${f(c[1]+w/2)}" y="${f(c[2])}" text-anchor="middle">${esc(t)}</text>`,dots.push([c[1]+w/4,c[2]-5],[c[1]+w/2,c[2]-5],[c[1]+3*w/4,c[2]-5])}if(N.length>1){let u=L;for(const s of N)g+=`<path d="M${u} 11h18" stroke="${s.color}" stroke-width="3" ${s.dash?'stroke-dasharray="6 4"':""}/><text class="cs-axis" x="${u+23}" y="15">${esc(s.name)}</text>`,u+=40+6.4*s.name.length}el.innerHTML=`<svg class="cs-plot-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.title||Y.label||"")}">${g}<path class="cs-cursor-line" d=""/><g></g><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/></svg>`;const svg=el.firstChild,box=svg.lastChild,tip=box.previousSibling,cur=tip.previousSibling;return box.onpointerleave=()=>{tip.innerHTML="",cur.setAttribute("d","")},box.onpointermove=e=>{const q=svg.getBoundingClientRect(),mx=(e.clientX-q.left)*W/q.width,hit=S.filter(s=>s.pts.length).map(s=>[s,s.pts.reduce((a,p)=>Math.abs(px(p[0])-mx)<Math.abs(px(a[0])-mx)?p:a)]),cx=px(hit[0][1][0]),rows=[`${X.label||"x"}: ${CSL.num(hit[0][1][0])}`,...hit.map(([s,p])=>`${s.name||Y.label||"y"}: ${CSL.num(p[1])}`)],w=14+6.3*Math.max(...rows.map(r=>r.length)),bx=cx+w+12>W?cx-w-8:cx+8;cur.setAttribute("d",`M${f(cx)} ${T}V${H-B}`),tip.innerHTML=`<rect x="${f(bx)}" y="${T+4}" width="${f(w)}" height="${rows.length*15+8}" rx="5" fill="var(--cs-card)" stroke="var(--cs-line)"/>`+rows.map((r,i)=>`<text class="cs-axis" x="${f(bx+7)}" y="${T+19+15*i}">${esc(r)}</text>`).join("")+hit.map(([s,p])=>`<circle cx="${f(px(p[0]))}" cy="${f(py(p[1]))}" r="4" fill="${s.color}"/>`).join("")},{svg,px,py}},trail(ref,pts,n=pts.length,color="var(--cs-cycle)"){const s=document.querySelector(`cs-plot[ref="${ref}"] svg.cs-diagram`),b=s&&s.querySelector(".cp-background");if(!b)return;const a=k=>+b.getAttribute(k),at=(z,v,p,w)=>{const[l,h]=s.getAttribute(`data-${z}-limits`).split(" ").map(Number);return p+w*(s.getAttribute(`data-${z}-log`)==="1"?Math.log(v/l)/Math.log(h/l):(v-l)/(h-l))},d=P=>P.length?"M"+P.map(([x,y])=>`${at("x",x,a("x"),a("width")).toFixed(1)} ${at("y",y,a("y")+a("height"),-a("height")).toFixed(1)}`).join("L"):"";let g=s.querySelector(".csl-trail");g||((s.querySelector(".cs-diagram-overlay")||s.lastChild).insertAdjacentHTML("beforebegin",`<g class="csl-trail" fill="none" stroke="${color}" stroke-width="3"><path opacity=".3"/><path/><circle r="6.5" fill="${color}" stroke="#fff" stroke-width="2"/></g>`),g=s.querySelector(".csl-trail"));const c=d(pts.slice(0,n)),e=(n?c:"M-9 -9").split(/[ML ]/).slice(-2);g.children[0].setAttribute("d",d(pts)),g.children[1].setAttribute("d",c),g.children[2].setAttribute("cx",e[0]),g.children[2].setAttribute("cy",e[1])}};
+</script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  CoolSolve.onData(() => {
+    const v = CoolSolve.value, T = v('TAF'), l = v('lambda'), nO = l * (v('n_C') + v('n_H') / 4), nN = v('n_N2');
+    if (!isFinite(T)) return;
+    const hot = `rgb(220,${Math.round(Math.max(38, Math.min(165, 180 - T / 12)))},38)`;
+    const arrow = (x1, x2, y, c, w) => `<path d="M${x1} ${y}H${x2 - 14}" stroke="${c}" stroke-width="${w}"/><path d="M${x2} ${y}l-16 -${w / 2 + 5}v${w + 10}Z" fill="${c}"/>`;
+    let g = `<rect x="230" y="60" width="190" height="210" rx="18" fill="${hot}" fill-opacity=".18" stroke="#94a3b8" stroke-width="6"/><path d="M325 236c-44 0-52-40-28-70 2 18 12 22 16 22-6-34 8-56 28-72-4 30 36 52 36 82 0 24-20 38-52 38Z" fill="${hot}"/><text class="k" x="325" y="260" text-anchor="middle">no heat, no work</text>`;
+    g += arrow(20, 227, 105, '#d97706', 8) + arrow(20, 227, 225, '#60a5fa', 24) + arrow(424, 645, 165, hot, 28);
+    g += `<text class="b" x="20" y="60">1 kmol C8H18</text><text x="20" y="80">25 °C, h<tspan dy="4" font-size="11">f</tspan><tspan dy="-4"> = </tspan>${(v('h_0f_f') / 1e6).toFixed(1)} MJ/kmol</text>`;
+    g += `<text class="b" x="20" y="180">air at 25 °C</text><text x="20" y="197">${nO.toFixed(0)} O2 + ${nN.toFixed(0)} N2 kmol</text><text class="k" x="20" y="262">${(100 * l).toFixed(0)} % of theoretical air</text>`;
+    g += `<text class="b" x="440" y="100">products</text><text class="b" x="440" y="124" style="fill:${hot};font-size:22px">${T.toFixed(0)} °C</text><text x="440" y="214">${v('n_CO2').toFixed(0)} CO2 + ${v('n_H2O').toFixed(0)} H2O</text><text x="440" y="234">+ ${v('n_O2').toFixed(1)} O2 + ${nN.toFixed(0)} N2 kmol</text>`;
+    $('ch').innerHTML = g;
+
+    const S = [['C8H18', '#d97706'], ['O2', '#60a5fa'], ['N2', '#94a3b8'], ['CO2', '#475569'], ['H2O', '#2563eb']];
+    const bar = (y, name, ns) => { const tot = ns.reduce((a, b) => a + b, 0); let x = 90; return `<text x="4" y="${y + 20}">${name}</text>` + ns.map((n, i) => { const w = 420 * n / tot, r = `<rect x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="30" fill="${S[i][1]}"/>`; x += w; return r; }).join(''); };
+    const R = [v('n_f'), nO, nN, 0, 0], P = [0, v('n_O2'), v('n_N2'), v('n_CO2'), v('n_H2O')];
+    const sum = (a) => a.reduce((s, n) => s + n, 0);
+    let c = bar(10, 'reactants', R) + bar(52, 'products', P);
+    S.forEach(([n, col], i) => { const x = 4 + 172 * (i % 3), y = 110 + 40 * Math.floor(i / 3); c += `<rect x="${x}" y="${y}" width="12" height="12" fill="${col}"/><text x="${x + 18}" y="${y + 11}">${n}</text><text class="k" x="${x + 18}" y="${y + 28}">${(100 * R[i] / sum(R)).toFixed(1)} → ${(100 * P[i] / sum(P)).toFixed(1)}</text>`; });
+    $('comp').innerHTML = c;
+
+    const q = [['CO2', 'CO2', '#475569'], ['H2O', 'H2O', '#2563eb'], ['O2', 'O2', '#60a5fa'], ['N2', 'N2', '#94a3b8']].map(([n, s, col]) => [n, v(`n_${s}`) * v(`MM_${s}`) * (v(`h_${s}_taf`) - v(`h_${s}_ref`)) / 1e6, col]);
+    const Q = q.reduce((a, b) => a + b[1], 0);
+    let x = 4, h = `<text x="4" y="18">${Q.toFixed(0)} MJ per kmol of fuel heat the products</text>`;
+    q.forEach(([n, e, col], i) => { const w = 512 * e / Q; h += `<rect x="${x.toFixed(1)}" y="30" width="${w.toFixed(1)}" height="34" fill="${col}"/>`; x += w; h += `<rect x="${4 + 130 * i}" y="80" width="12" height="12" fill="${col}"/><text x="${22 + 130 * i}" y="91">${n}</text><text class="k" x="${22 + 130 * i}" y="109">${(100 * e / Q).toFixed(1)} %</text>`; });
+    $('heat').innerHTML = h;
+
+    const pts = [[1.2, 1848.3], [1.5, 1553.7], [2, 1233.3], [3, 880.6], [4, 688.8], [6, 483.8], [8, 375.4]];
+    CSL.chart('chart', { width: 520, height: 400, x: { label: 'Air / theoretical air (λ)', range: [1, 8.4] }, y: { label: 'Flame temperature [°C]', range: [0, 2100] },
+      series: [{ name: 'liquid octane', pts, dots: true, line: false }],
+      marks: [{ x: l, y: T, label: `${T.toFixed(0)} °C`, color: 'var(--cs-cycle)' }] });
+  });
+</script>
+</body>
+</html>

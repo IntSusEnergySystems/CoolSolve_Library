@@ -129,6 +129,7 @@ S. Quoilin:
 - **Level**: 29 equations (< 50 → 0), largest block 1 (≤ 5 → 0), no
   functions/arrays (0), no multi-zone (0), no calibration/off-design (0), no
   curated guesses (0); score 0 → level 1.
+- **2026-12-27 — dashboard** `dashboards/main.html`: injector tip with its equivalent hole beside the crank circle of the injection, and hole diameter against injection pressure. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

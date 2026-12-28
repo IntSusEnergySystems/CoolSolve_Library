@@ -207,6 +207,7 @@ ULiège course MCI, TP5, exercise 1. Published under the library licence (MIT).
   discretisation → 0; the factor 1.3 is a given lecture constant (no
   calibration, off-design, part-load or dynamics) → 0; converges from the
   default guess without a tuned configuration → 0. Score 0 → **level 1**.
+- **2026-12-27 — dashboard** `dashboards/main.html`: cylinder head with the intake valves to scale, side view of the lift, gas speed in the valves and valve diameter against engine speed. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

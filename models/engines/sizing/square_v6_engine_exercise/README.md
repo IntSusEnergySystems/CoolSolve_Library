@@ -229,6 +229,7 @@ archive of the same folder: TM-0469 (not imported; separate card).
   efficiencies, no calibration, off-design, part-load or dynamics → 0;
   converges from the default guesses in 30 iterations, no tuned
   configuration → 0. Score 1 → **level 1** (the inventory guessed 2).
+- **2026-12-27 — dashboard** `dashboards/main.html`: V6 end and top views with bore and stroke, brake results of exercise 3, mean piston speed against engine speed and split of the fuel power. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

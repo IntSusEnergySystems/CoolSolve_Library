@@ -95,6 +95,7 @@ Thermotechnics) as author; the source inventory also lists R. Dickes
 - **Level**: 16 equations (0), largest block 1 (0), no functions/arrays (0),
   single trivial system (0), no calibration/off-design (0), no guesses (0)
   → score 0 → level 1.
+- **2026-12-27 — dashboard** `dashboards/main.html`: valve timing circles at rated speed and idle with the overlap sector, and overlap duration against engine speed. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Niche
 

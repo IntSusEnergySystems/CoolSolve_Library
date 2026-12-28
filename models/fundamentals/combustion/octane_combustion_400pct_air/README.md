@@ -159,6 +159,7 @@ Source file (EES 10.836, comments in French), collection of S. Quoilin:
 - **Level**: 35 equations (0) + largest block 5 (0) + no functions/arrays (0)
   + no multi-zone (0) + no calibration/dynamics (0) + no curated guesses (0)
   = 0 → level 1.
+- **2026-12-27 — dashboard** `dashboards/main.html`: adiabatic chamber with fuel, air and products, mole fractions, share of the heat of reaction per product and flame temperature against excess air. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 
