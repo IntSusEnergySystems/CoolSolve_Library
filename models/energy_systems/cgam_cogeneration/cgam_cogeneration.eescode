@@ -141,6 +141,10 @@ h8p = enthalpy(Water,T=T8p,P=p_steam)  "economiser outlet enthalpy (state 8p) [J
 m_fg*(h6p - h7) = m8*(h8p - h8)   "economiser energy balance [W]"
 h7 = w4_N2*enthalpy(N2,T=T7) + w4_O2*enthalpy(O2,T=T7) + w4_CO2*enthalpy(CO2,T=T7) + w4_H2O*enthalpy(H2O,T=T7)  "defines T7 [C]"
 
+"!Check of the HRSG (nothing in the equations keeps the gas warmer than the water)"
+DELTAT_pinch = T6p - Ts   "gas at the evaporator outlet minus saturation: the HRSG is impossible if negative [K]"
+DELTAT_cold = T7 - T8     "gas at the chimney minus feedwater: same remark [K]"
+
 "!State-point conversion for the comparison with the source results (post-processing)
    (mixture entropies of the remaining states, for the entropy comparison only)"
 s2 = w_air_N2*entropy(N2,T=T2,P=p2*y_air_N2) + w_air_O2*entropy(O2,T=T2,P=p2*y_air_O2) + w_air_CO2*entropy(CO2,T=T2,P=p2*y_air_CO2) + w_air_H2O*entropy(H2O,T=T2,P=p2*y_air_H2O)  "mixture entropy at state 2 [J/kg-K]"

@@ -42,7 +42,7 @@ exit temperature, water temperatures, efficiencies).
   `f = 0.06`; adiabatic energy balance Q̇₁+Q̇₂+Q̇₃+Q̇₄+Q̇₅ = 0 with the mean
   specific heat of the products from `cpbar` (library model `CSL-0005`),
   giving the adiabatic flame temperature t_adiab ≈ 1929 °C.
-- **Gas-water exchanger**: epsilon-NTU (cross-flow form of the original),
+- **Gas-water exchanger**: epsilon-NTU (counterflow form, as in the original),
   duty fixed usefully as Q̇_u,ON + Q̇_wenv; the identification of `AU_gw`
   follows from the required number of transfer units.
 - **Water-environment exchanger** (envelope losses): single-stream
@@ -56,9 +56,9 @@ exit temperature, water temperatures, efficiencies).
 |---|---|---|---|
 | `eta_N` nominal efficiency | 0.91 | `M_dot_f` fuel flow | 1.29200e-3 / 1.29200e-3 kg/s |
 | `Q_dot_u_n_ON` nominal useful power | 50 556 W | `AU_wenv` envelope conductance | 18.324 / 18.324 W/K |
-| `V_dot_w_l\h_n` water volume flow | 2150 l/h | `AU_gw` gas-water conductance | 80.186 / 80.078 W/K |
-| `t_w_su_N` water supply temp. | 60 °C | `t_adiab` flame temperature | 1929.06 / 1930.49 °C |
-| `Q_dot_wenv_n_OFF` stand-by losses | 639 W | `t_g_ex` flue-gas exit temp. | 187.21 / 187.555 °C |
+| `V_dot_w_l\h_n` water volume flow | 2150 l/h | `AU_gw` gas-water conductance | 80.138 / 80.078 W/K |
+| `t_w_su_N` water supply temp. | 60 °C | `t_adiab` flame temperature | 1929.37 / 1930.49 °C |
+| `Q_dot_wenv_n_OFF` stand-by losses | 639 W | `t_g_ex` flue-gas exit temp. | 187.42 / 187.555 °C |
 | `f`, `y_C`, `y_H`, `theta_N` | 0.06, 0.869, 0.131, 1 | `eta_ON` | 0.91 / 0.91 |
 
 The constants (`t_a` = `t_f` = `t_env` = 25 °C, `c_w` = 4187 J/kg-K,
@@ -83,19 +83,19 @@ temperature sits inside the two `cpbar` CALLs, as in `CSL-0006`. No
 
 | Quantity | CoolSolve | EES stored |
 |---|---:|---:|
-| `AU_gw` gas-water conductance | 80.186 W/K | 80.0777 W/K |
+| `AU_gw` gas-water conductance | 80.138 W/K | 80.0777 W/K |
 | `AU_wenv` envelope conductance | 18.3241 W/K | 18.3241 W/K |
 | `M_dot_f` fuel mass flow | 1.29200e-3 kg/s | 1.29200e-3 kg/s |
-| `t_adiab` adiabatic flame temperature | 1929.06 °C | 1930.49 °C |
-| `c_p_p` mean c_p 25 °C → flame | 1278.30 J/kg-K | 1277.34 J/kg-K |
-| `c_p_g` mean c_p over the gas exchanger | 1297.13 J/kg-K | 1296.31 J/kg-K |
-| `t_g_ex` flue-gas exit temperature | 187.21 °C | 187.555 °C |
+| `t_adiab` adiabatic flame temperature | 1929.37 °C | 1930.49 °C |
+| `c_p_p` mean c_p 25 °C → flame | 1278.10 J/kg-K | 1277.34 J/kg-K |
+| `c_p_g` mean c_p over the gas exchanger | 1297.05 J/kg-K | 1296.31 J/kg-K |
+| `t_g_ex` flue-gas exit temperature | 187.42 °C | 187.555 °C |
 | `t_w_ex_1` water temp. after the gas exchanger | 80.6239 °C | 80.6239 °C |
 | `t_w_ex_ON` water exhaust temp. (ON) | 80.2178 °C | 80.2178 °C |
 | `t_w_ex_OFF` water exhaust temp. (OFF) | 59.7445 °C | 59.7445 °C |
 | `Q_dot_gw` gas-water duty | 51 571.5 W | 51 571.5 W |
 | `Q_dot_wenv` envelope loss (ON) | 1015.53 W | 1015.53 W |
-| `eta_ON` / `epsilon_gw` | 0.91 / 0.93194 | 0.91 / 0.93181 |
+| `eta_ON` / `epsilon_gw` | 0.91 / 0.93184 | 0.91 / 0.93181 |
 
 <!-- FIGURE (added by the maintainer, docs/model_workflow.md §7): parametric plot, e.g. identified AU_gw vs nominal efficiency eta_N -->
 
@@ -103,7 +103,8 @@ temperature sits inside the two `cpbar` CALLs, as in `CSL-0006`. No
 
 Reference: the **EES stored solution** of
 `BOILER_PARAM_IDENTIFICATION_EES_MODEL_SBJL080212.EES` (EES X7.888, 66
-numeric values). With the shipped `.initials`:
+numeric values). Comparison made with CoolSolve 0.4.0 (the *Results* table has the
+present values, a little closer to EES):
 
 ```
 66 common variables, 2 differ (rtol=0.001); only in EES: 0; only in CoolSolve: 2
@@ -160,6 +161,7 @@ this citation. The zip also ships the `CombCmHn_SI_PNG2003_V2` user library
   discretisation → 0; parameter identification (semi-empirical calibration)
   → 1; no curated guesses beyond the stored-value initials → 0; total 3 →
   level 2.
+- **2026-12-28 — correction** (CoolSolve 0.6.0@1611a8a): results of the present `.sol` in the results tables (`AU_gw` 80.138 W/K, `t_adiab` 1929.37 °C); the gas-water exchanger is counterflow, not cross-flow. No equation changes.
 - **2026-12-27 — dashboard** `dashboards/main.html`: measured data around the boiler with the three identified parameters, split of the fuel power and envelope loss line through the stand-by point. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps

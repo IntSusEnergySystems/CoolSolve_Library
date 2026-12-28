@@ -49,13 +49,13 @@ efficiency and the global efficiency `eta_global = (W_dot_u + W_dot_sh)/(Q_dot_c
   (combustion assumed complete, `Q_dot_4 = 0`, as in the original); the
   expansion to T_7 follows from the shaft power
   `W_dot_sh = eta_m*M_dot_p*cp_p_67*(T_6 - T_7)` closed by
-  `eta_sh = W_dot_sh/Q_dot_c = 0.35`; the pumping work `W_dot_pumping` is zero
-  here (P_1 = P_4).
+  `eta_sh = W_dot_sh/Q_dot_c = 0.35`; the pumping work `W_dot_pumping` is
+  108 W (P_1 - P_4 = 3.3 kPa) and no other equation uses it.
 * **Rankine cycle** (states a–d on Water): saturated liquid at the condenser
   (a), pump with isentropic efficiency 0.5 (b), boiler to 250 °C (c) with the
   exhaust-gas side closed by `Q_dot_gw = M_dot_p*cp_p_78*(T_7 - T_8)` and the
   effectiveness relation `Q_dot_gw = epsilon_gw*C_dot_min_gw*(T_7 - T_b)` (the
-  water side is the minimum capacitance rate), expander with isentropic
+  water side is the minimum capacitance rate in the exercise, see *Limitations*), expander with isentropic
   efficiency 0.6 (d). The steam flow follows from `Q_dot_gw = 0.3*Q_dot_c`,
   the pump and expander displacements from their volumetric efficiencies.
 * **`cpbar`**: the five-output `PROCEDURE` of the ULiège library
@@ -162,13 +162,20 @@ real-fluid/ideal-gas tolerance of the import guide (§11).
   Score 6 → level 3 (the inventory guessed level 2; the multi-component
   structure and the implicit `cpbar` block put it at the lower boundary of
   level 3).
-- **2026-12-27 — dashboard** `dashboards/main.html`: plant with engine, recovery boiler, expander, condenser and pump, power split, T-s diagram of the water cycle and its states. The model is unchanged. Needs a CoolSolve newer than 0.6.
+- **2026-12-28 — correction** (CoolSolve 0.6.0@1611a8a): equation of the recovery boiler kept, its simplification stated (see *Limitations*); new output `epsilon_gw_gas`, the effectiveness referred to the gas (0.509). Text: the pumping work is 108 W, not zero. No result changes.
+- **2026-12-27 — dashboard** `dashboards/main.html`: plant with engine, recovery boiler, expander, condenser and pump, power split, T-s diagram of the water cycle and its states. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 
 * Combustion is assumed complete and the products are described by a mean
   specific heat over the temperature interval (as in the original); no
   dissociation, `HV_CO` unused.
+* The recovery boiler takes `M_dot_steam*cp_w` as the smaller capacity rate, as in the exercise. The water boils: its
+  mean capacity rate is far larger, and the gas has the smaller one. `epsilon_gw = 0.8` is therefore not the effectiveness
+  of the boiler; the output `epsilon_gw_gas` gives it, referred to the gas: 0.509. The exhaust temperature (862 °C) follows from
+  the data of the water alone, and the engine then needs 82 % of excess air. With the capacity of the gas, the data of the
+  exercise (`epsilon_gw = 0.8`, `Q_dot_gw = 0.3*Q_dot_c`) lead to 1018 % of excess air and an exhaust at 177 °C, so the equation is
+  kept. `eta_rankine` and `eta_global` are the same in both cases.
 * The shaft efficiency is imposed (`eta_sh = W_dot_sh/Q_dot_c = 0.35`), so the
   expansion closes on it rather than on a machine model.
 * No CoolSolve gap blocks this model (`missing_features` empty).

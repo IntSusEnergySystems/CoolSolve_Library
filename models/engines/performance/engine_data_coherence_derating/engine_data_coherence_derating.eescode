@@ -9,7 +9,7 @@
   compressor isentropic efficiencies are computed; finally the engine is
   derated to the site conditions of Lac Victoria (ISO 3046-type correction
   factor K, charge-air-cooled exponents m = 0.7 and n = 1.2) and its CO2
-  emissions per distance are estimated. Equations as in the original; units
+  emissions per distance are estimated. Equations of the original, two corrected (K, CO2); units
   already SI (degC, Pa, J) - see README.md.
 
   Inputs : engine data-sheet values (bore d, stroke L, speed N, torque C, ...)
@@ -113,13 +113,13 @@ P_ref = 100000           "reference atmospheric pressure [Pa]"
 T_ref = 298              "reference ambient temperature [K]"
 W_dot_victoria = W_dot_gr_data*alpha_detarage  "derated shaft power on site [W]"
 alpha_detarage = K-(0.7*(1-K)*(1/eta_m - 1))  "ISO 3046-type derating factor [-]"
-K = ((P_victoria/P_ref)^m_det)*((T_victoria/T_ref)^n_det)  "correction factor of the pressure and temperature ratios [-]"
+K = ((P_victoria/P_ref)^m_det)*((T_ref/T_victoria)^n_det)  "correction factor of the pressure and temperature ratios: a hot site lowers the power, as in ISO 3046 (the original has T_victoria/T_ref) [-]"
 m_det =0.7               "pressure exponent (charge-air-cooled engine) [-]"
 n_det = 1.2              "temperature exponent (charge-air-cooled engine) [-]"
 
 rho_air_su_victoria = density(air, T=T_victoria-273.15, P = P_victoria)  "site intake air density [kg/m^3]"
 m_dot_fuel_victoria = f*m_dot_air_victoria  "site fuel mass flow rate [kg/s]"
 m_dot_air_victoria =epsilon_v* i*n_s*pi*d^2/4*L*N/60*rho_air_su_victoria  "site intake air mass flow rate [kg/s]"
-m_dot_CO2_victoria = m_dot_fuel_victoria*MolarMass(CO2)/(12*MolarMass(C)+26*MolarMass(H))*1000 "site CO2 mass flow rate [g/s] (molar masses of the fuel species C and H)"
+m_dot_CO2_victoria = m_dot_fuel_victoria*m_c*MolarMass(CO2)/(m_c*MolarMass(C)+n_h*MolarMass(H))*1000  "site CO2 mass flow rate [g/s]: m_c kmol of CO2 per kmol of fuel CmHn (the original leaves out m_c)"
 
 emission_CO2 = m_dot_CO2_victoria/(25*1.852/3600)  "CO2 emissions per distance [g/km] (ship speed 25 knots; as in the original)"

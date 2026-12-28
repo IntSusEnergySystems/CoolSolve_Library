@@ -85,17 +85,17 @@ Variant, default operating point (the identification recovered):
 
 | Quantity | Value | Exercise datum |
 |---|---:|---:|
-| Shaft power `W_dot_sh` | 90.03 kW | 90 kW |
-| Fuel flow `M_dot_f` | 0.0061131 kg/s = 22.01 kg/h | 22 kg/h |
-| Fuel power `M_dot_f*LHV_f` | 305.7 kW | — |
-| Indicated power `W_dot_in` | 100.2 kW | — |
+| Shaft power `W_dot_sh` | 89.99 kW | 90 kW |
+| Fuel flow `M_dot_f` | 0.0061107 kg/s = 22.00 kg/h | 22 kg/h |
+| Fuel power `M_dot_f*LHV_f` | 305.5 kW | — |
+| Indicated power `W_dot_in` | 100.1 kW | — |
 | Friction power `W_dot_m` | 10.00 kW (`2*pi*N*T_m`) | 10 kW |
-| Pumping power `W_dot_pumping` | 136 W | — |
-| Jacket heat `Q_dot_gw` | 90.01 kW | 90 kW |
+| Pumping power `W_dot_pumping` | 137 W | — |
+| Jacket heat `Q_dot_gw` | 90.02 kW | 90 kW |
 | Heat to the environment `Q_dot_amb` | 8.00 kW | 8 kW |
-| Flame / exhaust / jacket-out gas `T_6`, `T_7`, `T_8` | 1961.5 / 1440.7 / 893.6 °C | — |
-| Water out of the jacket / of the engine `T_w_ex_1`, `T_w_ex` | 83.88 / 81.76 °C | — |
-| Valve throat: `P_3`, `C_3`, `T_3` | 98637 Pa, 48.07 m/s, 18.85 °C | — |
+| Flame / exhaust / jacket-out gas `T_6`, `T_7`, `T_8` | 1961.7 / 1441.0 / 893.6 °C | — |
+| Water out of the jacket / of the engine `T_w_ex_1`, `T_w_ex` | 83.89 / 81.76 °C | — |
+| Valve throat: `P_3`, `C_3`, `T_3` | 98634 Pa, 48.07 m/s, 18.85 °C | — |
 | Shaft efficiency `eta_sh` | 0.2945 | — |
 
 <!-- FIGURE (maintainer): parametric sweep or diagram of the engine point, docs/model_workflow.md §7 -->
@@ -187,6 +187,7 @@ maintainer's laboratory collection.
 - **Level**: equations 89 → 0; largest block 14 → 1; a procedure (`cpbar`) → 1;
   no multi-zone/discretisation, no calibration or part-load, no special
   numerics (30 iterations from the EES guesses) → 0. Score 2 → **level 2**.
+- **2026-12-28 — correction** (CoolSolve 0.6.0@1611a8a): results of the present `.sol` in the results table (`W_dot_sh` 89.99 kW, `M_dot_f` 22.00 kg/h). No equation changes.
 - **2026-12-27 — dashboard** `dashboards/main.html`: engine block, computed values against the data of exercise 1, identified characteristics as sliders, fuel power balance and full-load power against speed. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps

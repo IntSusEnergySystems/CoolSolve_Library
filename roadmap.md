@@ -7,7 +7,7 @@ each tested and marked done. *How* each step is executed is described in
 [docs/model_workflow.md](docs/model_workflow.md); the classification rules are
 in [docs/taxonomy.md](docs/taxonomy.md).
 
-*Last update: 2026-12-28. HTML dashboards: 143 models, 238 to do in 36 batches (see §1). Previous state (2026-12-27): 75 dashboards, guide and work list. Previous state (2026-12-26): first ten dashboards. Previous state (2026-12-25): `CSL-0137` and `CSL-0260` corrected (an equation was missing, see §1). Previous state (2026-12-03): new source `upheat_hthp` (Abedini et al. 2023, binary mixtures in HTHPs; the maintainer's co-authored paper and code): three design models CSL-0463 (water/methanol), CSL-0464 (zeotropic toluene/ethanol with IHX), CSL-0465 (transcritical R1234ze(Z)), all verified against the publication and a source re-run — batch B-24, nothing committed. CSL-0462 stays reserved for EEX-260 (draft only, 2026-11-26). Previous state (2026-11-26): CSL-0461 last merge; index 431 models, 0 errors. CoolSolve was rebuilt from `main` @9dc4e70 (0.5.0, CoolProp pin 4e195377 = 8.1.0): the library `.sol` baselines of the other models were made with CoolProp 8eb3b778, see the B-24 note.*
+*Last update: 2026-12-28. HTML dashboards: 143 models, 238 to do in 36 batches (see §1); the model errors that they showed are corrected. Previous state (2026-12-27): 75 dashboards, guide and work list. Previous state (2026-12-26): first ten dashboards. Previous state (2026-12-25): `CSL-0137` and `CSL-0260` corrected (an equation was missing, see §1). Previous state (2026-12-03): new source `upheat_hthp` (Abedini et al. 2023, binary mixtures in HTHPs; the maintainer's co-authored paper and code): three design models CSL-0463 (water/methanol), CSL-0464 (zeotropic toluene/ethanol with IHX), CSL-0465 (transcritical R1234ze(Z)), all verified against the publication and a source re-run — batch B-24, nothing committed. CSL-0462 stays reserved for EEX-260 (draft only, 2026-11-26). Previous state (2026-11-26): CSL-0461 last merge; index 431 models, 0 errors. CoolSolve was rebuilt from `main` @9dc4e70 (0.5.0, CoolProp pin 4e195377 = 8.1.0): the library `.sol` baselines of the other models were made with CoolProp 8eb3b778, see the B-24 note.*
 
 ---
 
@@ -62,9 +62,9 @@ Refresh with `python3 tools/build_index.py` (models) and
 
 ### DASHBOARDS, THIRD WAVE (2026-12-28) — 143 models have a page, stopped after batch B09
 
-**State**: 68 new pages, 143 in all, on the local branch `feat/dashboards-third-wave` (not pushed, not in `main`, not deployed). The other models that run (306 at the start) were
+**State**: 68 new pages, 143 in all, merged into `main` on 2026-12-28 (branch `feat/dashboards-third-wave`; not deployed yet). The other models that run (306 at the start) were
 cut into 45 batches of 3 to 8, written by Sonnet agents, three at a time, and reviewed on their pictures by the main session. **B01 to B09 are done, B10 to B45 are waiting: 238 models.**
-The run was interrupted by a usage limit on 2026-12-27; no batch is half done. No equation of a model was changed by the pages.
+The run was interrupted by a usage limit on 2026-12-27; no batch is half done. No equation of a model was changed by the pages; the errors that they showed are corrected since, see the list below.
 
 | Category | New pages |
 |---|---|
@@ -85,38 +85,58 @@ The run was interrupted by a usage limit on 2026-12-27; no batch is half done. N
 - [ ] Batches B40 to B45: 41 function libraries, with one explanatory drawing per correlation (`docs/dashboards.md` §8, helper `templates/dashboard/csl-cards.js`; `shot` compares each curve with the model).
 - [ ] **Decision on the size**: 1.9 MB now. About 380 pages will take some 5 MB, above the limit of 4 MB (`TOTAL_BYTES` in `tools/dashboard_tool.py`). Compressed together they are
   about 9 times smaller. Raise the limit, or let CoolSolve serve the helpers itself (7.6 kB repeated in most pages): to add to the wishes for CoolSolve.
-- [ ] Correct the models listed below.
-- [ ] Merge into `main`, push, deploy.
+- [x] Correct the models listed below (2026-12-28).
+- [x] Merge into `main` and push (2026-12-28).
+- [ ] Deploy on the server (`tools/update_coolsolve.sh` of CoolSolve, run by the maintainer).
 
 **Corrected in `tools/dashboard_tool.py`** meanwhile: a slider was sometimes tested on the wrong line (equation starting with a number, comment over several lines, inactive `$IF` branch).
 
-**To correct in the models** (found by the agents; the evidence is in [docs/dashboard_notes.md](docs/dashboard_notes.md); *checked*: the equation was read again by the main session):
+**To correct in the models** (found by the agents; corrected or stated on 2026-12-28; the evidence is in [docs/dashboard_notes.md](docs/dashboard_notes.md); *checked*: the equation was read again by the main session):
 
-- [ ] `CSL-0273` (*checked*): `K` uses `(T_victoria/T_ref)^n_det`, the inverse of `CSL-0151` and `CSL-0274`: a hot site raises the power (273 instead of about 261 kW). `m_dot_CO2_victoria` leaves out the
+- [x] `CSL-0273` (*checked*): `K` uses `(T_victoria/T_ref)^n_det`, the inverse of `CSL-0151` and `CSL-0274`: a hot site raises the power (273 instead of about 261 kW). `m_dot_CO2_victoria` leaves out the
   12 kmol of CO2 per kmol of C12H26: 298 instead of about 3580 g/km. The page says it for the CO2 only: its derating curve follows the model, to update with the equation.
-- [ ] `CSL-0311` (*checked*): `DELTAp_duct_01 = lambda*(L/D)*C^2/2` has no density: 233.9 is in J/kg, the pressure drop is about 274 Pa. `DELTAp_duct_n` = 234.2 of `CSL-0170` comes from it.
-- [ ] `CSL-0100` (*checked*): in `h_jacket_Stein_Schmidt`, `Gr_J` keeps its sign where the header writes `|Gr_J|`: buoyancy counts the wrong way when the jacket fluid is cooled (default case B). Same line in
+  **2026-12-28**: `(T_ref/T_victoria)^n_det` and `m_c` kmol of CO2: `W_dot_victoria` 273.2 -> 260.7 kW, `emission_CO2` 298.4 -> 3580.6 g/km.
+- [x] `CSL-0311` (*checked*): `DELTAp_duct_01 = lambda*(L/D)*C^2/2` has no density: 233.9 is in J/kg, the pressure drop is about 274 Pa. `DELTAp_duct_n` = 234.2 of `CSL-0170` comes from it.
+  **2026-12-28**: density added: `DELTAp_duct` 233.9 -> 263.2 Pa (not 274: more air leaks in, less enters), leakage 0.191 -> 0.207 kg/s; nominal values and fits renewed. `CSL-0170` follows: 63.2 -> 71.5 Pa, `t_ex_duct` 15.67 -> 15.55 °C.
+- [x] `CSL-0100` (*checked*): in `h_jacket_Stein_Schmidt`, `Gr_J` keeps its sign where the header writes `|Gr_J|`: buoyancy counts the wrong way when the jacket fluid is cooled (default case B). Same line in
   `ht`, according to the header. In `Nu_Nusselt_vertical_Thess`, `L` is probably the gap, not the length of the plate. The range of Holling-Herwig is a misprint.
-- [ ] `CSL-0080` (*checked*): `HHV = LHV + q_cond_H2O` takes the latent heat at 100 °C instead of 25 °C: `eta_HHV` about 0.8 point too high.
-- [ ] `CSL-0122` (*checked*): humid-air flow divided by the density per kg of dry air: throat velocity 0.74 % too high (flow and Reynolds number are right).
-- [ ] `CSL-0158` (*checked*): `PIPE_GAS` sets the roughness to 0.046 mm and ignores `e_mm` of the table of pipes (0.0015 mm for copper). README: *heat gain*, the line loses heat.
-- [ ] `CSL-0261` (*checked*): the boiler effectiveness takes `M_dot_steam*4187` as the capacity of water that boils: the exhaust is fixed at 862 °C whatever the engine, with 82 % of excess air for a gasoline engine.
-- [ ] `CSL-0279`: 90 g/kWh, a brake efficiency of 94 %: the intake pressure (0.98 bar) does not go with 2440 kW. Data of the exercise: to state, or to correct (about 2.3 bar).
-- [ ] `CSL-0196` (*checked*): insulation resistance of a flat wall on a pipe, AU about 30 % too high (as in the original): use `LN(r2/r1)`, or state it.
-- [ ] `CSL-0092`: the Carne correlation gives more than three times most of the others: check 1.07 and 0.152 with Morgan (1975).
-- [ ] `CSL-0219`, `CSL-0263`: 1300 J/kg-K in the exchanger and `cpbar` in the chamber: the balance of the gas is open by 1.2 to 1.3 %. To state.
-- [ ] `CSL-0146`: no check of the pinch: it converges with crossed temperatures (-60 K). Add an output.
-- [ ] `CSL-0331`: `M_dot_O2 = 0.3*M_dot_oxydant` should use `y_O2_oxydant`.
-- [ ] `CSL-0325`: the energy balance of the README leaves out the kinetic energy at the outlet (1.8 kJ/kg).
-- [ ] Titles and texts: `CSL-0034` (called *full power*, it is the stand-by point), `CSL-0233` (called cogeneration, it is solar hot water, two months), `CSL-0401` (called converging-diverging), `CSL-0120` (*authority* not
+  **2026-12-28**: `|Gr_J|`: 1266.7 -> 1231.6 W/(m²·K) for the cooled jacket (checked by a separate calculation); comments on Thess and Holling-Herwig.
+- [x] `CSL-0080` (*checked*): `HHV = LHV + q_cond_H2O` takes the latent heat at 100 °C instead of 25 °C: `eta_HHV` about 0.8 point too high.
+  **2026-12-28**: latent heat at 25 °C: `HHV` 48.95 -> 49.35 MJ/kg, `eta_HHV` 0.9788 -> 0.9708.
+- [x] `CSL-0122` (*checked*): humid-air flow divided by the density per kg of dry air: throat velocity 0.74 % too high (flow and Reynolds number are right).
+  **2026-12-28**: humid-air density: 31.03 -> 30.81 m/s.
+- [x] `CSL-0158` (*checked*): `PIPE_GAS` sets the roughness to 0.046 mm and ignores `e_mm` of the table of pipes (0.0015 mm for copper). README: *heat gain*, the line loses heat.
+  **2026-12-28**: `epsilon = e`: gas line (steel) 42 012 -> 42 054 Pa, liquid line (copper) 21 220 -> 18 055 Pa; texts on the heat loss.
+- [x] `CSL-0261` (*checked*): the boiler effectiveness takes `M_dot_steam*4187` as the capacity of water that boils: the exhaust is fixed at 862 °C whatever the engine, with 82 % of excess air for a gasoline engine.
+  **2026-12-28**: stated, equation kept: with the gas as the smaller capacity, the data of the exercise give 1018 % of excess air. Output `epsilon_gw_gas` = 0.509.
+- [x] `CSL-0279`: 90 g/kWh, a brake efficiency of 94 %: the intake pressure (0.98 bar) does not go with 2440 kW. Data of the exercise: to state, or to correct (about 2.3 bar).
+  **2026-12-28**: stated, data kept; output `p_me` = 30.6 bar.
+- [x] `CSL-0196` (*checked*): insulation resistance of a flat wall on a pipe, AU about 30 % too high (as in the original): use `LN(r2/r1)`, or state it.
+  **2026-12-28**: cylindrical layer: `AU` 19.81 -> 15.26 W/K, `Q_dot_pipe` 474 -> 366 W.
+- [x] `CSL-0092`: the Carne correlation gives more than three times most of the others: check 1.07 and 0.152 with Morgan (1975).
+  **2026-12-28**: caution in the function and the README. The coefficients are those of `ht`; not compared with Morgan (1975), which could not be read.
+- [x] `CSL-0219`, `CSL-0263`: 1300 J/kg-K in the exchanger and `cpbar` in the chamber: the balance of the gas is open by 1.2 to 1.3 %. To state.
+  **2026-12-28**: stated.
+- [x] `CSL-0146`: no check of the pinch: it converges with crossed temperatures (-60 K). Add an output.
+  **2026-12-28**: outputs `DELTAT_pinch` (47.3 K) and `DELTAT_cold` (132.3 K).
+- [x] `CSL-0331`: `M_dot_O2 = 0.3*M_dot_oxydant` should use `y_O2_oxydant`.
+  **2026-12-28**: mass fractions used; same results.
+- [x] `CSL-0325`: the energy balance of the README leaves out the kinetic energy at the outlet (1.8 kJ/kg).
+  **2026-12-28**: stated in the README: +0.62 % with the kinetic energy at the outlet.
+- [x] Titles and texts: `CSL-0034` (called *full power*, it is the stand-by point), `CSL-0233` (called cogeneration, it is solar hot water, two months), `CSL-0401` (called converging-diverging), `CSL-0120` (*authority* not
   computed, procedure that does not exist), `CSL-0118` (suction at 7.5 bar, not atmospheric), `CSL-0265` (counterflow, not cross-flow), `CSL-0154` (payback in year 13, not 12), `CSL-0142` (18.55 mm), `CSL-0261` (pumping
   power is 108 W), `CSL-0274` (engine 3 is 393 kW, the DI16 is a V8), `CSL-0278` (`V` in km/s).
-- [ ] Results tables of the README older than the `.sol`: `CSL-0075`, `CSL-0146`, `CSL-0178`, `CSL-0192`, `CSL-0219`, `CSL-0265`, `CSL-0272`, `CSL-0310`.
-- [ ] `CSL-0376` (*checked*): the oxygen balance of the theoretical reaction uses `b` (water of the real reaction) instead of `b_theo`: `a_theo` = 12.67 instead of 12.5, 1.4 % too much air (40 % with saturated air at
+  **2026-12-28**: corrected; folders and ids keep their names.
+- [x] Results tables of the README older than the `.sol`: `CSL-0075`, `CSL-0146`, `CSL-0178`, `CSL-0192`, `CSL-0219`, `CSL-0265`, `CSL-0272`, `CSL-0310`.
+  **2026-12-28**: renewed. The comparisons of `CSL-0146`, `CSL-0178`, `CSL-0192` too: the deviations from the references are smaller with the present ideal-gas data.
+- [x] `CSL-0376` (*checked*): the oxygen balance of the theoretical reaction uses `b` (water of the real reaction) instead of `b_theo`: `a_theo` = 12.67 instead of 12.5, 1.4 % too much air (40 % with saturated air at
   60 °C and 70 kPa). As in the EES original; the README explains it as physics, to correct too.
-- [ ] `CSL-0366` (*checked*): in the Lagrange variant, `dG[i]` is inside the sum over `j` and counts four times: `Lambda` is four times the element potential (composition right). README: `a` is 15 kmol, not 12.6. The main
+  **2026-12-28**: `b_theo`: `a_theo` 12.67 -> 12.5 kmol, `T` 1699 -> 1718 °C.
+- [x] `CSL-0366` (*checked*): in the Lagrange variant, `dG[i]` is inside the sum over `j` and counts four times: `Lambda` is four times the element potential (composition right). README: `a` is 15 kmol, not 12.6. The main
   file has no solution at high temperature and pressure, and `y_NO` < 0 at 1900 °C and 1 bar.
-- [ ] `CSL-0047`: the README says the gas receives work; it expands and delivers 403 kJ. `CSL-0285`: the README has older values (`W_s` 19 708 instead of 19 625 J).
+  **2026-12-28**: `dG[i]` out of the sum: `Lambda` divided by four, same composition; texts and limits.
+- [x] `CSL-0047`: the README says the gas receives work; it expands and delivers 403 kJ. `CSL-0285`: the README has older values (`W_s` 19 708 instead of 19 625 J).
+  **2026-12-28**: texts and results.
 
 **More CoolSolve wishes** (to add to the list of the second wave): a `cs-input` that depends on the `$IF` branch (elements added by the script are never set up); labels and units for the legends of
 `cs-plot` and the player (`CSL-0335`: `tau` in seconds); in the check, *the page seems to draw a thermodynamic diagram* also reads the script (`(t, s)` in a list of arguments is enough).
@@ -2332,4 +2352,7 @@ and adds the log line in §8.
 | 2026-12-27 | T-FIX `CSL-0333`, `CSL-0334`, `CSL-0335` | Translation error, checked in `FreeConvection.mo`: `Q_pip` 197.7 -> 196.7 W/m², `T_flr` 14.6 -> 14.2 °C; the two dynamic models too (floor up to 0.5 K colder), and the three reference scripts. Trajectories renewed and compared again. CoolSolve 0.6.0@1611a8a. |
 | 2026-12-27 | T-FIX `CSL-0147`, `CSL-0019`, `CSL-0441`, `CSL-0025`, `CSL-0062`, `CSL-0313`, `CSL-0125`, `CSL-0133` | Equations, outputs or guesses corrected without effect on the results at the shipped point, except `s[3]` of `CSL-0147` (details in §1). CoolSolve 0.6.0@1611a8a. |
 | 2026-12-27 | T-FIX `CSL-0003`, `CSL-0037`, `CSL-0060`, `CSL-0061`, `CSL-0067`, `CSL-0113`, `CSL-0135`, `CSL-0138`, `CSL-0160`, `CSL-0201`, `CSL-0250`, `CSL-0450`, `CSL-0453` | Texts, comments and limitations only; the equations are unchanged (details in §1). CoolSolve 0.6.0@1611a8a. |
-| 2026-12-28 | T-DASHBOARD | 68 HTML dashboards more, 143 in all (list in §1), by Sonnet agents in batches (`tools/dashboard_run.py`, `docs/dashboard_run.md`), five function libraries with one drawing per correlation (helper `csl-cards`). Stopped after B09: 238 models left. Model errors listed in §1, none corrected yet. |
+| 2026-12-28 | T-DASHBOARD | 68 HTML dashboards more, 143 in all (list in §1), by Sonnet agents in batches (`tools/dashboard_run.py`, `docs/dashboard_run.md`), five function libraries with one drawing per correlation (helper `csl-cards`). Stopped after B09: 238 models left. Model errors listed in §1. |
+| 2026-12-28 | T-FIX `CSL-0273`, `CSL-0311`, `CSL-0170`, `CSL-0100`, `CSL-0080`, `CSL-0122`, `CSL-0158`, `CSL-0196`, `CSL-0376` | Equations corrected, results change (old and new values in §1). Pages of `CSL-0273`, `CSL-0311`, `CSL-0170`, `CSL-0100` and `CSL-0196` adapted. CoolSolve 0.6.0@1611a8a. |
+| 2026-12-28 | T-FIX `CSL-0366`, `CSL-0331`, `CSL-0146`, `CSL-0261`, `CSL-0279` | Equations or outputs without effect on the main results (`Lambda` of the Lagrange variant of `CSL-0366` divided by four). CoolSolve 0.6.0@1611a8a. |
+| 2026-12-28 | T-FIX `CSL-0034`, `CSL-0047`, `CSL-0075`, `CSL-0092`, `CSL-0118`, `CSL-0120`, `CSL-0142`, `CSL-0154`, `CSL-0178`, `CSL-0192`, `CSL-0219`, `CSL-0233`, `CSL-0263`, `CSL-0265`, `CSL-0272`, `CSL-0274`, `CSL-0278`, `CSL-0285`, `CSL-0310`, `CSL-0325`, `CSL-0401` | Texts, comments, limitations and results tables only; the equations are unchanged. CoolSolve 0.6.0@1611a8a. |

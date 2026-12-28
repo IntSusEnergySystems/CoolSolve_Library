@@ -285,7 +285,8 @@ presented in Popiel's 2008 review and in Boetcher's 2014 chapter.
 - **Level**: equations 62 → 1 point (50–300), largest block 1 → 0,
   functions present → 1, multi-zone no → 0, semi-empirical/off-design no → 0,
   curated guesses no → 0. Score 2 → **level 2**.
-- **2026-12-27 — dashboard** `dashboards/main.html`: vertical and horizontal cylinder with their boundary layers, the thirteen correlations as bars and curves, one card per correlation with the cylinders its authors tested, its formula and validity. The model is unchanged. Needs a CoolSolve newer than 0.6.
+- **2026-12-28 — correction** (CoolSolve 0.6.0@1611a8a): caution on the Carne correlation, in the function and in *Limitations*. No equation changes.
+- **2026-12-27 — dashboard** `dashboards/main.html`: vertical and horizontal cylinder with their boundary layers, the thirteen correlations as bars and curves, one card per correlation with the cylinders its authors tested, its formula and validity. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 
@@ -302,6 +303,10 @@ presented in Popiel's 2008 review and in Boetcher's 2014 chapter.
   *Verification* tables are a check of the **equations**, not recommended
   design values. The validity column of the table above is the one to use when
   choosing an input.
+- `Nu_vertical_cylinder_Carne_Morgan` gives about three times the Nusselt number of the other vertical correlations.
+  Its coefficients (1.07 and 0.152) are those of `ht`, checked again on 2026-12-28; they could not be compared with Morgan (1975)
+  itself. Its cylinders are slender (L/D from 8 to 127): curvature raises Nu, and the formula has no L/D term. Do not use it for
+  a cylinder that behaves as a flat plate.
 - Eight of the correlations are **discontinuous** at their laminar/turbulent
   transition: the branch changes at a fixed Rayleigh number and the two forms do
   not join. Computed with `ht` at the transition itself (Pr = 1), the jump from

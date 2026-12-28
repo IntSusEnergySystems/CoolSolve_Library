@@ -51,7 +51,7 @@
       <text x="626" y="280" text-anchor="end"><tspan data-cs-value="p_ex_duct" data-cs-unit="kPa" data-cs-decimals="3"></tspan></text>
     </svg>
     <table id="tb"></table>
-    <p class="cs-muted">Fits (for the original duct only, not the changed one): the power laws noted in the original file, DELTAp ∝ M^1.89, leakage ∝ M^0.26, temperature effectiveness ∝ M^−0.44. As written there, Δp = λ (L/D) C²/2 has no density factor.</p>
+    <p class="cs-muted">Fits (for the default duct only, not the changed one): power laws of the detailed model over 0.1 to 1 kg/s, Δp ∝ M^1.88, leakage ∝ M^0.255, temperature effectiveness ∝ M^−0.42. Friction: Δp = λ (L/D) C²/(2v).</p>
   </section>
 
   <section class="cs-card cs-third">
@@ -97,15 +97,15 @@ const CSL={colors:["var(--cs-s0)","var(--cs-cycle)","#9333ea","var(--cs-ok)"],v:
     document.getElementById('lt').textContent = `air ${s > 0 ? 'in' : 'out'} ${Math.abs(leak).toFixed(3)} kg/s`;
     document.getElementById('qt').textContent = `heat ${Q >= 0 ? 'gain' : 'loss'} ${Math.abs(Q).toFixed(0)} W`;
 
-    // fits of the original file and the two explicit parts of the detailed model (solved air properties)
-    const mn = v('M_dot_ex_duct_n'), fit = { p: (q) => 1.00341845 * (q / mn) ** 1.8898909 * v('DELTAp_duct_n'), M: (q) => 1.00229776 * (q / mn) ** 0.25992721 * v('epsilon_M_duct_n'), t: (q) => 0.960508556 * (q / mn) ** -0.439812798 * v('epsilon_t_duct_n') };
+    // fits quoted in the model file and the two explicit parts of the detailed model (solved air properties)
+    const mn = v('M_dot_ex_duct_n'), fit = { p: (q) => 1.0036 * (q / mn) ** 1.8823 * v('DELTAp_duct_n'), M: (q) => 1.0024 * (q / mn) ** 0.2549 * v('epsilon_M_duct_n'), t: (q) => 0.9635 * (q / mn) ** -0.4162 * v('epsilon_t_duct_n') };
     const sv = v('v_duct_01'), nu = v('nu_duct_01'), v2 = v('v_duct_02'), nu2 = v('nu_duct_02'), A = v('A_duct'), D = v('D_hydr_duct'), rr = v('epsilon_duct') / D, L = v('L_duct'), Dl = v('D_hydr_leakage_duct'), Al = v('A_leakage\\L_duct') * L, xi = v('xi_leakage_duct'), n = v('n_leakage_duct'), dpe = v('p_su_duct') - v('p_env_duct');
     const ref = (q) => {
       let ml = 0, dp = 0;
       for (let i = 0; i < 40; i++) {
         const C = (q + ml) * sv / A, Re = Math.abs(C) * D / nu;
         let r = 4; for (let j = 0; j < 20; j++) r = -2 * Math.log10(Math.abs(rr / 3.71 + 2.51 * r / Re));
-        dp = L / D * C * C / 2 / (r * r);
+        dp = L / D * C * C / (2 * sv) / (r * r);
         const dl = dpe - dp, Cl = Math.sign(dl) * (Math.abs(dl) * 2 * v2 * (Dl / nu2) ** n / xi) ** (1 / (2 - n));
         ml = (ml + Cl * Al / v2) / 2;
       }

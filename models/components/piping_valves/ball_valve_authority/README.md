@@ -1,8 +1,10 @@
-# Ball valve authority model
+# Ball valve: opening area and equivalent diameter
 
 🟢 **Level 1 · Introductory** &nbsp;|&nbsp; ⚙️ **Steady-state** &nbsp;|&nbsp; ✅ **Verified** &nbsp;|&nbsp; `CSL-0120`
 
-Equivalent opening diameter and valve authority from the ball angle using Idel'cik Memento p.339.
+Opening area and equivalent opening diameter of a ball valve from the ball angle, after Idel'cik,
+Memento p. 339. The equivalent diameter is what an estimate of the valve authority needs; the authority
+itself is not computed.
 
 | | |
 |---|---|
@@ -16,17 +18,17 @@ Equivalent opening diameter and valve authority from the ball angle using Idel'c
 
 ## Problem statement
 
-This model calculates the equivalent opening diameter of a ball valve based on the valve opening angle and the dead angle (angle for which the opening remains zero). The valve authority is determined from the ratio of the equivalent diameter to the valve seat diameter.
+This model calculates the equivalent opening diameter of a ball valve based on the valve opening angle and the dead angle (angle for which the opening remains zero). The authority also depends on the pressure drop of the circuit, which the model does not have.
 
 The calculation uses the Idel'cik method from *Memento de pertes de charge*, Eyrolles, 1969, p.339.
 
 ## Model
 
-The procedure `diam_vanne(gamma_0, D, gamma_v)` computes:
+The equations are written in the main program (the original has them in a procedure `diam_vanne(gamma_0, D, gamma_v)`):
 
 - `d_eq`: equivalent diameter of the flow section
-- `K_bille`: discharge coefficient correction for the dead angle
-- `R_sphere`: effective sphere radius accounting for the dead angle
+- `K_bille`: ratio of the radius of the ball to the radius of the passage, from the dead angle
+- `R_sphere`: radius of the ball
 - `DELTAx`: displacement of the ball at the given opening
 - `teta`: opening angle of the flow section
 - `A`: flow area
@@ -61,7 +63,7 @@ values of the `.sol` baseline:
 | Variable | Value | Unit |
 |---|---:|---|
 | `d_eq` equivalent opening diameter | 0.0199693 | m |
-| `K_bille` discharge-coefficient correction | 1.8118 | [-] |
+| `K_bille` radius of the ball over radius of the passage | 1.8118 | [-] |
 | `A` flow area | 3.1320e-4 | m² |
 | `A_tot` total cross-sectional area | 1.9635e-3 | m² |
 | `DELTAx` ball displacement | 6.6950e-3 | m |
@@ -99,11 +101,12 @@ Source file (EES X7.793, comments in French): `~/Nextcloud/thermo_models/procedu
 
 - **Import**: extraction of `vanne à bille SQ071010.EES` (EES X7.793,
   `$UnitSystem SI MASS DEG PA C J` — no unit-system change needed); the
-  comments of the equation window are kept in French; the procedure
-  `diam_vanne` and its demonstration call kept.
+  comments of the equation window are kept in French; the body of the procedure
+  `diam_vanne` is written in the main program, without the procedure.
 - **Unit conversion of the inputs**: the original works in mm
   (`D = 50 [mm]`); the library file takes `D = 0.05` in SI metres, and all
   derived results are consistent after this conversion (see *Verification*).
+- **2026-12-28 — correction** (CoolSolve 0.6.0@1611a8a): texts: no authority is computed and there is no procedure `diam_vanne` in the file; `K_bille` is a ratio of radii, not a discharge coefficient.
 - **2026-12-27 — dashboard** `dashboards/main.html`: the ball turned in the pipe, the open lens seen along the pipe, and the area and equivalent-diameter characteristics. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps

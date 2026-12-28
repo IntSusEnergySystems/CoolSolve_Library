@@ -68,7 +68,8 @@ FUNCTION Nu_Nusselt_Rayleigh_Holling_Herwig_err(Nu, Ra, D2)
  is the initial guess of ht, not the solved form; the solved form used here is
  the one of the ht code (it is implicit in Nu: no closed-form solution exists,
  as noted in ht).
-Validity: as in ht, Ra >= Rac = 1708 and 1E5 < Ra < 1E5 recommended.
+Validity: as in ht, Ra >= Rac = 1708; Ra > 1E5 recommended (ht prints
+  "1E5 < Ra < 1E5": its upper limit is a misprint).
 Original: Hoelling, M. and H. Herwig, "Asymptotic Analysis of Heat Transfer in
   Turbulent Rayleigh-Benard Convection", International Journal of Heat and Mass
   Transfer 49, no. 5 (March 1, 2006): 1129-36;
@@ -162,8 +163,9 @@ FUNCTION Nu_Nusselt_vertical_Thess(Pr, Gr, H, L, geometry)
    1E4 < Ra < 1E7 and geometry known : Nu = 0.42*Pr^0.012*Ra^0.25*(L/H)^0.25
    Ra > 1E7 or geometry unknown     : Nu = 0.049*Ra^0.33
 
- H [m] is the height of the vertical plate, L [m] its length; Nu is with
- respect to the distance between the two plates. Ra = Gr*Pr. geometry = 1 when
+ H [m] is the height of the plates, L [m] the distance between them (ht calls L
+ the length of the plate, but the power and the limit of H/L are those of the
+ height over the gap); Nu is with respect to that distance. Ra = Gr*Pr. geometry = 1 when
  H and L are known, 0 when the geometry is unknown. The equation printed in the
  ht docstring shows (H/L)^-0.25; its code uses (L/H)^0.25, which is what
  reproduces the doctest values, and is followed here (see README.md).
@@ -459,7 +461,10 @@ FUNCTION h_jacket_Stein_Schmidt(m, Dtank, Djacket, H, Dinlet, rho, Cp, k, mu, mu
  one that uses fd.
 Notes: as in ht, the Grashof term is added when the buoyancy assists the forced
  flow (heated fluid entering at the bottom, cooled fluid entering at the top)
- and subtracted otherwise.
+ and subtracted otherwise. The absolute value |Gr_J| of the equation above is
+ written in the code; ht leaves the sign of Gr_J, which reverses the effect of
+ buoyancy when the jacket fluid is cooled (rhow > rho). An opposed buoyancy
+ stronger than the forced flow (Re_J,eq^2 < 0) has no solution, as in ht.
 Validity: as in ht (no limits quoted).
 Original: Stein, Prof Dr-Ing Werner Alexander and Dipl-Ing (FH) Wolfgang
   Schmidt, "Waermeuebergang auf der Waermetraegerseite eines Ruehrbehaelters
@@ -492,7 +497,7 @@ Taken from: ht 1.2.0 (commit 85e0ee6), ht/conv_jacket.py, Stein_Schmidt, MIT
     Re_J = v_ch*d_ch*rho/mu
   ENDIF
   IF rhow > 0 THEN
-    Gr_J = g_acc*rho*(rho - rhow)*d_ch^3/mu^2
+    Gr_J = abs(g_acc*rho*(rho - rhow)*d_ch^3/mu^2)
     IF rhow < rho THEN
       IF bottom_inlet = 1 THEN
         Re_J_eq = (Re_J^2 + Gr_J*H/d_ch/50)^0.5
@@ -552,7 +557,7 @@ Nu_Nusselt_Rayleigh_Probert_sub_A = Nu_Nusselt_Rayleigh_Probert(1, 100, 1)
 Nu_Nusselt_Rayleigh_Hollands_A = Nu_Nusselt_Rayleigh_Hollands(Pr_A, Gr_A, 1, 1708)
 Nu_Nusselt_Rayleigh_Hollands_Rac_A1 = Nu_Nusselt_Rayleigh_Hollands(0.7, 3.21E6, 1, 606001)
 Nu_Nusselt_Rayleigh_Hollands_Rac_A2 = Nu_Nusselt_Rayleigh_Hollands(0.7, 3.21E6, 1, 6974)
-"Nu_Nusselt_vertical_Thess - geometry unknown, and H = 1 m / L = 10 m"
+"Nu_Nusselt_vertical_Thess - geometry unknown, and H = 1 m / L = 10 m (numbers of the ht doctest, not a real enclosure)"
 Nu_Nusselt_vertical_Thess_A = Nu_Nusselt_vertical_Thess(0.7, 3.21E6, 1, 10, 0)
 Nu_Nusselt_vertical_Thess_geom_A = Nu_Nusselt_vertical_Thess(0.7, 3.21E6, 1, 10, 1)
 "Rac_Nusselt_Rayleigh_disk - D = 0.4 m uninsulated, and D = 1 m insulated"
@@ -598,7 +603,8 @@ Rac_Nusselt_Rayleigh_disk_B = Rac_Nusselt_Rayleigh_disk(1, 2, 1)
 Nu_vertical_helical_coil_Ali_B = Nu_vertical_helical_coil_Ali(100, 1E10)
 Nu_vertical_helical_coil_Prabhanjan_Rennie_Raghavan_B = Nu_vertical_helical_coil_Prabhanjan_Rennie_Raghavan(100, 1E9)
 Nu_coil_Xin_Ebadian_B = Nu_coil_Xin_Ebadian(7, 1E4, 0)
-"Case B - a cooling water jacket (5 kg/s) on a 0.6 m tank of 1 m height"
+"Case B - a jacket (5 kg/s) whose water is cooled by the wall (rhow > rho), on a 0.6 m tank of 1 m height, inlet at the bottom:
+ buoyancy opposes the flow. h_jacket_Stein_Schmidt differs from ht 1.2.0 here (sign of Gr_J, see the function)"
 m_B = 5
 Dtank_B = 0.6
 Djacket_B = 0.7

@@ -54,7 +54,7 @@ comments translated. Blocks (sections of the original):
    isentropic enthalpy rise (ideal-gas air, absolute h and s of the property
    backend, differences only).
 3. **Site derating**: atmospheric pressure from the barometric formula of the
-   original; K = (P/P_ref)^m·(T/T_ref)^n with m = 0.7, n = 1.2;
+   original; K = (P/P_ref)^m·(T_ref/T)^n with m = 0.7, n = 1.2;
    α = K − 0.7·(1−K)·(1/η_m − 1) (same law as CSL-0151); derated power and
    CO2 emission per distance from the site air density.
 
@@ -86,9 +86,9 @@ from the default guesses, 9 iterations). No variants, no `coolsolve.conf`.
 | e | 0.6334 | 0.6334 | excess air |
 | epsilon_v | 2.1924 | 2.1930 | > 1, as in the original (data-sheet air flow) |
 | epsilon_s_cp | 0.6330 | 0.6334 | compressor isentropic efficiency |
-| alpha_detarage | 0.9292 | 0.9292 | derating factor at Lac Victoria |
-| W_dot_victoria | 273175 W | 273175 | derated shaft power |
-| emission_CO2 | 298.36 g/km | 298.39 | at 25 knots |
+| alpha_detarage | 0.8868 | 0.9292 | derating factor at Lac Victoria (temperature ratio inverted in the original) |
+| W_dot_victoria | 260706 W | 273175 | derated shaft power |
+| emission_CO2 | 3580.6 g/km | 298.39 | at 25 knots (one kmol of CO2 per kmol of fuel in the original, instead of 12) |
 
 <!-- FIGURE (added by the maintainer, docs/model_workflow.md §7): e.g. a parametric
      plot of the derating factor alpha_detarage vs the site temperature,
@@ -108,6 +108,11 @@ h_ex_cp_s − h_su_cp and h_ex_cp − h_su_cp give `epsilon_s_cp` 6.0e-4 and
 **9.82e-4 on `Q_dot_air`** (cp of air at ~106 °C: CoolProp vs the EES tables);
 the next ones are `T_ex_cp_s` 9.4e-4 and `epsilon_s_cp` 7.0e-4. All other 64
 common variables agree to < 2.6e-4 (mostly exact).
+
+This comparison was made on the equations of the original. Two of them were
+corrected on 2026-12-28 (see the *Conversion log*): `K`, `alpha_detarage`,
+`W_dot_victoria`, `m_dot_fuel_victoria`, `m_dot_CO2_victoria` and `emission_CO2` now differ from the
+stored solution on purpose; nothing else moves.
 
 ## Source and attribution
 
@@ -136,7 +141,8 @@ common variables agree to < 2.6e-4 (mostly exact).
 - The original header stamps the file as an exam resolution; per the
   maintainer decision on exams (`sources/thermo_models/README.md`) it is
   published here as a worked example.
-- **2026-12-27 — dashboard** `dashboards/main.html`: data-sheet values against computed ones, heat balance, derating against altitude, with two warnings on the model (temperature ratio, CO2). The model is unchanged. Needs a CoolSolve newer than 0.6.
+- **2026-12-28 — correction** (CoolSolve 0.6.0@1611a8a): two errors of the original. The derating law had the temperature ratio upside down, so that a hot site raised the power: `(T_ref/T_victoria)^n_det`, as in `CSL-0151` and `CSL-0274` (`K` 0.9370 → 0.8992, `W_dot_victoria` 273.2 → 260.7 kW). The CO2 flow left out the 12 kmol of CO2 per kmol of C12H26 (`emission_CO2` 298.4 → 3580.6 g/km).
+- **2026-12-27 — dashboard** `dashboards/main.html`: data-sheet values against computed ones, heat balance, derating against altitude. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

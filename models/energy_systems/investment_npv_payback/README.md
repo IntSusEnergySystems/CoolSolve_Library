@@ -92,12 +92,12 @@ Default operating point of the original file (`INV` = 20 000 €, `inflow_1` =
 |---|---|
 | `PBT_2` (simple payback time) | 10.0 year |
 | `NPV_2[9]`, `NPV_2[10]` | −2 000 €, 0 € (simple payback in year 10) |
-| `NPV_1[12]`, `NPV_1[13]` | −33.3 €, +1 412.5 € (discounted payback in year 12) |
+| `NPV_1[12]`, `NPV_1[13]` | −33.3 €, +1 412.5 € (discounted payback in year 13) |
 | `NPV_1[20]`, `DPV_1[20]` | +10 650.9 €, +30 650.9 € |
 | `B[20]`, `C[20]`, `CF[20]` | +9 231.4 €, 3 507.0 €, +5 724.4 € |
 
 The measure is profitable: the simple payback is 10 years and the discounted
-payback year 12 (the discounted present value at the end of the lifetime is
+payback year 13, the first with a positive `NPV_1` (the discounted present value at the end of the lifetime is
 +10.7 k€).
 
 <!-- FIGURE (added by the maintainer, docs/model_workflow.md §7): plot of NPV_1[i]
@@ -166,14 +166,14 @@ published here under the library license (MIT).
   1 (≤ 5) → 0; arrays/`DUPLICATE` → 1; no multi-zone, no semi-empirical
   calibration, no curated guesses → 0. Score 2 → level 2, lowered by 1 to
   level 1 (all equations explicit and elementary): **level 1**.
+- **2026-12-28 — correction** (CoolSolve 0.6.0@1611a8a): texts: the discounted payback is in year 13, the first with `NPV_1` > 0; `PBT_2` is an integer for the default data only.
 - **2026-12-27 — dashboard** `dashboards/main.html`: payback times and net present value, accumulated discounted and simple cash flow crossing zero, yearly benefit, cost and discounted flow. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 
 - The simple payback method of the original repeats the *first-year* net cash
   flow over the whole lifetime (no escalation), which is why `PBT_2` has the
-  closed form `INV/(B[1] - C[1])`; the payback time is therefore an integer
-  here. Kept as in the original.
+  closed form `INV/(B[1] - C[1])`. It is an integer with the default data only (20 000/2 000). Kept as in the original.
 - No CoolSolve gap blocks the model.
 
 ## Related models

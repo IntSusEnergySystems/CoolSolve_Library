@@ -91,13 +91,13 @@ const CSL={colors:["var(--cs-s0)","var(--cs-cycle)","#9333ea","var(--cs-ok)"],v:
     }
     document.getElementById('leak').setAttribute('d', d);
     document.getElementById('lt').textContent = `${s > 0 ? 'air leaks in' : 'air leaks out'}: ${Math.abs(leak).toFixed(3)} kg/s`;
-    const laws = [['pressure drop', 1.89], ['leakage', 0.26], ['temperature eff.', -0.44]];
+    const laws = [['pressure drop', 1.88], ['leakage', 0.255], ['temperature eff.', -0.42]];
     CSL.chart('c1', { height: 270, x: { label: 'Exit flow / nominal [-]', range: [0.15, 1.5] }, y: { label: 'Value / nominal [-]', range: [0, 2.5] },
       series: laws.map(([name, n]) => ({ name, pts: CSL.fn((r) => r ** n, 0.15, 1.5) })),
       marks: laws.map(([, n], i) => ({ x, y: x ** n, label: i ? '' : 'solved' })) });
     const tsu = v('t_su_duct'), te = v('t_env_duct'), et = v('epsilon_t_duct_n');
     CSL.chart('c2', { height: 270, x: { label: 'Exit flow [kg/s]', range: [0.15, 1.5] }, y: { label: 'Temperature [°C]', range: [Math.min(tsu, te) - 1, Math.max(tsu, te) + 1.5] },
-      series: [{ name: 'exit', pts: CSL.fn((q) => tsu + et * (q / mn) ** -0.44 * (te - tsu), 0.15, 1.5) }],
+      series: [{ name: 'exit', pts: CSL.fn((q) => tsu + et * (q / mn) ** -0.42 * (te - tsu), 0.15, 1.5) }],
       hlines: [{ y: tsu, label: 'supply' }, { y: te, label: 'surroundings' }], marks: [{ x: m, y: v('t_ex_duct'), label: 'solved' }] });
   });
 </script>

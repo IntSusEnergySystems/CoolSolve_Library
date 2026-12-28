@@ -49,11 +49,11 @@ the last run is 0.9 bar, kept as the default.
 | Inputs | Value | Outputs (default run) | Value |
 |---|---|---|---|
 | `T_su` supply temperature | 15 °C | `P_thr` throat pressure | 90 000 Pa |
-| `P_su` supply pressure | 1 bar | `T_thr` throat temperature | 6.44 °C |
-| `P_ex` back pressure | 0.9 bar | `C_thr` throat velocity | 130.98 m/s |
-| `M_dot` mass flow | 0.5 kg/s | `A_thr` throat area | 3.4026e-3 m² |
-| | | `P_crit` critical pressure | 52 810 Pa |
-| | | `gamma` (real gas) | 1.40109 |
+| `P_su` supply pressure | 1 bar | `T_thr` throat temperature | 6.45 °C |
+| `P_ex` back pressure | 0.9 bar | `C_thr` throat velocity | 131.03 m/s |
+| `M_dot` mass flow | 0.5 kg/s | `A_thr` throat area | 3.4028e-3 m² |
+| | | `P_crit` critical pressure | 52 818 Pa |
+| | | `gamma` (real gas) | 1.40063 |
 
 ## How to run
 
@@ -70,7 +70,7 @@ value below `P_crit` ≈ 0.528 bar to get the choked run (update `P_ex` in
 
 | Run | `P_ex` [Pa] | `P_thr` [Pa] | `T_thr` [°C] | `C_thr` [m/s] | `A_thr` [m²] | regime |
 |---|---:|---:|---:|---:|---:|---|
-| default (EES) | 90 000 | 90 000 | 6.44 | 130.98 | 3.4026e-3 | unchoked (`P_ex > P_crit`) |
+| default (EES) | 90 000 | 90 000 | 6.45 | 131.03 | 3.4028e-3 | unchoked (`P_ex > P_crit`) |
 | choked | 30 000 | 52 804 (= `P_crit`) | −33.14 | 310.63 | 2.0988e-3 | choked (`P_thr = P_crit`) |
 
 In the choked run the throat velocity equals the local speed of sound (see
@@ -149,6 +149,7 @@ the choked/unchoked switch and throat sizing on air.
 - **Level**: equations 16 < 50 → 0; largest block 4 ≤ 5 → 0; no
   functions/arrays → 0; single component → 0; no calibration/off-design → 0;
   property calls need the `.initials` guesses → 1. Score 1 → **level 1**.
+- **2026-12-28 — correction** (CoolSolve 0.6.0@1611a8a): results of the present `.sol` for the default run (`gamma` 1.40063, `C_thr` 131.03 m/s). No equation changes.
 - **2026-12-27 — dashboard** `dashboards/main.html`: reservoir and converging nozzle with throat state and choking, and mass flow of the sized throat against the pressure ratio. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps

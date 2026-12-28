@@ -118,13 +118,13 @@ No `coolsolve.conf` and no variant.
 | `N` [1/s] | 125 | 125 |
 | `C_m` [m/s] | 24.05891632 | 24.05891632 |
 | `r_a` [J/(kg·K)] | 287.03152 | 287.03142 |
-| `gamma` [-] | 1.400191 | 1.398821 |
-| `C_i` [m/s] | 365.913 | 365.734 |
-| `C_i_bis` [m/s] | 365.898 | 365.742 |
-| `Ratio` [-] | 0.108831 | 0.108884 |
-| `A_eff_in` [m²] | 7.91613×10⁻⁴ | (not stored) |
-| `d_v` [m] | 0.022449 | (not stored) |
-| `h_max` [m] | 0.005612 | (not stored) |
+| `gamma` [-] | 1.398830 | 1.398821 |
+| `C_i` [m/s] | 365.736 | 365.734 |
+| `C_i_bis` [m/s] | 365.747 | 365.742 |
+| `Ratio` [-] | 0.108884 | 0.108884 |
+| `A_eff_in` [m²] | 7.91998×10⁻⁴ | (not stored) |
+| `d_v` [m] | 0.022454 | (not stored) |
+| `h_max` [m] | 0.005614 | (not stored) |
 
 Orders of magnitude: a square 2.8 L four-cylinder engine has a bore near 96 mm;
 at 7500 1/min the mean piston speed is about 24 m/s; the speed of sound in air
@@ -147,26 +147,25 @@ comparison is without `--ees-units`). `compare_solution.py` on
 > 15 common variables, 0 differ (rtol=0.001); only in EES: 0; only in CoolSolve: 4
 
 Maximum relative difference over all common variables, as printed in the tool's
-table: **9.78e-04** (`gamma`). Nothing exceeds rtol 0.001.
+table: 9.78e-04 (`gamma`) with CoolSolve 0.3.0. The ideal-gas data of CoolSolve have
+changed since: the table below, renewed on 2026-12-28, has a maximum of **1.3e-05** (`C_i_bis`).
 
 | Variable | EES | CoolSolve | rel. diff |
 |---|---:|---:|---:|
-| `gamma` | 1.39882 | 1.40019 | 9.78e-04 |
-| `C_i` | 365.734 | 365.913 | 4.89e-04 |
-| `Ratio` | 0.108884 | 0.108831 | 4.89e-04 |
-| `C_i_bis` | 365.742 | 365.898 | 4.26e-04 |
+| `gamma` | 1.39882 | 1.39883 | 6.4e-06 |
+| `C_i` | 365.734 | 365.736 | 4.4e-06 |
+| `Ratio` | 0.108884 | 0.108884 | 3.7e-06 |
+| `C_i_bis` | 365.742 | 365.747 | 1.3e-05 |
 | `r_a` | 287.031 | 287.032 | 3.45e-07 |
 | `C_m` | 24.0589 | 24.0589 | 1.04e-10 |
 
 `D`, `L`, `N`, `Rpm`, `V_s`, `nc`, `ns`, `R_u` and `T_a` agree exactly (rel. diff `0.00e+00`).
 
-`gamma = CP(Air,T=60)/CV(Air,T=60)` is where CoolProp and EES differ. `C_i`
-uses that `gamma` (and `r_a`), and `Ratio` is proportional to `C_m/C_i`, so
-those two carry the same 4.89e-04. `r_a` follows the molar mass of Air
+`C_i` uses `gamma = CP(Air,T=60)/CV(Air,T=60)` (and `r_a`), and `Ratio` is
+proportional to `C_m/C_i`. `r_a` follows the molar mass of Air
 (3.45e-07). `C_i_bis` is `SOUNDSPEED(Air,T=60,P=101325)` against the stored
 `SOUNDSPEED(Air,T=60)`; moving the added pressure from 101325 Pa to 1×10⁵ Pa
-changes the CoolProp value by about 5×10⁻⁶ relative, so the 4.26e-04 is the
-property backend.
+changes the CoolProp value by about 5×10⁻⁶ relative.
 
 The four names present only in the CoolSolve solution are `A_eff_in`, `d_v`
 and `h_max` (the stored list stops at 15 variables) and `pi` (the built-in
@@ -207,6 +206,7 @@ ULiège course MCI, TP5, exercise 1. Published under the library licence (MIT).
   discretisation → 0; the factor 1.3 is a given lecture constant (no
   calibration, off-design, part-load or dynamics) → 0; converges from the
   default guess without a tuned configuration → 0. Score 0 → **level 1**.
+- **2026-12-28 — correction** (CoolSolve 0.6.0@1611a8a): results of the present `.sol` in the tables (`gamma` 1.39883, `C_i` 365.74 m/s, `d_v` 22.454 mm): the specific heats of air now agree with EES. No equation changes.
 - **2026-12-27 — dashboard** `dashboards/main.html`: cylinder head with the intake valves to scale, side view of the lift, gas speed in the valves and valve diameter against engine speed. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps

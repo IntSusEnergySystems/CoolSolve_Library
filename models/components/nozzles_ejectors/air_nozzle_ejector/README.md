@@ -32,7 +32,8 @@ equations.
 
 ## Problem statement
 
-An ejector sucks atmospheric air with a pressurised motive flow. The inputs
+An ejector sucks air with a pressurised motive flow. At the default point the
+suction pressure is 752 kPa, for a motive flow at 800 kPa: the secondary air is not atmospheric. The inputs
 are the total free air delivery `FAD_tot` [l/s] (260), the secondary mass
 fraction `FF` [-] (0.1), the primary supply state `T_1_su_ej` [°C] (30),
 `p_1_su_ej` [Pa] (800 000), the secondary supply temperature `T_0_su_ej` [°C]
@@ -236,6 +237,7 @@ CoolSolve: 6* (the five temperatures added to the isentropic relations and
 - **Level**: equations 70 → 1; largest block 6 → 1; procedure present → 1;
   single component → 0; semi-empirical correlation (`epsilon_diff` polynomial)
   → 1; curated guesses + pipeline needed → 1. Score 5 → **level 3**.
+- **2026-12-28 — correction** (CoolSolve 0.6.0@1611a8a): texts: the secondary air is sucked at 752 kPa, not at the atmospheric pressure.
 - **2026-12-27 — dashboard** `dashboards/main.html`: ejector in section with velocity arrows and static pressure, diffuser efficiency correlation and table of the stations. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps

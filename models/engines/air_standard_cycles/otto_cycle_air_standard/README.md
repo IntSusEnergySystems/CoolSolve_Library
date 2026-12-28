@@ -324,7 +324,7 @@ reference of the *Verification* section).
   crank-angle-resolved counterpart of this air-standard model — the same
   spark-ignition engine physics, but time-resolved and with a Weibe heat
   release instead of an ideal constant-volume heat addition.
-- `CSL-0034` (*Full-power operating point of a 4-stroke gas engine*): the same
+- `CSL-0034` (*Stand-by operating point of a 4-stroke gas engine*): the same
   engine family with real combustion products (`cpbar`) and cooling water;
   same course family, much richer closure.
 - `CSL-0050` (*Land-based two-shaft gas turbine with intercooling,

@@ -106,6 +106,9 @@ Energy balance: M_dot_t·h_ex = 87.76 kW vs M_dot_p·h_su_1 + M_dot_s·h_su_2 =
 h_ex = h_mix + (h_ex_is − h_mix)/eta_d, multiplies the *whole* kinetic energy
 by 1/eta_d instead of the recovered fraction and therefore creates
 (1/eta_d − 1)·½·v_mix² ≈ 0.37 kJ/kg of enthalpy; kept as in the original.
+This balance leaves out the kinetic energy at the outlet, `v_ex²/2` = 1.81 kJ/kg:
+the source recovers all the kinetic energy of the mixture in `h_ex` and still has
+a velocity at the outlet. With it, 352.77 kJ/kg leave against 350.58 kJ/kg entering (+0.62 %).
 
 <!-- FIGURE (added by the maintainer, docs/model_workflow.md §7) -->
 
@@ -186,6 +189,7 @@ fraction), as cited in the source.
   6–30 → 2); functions/arrays none → 0; multi-zone/≥ 3 coupled components
   (nozzle + nozzle + mixing + diffuser) → 1; semi-empirical constant
   efficiencies → 1; curated guesses (`.initials`) → 1. Score 6 → **level 3**.
+- **2026-12-28 — correction** (CoolSolve 0.6.0@1611a8a): text: the energy balance also with the kinetic energy at the outlet (1.81 kJ/kg). No equation changes.
 - **2026-12-27 — dashboard** `dashboards/main.html`: ejector in section with its station pressures aligned below, p-h diagram of CO2, state points and section areas. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
@@ -194,7 +198,7 @@ fraction), as cited in the source.
   practice the saturated-liquid boundary of the motive-nozzle exit state (the
   source's own root), and the exit flow is subsonic there (v_mb − a_mb =
   +11.7 m/s at the solution); the diffuser enthalpy definition is not
-  energy-conserving (+0.11 %, see *Results*). Both behaviours are faithful to
+  energy-conserving (+0.11 %, +0.62 % with the kinetic energy at the outlet, see *Results*). Both behaviours are faithful to
   the source; use with care outside its calibration envelope.
 - No CoolSolve gap blocks the model (`missing_features` empty). No new gap
   registered; solver steering needed `.initials` and `coolsolve.conf`

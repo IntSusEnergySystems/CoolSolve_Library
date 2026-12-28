@@ -54,7 +54,7 @@ renames).
    active, as in the original), `P_atm` = 1 bar, `RH_amb` = 0.5,
    `Dp_nz` = 500 Pa, air at 70 °C over 20 °C ambient. The nozzle bank
    returns the dry-air and humid-air mass flow rates. Throat velocity
-   31.03 m/s — inside the 15–35 m/s recommendation.
+   30.81 m/s — inside the 15–35 m/s recommendation.
 2. **ISO 5167 long-radius nozzle** (the `MODULE flowrate` of TM-0559,
    flattened): De = 0.8 m, Di = 0.08 m, Δp = 500 Pa, same air state; Stolz
    discharge coefficient `C_D = 0.9965 − 0.00653·β^0.5·(10⁶/Re_D)^0.5`,
@@ -191,7 +191,8 @@ Source files, collection of S. Quoilin:
   + curated guesses (1) = score 4 → level 3 by the table, **moved to level
   2**: a function library of textbook metering correlations whose equation
   count comes from the demonstration program.
-- **2026-12-27 — dashboard** `dashboards/main.html`: the four-nozzle bank in the duct, discharge coefficients against Reynolds number, the admission flow curve and the two metering results. The model is unchanged. Needs a CoolSolve newer than 0.6.
+- **2026-12-28 — correction** (CoolSolve 0.6.0@1611a8a): the throat velocity divided the humid-air flow by the density per kg of dry air; `velo` and `Re_nz` take `rho_ah_su_nz`: `C_nz[3]` 31.03 → 30.81 m/s. Flow and Reynolds number unchanged.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the four-nozzle bank in the duct, discharge coefficients against Reynolds number, the admission flow curve and the two metering results. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

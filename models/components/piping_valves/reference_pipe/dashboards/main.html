@@ -96,13 +96,13 @@ const CSL={colors:["var(--cs-s0)","var(--cs-cycle)","#9333ea","var(--cs-ok)"],v:
 </script>
 <script>
   CoolSolve.onData(() => {
-    const v = CSL.v, q = v('Q_dot_pipe'), Di = v('D_in_pipe'), e = v('e_pipe'), Do = v('D_insulation_pipe_02'), ei = v('e_insulation_pipe');
+    const v = CSL.v, q = v('Q_dot_pipe'), Di = v('D_in_pipe'), e = v('e_pipe'), Do = v('D_insulation_pipe_02');
     if (!isFinite(q + Di + Do)) return;
     const set = (id, a, x) => document.getElementById(id).setAttribute(a, x), k = 100 / Math.max(Do, 0.085);
     set('co', 'r', Do / 2 * k); set('cs', 'r', (Di / 2 + e) * k); set('ci', 'r', Di / 2 * k);
     set('q', 'd', [60, 140, 270, 350].map((x) => q >= 0 ? `M${x} 60V116m-7 -11l7 11l7 -11` : `M${x} 118V62m-7 11l7 -11l7 11`).join(''));
     document.getElementById('qt').textContent = (q >= 0 ? 'heat into the water ' : 'heat lost by the water ') + Math.abs(q).toFixed(0) + ' W';
-    const Ai = v('A_in_pipe_02'), Ao = v('A_insulation_pipe_02'), R = [['inside convection', 1 / (Ai * v('h_in_pipe_02'))], ['insulation', ei / (Ao * v('k_insulation_pipe'))], ['outside air', 1 / (Ao * v('h_out_pipe_02'))]], tot = R[0][1] + R[1][1] + R[2][1];
+    const Ai = v('A_in_pipe_02'), Ao = v('A_insulation_pipe_02'), R = [['inside convection', 1 / (Ai * v('h_in_pipe_02'))], ['insulation', Math.log(Do / (Di + 2 * e)) / (2 * Math.PI * v('k_insulation_pipe') * v('L_pipe'))], ['outside air', 1 / (Ao * v('h_out_pipe_02'))]], tot = R[0][1] + R[1][1] + R[2][1];
     document.getElementById('r').innerHTML = R.map(([n, x], i) => `<text x="0" y="${18 + i * 62}">${n}</text><rect x="0" y="${26 + i * 62}" width="${Math.max(2, 230 * x / tot)}" height="20" fill="var(--cs-s0)"/><text x="${Math.max(2, 230 * x / tot) + 8}" y="${41 + i * 62}">${(100 * x / tot).toFixed(1)} %</text>`).join('');
     const L = v('L_pipe'), N = v('NTU_pipe_02'), t0 = v('t_su_pipe_02'), ta = v('t_env_pipe');
     CSL.chart('c1', { width: 380, height: 260, x: { label: 'Distance from inlet [m]', range: [0, L] }, y: { label: 'Temperature [°C]' },

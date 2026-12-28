@@ -1,10 +1,10 @@
-# Gas pipe pressure drop and heat gain with insulation and fittings
+# Gas pipe pressure drop and heat exchange with insulation and fittings
 
 🟠 **Level 3 · Advanced** &nbsp;|&nbsp; ⚙️ **Steady-state** &nbsp;|&nbsp; ✅ **Verified** &nbsp;|&nbsp; `CSL-0158`
 
 Steady-state model of an insulated gas pipe (suction or discharge line of an
 R717 refrigeration plant, Laborelec 2002 toolkit): mass flow from the pipe
-inner diameter and mean velocity, heat gain from the ambient air (internal
+inner diameter and mean velocity, heat exchanged with the ambient air (internal
 forced convection, insulation cylinder, external convection at 10 W/m²-K,
 dew-point note of the ambient air), friction pressure drop with the
 Colebrook-White factor, K-factor pressure drops of the fittings read from a
@@ -78,20 +78,30 @@ quoted, with commas and inch marks; row 4 added, see conversion log) and
 |---|---:|---:|
 | `m_dot` [kg/s] | 1.000 | 0.99946 |
 | `V_dot` [m³/s] | 0.128594 | 0.128594 |
-| `f` [-] | 0.017522 | 0.017515 |
+| `f` [-] | 0.017522 | 0.017820 |
 | `DpF` fittings [Pa] | 39 646.1 | 39 624.7 |
-| `Dp` total [Pa] | 42 035.4 | 42 011.9 |
-| `p_o` [Pa] | 1 308 789 | 1 307 980 |
-| `Q` heat gain [W] | −781.99 | −782.10 |
+| `Dp` total [Pa] | 42 035.4 | 42 053.5 |
+| `p_o` [Pa] | 1 308 789 | 1 307 938 |
+| `Q` heat received [W] | −781.99 | −782.10 |
 | `T_int` outlet [°C] | 104.694 | 104.693 |
 | `DELTAT_total` [K] | −0.3062 | −0.3068 |
-| `A` nozzle area [m²] | 1.2368e-3 | 1.2368e-3 |
+| `A` nozzle area [m²] | 1.2368e-3 | 1.2362e-3 |
 | `Row` fitting class | 9 | 9 |
+
+`Q` is the heat received by the gas. It is negative here: the discharge line
+(105 °C) loses 782 W to the ambient air at 10 °C.
+
+The EES column has a roughness of 0.046 mm for every pipe. Since 2026-12-28 the
+model takes the roughness `e_mm` of the table of pipes (0.05 mm for this steel
+pipe, 0.0015 mm for copper).
 
 <!-- FIGURE (added by the maintainer, docs/model_workflow.md §7): diagram or plot made in CoolSolve,
      saved in figures/, e.g.  ![Pressure drop and heat gain vs pipe class](figures/gas_pipe_insulated_pressure_drop_<type>.png)  + one-line caption -->
 
 ## Verification
+
+The comparisons of this section and of the variant below were made with the
+roughness of the original (0.046 mm for every pipe).
 
 Native file verified against the EES stored solution (52 variables of the file;
 reference values converted kPa→Pa, kJ→J by hand — the comparison against the
@@ -121,7 +131,7 @@ used by no equation).
 
 The same Laborelec toolkit has a liquid-line file (`Liquid_Pipe_Pressure_Drop.EES`,
 EES X6.596, 52 stored variables) with the same procedures (pipe data, fittings,
-Colebrook-White friction, heat gain from the ambient air, nozzle area `A`). It
+Colebrook-White friction, heat exchanged with the ambient air, nozzle area `A`). It
 differs from the gas file in the outlet checks of `PIPE_L` (instead of `PIPE_GAS`):
 the liquid must not reach saturation, so the outlet temperature is limited to
 `T_int_MAX = Temperature(R$,p=p_i,X=0)` and the outlet pressure to
@@ -158,17 +168,21 @@ give the same sum; the stale `DELTAp_elbows`/`DELTAp_Tees` records (24.59 and
 | `m_dot` [kg/s] | 1.000 | 0.99999 |
 | `p_i` [Pa] | 349 901 | 349 659 |
 | `rho_i` [kg/m³] | 1 311.51 | 1 311.51 |
-| `f` [-] | 0.022557 | 0.022494 |
+| `f` [-] | 0.022557 | 0.017729 |
 | `DpF` fittings [Pa] | 6 277.12 | 6 277.11 |
-| `Dp` total [Pa] | 21 262.2 | 21 220.1 |
-| `p_o` [Pa] | 328 639 | 328 439 |
-| `Q` heat gain [W] | 5 130.16 | 5 130.09 |
+| `Dp` total [Pa] | 21 262.2 | 18 054.7 |
+| `p_o` [Pa] | 328 639 | 331 604 |
+| `Q` heat received [W] | 5 130.16 | 5 130.09 |
 | `T_int` outlet [°C] | −1.1350 | −1.1351 |
-| `A` nozzle area [m²] | 1.3390e-4 | 1.3404e-4 |
+| `A` nozzle area [m²] | 1.3390e-4 | 1.4531e-4 |
 | `Row` fitting class | 6 | 6 |
 
+The pipe is copper: its roughness is 0.0015 mm, not the 0.046 mm of the original,
+and the friction factor falls by 21 %. With 0.046 mm, CoolSolve gives `f` = 0.022494
+and `Dp` = 21 220.1 Pa, the values compared below.
+
 Flashing margin at this point: `T_int` = −1.135 °C is well below `T_int_MAX` =
-`T_bub` = 5 °C and `p_o` = 328 439 Pa is above `p_o_MIN` = 280 923 Pa, so no
+`T_bub` = 5 °C and `p_o` = 331 604 Pa is above `p_o_MIN` = 280 923 Pa, so no
 flashing flag is raised (`Error$ = ''`, as in the stored run). The flag was
 checked in a scratch run with `L` = 400 m only (not shipped): `T_int` is limited to 4.99 °C and
 `Error$ = 'Flashing!!!'`.
@@ -312,7 +326,8 @@ variant above; same authors).
   procedures + arrays + tables: 1; single component: 0; semi-empirical
   correlations, design/off-design tool: 1; needs curated guesses (implicit
   `f`, `A`): 1 → score 5 → **level 3**.
-- **2026-12-27 — dashboard** `dashboards/main.html`: the insulated line with inlet and outlet states, cross-section to scale, pressure drop by cause and heat lost against insulation thickness. The model is unchanged. Needs a CoolSolve newer than 0.6.
+- **2026-12-28 — correction** (CoolSolve 0.6.0@1611a8a): the friction takes the roughness of the table of pipes (`epsilon=e`) instead of 0.046 mm for every pipe, in the three files. Gas line (steel, 0.05 mm): `f` 0.01751 → 0.01782, `Dp` 42 012 → 42 054 Pa. Liquid line (copper, 0.0015 mm): `f` 0.02249 → 0.01773, `Dp` 21 220 → 18 055 Pa. Texts: the gas line loses heat.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the insulated line with inlet and outlet states, cross-section to scale, pressure drop by cause and heat lost against insulation thickness. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 
@@ -335,7 +350,7 @@ invalid result ... H=200013 J/kg, Q=0*, reproduced with a 6-line model); its run
 verified. Both are evidence rows in the register.
 
 Physical limitations, as in the original: `alpha_o` fixed at 10 W/m²-K,
-roughness 0.046 mm table value over the pipe data (`epsilon` = 4.6e-5 m),
+roughness of the table of pipes (`epsilon` = `e_mm`/1000),
 the nozzle equation identifies `A` rather than predicting a flow.
 
 ## Related models

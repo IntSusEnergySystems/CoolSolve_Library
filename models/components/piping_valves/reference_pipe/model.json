@@ -41,10 +41,10 @@
     "summary": "Against the stored solution of Reference pipe model JL080103.EES: 54 common variables, 4 differ (rtol=0.001); only in EES: 0; only in CoolSolve: 2. Maximum relative difference 1.538e-03 on c_p_pipe_02 (EES 4195.960667, CoolSolve 4202.424522 J/(kg·K)). C_dot_pipe_02, NTU_pipe_02 and epsilon_pipe_02 follow from that cp. Pressure drop, heat gain and outlet temperature stay within rtol 0.001.",
     "checks": ["ees-stored-solution", "order-of-magnitude"],
     "reference": "EES stored solution in Reference pipe model JL080103.EES (54 variables)",
-    "date": "2026-10-15",
-    "coolsolve_version": "0.3.0@f5b79cd",
+    "date": "2026-12-28",
+    "coolsolve_version": "0.6.0@1611a8a",
     "max_rel_diff": 0.001538125166,
-    "notes": "The four variables above rtol 0.001 are one CoolProp/EES specific-heat difference at the heat-gain inlet. AU_pipe_02 matches the stored 19.81394555 W/K, so NTU = AU/C_dot and epsilon = 1-exp(-NTU) follow the cp ratio. Q_dot_pipe is 474.3061201 W against 474.3041201 W (rel 4.22e-06). t_ex_pipe is 6.118393565 °C against 6.118581062 °C (rel 3.06e-05). DELTAp_pipe_01 is 23439.81082 Pa against 23440.45337 Pa (rel 2.74e-05); the viscosity difference is 4.75e-04. Stored enthalpy is already in J/kg (blank unit, 25417.30434; CoolSolve 25421.65865 J/kg, rel 1.71e-04); --ees-units was not used. Only in CoolSolve: pi, and t_ex_pipe_01, which is absent from the extracted variable list and equals t_su_pipe_02. The .sol labels v_pipe_01 as kg/m^3; the value is the specific volume in m^3/kg. With .initials the solve takes 8 iterations; without them, 122 iterations, the same root. abs(C_pipe_01) does not open a second root because the velocity follows from the positive mass flow."
+    "notes": "The four variables above rtol 0.001 are one CoolProp/EES specific-heat difference at the heat-gain inlet. AU_pipe_02 matches the stored 19.81394555 W/K, so NTU = AU/C_dot and epsilon = 1-exp(-NTU) follow the cp ratio. Q_dot_pipe is 474.3061201 W against 474.3041201 W (rel 4.22e-06). t_ex_pipe is 6.118393565 °C against 6.118581062 °C (rel 3.06e-05). DELTAp_pipe_01 is 23439.81082 Pa against 23440.45337 Pa (rel 2.74e-05); the viscosity difference is 4.75e-04. Stored enthalpy is already in J/kg (blank unit, 25417.30434; CoolSolve 25421.65865 J/kg, rel 1.71e-04); --ees-units was not used. Only in CoolSolve: pi, and t_ex_pipe_01, which is absent from the extracted variable list and equals t_su_pipe_02. The .sol labels v_pipe_01 as kg/m^3; the value is the specific volume in m^3/kg. With .initials the solve takes 8 iterations; without them, 122 iterations, the same root. abs(C_pipe_01) does not open a second root because the velocity follows from the positive mass flow. 2026-12-28: the comparison was made with the flat insulation of the original; the resistance of a cylinder is used since, so AU, NTU, epsilon, Q_dot_pipe and t_ex_pipe differ on purpose."
   },
   "missing_features": [],
   "related": [],
@@ -52,6 +52,7 @@
   "supersedes": [],
   "previous_paths": ["models/components/valves_nozzles_piping/reference_pipe"],
   "history": [
-    {"date": "2026-10-15", "action": "added", "by": "Cursor agent for S. Quoilin"}
+    {"date": "2026-10-15", "action": "added", "by": "Cursor agent for S. Quoilin"},
+    {"date": "2026-12-28", "action": "cylindrical insulation resistance instead of a flat wall: AU_pipe_02 19.81 -> 15.26 W/K, Q_dot_pipe 474.3 -> 365.6 W, t_ex_pipe 6.118 -> 6.093 C", "by": "Claude for S. Quoilin"}
   ]
 }

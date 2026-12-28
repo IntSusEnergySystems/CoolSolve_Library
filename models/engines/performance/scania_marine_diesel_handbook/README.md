@@ -5,7 +5,7 @@
 Worked example from the ULiège course *Moteurs à combustion interne* (MCI,
 Prof. Ph. Ngendakumana): instructor solution ("NGEN unit") of a diesel-engine
 problem built on the 2013 Scania marine data handbook. One of four engines of
-the handbook (DI09 070M 162 kW, DI09 072M 294 kW, DI16 073M 478 kW, DI16
+the handbook (DI09 070M 162 kW, DI09 072M 294 kW, DI16 073M, called 478 kW, DI16
 079M 552 kW) is selected with a string variable; the model checks the
 coherence of the handbook data (swept volume, compression ratio, mean piston
 speed, torque, exhaust flow), computes the brake mean effective pressure, the
@@ -47,8 +47,9 @@ efficiency 0.85) and estimate the CO2 emissions in g/km at 25 knots.
 ## Model
 
 - The four handbook data sets are held in `$IF MOTEUR$ = '1'..'4'`
-  conditional-compilation branches; `MOTEUR$ = '3'` (DI16 073M, 478 kW) is
-  the default run, the one stored in the EES file. Only the selected branch
+  conditional-compilation branches; `MOTEUR$ = '3'` (DI16 073M) is
+  the default run, the one stored in the EES file. Its name says 478 kW, the rating of the engine;
+  the data of this branch are those at 1500 rpm: 393 kW. The two DI16 are V8 engines. Only the selected branch
   is compiled.
 - All quantities follow from explicit design equations and balances; air is
   the ideal-gas `AIR` of EES/CoolProp. The excess air comes from the
@@ -74,7 +75,7 @@ coolsolve ./scania_marine_diesel_handbook.eescode
 No guess values needed (fully explicit system, largest block 1). To analyse
 another engine of the handbook, set `MOTEUR$` to `'1'`, `'2'` or `'4'`.
 
-## Results (default run: DI16 073M - 478 kW)
+## Results (default run: DI16 073M at 1500 rpm, 393 kW)
 
 | Quantity | Model | Handbook / check |
 |---|---:|---:|
@@ -177,6 +178,7 @@ CoolSolve Library workers (MIT).
 - **Level**: score of docs/taxonomy.md §3 — equations 88 (1), largest block
   1 (0), no functions/arrays (0), no multi-zone structure (0), semi-empirical
   ISO 3046-type derating law (1), no curated guesses (0) → score 2 → **level 2**.
+- **2026-12-28 — correction** (CoolSolve 0.6.0@1611a8a): texts: engine 3 is rated 478 kW, its data are those at 1500 rpm (393 kW); the DI16 is a V8, not an in-line engine.
 - **2026-12-27 — dashboard** `dashboards/main.html`: fuel heat balance, handbook against computed values and derated power against altitude for the four engines. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps

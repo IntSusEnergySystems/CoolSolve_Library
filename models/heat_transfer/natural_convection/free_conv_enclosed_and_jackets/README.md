@@ -157,7 +157,7 @@ Values of the demonstration program (full precision in
 | `h_jacket_Lehrer` [W/m²·K] (tangential inlet) | 2922.1 | (radial inlet, cooling) | 1114.6 |
 | `h_jacket_Lehrer_radial` (radial, buoyancy) | 3269.4 | | |
 | `h_jacket_Lehrer_novisc` (mu_w = 0) | 2608.9 | | |
-| `h_jacket_Stein_Schmidt` [W/m²·K] (tangential) | 5695.2 | (radial, cooling) | 1266.7 |
+| `h_jacket_Stein_Schmidt` [W/m²·K] (tangential) | 5695.2 | (radial, cooling) | 1231.6 |
 | `h_jacket_Stein_Schmidt_nograv` (rhow = 0) | 5685.5 | | |
 
 <!-- FIGURE (added by the maintainer, docs/model_workflow.md §7): Nu vs Ra for the
@@ -228,9 +228,12 @@ Case *B* (second input set, computed with the same Python functions):
 | `Nu_vertical_helical_coil_Prabhanjan_Rennie_Raghavan_B` | 434.092035502052 | 434.0920355021 | 1.1e-13 |
 | `Nu_coil_Xin_Ebadian_B` | 7.62099582351504 | 7.620995823515 | 5.8e-15 |
 | `h_jacket_Lehrer_radial_B` | 1114.6153110982 | 1114.615311098 | 1.8e-13 |
-| `h_jacket_Stein_Schmidt_radial_B` | 1266.66168454788 | 1266.661684548 | 9.5e-14 |
+| `h_jacket_Stein_Schmidt_radial_B` | 1266.66168454788 | 1231.61 (1266.661684548 with the sign of `ht`) | see below |
 
-All 33 relative deviations are below 8.9·10⁻¹³.
+The relative deviations are below 8.9·10⁻¹³, except `h_jacket_Stein_Schmidt_radial_B`. `ht` leaves the
+sign of the Grashof number in `Re_J,eq`, where the equation has its absolute value: when the jacket fluid
+is cooled (`rhow > rho`, case B), buoyancy counts the wrong way. The library takes `|Gr_J|` since
+2026-12-28: 1231.6 instead of 1266.7 W/m²·K. With the sign of `ht` the deviation was 9.5·10⁻¹⁴.
 
 Two input sets were needed for the jackets: with the demonstration case *B* of
 the first attempt (1 kg/s instead of 5 kg/s) the buoyancy velocity of the radial
@@ -308,7 +311,8 @@ each function and in `model.json` (`origin.authors`).
 - **Level**: equations 69 → 1 point (50–300), largest block 1 → 0, functions
   present → 1, multi-zone no → 0, semi-empirical/off-design no → 0, curated
   guesses no → 0. Score 2 → **level 2**.
-- **2026-12-27 — dashboard** `dashboards/main.html`: layer heated from below with its convection cells, vessel with its jacket, curves of the plate and jacket correlations, one card per function with its drawing, formula and validity. The model is unchanged. Needs a CoolSolve newer than 0.6.
+- **2026-12-28 — correction** (CoolSolve 0.6.0@1611a8a): `h_jacket_Stein_Schmidt` takes `|Gr_J|`, as its own equation says; `ht` keeps the sign, which reverses the effect of buoyancy when the jacket fluid is cooled: `h_jacket_Stein_Schmidt_radial_B` 1266.7 → 1231.6 W/m²·K, nothing else moves. Comments: `L` of `Nu_Nusselt_vertical_Thess` is the distance between the plates (`ht` calls it the length of the plate); the range `1E5 < Ra < 1E5` of Holling-Herwig is a misprint of `ht`.
+- **2026-12-27 — dashboard** `dashboards/main.html`: layer heated from below with its convection cells, vessel with its jacket, curves of the plate and jacket correlations, one card per function with its drawing, formula and validity. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

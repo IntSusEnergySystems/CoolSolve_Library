@@ -89,7 +89,8 @@ fuel flow agree to the stored digits.
 - **Level**: score 0 on the taxonomy count, raised to level 2 because the
   exercise joins a sizing closure and a combustion stoichiometry (inventory
   level 2).
-- **2026-12-27 — dashboard** `dashboards/main.html`: power against the number of cylinders with the chosen count, one cylinder with bore and stroke to scale, and the submerged H2 operating point. The model is unchanged. Needs a CoolSolve newer than 0.6.
+- **2026-12-28 — correction** (CoolSolve 0.6.0@1611a8a): `M_dot_O2` and `M_dot_GR` use the mass fractions `y_O2_oxydant` and `y_H2O_oxydant` instead of the numbers 0.3 and 0.7, so that the composition of the oxidiser can be changed. Same results.
+- **2026-12-27 — dashboard** `dashboards/main.html`: power against the number of cylinders with the chosen count, one cylinder with bore and stroke to scale, and the submerged H2 operating point. Needs a CoolSolve newer than 0.6.
 
 ## Limitations
 

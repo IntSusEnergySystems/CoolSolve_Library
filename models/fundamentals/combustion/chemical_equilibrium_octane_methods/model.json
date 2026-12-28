@@ -44,10 +44,10 @@
     "summary": "compare_solution.py --ees-units against the EES stored solutions: main vs ChemEq.EES 28 vars, 4 differ, max 2.16e-3; lagrange vs LaGrange.EES (crossed dG of the original); adiabatic vs janaf.EES 40 vars, 7 differ, max 7.1e-3 (EES JANAF vs NASA-Glenn data, ln(K) amplified). Methods agree 1.16e-7; CHEM_EQUIL cross-check: six species within 0.6 %.",
     "checks": ["ees-stored-solution", "cross-model", "other-tool"],
     "reference": "EES stored solutions of ChemEq.EES (EEL-029), LaGrange.EES (EEL-069) and janaf.EES (EEL-068); CALL CHEM_EQUIL built-in at the same P, T and element ratios; model CSL-0264 uses the same routine",
-    "date": "2026-11-21",
-    "coolsolve_version": "0.5.0@b90fef3",
+    "date": "2026-12-28",
+    "coolsolve_version": "0.6.0@1611a8a",
     "max_rel_diff": 0.00216,
-    "notes": "Per-file maxima: main vs ChemEq.EES 2.16e-3 (y_CO/K_1); adiabatic vs janaf.EES 7.13e-3 (c/K_1/y_CO, same property-data deviation amplified by ln(K) at 2107 K, 5 bar; T +6.9e-4). Variant vs its own EES stored solution differs (y_CO 9.16e-1) because the original LaGrange.EES pairs dG[4]=g_O2 with the nitrogen balance and dG[5]=g_N2 with the oxygen balance; the variant fixes the swap and agrees with the main file to 1.16e-7. EEL-030 (chemeq_converge, 11 species) and EEL-077 (min_G, Min/Max) are documented in the README, no file."
+    "notes": "Per-file maxima: main vs ChemEq.EES 2.16e-3 (y_CO/K_1); adiabatic vs janaf.EES 7.13e-3 (c/K_1/y_CO, same property-data deviation amplified by ln(K) at 2107 K, 5 bar; T +6.9e-4). Variant vs its own EES stored solution differs (y_CO 9.16e-1) because the original LaGrange.EES pairs dG[4]=g_O2 with the nitrogen balance and dG[5]=g_N2 with the oxygen balance; the variant fixes the swap and agrees with the main file to 1.16e-7. EEL-030 (chemeq_converge, 11 species) and EEL-077 (min_G, Min/Max) are documented in the README, no file. 2026-12-28: in the Lagrange variant dG[i] was inside the sum over the elements, as in the original: Lambda was four times the element potential. Corrected; composition unchanged."
   },
   "missing_features": [],
   "related": ["CSL-0264", "CSL-0150"],
@@ -66,6 +66,7 @@
       "date": "2026-11-22",
       "action": "merged EEL-068 (EES example janaf.ees, same six-species law-of-mass-action closure, T unknown from the adiabatic balance at 5 bar) as the variant chemical_equilibrium_octane_methods_adiabatic (card C-511)",
       "by": "opencode worker (GLM) for S. Quoilin"
-    }
+    },
+    {"date": "2026-12-28", "action": "Lagrange variant: dG[i] taken out of the sum (it counted four times): Lambda divided by four, same composition", "by": "Claude for S. Quoilin"}
   ]
 }

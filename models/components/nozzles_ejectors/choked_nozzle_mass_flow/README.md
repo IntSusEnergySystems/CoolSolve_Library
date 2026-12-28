@@ -1,9 +1,11 @@
-# Choked mass flow through a converging-diverging nozzle
+# Choked mass flow through a nozzle
 
 🟢 **Level 1 · Introductory** &nbsp;|&nbsp; ⚙️ **Steady-state** &nbsp;|&nbsp; ✅ **Verified** &nbsp;|&nbsp; `CSL-0401`
 
-Air flows through a converging-diverging nozzle from a stagnation state
-(25 °C, 500 kPa) to an exit pressure of 400 kPa. The exit Mach number follows
+Air flows through a nozzle from a stagnation state (25 °C, 500 kPa) to an exit
+pressure of 400 kPa. The book calls it converging-diverging, but the equations
+are those of a converging nozzle: the exit is the smallest section and its Mach
+number never exceeds 1. The exit Mach number follows
 from the isentropic pressure-ratio relation on the subsonic branch and is
 capped at 1 with `Min(1, x)` (the lesser of the two numbers, not the
 optimiser); the closed-form mass-flow expression then saturates at the choked
@@ -23,7 +25,7 @@ pressures the exit Mach number is 0.574, i.e. the flow is *not* choked.
 ## Problem statement
 
 Example 16.5-1 of Klein & Nellis (2011): determine the mass flow rate through
-a converging-diverging nozzle with exit diameter 6.131 mm, fed with air at a
+a nozzle (*converging-diverging* in the source) with exit diameter 6.131 mm, fed with air at a
 stagnation pressure of 500 kPa and stagnation temperature of 25 °C, discharging
 to 400 kPa (default run). A parametric run of the original file (`Table 2`)
 lowers the exit pressure to 100 kPa, where the nozzle is choked: the Mach cap
@@ -130,6 +132,7 @@ solution used as verification reference.
 - **Level**: equations 9 (< 50) → 0; largest block 1 (≤ 5) → 0; no
   functions/arrays → 0; single component → 0; no calibration/off-design → 0;
   no tuned numerics → 0; score 0 → **level 1**.
+- **2026-12-28 — correction** (CoolSolve 0.6.0@1611a8a): texts: the equations are those of a converging nozzle, whose exit is the smallest section.
 - **2026-12-27 — dashboard** `dashboards/main.html`: the reservoir and nozzle with the exit state, mass flow and exit Mach number against back pressure with the choked plateau. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps

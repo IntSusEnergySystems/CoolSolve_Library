@@ -89,21 +89,21 @@ The `.initials` file is the EES stored solution. With those guesses the solve ta
 
 | Quantity | EES stored | CoolSolve | rel. diff |
 |---|---:|---:|---:|
-| `Q_dot_utile` [W] | 25772.82 | 25753.02 | 7.68×10^−4 |
-| `Q_dot_gw` [W] | 26137.99 | 26117.82 | 7.72×10^−4 |
-| `Q_dot_wenv` [W] | 365.167 | 364.794 | 1.02×10^−3 |
+| `Q_dot_utile` [W] | 25772.82 | 25757.39 | 5.99×10^−4 |
+| `Q_dot_gw` [W] | 26137.99 | 26122.26 | 6.02×10^−4 |
+| `Q_dot_wenv` [W] | 365.167 | 364.873 | 8.04×10^−4 |
 | `Q_dot_conso` [W] | 28666.67 | 28666.67 | 0 |
-| `eta` [-] | 0.899052 | 0.898361 | 7.68×10^−4 |
-| `T_g` [°C] | 1926.78 | 1925.34 | 7.45×10^−4 |
-| `T_w_ex_1` [°C] | 90.2573 | 90.2290 | 3.13×10^−4 |
-| `T_w_ex_2` [°C] | 89.9750 | 89.9470 | 3.11×10^−4 |
+| `eta` [-] | 0.899052 | 0.898514 | 5.99×10^−4 |
+| `T_g` [°C] | 1926.78 | 1925.66 | 5.82×10^−4 |
+| `T_w_ex_1` [°C] | 90.2573 | 90.2324 | 2.75×10^−4 |
+| `T_w_ex_2` [°C] | 89.9750 | 89.9504 | 2.73×10^−4 |
 | `T_w_ex_off` [°C] | 69.7982 | 69.7985 | 4.0×10^−6 |
-| `T_w_ex_3` [°C] | 72.0009 | 71.9993 | 2.1×10^−5 |
-| `cp_a` [J/kg·K] | 1006.66 | 1006.22 | 4.31×10^−4 |
-| `cp_p` [J/kg·K] | 1277.07 | 1278.04 | 7.55×10^−4 |
+| `T_w_ex_3` [°C] | 72.0009 | 71.9997 | 1.7×10^−5 |
+| `cp_a` [J/kg·K] | 1006.66 | 1004.57 | 2.08×10^−3 |
+| `cp_p` [J/kg·K] | 1277.07 | 1277.83 | 5.94×10^−4 |
 | `cp_w_gw` [J/kg·K] | 4194.21 | 4196.84 | 6.26×10^−4 |
 
-`T_g` is about 1925 °C, above the 20 °C supply. Water enters at 70 °C and leaves the gas-water exchanger near 90 °C, then drops by a fraction of a degree in the envelope. With the burner off the outlet is just under 70 °C. `Q_dot_conso` matches the stored fuel power. `Q_dot_u_set` is 0 because the stand-by outlet equals the inlet.
+`T_g` is about 1926 °C, above the 20 °C supply. Water enters at 70 °C and leaves the gas-water exchanger near 90 °C, then drops by a fraction of a degree in the envelope. With the burner off the outlet is just under 70 °C. `Q_dot_conso` matches the stored fuel power. `Q_dot_u_set` is 0 because the stand-by outlet equals the inlet.
 
 <!-- FIGURE (added by the maintainer, docs/model_workflow.md §7): diagram or plot made in CoolSolve,
      saved in figures/. This is a boiler energy balance. No P[i]/h[i]/T[i]/s[i] arrays were added,
@@ -111,7 +111,7 @@ The `.initials` file is the EES stored solution. With those guesses the solve ta
 
 ## Verification
 
-Reference: stored solution in `MSTh-SB-R7-Ex4.EES` (EES X7.458, 76 numeric values). Units are already Pa, °C and J, so `compare_solution.py` was run without `--ees-units`. The summary line is:
+Reference: stored solution in `MSTh-SB-R7-Ex4.EES` (EES X7.458, 76 numeric values). Units are already Pa, °C and J, so `compare_solution.py` was run without `--ees-units`. The numbers of this section are those of CoolSolve 0.3.0; the table above has the present ones. The summary line is:
 
 ```
 76 common variables, 4 differ (rtol=0.001); only in EES: 0; only in CoolSolve: 4
@@ -143,11 +143,12 @@ Source file (EES X7.458, French comments):
 - **2026-10-15 — square system**: the extraction with only `$UnitSystem` removed has 76 equations and 76 variables, `System square: Yes`. No diagram-window input was added. No stored unknown replaced an equation. `AU_wenv` is an output of the stand-by closure (the burner-on and burner-off exchangers share it). The comments `cp_p=1300`, `cp_p_2=cpbar(m,n,f,T_g_su,T_g_ex)`, `cp_w_gw=4187`, `cp_w_wenv=4187`, `cp_w_m_set=4187` and `cp_w_wenv_off=4187` stay comments. The assignment `cp_p_2 = 1300` stays the equation. `LHV_f = 43E6` stays a constant; `LowerHeatingValue` is not called.
 - **2026-10-15 — `cpbar`**: the window calls `cp_p = cpbar(m,n,f,T_g,25)` and does not define `cpbar`. `PROCEDURE cpbar` is copied into this file. `FUNCTION gamma` is not copied. The original writes the call in function position. The routine is a five-output procedure, so the call is `CALL cpbar(m,n,f,T_g,25:cp_p,Q_4_cb,x_cb,e_min_cb,e_cb)` (valid EES, same returned specific heat). Not a variant. `CS-GAP-INCLUDE` is not listed. `Air` and `Water` stay as written.
 - **Level**: equations 80 → 1 (50–300); largest block 18 → 1 (6–30); a procedure is present → 1; the chamber, the gas-water exchanger and the envelope are sequential blocks (sizes 6, 10 and 18), so the coupled-components criterion is 0; the third regime is an explicit blend at a prescribed fraction of full-load heat, not a part-load map or a dynamic model → 0; without the stored guesses the chamber block does not converge → 1. Score 4 → level 3.
-- **2026-12-27 — dashboard** `dashboards/main.html`: chamber, gas-water exchanger and casing drawn with the temperature profiles of gas and water, the split of the fuel power and the three regimes. The model is unchanged. Needs a CoolSolve newer than 0.6.
+- **2026-12-28 — correction** (CoolSolve 0.6.0@1611a8a): results table renewed (results of the present `.sol`: the ideal-gas data of CoolSolve have changed since the import). Stated: the gas has 1300 J/kg·K in the exchanger and 1278 in the chamber, so that its balance is open by 1.3 %. No equation changes.
+- **2026-12-27 — dashboard** `dashboards/main.html`: chamber, gas-water exchanger and casing drawn with the temperature profiles of gas and water, the split of the fuel power and the three regimes. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 
-`cp_p_2` is the constant 1300 J/kg·K, as assigned, not a second `cpbar` call. `Q_dot_4 = 0` assumes complete combustion. `cpbar` uses simplified air (79 % N2 / 21 % O2). `AU_wenv` is calculated from the stand-by blend, not chosen as a free input. Absolute enthalpies are not variables of this window. No CoolSolve gap blocks the file. `missing_features` is empty.
+`cp_p_2` is the constant 1300 J/kg·K, as assigned, not a second `cpbar` call. The chamber uses 1278 J/kg·K (`cpbar`): the energy balance of the gas over the whole boiler is open by 1.3 %. `Q_dot_4 = 0` assumes complete combustion. `cpbar` uses simplified air (79 % N2 / 21 % O2). `AU_wenv` is calculated from the stand-by blend, not chosen as a free input. Absolute enthalpies are not variables of this window. No CoolSolve gap blocks the file. `missing_features` is empty.
 
 ## Related models
 

@@ -71,7 +71,10 @@ Unburnt hydrocarbons, referred to the shaft work:
 \dot M_{f,unb,W} = \dot M_{f,unb}\,3600\,10^3/\dot W_{sh} \quad \mathrm{[g/kWh]}
 \]
 
-Every block has size 1; the system is square (24 equations, 24 variables).
+The brake mean effective pressure is a check of the data (added on 2026-12-28):
+`p_me = W_dot_sh/(V_s*N*i)`.
+
+Every block has size 1; the system is square (25 equations, 25 variables).
 
 ## How to run
 
@@ -94,8 +97,15 @@ model also solves from the default guesses.
 | `bsfc` brake specific fuel consumption | 90.01 | g/kWh |
 | `isfc` = `isfc_bis` indicated specific fuel consumption | 79.21 | g/kWh |
 | `W_dot_i` indicated power | 2.773×10⁶ | W |
+| `p_me` brake mean effective pressure | 30.6×10⁵ | Pa |
 | `M_dot_f_unb` unburnt fuel flow | 1.220 | g/s |
 | `M_dot_f_unb_W` unburnt fuel per shaft work | 1.800 | g/kWh |
+
+**The data of the exercise do not go together.** 90 g/kWh is a brake efficiency of about
+94 % for a fuel of 42.5 MJ/kg, and 30.6 bar of mean effective pressure cannot come from an intake at
+98 kPa. The shaft power is that of a supercharged engine: with an intake near
+2.3 bar the same equations give about 211 g/kWh. The data are kept, the
+method is right, the consumption is not a realistic value.
 
 <!-- FIGURE (added by the maintainer, docs/model_workflow.md §7): diagram or plot made in CoolSolve,
      saved in figures/, e.g.  ![P-h diagram of the cycle](figures/<name>_ph.png)  + one-line caption -->
@@ -152,7 +162,8 @@ licence stamp P. Ngendakumana). Authors P. Ngendakumana, R. Dickes
 - **Level**: equations 24 → 0; largest block 1 → 0; no special structure → 0;
   not multi-zone → 0; no calibration/off-design → 0; default guesses → 0.
   Score 0 → level 1.
-- **2026-12-27 — dashboard** `dashboards/main.html`: cylinder to scale with air and fuel flows, specific consumptions, and consumption against intake pressure, with a warning on the data. The model is unchanged. Needs a CoolSolve newer than 0.6.
+- **2026-12-28 — correction** (CoolSolve 0.6.0@1611a8a): data of the exercise kept, their contradiction stated (90 g/kWh is a brake efficiency of 94 %); new output `p_me`, the brake mean effective pressure (30.6 bar). No result changes.
+- **2026-12-27 — dashboard** `dashboards/main.html`: cylinder to scale with air and fuel flows, specific consumptions, and consumption against intake pressure, with a warning on the data. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

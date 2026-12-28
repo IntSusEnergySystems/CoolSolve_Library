@@ -93,21 +93,26 @@ defaults — see the conversion log).
 
 | Quantity | CoolSolve | Ebsilon (`cgam-ebsilon-results.csv`) | rel. diff. |
 |---|---|---|---|
-| air flow m1 [kg/s] | 91.100 | 90.956 | 1.6e-03 |
-| fuel flow m10 [kg/s] | 1.649 | 1.644 | 2.7e-03 |
-| flue-gas flow m4 [kg/s] | 92.748 | 92.600 | 1.6e-03 |
-| compressor outlet T2 [K] | 611.60 | 611.00 | 9.8e-04 |
-| turbine outlet T5 [K] | 1011.27 | 1010.99 | 2.7e-04 |
-| chimney T7 [K] | 431.42 | 430.04 | 3.2e-03 |
-| compressor power [MW] | 29.764 | 29.6597 | 3.5e-03 |
-| turbine power [MW] | 59.764 | 59.6597 | 1.7e-03 |
+| air flow m1 [kg/s] | 90.959 | 90.956 | 3.5e-05 |
+| fuel flow m10 [kg/s] | 1.646 | 1.644 | 1.0e-03 |
+| flue-gas flow m4 [kg/s] | 92.605 | 92.600 | 5.3e-05 |
+| compressor outlet T2 [K] | 611.29 | 611.00 | 4.7e-04 |
+| turbine outlet T5 [K] | 1011.28 | 1010.99 | 2.9e-04 |
+| chimney T7 [K] | 430.44 | 430.04 | 9.3e-04 |
+| compressor power [MW] | 29.668 | 29.6597 | 2.7e-04 |
+| turbine power [MW] | 59.668 | 59.6597 | 1.3e-04 |
 | flue-gas N2 / O2 / CO2 / H2O [mol frac.] | 0.7505 / 0.1368 / 0.0316 / 0.0810 | 0.7506 / 0.1369 / 0.0316 / 0.0810 | ≤ 8.6e-04 |
 
-Derived results (CoolSolve run): thermal input 82.47 MW, net power
-efficiency 36.4 %, HRSG duty 37.68 MW (evaporator 27.41 + economiser 10.28),
-chamber heat loss 1.65 MW, overall energy utilisation 82.1 %. The drum
+Derived results (CoolSolve run): thermal input 82.34 MW, net power
+efficiency 36.4 %, HRSG duty 37.68 MW (evaporator 27.40 + economiser 10.28),
+chamber heat loss 1.65 MW, overall energy utilisation 82.2 %. The drum
 produces 14 kg/s of saturated steam at 20 bar (212.38 °C); the recirculation
 flow is 29.00 kg/s.
+
+Two outputs check the HRSG: `DELTAT_pinch` = 47.3 K (gas at the evaporator outlet
+minus saturation) and `DELTAT_cold` = 132.3 K (chimney minus feedwater). No equation
+keeps them positive: with other inputs the model can converge on crossed
+temperatures, and a negative value means that the point is impossible.
 
 <!-- FIGURE (added by the maintainer, docs/model_workflow.md §7): diagram or plot made in CoolSolve,
      saved in figures/ + one-line caption. -->
@@ -135,7 +140,10 @@ same-composition entropy differences).
   pressures, mass flows, powers, enthalpy/entropy differences and molar
   fractions below 2.9e-03 (2.0e-03 before the CO2 partial pressures were
   evaluated at their true values).
-- vs the Ebsilon table: **compressor power 29.764 vs 29.6597 MW (3.5e-03),
+- vs the Ebsilon table, with CoolSolve 0.6.0@1611a8a (2026-12-28): compressor power 2.7e-04, turbine power
+  1.3e-04, T7 9.3e-04; maximum over all compared quantities **3.5e-03** (on `ds[6]−ds[4]`), inside
+  the 5e-03 bound of the source test. The ideal-gas data of CoolSolve have changed since the run below.
+- vs the Ebsilon table, with CoolSolve 0.3.0: **compressor power 29.764 vs 29.6597 MW (3.5e-03),
   turbine power 59.764 vs 59.6597 MW (1.7e-03)**; maximum over all compared
   quantities 5.7e-03 (on `ds[6]−ds[4]`), then 4.2e-03 (`ds[7]−ds[4]`), 3.5e-03
   (compressor power) and 3.2e-03 (T7). TESPy's own deviation from Ebsilon is
@@ -193,7 +201,8 @@ shipped with the TESPy test suite).
   functions/arrays → 0; 3+ coupled components (gas turbine, preheater, HRSG
   with drum) → 1; no off-design/semi-empirics → 0; curated guesses needed
   → 1. Score 4 → level 3.
-- **2026-12-27 — dashboard** `dashboards/main.html`: plant flow sheet with the drum, split of the fuel heat, temperature-heat profile of the recovery boiler with its pinch, table of the air and gas stations. The model is unchanged. Needs a CoolSolve newer than 0.6.
+- **2026-12-28 — correction** (CoolSolve 0.6.0@1611a8a): outputs `DELTAT_pinch` and `DELTAT_cold` added (nothing prevented crossed temperatures in the HRSG); results and comparison with the Ebsilon table renewed: maximum deviation 5.7e-03 → 3.5e-03. No equation changes.
+- **2026-12-27 — dashboard** `dashboards/main.html`: plant flow sheet with the drum, split of the fuel heat, temperature-heat profile of the recovery boiler with its pinch, table of the air and gas stations. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

@@ -127,10 +127,10 @@ mu_a_su_nz=viscosity(AirH2O,T=t_a_su_nz,P=P_atm,w=w_a_su_nz)    "viscosity [Pa-s
 K_nz=sqrt(2)
 duplicate i=1,4
   A_nz[i]=pi/4*d_nz[i]^2                                        "nozzle throat area [m^2]"
-  CALL velo(d_nz[i],M_dot_a_nz[i],rho_a_su_nz,A_nz[i]:C_nz[i])
-  Re_nz[i]=C_nz[i]*d_nz[i]*rho_a_su_nz/mu_a_su_nz               "Reynolds number in the throat (Re[i] in the original) [-]"
+  CALL velo(d_nz[i],M_dot_a_nz[i],rho_ah_su_nz,A_nz[i]:C_nz[i])  "humid-air flow and density (density per kg of dry air in the original)"
+  Re_nz[i]=C_nz[i]*d_nz[i]*rho_ah_su_nz/mu_a_su_nz               "Reynolds number in the throat (Re[i] in the original) [-]"
   CALL coeficiente(Re_nz[i]:c_d_nz[i])
-  M_dot_a_nz[i]=K_nz*c_d_nz[i]*A_nz[i]*sqrt(Dp_nz/v_ha_su_nz)   "dry-air mass flow rate through the nozzle [kg/s]"
+  M_dot_a_nz[i]=K_nz*c_d_nz[i]*A_nz[i]*sqrt(Dp_nz/v_ha_su_nz)   "humid-air mass flow rate through the nozzle [kg/s]"
   call warning_error_ashrae(C_nz[i]:aaa[i])
 end
 

@@ -30,7 +30,7 @@ heating plant to a consumer that needs 10 kW and returns the water at 65 °C.
 A feed pump raises the pressure to 13 bar; the consumer has a 2 % pressure
 drop; a control valve drops the residual pressure. The feed and the return
 pipe are 100 m long, their roughness is 0.5 mm and they are sized for a 2 %
-pressure loss (diameters 17.75 mm and 18.55 m), and their heat loss to an
+pressure loss (diameters 17.75 mm and 18.55 mm), and their heat loss to an
 ambient at 0 °C corresponds to UA values of 2.786 W/K and 3.086 W/K.
 Determine the mass flow, the pump power, the heat duties and the state points,
 and study the loop efficiency and the heat losses when the ambient

@@ -46,7 +46,7 @@ adiabatic flame temperature (`Q_dot_5`, closed by the balance
 `Q_dot_1+…+Q_dot_5 = 0`). The fuel is a natural gas given by its volumetric
 composition (90 % CH4, 2.7…4.6 % C2H6, N2 and CO2), its density is the average
 of 0.72 and 0.81 kg/m³, its LHV is an input (44 MJ/kg) and its HHV is computed
-from the water formed (`HHV = LHV + q_cond_H2O`). The molar fractions of the
+from the water formed by the combustion (`HHV = LHV + M_dot_H2O_comb·L_w_25/M_dot_f_boil`, latent heat at 25 °C). The molar fractions of the
 products (`x_CO2_ex`, `x_H2O_ex`, `x_O2_ex`, `x_N2_ex`) and their mass fractions
 (`y_*_ex`) follow from the stoichiometry written in the comment of section 5.7.1;
 the air excess is `e = 0.01`.
@@ -136,22 +136,22 @@ stored solution of the source file, last column):
 
 | Variable | CoolSolve | EES stored |
 |---|---:|---:|
-| `Q_dot_u_boil` [W] | 106 671.004 | 106 670.473 |
-| `Q_dot_u_boil_kW` [kW] | 106.671 | 106.670 |
-| `eta_HHV` [−] | 0.978721 | 0.978704 |
-| `eta_LHV` [−] | 1.088779 | – |
-| `T_w_ex_boil` [°C] | 34.5739 | 34.5734 |
-| `T_g_ex_boil` [°C] | 38.3890 | 38.5009 |
-| `Q_dot_coil` [W] | 12 176.14 | 11 882.65 |
-| `Q_dot_sens_coil` [W] | 2 742.65 | 2 472.87 |
-| `Q_dot_lat_coil` [W] | 9 433.49 | 9 409.78 |
-| `M_dot_w_cond_coil_kgh` [kg/h] | 13.2412 | 13.1748 |
+| `Q_dot_u_boil` [W] | 106 680.243 | 106 670.473 |
+| `Q_dot_u_boil_kW` [kW] | 106.680 | 106.670 |
+| `eta_HHV` [−] | 0.970798 | 0.978704 (latent heat at 100 °C) |
+| `eta_LHV` [−] | 1.088873 | – |
+| `T_w_ex_boil` [°C] | 34.5743 | 34.5734 |
+| `T_g_ex_boil` [°C] | 38.3877 | 38.5009 |
+| `Q_dot_coil` [W] | 12 179.53 | 11 882.65 |
+| `Q_dot_sens_coil` [W] | 2 738.22 | 2 472.87 |
+| `Q_dot_lat_coil` [W] | 9 441.31 | 9 409.78 |
+| `M_dot_w_cond_coil_kgh` [kg/h] | 13.2522 | 13.1748 |
 | `M_dot_f_boil_kgh` [kg/h] | 8.01598 | 8.01598 |
 | `M_dot_g_boil_kgh` [kg/h] | 146.1834 | 146.1834 |
-| `T_adiab` [°C] | 1827.064 | 1828.635 |
-| `Q_dot_gw` [W] | 94 591.83 | 94 863.10 |
-| `epsilon_gw` [−] | 0.962064 | 0.965360 |
-| `Q_dot_wenv` [W] | 29.1490 | 7.28680 |
+| `T_adiab` [°C] | 1827.336 | 1828.635 |
+| `Q_dot_gw` [W] | 94 597.69 | 94 863.10 |
+| `epsilon_gw` [−] | 0.962077 | 0.965360 |
+| `Q_dot_wenv` [W] | 29.1498 | 7.28680 |
 
 The differences on `epsilon_gw`, `Q_dot_gw`, `Q_dot_coil`, `Q_dot_sens_coil` and
 `Q_dot_wenv` follow from the model parameters, not from the transcription (see
@@ -167,7 +167,8 @@ works in the dry regime). Columns: `T_w_su_boil` [°C], `x_load` [−],
 converged full-load rows: `eta_HHV` 0.9172 / 0.9078 / 0.8859 (water inlet 26.5 /
 29.95 / 37.8 °C) with `Q_dot_u_boil` 269 576 / 266 829 / 260 390 W and
 `Q_dot_coil` 28 483 / 26 142 / 20 629 W; at 75 % load `eta_HHV` 0.9314 /
-0.9193 / 0.8876.
+0.9193 / 0.8876. These efficiencies are those of the original, with the latent
+heat at 100 °C in the HHV: about 0.8 point too high.
 
 The water side of the boiler is also given as the state-point arrays `P[i]`,
 `h[i]`, `T[i]`, `s[i]` (i = 1 boiler supply, 2 cooling coil supply, 3 dry
@@ -187,6 +188,11 @@ of that stored solution:
 compare_solution.py condensing_boiler_refsim.sol <reference>/ees_variables.csv
 225 common variables, 80 differ (rtol=0.001)
 ```
+
+This comparison was made with CoolSolve 0.3.0 and the HHV of the original, which
+takes the latent heat of water at 100 °C (2 257 kJ/kg) instead of the 25 °C of the
+heating values (2 442 kJ/kg). Corrected on 2026-12-28: `HHV` and `eta_HHV` differ
+from the stored solution on purpose, the other results do not depend on them.
 
 The useful power, the efficiencies and the water temperature agree to better
 than 2·10⁻⁵ (`Q_dot_u_boil` 106 671.004 / 106 670.473 W = 5·10⁻⁶,
@@ -329,7 +335,8 @@ this file; they are separate candidates.
   equations: above level 2 (several sub-models and closures, moist air,
   ideal-gas chemistry), below level 4 (no optimisation, no
   distribution/discretisation, no dynamic behaviour) → **level 3**.
-- **2026-12-27 — dashboard** `dashboards/main.html`: boiler drawn with its counterflow water and gas paths and condensate drain, heat on the higher heating value, flue gas temperature against dew point. The model is unchanged. Needs a CoolSolve newer than 0.6.
+- **2026-12-28 — correction** (CoolSolve 0.6.0@1611a8a): `HHV` takes the latent heat of water at 25 °C, the reference of the heating values, instead of 100 °C: `HHV` 48.95 → 49.35 MJ/kg, `eta_HHV` 0.9788 → 0.9708, `eta_1_HHV` 0.8671 → 0.8600. Results table renewed with the present property data.
+- **2026-12-27 — dashboard** `dashboards/main.html`: boiler drawn with its counterflow water and gas paths and condensate drain, heat on the higher heating value, flue gas temperature against dew point. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

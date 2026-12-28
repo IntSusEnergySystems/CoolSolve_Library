@@ -63,14 +63,14 @@ on beta) and reports violations with `CALL WARNING`.
 
 | Inputs | Value | Outputs | Value |
 |---|---|---|---|
-| `t_a_su_dph` upstream temperature | 50 °C | `Di_dph` bore diameter | 0.017025 m |
+| `t_a_su_dph` upstream temperature | 50 °C | `Di_dph` bore diameter | 0.017023 m |
 | `P_a_su_dph` upstream pressure | 8·10⁵ Pa | `rho_a_su_dph` upstream density | 8.583 kg/m³ |
 | `RH_su_dph` relative humidity | 1 | `w` humidity ratio (property value) | 0.009975 kg/kg |
 | `DELTAP_dph` pressure drop | 5·10⁴ Pa | `beta_dph` diameter ratio | 0.3405 |
 | `De_dph` pipe diameter | 0.050 m | `Re_D_dph` Reynolds number | 1.619·10⁵ |
 | `l1_dph`, `l2_dph` tapping distances | 0, 0 m | `C_D_dph` discharge coefficient | 0.5999 |
-| `M_dot_a_dph` mass flow rate | 0.125 kg/s | `epsilon_dph` expansibility factor | 0.9813 |
-| `fluid$` | 'AirH2O' | `Gamma_dph` cp/cv ratio | 1.3863 |
+| `M_dot_a_dph` mass flow rate | 0.125 kg/s | `epsilon_dph` expansibility factor | 0.9816 |
+| `fluid$` | 'AirH2O' | `Gamma_dph` cp/cv ratio | 1.4095 |
 
 ## How to run
 
@@ -168,6 +168,7 @@ Source file (EES 7.793), collection of S. Quoilin:
 - **Level justification** (taxonomy §3): 34 equations (0) + largest block 6
   (1) + procedures present (1) + no discretisation (0) + no calibration
   (0) + curated guesses needed (1) = score 3 → **level 2**.
+- **2026-12-28 — correction** (CoolSolve 0.6.0@1611a8a): results of the present `.sol` in the table of outputs (`Gamma_dph` 1.4095). No equation changes.
 - **2026-12-27 — dashboard** `dashboards/main.html`: the pipe, plate and pressure taps to scale, the solved bore and ISO ranges, flow against pressure drop and Stolz coefficient against beta. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps

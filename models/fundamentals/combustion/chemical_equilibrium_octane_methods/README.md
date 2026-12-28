@@ -23,7 +23,7 @@ flame temperature at 5 bar follows from H_reactants = H_products.
 
 ## Problem statement
 
-Octane is burned with 120 % of the theoretical air (a = 12.6 kmol O2 and 3.76·a kmol N2 per kmol of
+Octane is burned with 120 % of the theoretical air (a = 15 kmol O2, i.e. 1.2 × 12.5, and 3.76·a kmol N2 per kmol of
 octane). The products leave at T = 1850 K and P = 1 bar and are assumed to be the six species
 CO2, CO, H2O, N2, O2 and NO:
 
@@ -44,7 +44,7 @@ K2 = y_NO²/(y_O2·y_N2). Unknowns: b…g (kmol), K1, K2.
 **Variant — Lagrange multipliers (`chemical_equilibrium_octane_methods_lagrange.eescode`).** The
 extensive Gibbs function G = Σ nᵢ·gᵢ, with the partial Gibbs energies gᵢ = hᵢ − T·sᵢ(T, P·yᵢ), is
 stationary under the four atom balances: dG[i] + Σⱼ Λ[j]·D[i,j] = 0 for the six species, with the
-element potentials Λ[1..4] (C, H, O, N) as extra unknowns and D[i,j] the atoms of element j in species i.
+(negative) element potentials Λ[1..4] (C, H, O, N) as extra unknowns and D[i,j] the atoms of element j in species i.
 No optimisation command is needed. The stationarity conditions are written in kJ/kmol (as in the
 `$VarInfo` of the original), which does not change the equations and keeps the solver block well
 conditioned.
@@ -198,7 +198,8 @@ ideal-gas substances (formation enthalpies included) and the NASA-Glenn polynomi
   and the `$UnitSystem` line dropped (GUI/display lines). `.initials` = stored values of T (converted
   to °C) and b…g. No figure: single operating point, no sweep in the original. `coolsolve.conf` of the
   folder (Newton + TrustRegion, equation scaling) applies to the variant as well (largest block 28).
-- **2026-12-28 — dashboard** `dashboards/main.html`: equilibrium reactor with the two reactions, mole fractions of the law of mass action beside a Lagrange solve done in the page, element potentials. The model is unchanged. Needs a CoolSolve newer than 0.6.
+- **2026-12-28 — correction** (CoolSolve 0.6.0@1611a8a): in the Lagrange variant, `dG[i]` was inside the sum over the four elements, as in the original, and counted four times: `dG[i]/1000+sum(Lambda[j]*D[i,j],j=1,4)=0`. The composition is the same, `Lambda` is divided by four (−418 124, −223 187, −245 565, −207 499 kJ/kmol for C, H, O, N). Text: `a` is 15 kmol. Limits of the main file stated.
+- **2026-12-28 — dashboard** `dashboards/main.html`: equilibrium reactor with the two reactions, mole fractions of the law of mass action beside a Lagrange solve done in the page, element potentials. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 
@@ -207,6 +208,8 @@ ideal-gas substances (formation enthalpies included) and the NASA-Glenn polynomi
 - The `.initials` of the variant are specific to the 1850 K point; at other temperatures the
   mole-fraction block may converge to non-physical mole fractions without re-tuned guesses
   (observed in a 1200–2600 K sweep of the main file).
+- The main file does not converge at high temperature together with high pressure, and at 1900 °C and 1 bar it can end on a
+  root with `y_NO` < 0: check the sign of the mole fractions.
 - No CoolSolve gap blocks the native files: `missing_features` is empty. CS-GAP-OPTIM (registered,
   not listed here: no Min/Max in the shipped files) is documented for EEL-077 only.
 

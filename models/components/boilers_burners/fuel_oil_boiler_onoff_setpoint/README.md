@@ -133,11 +133,12 @@ Source file (EES X7.458, French comments, RTF equation window):
 - **2026-10-22 — parametric table**: `ees_extract.py` reported no tables (the heuristic does not decode tables of an RTF file) and the inventory `tables` cell is empty; the table was located by a hand scan of the binary block of the file (`theta`, `T_w_ex_set`, `eta_set` column names). The model never calls the table, so no table file is shipped; the sweep itself is reproduced by changing `theta`.
 - **2026-10-22 — `cpbar`**: the window calls `cp_p = cpbar(m,n,f,T_p_ad,T_ref)` and does not define `cpbar`. `PROCEDURE cpbar` is copied from CSL-0005. The original writes the call in function position; the routine is a five-output procedure, so the call is `CALL cpbar(m,n,f,T_p_ad,T_ref:cp_p,Q_4_ad,x_ad,e_min_ad,e_ad)` (valid EES, same returned specific heat — the CSL-0034 pattern). Not a variant; `CS-GAP-INCLUDE` (`CS-FEAT-IMPORT`) is not listed in `missing_features`.
 - **2026-10-22 — level**: equations 54 → 1 (50–300); largest block 6 → 1 (6–30); a procedure is present → 1; the combustor, the gas-water exchanger and the envelope are sequential blocks (49 blocks) → 0; the `theta` blend is an explicit set-point formula, not a part-load map or a dynamic model → 0; without the shipped guesses the `cpbar` block does not converge → 1. Score 4 → level 3 (the inventory guessed 2).
-- **2026-12-27 — dashboard** `dashboards/main.html`: boiler streams, on/off time strip with the water outlet, mean efficiency against the on time and split of the fuel power. The model is unchanged. Needs a CoolSolve newer than 0.6.
+- **2026-12-28 — correction** (CoolSolve 0.6.0@1611a8a): stated: the gas has 1300 J/kg·K in the exchanger and 1285 in the combustor, so that its balance is open by 1.2 %. No equation changes.
+- **2026-12-27 — dashboard** `dashboards/main.html`: boiler streams, on/off time strip with the water outlet, mean efficiency against the on time and split of the fuel power. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 
-`cp_p_hex` stays the assigned constant 1300 J/kg·K, not a `cpbar` call over the exchanger, as in the original. `cpbar` uses simplified air (79 % N2 / 21 % O2). The envelope uses the ON branch for `Q_dot_u`; the OFF branch only feeds the blend. `T_env` and `T_ref` are fixed at 25 °C. Absolute enthalpies are not variables of this window. No CoolSolve gap blocks the file; `missing_features` is empty.
+`cp_p_hex` stays the assigned constant 1300 J/kg·K, not a `cpbar` call over the exchanger, as in the original. The combustor uses 1285 J/kg·K (`cpbar`): the energy balance of the gas over the whole boiler is open by 1.2 %. `cpbar` uses simplified air (79 % N2 / 21 % O2). The envelope uses the ON branch for `Q_dot_u`; the OFF branch only feeds the blend. `T_env` and `T_ref` are fixed at 25 °C. Absolute enthalpies are not variables of this window. No CoolSolve gap blocks the file; `missing_features` is empty.
 
 ## Related models
 

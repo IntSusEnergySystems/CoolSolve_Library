@@ -41,13 +41,13 @@ Ideal gas, closed system, reversible paths (mass constant):
 
 | Inputs | Value | Outputs | Value |
 |---|---|---|---|
-| `m` mass of argon | 0.2 kg | `W_s` / `W_t` / `W_p` boundary work | 19 708 / 22 374 / 21 315 J |
-| `T_i` initial temperature | 26.85 °C (300 K) | `T_f_s` / `T_f_t` / `T_f_p` final temperature | 342.3 / 26.85 / 180.5 °C |
-| `p_i` / `p_f` pressures | 100 / 600 kPa | `Q_s` / `Q_t` / `Q_p` heat | 0 / −22 374 / −11 717 J |
-| `n` polytropic exponent | 1.3 | `gamma` | 1.6695 |
+| `m` mass of argon | 0.2 kg | `W_s` / `W_t` / `W_p` boundary work | 19 625 / 22 374 / 21 315 J |
+| `T_i` initial temperature | 26.85 °C (300 K) | `T_f_s` / `T_f_t` / `T_f_p` final temperature | 341.15 / 26.85 / 180.47 °C |
+| `p_i` / `p_f` pressures | 100 / 600 kPa | `Q_s` / `Q_t` / `Q_p` heat | 0 / −22 374 / −11 722 J |
+| `n` polytropic exponent | 1.3 | `gamma` | 1.6667 |
 
-The work increases from the isentropic to the polytropic and the isothermal
-path, and the heat extracted grows in the same order (comments of the
+At this pressure ratio, the work increases from the isentropic to the polytropic and the isothermal
+path (the order changes near 20 bar: `W` holds only the work of the piston, not the flow work of a compressor), and the heat extracted grows in the same order (comments of the
 original): the isothermal compression removes as much heat as the work
 supplied, the polytropic path (n = 1.3) organises a partial cooling
 representative of a positive-displacement compressor.
@@ -68,9 +68,9 @@ No guesses needed (all-explicit system, largest block 1).
 
 | Path | W [J] (EES) | W [J] (CoolSolve) | Q [J] (EES) | Q [J] (CoolSolve) | T_f [°C] (EES) | T_f [°C] (CoolSolve) |
 |---|---:|---:|---:|---:|---:|---:|
-| a) adiabatic (isentropic) | 19 625 | 19 708 | 0 | 0 | 341.15 | 342.29 |
+| a) adiabatic (isentropic) | 19 625 | 19 625 | 0 | 0 | 341.15 | 341.15 |
 | b) isothermal | 22 374 | 22 374 | −22 374 | −22 374 | 26.85 | 26.85 |
-| c) polytropic n = 1.3 | 21 315 | 21 315 | −11 723 | −11 717 | 180.47 | 180.47 |
+| c) polytropic n = 1.3 | 21 315 | 21 315 | −11 723 | −11 722 | 180.47 | 180.47 |
 
 <!-- FIGURE (added by the maintainer, docs/model_workflow.md §7): T-s diagram of the three compression paths,
      figures/argon_piston_compression_ts.png -->
@@ -79,7 +79,9 @@ No guesses needed (all-explicit system, largest block 1).
 
 EES stored solution of `THD10_R05_E1.EES` (EES 8.423, 42 stored variables),
 compared with `tools/compare_solution.py --ees-units` (rtol=0.001): 38
-common variables, 13 differ, maximum relative difference 5.56e-03.
+common variables, 13 differ, maximum relative difference 5.56e-03. This was made with CoolSolve 0.4.0;
+the ideal-gas `cp` of argon has changed since (520.33 J/kg-K, as in EES) and the isentropic path now agrees:
+19 625 J and 341.15 °C.
 
 - The four display temperatures `T_s[1]`, `T_t[1]`, `T_t[2]`, `T_p[1]`
   (5.56e-03, i.e. 0.15 K) differ because the original converted K to °C with
@@ -128,6 +130,7 @@ Source file (EES 8.423, comments in French):
 - **Level**: equations 39 (< 50) = 0; largest block 1 (≤ 5) = 0; structure 0;
   multi-zone 0; semi-empirical/off-design 0; curated guesses 0 → score 0,
   level 1 (matches the inventory guess).
+- **2026-12-28 — correction** (CoolSolve 0.6.0@1611a8a): results of the present `.sol` (`W_s` 19 625 J, `T_f_s` 341.15 °C, as in EES): the specific heat of argon now agrees with EES. No equation changes.
 - **2026-12-28 — dashboard** `dashboards/main.html`: cylinder at the end of each of the three paths to scale, p-V curves from the same start, work and heat of each path as bars. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Niche
@@ -151,9 +154,6 @@ of each path and the T-s points — the textbook baseline of compression work.
 
 ## Limitations and CoolSolve gaps
 
-- Argon is ideal-gas in EES ('AR') and a real-fluid substance in CoolProp
-  ('Ar'): at 1–6 bar, 300–615 K the difference is a few ‰ on `cp` (see
-  *Verification*), no CoolSolve gap involved.
 - No CoolSolve gap blocks this model.
 
 ## Related models

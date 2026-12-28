@@ -1,9 +1,10 @@
-# Full-power operating point of a 4-stroke gas engine (combustion products with cpbar)
+# Stand-by operating point of a 4-stroke gas engine (combustion products with cpbar)
 
 🔵 **Level 2 · Intermediate** &nbsp;|&nbsp; ⚙️ **Steady-state** &nbsp;|&nbsp; ✅ **Verified** &nbsp;|&nbsp; `CSL-0034`
 
-Steady-state model of a 5 L four-stroke natural-gas engine at its nominal
-(full-power) operating point, as an exercise of the ULiège *machines et systèmes
+Steady-state model of a 5 L four-stroke natural-gas engine that idles: no shaft
+power, intake throttled to 0.18 bar. (The name of the folder, *full power*, comes
+from the import; the full-power point is `CSL-0149`.) It is an exercise of the ULiège *machines et systèmes
 thermiques* course. The combustion products are not described by real-fluid
 properties but by their **mean specific heat** returned by the `cpbar` routine of
 the ULiège combustion library (copied from **CSL-0005**), which is the reason
@@ -235,6 +236,7 @@ which reports
   exercise itself is a single operating point of explicit, mostly linear
   bookkeeping balances with no iteration and no off-design treatment.
 * **2026-10-11**: cpbar: 0/0 guard when the two temperatures coincide (mean cp evaluated over ±0.005 K).
+* **2026-12-28 — correction** (CoolSolve 0.6.0@1611a8a): texts: the point is the stand-by point (`W_dot_sh = 0`, intake at 0.18 bar), not the full-power one. The folder keeps its name.
 * **2026-12-27 — dashboard** `dashboards/main.html`: engine with throttle, fuel, exhaust, shaft and cooling water, power balance bars and the straight load line of power against fuel flow. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps

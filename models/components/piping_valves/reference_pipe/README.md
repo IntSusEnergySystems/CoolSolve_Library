@@ -31,11 +31,11 @@ Pressure drop, as written in the original. `v_pipe_01` is the specific volume, s
 
 The friction-factor equation is the Colebrook equation. The original writes it and does not name it.
 
-Heat gain, as written in the original. The overall resistance uses the insulation thickness on the outer insulation area. It has no cylindrical-log term and no conductivity for the pipe wall. The wall thickness enters only the outer diameter, `D_insulation_pipe_02 = D_in_pipe_02 + 2*(e_pipe_02 + e_insulation_pipe_02)`.
+Heat gain. The insulation is a cylindrical layer between the pipe wall and its outer diameter. The original writes a flat wall on the outer area, `e_insulation/(A_insulation*k_insulation)`, which gives a conductance 30 % too high here. The conductivity of the pipe wall is not counted. The wall thickness enters only the diameters, `D_out_pipe_02 = D_in_pipe_02 + 2*e_pipe_02` and `D_insulation_pipe_02 = D_in_pipe_02 + 2*(e_pipe_02 + e_insulation_pipe_02)`.
 
 - `Q_dot_pipe_02 = epsilon_pipe_02*C_dot_pipe_02*(t_env_pipe_02 - t_su_pipe_02)`
 - `epsilon_pipe_02 = 1 - exp(-NTU_pipe_02)`, `NTU_pipe_02 = AU_pipe_02/C_dot_pipe_02`
-- `1/AU_pipe_02 = 1/(A_in*h_in) + e_insulation/(A_insulation*k_insulation) + 1/(A_insulation*h_out)`
+- `1/AU_pipe_02 = 1/(A_in*h_in) + LN(D_insulation/D_out)/(2*pi*k_insulation*L) + 1/(A_insulation*h_out)`
 - `h_in_pipe_02 = 1000` W/(m²·K). The original says it might be calculated from the water speed.
 - `h_out_pipe_02 = 10` W/(m²·K). The original says it might also be calculated, combining convection and radiation.
 - `Q_dot_pipe_02 = C_dot_pipe_02*(t_ex_pipe_02 - t_su_pipe_02)`
@@ -63,27 +63,29 @@ The sibling `.initials` holds the EES stored values. With that file the solve ta
 
 ## Results
 
-The stored operating point. The EES column is the value stored in the file.
+The stored operating point. The EES column is the value stored in the file, with the flat insulation of the original.
 
 | Quantity | CoolSolve | EES |
 |---|---:|---:|
 | `DELTAp_pipe_01` | 23439.81082 Pa | 23440.45337 Pa |
 | `p_ex_pipe` | 176560.1892 Pa | 176559.5466 Pa |
-| `Q_dot_pipe` | 474.3061201 W | 474.3041201 W |
-| `t_ex_pipe` | 6.118393565 °C | 6.118581062 °C |
+| `Q_dot_pipe` | 365.5965 W | 474.3041201 W |
+| `t_ex_pipe` | 6.092525 °C | 6.118581062 °C |
 | `c_p_pipe_02` | 4202.424522 J/(kg·K) | 4195.960667 J/(kg·K) |
 | `C_dot_pipe_02` | 4202.424522 W/K | 4195.960667 W/K |
-| `NTU_pipe_02` | 0.004714884336 | 0.004722147588 |
-| `epsilon_pipe_02` | 0.004703786717 | 0.004711015778 |
-| `AU_pipe_02` | 19.81394555 W/K | 19.81394555 W/K |
+| `NTU_pipe_02` | 0.003632281 | 0.004722147588 |
+| `epsilon_pipe_02` | 0.003625692 | 0.004711015778 |
+| `AU_pipe_02` | 15.26439 W/K | 19.81394555 W/K |
 | `t_ex_pipe_01` | 6.005528689 °C | (see verification) |
 
-Pressure falls along the pipe. The water warms slightly toward the environment temperature. The heat gain is about 474 W.
+Pressure falls along the pipe. The water warms slightly toward the environment temperature. The heat gain is about 366 W.
 
 <!-- FIGURE (added by the maintainer, docs/model_workflow.md §7): diagram or plot made in CoolSolve,
      saved in figures/, e.g.  ![P-h diagram of the cycle](figures/<name>_ph.png)  + one-line caption -->
 
 ## Verification
+
+The comparison below was made with the insulation resistance of the original (flat wall). Since the correction of 2026-12-28, `AU_pipe_02`, `NTU_pipe_02`, `epsilon_pipe_02`, `Q_dot_pipe` and `t_ex_pipe` differ on purpose.
 
 `compare_solution.py` against the stored solution of `Reference pipe model JL080103.EES`. No `--ees-units` conversion: the file is already `SI MASS DEG PA C J`, and no stored unit string is kPa or kJ.
 
@@ -125,11 +127,12 @@ Source: `~/Nextcloud/thermo_models/modeles/Pipe/Reference pipe model JL080103.EE
 - The variable-information table also holds names that are not in the equation window (CO2 fractions, leakage, and a fragment "Annexe 43"). No sentence of a report is in the equation window, so none is copied here. Those names are not equations of this model.
 - Comments are short English trailing comments. The original section titles are kept. No equation of either elementary model was rewritten.
 - **Level**: 55 equations (1), largest block 1 (0), no procedure or array (0), two elementary models, which is not three coupled components (0), no calibration, off-design sweep or dynamics (0), and the stored root is reached without curated guesses (0) → score 1 → level 1.
-- **2026-12-27 — dashboard** `dashboards/main.html`: the insulated pipe with its section to scale, the thermal resistances, temperature along the pipe and pressure drop against flow. The model is unchanged. Needs a CoolSolve newer than 0.6.
+- **2026-12-28 — correction** (CoolSolve 0.6.0@1611a8a): insulation resistance of a cylinder, `LN(D_insulation/D_out)/(2*pi*k*L)`, instead of a flat wall on the outer area: `AU_pipe_02` 19.81 → 15.26 W/K, `Q_dot_pipe` 474.3 → 365.6 W, `t_ex_pipe` 6.118 → 6.093 °C. New variable `D_out_pipe_02`.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the insulated pipe with its section to scale, the thermal resistances, temperature along the pipe and pressure drop against flow. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 
-The internal and external coefficients are the fixed numbers of the original. One operating point is stored. The same equations accept another mass flow or another geometry. The heat-transfer resistance is the expression written in the file.
+The internal and external coefficients are the fixed numbers of the original. One operating point is stored. The same equations accept another mass flow or another geometry. The conduction in the pipe wall is not counted.
 
 No CoolSolve gap. The file uses assignments, `abs`, `log10`, `exp`, `sqrt` and water property calls.
 

@@ -9,7 +9,7 @@ along a tight duct (epsilon-NTU with wall and insulation resistances) — plus t
 normalized study outputs `DELTAp\DELTAp_duct_n`, `epsilon\epsilon_M_duct_n`,
 `epsilon\epsilon_t_duct_n` and `M\M_ex_duct_n`. It is the model that generated
 the parametric study from which the curve-fit coefficients of the simplified
-duct model `CSL-0170` (e.g. `DELTAp ~ M^1.89`) were fitted; the fits are quoted
+duct model `CSL-0170` (e.g. `DELTAp ~ M^1.88`) were fitted; the fits are quoted
 as comments and not used.
 
 | | |
@@ -30,7 +30,7 @@ its nominal value `M_dot_ex_duct_n` = 1 kg/s) whose results were fitted by the
 power laws of the simplified model. The stored solution is the nominal run:
 supply air 20 °C, humidity ratio 0.01, 1 bar; ambient air 10 °C, humidity ratio
 0.005, 1 bar; the return duct leaks, so ambient air infiltrates
-(`M_dot_leakage_duct` = −0.191 kg/s for 1 kg/s leaving at the duct exit) and the
+(`M_dot_leakage_duct` = −0.207 kg/s for 1 kg/s leaving at the duct exit) and the
 air cools towards the ambient temperature.
 
 ## Model
@@ -40,7 +40,7 @@ normalized ratios of the study; the `Reference model` block connects three
 components (variable names carry the component suffix `_01`, `_02`, `_03`):
 
 1. **01 — continuous pressure drop** of a tight, adiabatic duct: Colebrook's
-   implicit friction factor, `DELTAp = lambda*(L/D)*C^2/2`, humid-air viscosity
+   implicit friction factor, `DELTAp = lambda*(L/D)*C^2/(2*v)`, humid-air viscosity
    and specific volume at the supply state.
 2. **02 — duct leakage**: the leakage flow driven by the mean duct pressure
    minus the ambient pressure through a `zeta = xi/Re^n` law on a leakage area
@@ -74,16 +74,20 @@ variant.
 
 ## Results
 
-| Quantity | EES (stored) | CoolSolve |
-|---|---:|---:|
-| `DELTAp_duct` [Pa] | 234.227 | 233.897 |
-| `M_dot_leakage_duct` [kg/s] | −0.190818 | −0.191069 |
-| `t_ex_duct` [°C] | 16.8082 | 16.8056 |
-| `W_ex_duct` [–] | 0.00904591 | 0.00904465 |
-| `epsilon_t_duct` [–] | 0.319183 | 0.319440 |
-| `epsilon_M_duct` [–] | 0.190818 | 0.191069 |
-| `Q_dot_duct_03` [W] | −1328.25 | −1327.79 |
-| `DELTAp\DELTAp_duct_n` [–] | 1.000115 | 0.998706 |
+The pressure drop of the original leaves out the density of the air
+(`lambda*(L/D)*C^2/2` is in J/kg). The model has it since 2026-12-28; the two
+other columns are the equations of the original.
+
+| Quantity | CoolSolve, corrected | EES (stored) | CoolSolve, original equation |
+|---|---:|---:|---:|
+| `DELTAp_duct` [Pa] | 263.225 | 234.227 | 233.897 |
+| `M_dot_leakage_duct` [kg/s] | −0.206725 | −0.190818 | −0.191069 |
+| `t_ex_duct` [°C] | 16.6747 | 16.8082 | 16.8056 |
+| `W_ex_duct` [–] | 0.00896638 | 0.00904591 | 0.00904465 |
+| `epsilon_t_duct` [–] | 0.332534 | 0.319183 | 0.319440 |
+| `epsilon_M_duct` [–] | 0.206725 | 0.190818 | 0.191069 |
+| `Q_dot_duct_03` [W] | −1302.26 | −1328.25 | −1327.79 |
+| `DELTAp\DELTAp_duct_n` [–] | 1.000094 | 1.000115 | 0.998706 |
 
 Pressure falls along the duct, ambient air infiltrates and the air leaves cooler
 and drier than it enters, close to the ambient state — as in the original.
@@ -92,6 +96,9 @@ and drier than it enters, close to the ambient state — as in the original.
      saved in figures/, e.g.  ![DELTAp vs M_dot_ex_duct](figures/return_duct_paramid_dp.png)  + one-line caption -->
 
 ## Verification
+
+The comparison below was made on the equations of the original, before the
+density was added to `DELTAp_duct_01`.
 
 Against the stored solution of `Return_Duct_ParamID_EES_Model_JL080317.EES`
 (`tools/compare_solution.py`, work folder `reference_full.csv`): **114 common
@@ -162,7 +169,8 @@ within the "different property backend" tolerance of `ees_import.md` §11.
   (stored `.initials`) → 0. Score 4 → level 3; moved down to 2: a short,
   well-conditioned component model close to textbook material, in line with the
   `level_guess` of the inventory and the level 1 of `CSL-0170`.
-- **2026-12-27 — dashboard** `dashboards/main.html`: the three duct sub-models in series, with pressure drop and effectiveness of the detailed model against the power-law fits of the original. The model is unchanged. Needs a CoolSolve newer than 0.6.
+- **2026-12-28 — correction** (CoolSolve 0.6.0@1611a8a): `DELTAp_duct_01` had no density: `lambda*(L/D)*C^2/(2*v)` instead of `lambda*(L/D)*C^2/2`. `DELTAp_duct` 233.9 → 263.2 Pa, `M_dot_leakage_duct` −0.1911 → −0.2067 kg/s, `t_ex_duct` 16.81 → 16.67 °C. The three nominal values are renewed (263.2 Pa, 0.2067, 0.3325) and the curve fits redone on 0.1 to 1 kg/s: exponents 1.8823, 0.2549 and −0.4162 instead of 1.8899, 0.2599 and −0.4398. The same procedure on the equations of the original gives back 1.8899, 0.2599 and −0.4337.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the three duct sub-models in series, with pressure drop and effectiveness of the detailed model against the power-law fits of the original. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

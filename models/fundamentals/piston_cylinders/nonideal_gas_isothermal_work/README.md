@@ -62,8 +62,8 @@ $$W_b = -N\left[R\,T\ln\frac{v_2}{v_1} + k\left(\frac{1}{v_2}-\frac{1}{v_1}\righ
 | `T` isothermal temperature | 76.85 °C (350 K) | `W_b_EES` boundary work (integral) | −403 297.8 J |
 | `k` EOS parameter | 1E4 Pa·m⁶/kmol² (10 kPa·m⁶/kmol²) | `W_b_hand` boundary work (closed form) | −403 297.8 J |
 
-The negative sign means that the gas receives work: it expands and pushes on
-the surroundings, which do work on it.
+`W_b` is the work received by the gas. It is negative: the gas expands, pushes on
+the surroundings and delivers 403 kJ.
 
 ## How to run
 
@@ -81,8 +81,8 @@ No guess values are needed. The baseline is `nonideal_gas_isothermal_work.sol`.
 
 The 0.2 kmol of gas expand from a molar volume of 10 to 20 m³/kmol (2 → 4 m³)
 at 350 K. The pressure drops from 290.9 kPa to **145.47 kPa** and the boundary
-work is **W_b = −403.3 kJ** for both evaluations (negative: work received by
-the gas). The two evaluations agree because CoolSolve integrates $P\,dv$ with
+work is **W_b = −403.3 kJ** for both evaluations (work received by the gas, negative: it delivers
+403 kJ). The two evaluations agree because CoolSolve integrates $P\,dv$ with
 RK4 on the same interval; the small difference with the EES value comes from
 EES's own quadrature (see *Verification*).
 
@@ -190,6 +190,7 @@ Source file (EES 10.836, comments in French), collection of S. Quoilin:
   parameter, not time). CoolSolve nevertheless routes any model with an
   `INTEGRAL` call to its dynamic solver, which is why the `-d` analysis reports
   a non-square system and 0 blocks.
+- **2026-12-28 — correction** (CoolSolve 0.6.0@1611a8a): texts: the gas expands and delivers 403 kJ; `W_b` is the work it receives, hence the sign.
 - **2026-12-28 — dashboard** `dashboards/main.html`: cylinder before and after to scale, p(V) curve of the equation of state with the work shaded, ideal-gas comparison. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations
@@ -203,8 +204,8 @@ Model limits:
   $R\,T/v$ term, i.e. the gas behaves almost ideally (about 0.03 % on the work).
   The exercise asks for the unit of $k$, not for a real-fluid computation;
 - the work integral of the equilibrium pressure describes a quasi-static
-  (reversible) path, as in the original. The work is negative because the gas
-  expands and the surroundings do work **on** it.
+  (reversible) path, as in the original. `W_b`, the work received, is negative because the gas
+  expands and does work on the surroundings.
 
 ## Related models
 

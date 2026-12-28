@@ -118,17 +118,17 @@ maximum pressure is `p_3`.
 
 | Quantity | CoolSolve | EES stored |
 |---|---:|---:|
-| `eta_otto` [-] | 0.5948715054 | 0.5933727413 |
-| `eta_th_otto` [-] | 0.5948715053 | 0.5933725762 |
-| `T_3` [K] | 1974.682133 | 1967.403357 |
-| `p_3` [Pa] | 6.087775519×10⁶ | 6.065335677×10⁶ |
-| `w_exp - w_cp` [J/kg] | 518818.6664 | 515403.5175 |
-| `m*(w_exp - w_cp)` [J] | 351.9256458 | 349.6316150 |
-| `T_2` [K] | 760.6228739 | 757.818929 |
-| `p_2` [Pa] | 2.344935032×10⁶ | 2.336290711×10⁶ |
-| `Q_dot_comb` [J] | 591.5994338 | 589.2276316 |
-| `c_p` [J/kg-K] | 1006.696305 | 1005.126794 |
-| `k` [-] | 1.401347791 | 1.399707374 |
+| `eta_otto` [-] | 0.5933725766 | 0.5933727413 |
+| `eta_th_otto` [-] | 0.5933725766 | 0.5933725762 |
+| `T_3` [K] | 1967.402969 | 1967.403357 |
+| `p_3` [Pa] | 6.065334481×10⁶ | 6.065335677×10⁶ |
+| `w_exp - w_cp` [J/kg] | 515439.3268 | 515403.5175 |
+| `m*(w_exp - w_cp)` [J] | 349.6333686 | 349.6316150 |
+| `T_2` [K] | 757.8190311 | 757.818929 |
+| `p_2` [Pa] | 2.336291025×10⁶ | 2.336290711×10⁶ |
+| `Q_dot_comb` [J] | 589.2307501 | 589.2276316 |
+| `c_p` [J/kg-K] | 1005.197315 | 1005.126794 |
+| `k` [-] | 1.399707375 | 1.399707374 |
 
 `eta_otto` and `eta_th_otto` agree with each other. State 1 is 308.15 K and
 1×10⁵ Pa; state 4 is 800 K.
@@ -148,45 +148,17 @@ K→°C conversion of the `T` names would move them off the stored values.
 
 `compare_solution.py` on `otto_cycle_cengel.sol` against `reference/ees_variables.csv`:
 
-> 23 common variables, 11 differ (rtol=0.001); only in EES: 2; only in CoolSolve: 1
+> 23 common variables, 0 differ (rtol=0.001); only in EES: 2; only in CoolSolve: 1
 
-Maximum relative difference over all common variables, as printed in the tool's
-table: **6.58e-03** (`w_cp`; `w_exp` prints the same 6.58e-03).
+Compared again on 2026-12-28 (CoolSolve 0.6.0@1611a8a), from the stored values of the table above. The largest relative
+difference is **7.0e-05**, on `c_p`, `c_v`, `w_cp` and `w_exp`: 1005.197 against 1005.127 J/kg-K for `c_p`, the molar mass of air.
+`k`, the efficiencies, the temperatures and the pressures agree within 3e-07, `Q_dot_comb` within 6e-06.
 
-| Variable | EES | CoolSolve | rel. diff |
-|---|---:|---:|---:|
-| `w_cp` | 322906 | 325046 | 6.58e-03 |
-| `w_exp` | 838310 | 843865 | 6.58e-03 |
-| `Q_dot_comb` | 589.228 | 591.599 | 4.01e-03 |
-| `T_2` | 757.819 | 760.623 | 3.69e-03 |
-| `p_2` | 2.33629e+06 | 2.34494e+06 | 3.69e-03 |
-| `p_3` | 6.06534e+06 | 6.08778e+06 | 3.69e-03 |
-| `T_3` | 1967.4 | 1974.68 | 3.69e-03 |
-| `eta_th_otto` | 0.593373 | 0.594872 | 2.52e-03 |
-| `eta_otto` | 0.593373 | 0.594872 | 2.52e-03 |
-| `c_p` | 1005.13 | 1006.7 | 1.56e-03 |
-| `k` | 1.39971 | 1.40135 | 1.17e-03 |
-
-`c_v` is under the tolerance (718.377 against 718.098, rel. diff 3.89e-04).
-`R` and `m` differ by 6.45e-05, the molar mass of Air. `p_4` is 1.39e-10.
-`V_2` and `V_3` are 5.00e-11. `r_c`, `p_1`, `T_1`, `T_4`, `V_1` and `V_4`
-print 0.00e+00.
-
-The root difference is `cp(Air)` at 35 °C: CoolProp 1006.696 J/kg-K, EES
-1005.127 J/kg-K (1.56e-03). `k = c_p/c_v` follows it (1.17e-03) because `c_v`
-is inside the tolerance. From that `k`:
-
-- `eta_th_otto = 1 - 1/r_c^(k-1)` and `eta_otto` (the same cold air-standard
-  result) are 2.52e-03.
-- The compression block gives `T_2` and `p_2` at 3.69e-03. The expansion block
-  gives `T_3` and `p_3` at 3.69e-03.
-- `Q_dot_comb = m*c_v*(T_3-T_2)` is 4.01e-03.
-- `w_cp = c_v*(T_2-T_1)` and `w_exp = c_v*(T_3-T_4)` are 6.58e-03. The
-  temperature change carries the `k` difference, and that is the largest
-  relative difference.
+With CoolSolve 0.3.0, `cp(Air)` at 35 °C was 1006.696 J/kg-K (1.56e-03 higher) and 11 variables differed, by 6.58e-03 at
+most (`w_cp`). The ideal-gas data of CoolSolve have changed since.
 
 No enthalpy is computed, so the usual CoolProp ideal-gas Air enthalpy offset
-(about +126 kJ/kg against EES) does not appear. The `c_p` gap is 1.57 J/kg-K.
+(about +126 kJ/kg against EES) does not appear.
 
 Names only in the EES list: `cp` (1004.616) and `cv` (717.587). They are not
 in the equation window and they are not equal to `c_p` and `c_v`. The name
@@ -196,7 +168,7 @@ Passing `t=T_1` with `T_1 = 308.15` makes CoolSolve read 308.15 °C. That run
 gives `c_p = 1046.94` J/kg-K and `eta_otto = 0.573251`, which does not match
 the stored solution. The call therefore receives `T_1 - 273.15` (35 °C).
 CoolSolve also warns that 35 looks like Fahrenheit and mentions 1.67 °C. The
-solved `c_p` is the 35 °C value, 1006.696 J/kg-K, the same number as
+solved `c_p` is the 35 °C value, 1005.197 J/kg-K, the same number as
 `cp(Air, T=35)`.
 
 ## Source and attribution
@@ -239,6 +211,7 @@ Published under the library licence (MIT).
   → 0; constant specific heats, no calibration, off-design, part-load or
   dynamics → 0; the compression block does not converge without the stored
   guesses → 1. Score 1 → **level 1**.
+- **2026-12-28 — correction** (CoolSolve 0.6.0@1611a8a): results of the present `.sol` and comparison renewed (`T_3` 1967.40 K, `eta_otto` 0.59337): the specific heats of air now agree with EES. No equation changes.
 - **2026-12-27 — dashboard** `dashboards/main.html`: cylinder at both dead centres, p-V diagram of the cycle with the model exponent, efficiency against compression ratio, states and energy per cycle. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
