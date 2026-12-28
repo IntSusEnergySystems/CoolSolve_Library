@@ -133,6 +133,7 @@ Original download page in the file header:
 - **Level**: equations 9 → 0; largest block 1 → 0; no functions/arrays → 0;
   no multi-zone → 0; no calibration/off-design → 0; no tuned numerics → 0.
   Score 0 → level 1.
+- **2026-12-27 — dashboard** `dashboards/main.html`: car with drag and rolling-resistance arrows to scale and power against speed with its two parts. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Engine dynamometer test</title>
+  <style>
+    .d text { fill: var(--cs-fg); font: 14px system-ui, sans-serif; }
+    .d .n { fill: var(--cs-muted); font-size: 13px; }
+    .d .h { font-weight: 700; font-size: 15px; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+
+<header class="cs-header">
+  <h1>Engine dynamometer test</h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+  <section class="cs-card cs-two-thirds">
+    <h2>Four-stroke engine on the brake</h2>
+    <svg class="d" viewBox="0 0 640 340" role="img" aria-label="Three-cylinder engine coupled to a dynamometer with a torque arm resting on a force scale">
+      <defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="var(--cs-s0)"/></marker></defs>
+      <rect x="40" y="90" width="200" height="140" rx="12" fill="#94a3b8"/>
+      <path d="M62 60h36v30H62zM122 60h36v30h-36zM182 60h36v30h-36z" fill="#94a3b8" stroke="var(--cs-card)" stroke-width="2"/>
+      <rect x="240" y="152" width="170" height="16" fill="#64748b"/>
+      <circle cx="470" cy="160" r="66" fill="#64748b"/><circle cx="470" cy="160" r="12" fill="#cbd5e1"/>
+      <path d="M470 154H610V166H470Z" fill="#d97706"/>
+      <path d="M610 168V226" stroke="#d97706" stroke-width="4"/>
+      <rect x="580" y="226" width="56" height="30" rx="4" fill="#334155"/>
+      <path d="M298 126a40 40 0 0 1 56 0" fill="none" stroke="var(--cs-s0)" stroke-width="5" marker-end="url(#a)"/>
+      <path d="M470 270H610M470 262v16M610 262v16" stroke="var(--cs-muted)"/>
+      <g id="dr"></g>
+    </svg>
+  </section>
+  <section class="cs-card cs-third">
+    <h2>Results</h2>
+    <div class="cs-kpis">
+      <cs-value expr="-W_dot_sh" units="W" unit="kW" label="Shaft power" decimals="1"></cs-value>
+      <cs-value name="Tau" label="Torque [N·m]" decimals="1"></cs-value>
+      <cs-value name="bmep" label="bmep" decimals="2"></cs-value>
+    </div>
+    <div class="cs-inputs">
+      <cs-input name="W_dot_sh_dyna" label="Brake reading (negative = delivered)" unit="kW" min="-100" max="-10" step="0.2"></cs-input>
+      <cs-input name="N" label="Speed (rev/min)" min="2000" max="6500" step="100"></cs-input>
+      <cs-input name="eta_dyna" label="Dynamometer efficiency" min="0.8" max="1" step="0.01"></cs-input>
+      <cs-input name="eta_m" label="Mechanical efficiency" min="0.6" max="0.95" step="0.01"></cs-input>
+      <cs-input name="V_s_tot" label="Displacement" unit="L" min="1.6" max="5" step="0.1"></cs-input>
+    </div>
+    <div class="cs-buttons">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+  </section>
+  <section class="cs-card">
+    <h2>From the cylinders to the brake</h2>
+    <svg class="d" viewBox="0 0 1100 190" role="img" aria-label="Indicated power split into friction, dynamometer loss and measured power"><g id="pw"></g></svg>
+  </section>
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id), val = (n) => CoolSolve.value(n);
+  const txt = (x, y, t, c = '', a = 'start') => `<text x="${x}" y="${y}" class="${c}" text-anchor="${a}">${t}</text>`;
+  CoolSolve.onData(() => {
+    const Wi = -val('W_dot_i') / 1000, Ws = -val('W_dot_sh') / 1000, Wf = -val('W_dot_f') / 1000, Wd = -val('W_dot_sh_dyna') / 1000;
+    const T = val('Tau'), N = val('N');
+    if (!isFinite(T)) return;
+    let g = txt(140, 150, `${val('n_c')} cylinders`, 'h', 'middle').replace('class="h"', 'class="h" style="fill:#111"') + `<text x="140" y="172" text-anchor="middle" style="fill:#111">${(val('V_s_tot') * 1000).toFixed(1)} L, 4-stroke</text>`;
+    g += txt(140, 254, 'Engine', 'h', 'middle') + txt(470, 254, 'Dynamometer', 'h', 'middle');
+    g += txt(326, 60, `${N} rev/min`, 'h', 'middle') + txt(326, 80, `ω = ${val('omega').toFixed(0)} rad/s`, 'n', 'middle') + txt(326, 100, `torque ${T.toFixed(0)} N·m`, 'n', 'middle');
+    g += txt(326, 196, `shaft ${Ws.toFixed(1)} kW`, 'h', 'middle');
+    g += txt(470, 80, `reads ${Wd.toFixed(1)} kW`, 'h', 'middle') + txt(608, 144, `${T.toFixed(0)} N`, 'h', 'middle') + txt(540, 292, 'torque arm of 1 m (illustration)', 'n', 'middle') + txt(540, 310, 'the force equals the torque', 'n', 'middle');
+    g += txt(608, 246, 'scale', 'n', 'middle').replace('class="n"', 'style="fill:#fff"');
+    $('dr').innerHTML = g;
+    const sc = 1000 / Wi;
+    const seg = (x, y, v, col, a, b) => `<rect x="${x}" y="${y}" width="${v * sc}" height="44" fill="${col}" stroke="var(--cs-card)" stroke-width="2"/>` + (v * sc > 90 ? `<text x="${x + v * sc / 2}" y="${y + 27}" text-anchor="middle" style="fill:#111">${a} ${v.toFixed(1)} kW</text>` : '') + (b ? txt(x + v * sc / 2, y + 66, `${a} ${v.toFixed(1)} kW`, 'n', 'middle') : '');
+    let p = txt(50, 22, `Indicated power ${Wi.toFixed(1)} kW (mechanical efficiency ${val('eta_m')})`, 'h');
+    p += seg(50, 32, Ws, '#60a5fa', 'shaft') + seg(50 + Ws * sc, 32, Wf, '#f97316', 'friction');
+    p += txt(50, 108, `Shaft power, read through the dynamometer (efficiency ${val('eta_dyna')})`, 'h');
+    p += seg(50, 118, Wd, '#4ade80', 'measured') + seg(50 + Wd * sc, 118, Ws - Wd, '#cbd5e1', 'dynamometer loss', true);
+    $('pw').innerHTML = p;
+  });
+</script>
+</body>
+</html>

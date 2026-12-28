@@ -75,6 +75,7 @@ from the file; they match `1e3*M_dot_i/V` and the other index definitions.
   so. Equations unchanged.
 - **Level**: 30 equations, largest block 1, no routine or array → score 0 →
   level 1.
+- **2026-12-27 — dashboard** `dashboards/main.html`: car with air, fuel and exhaust flows, magnified composition bar, table of the emission indices and grams per km. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations
 

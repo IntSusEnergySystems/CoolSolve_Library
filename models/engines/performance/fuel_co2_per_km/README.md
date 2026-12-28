@@ -194,6 +194,7 @@ under the library licence (MIT).
   the consumption are given data (no calibration, off-design, part-load or
   dynamics) → 0; converges from the default guess in 0 iterations, without
   a tuned configuration → 0. Score 0 → **level 1**.
+- **2026-12-27 — dashboard** `dashboards/main.html`: car with fuel, CO2 and water per km, mass balance bars and CO2 against consumption for both fuels. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

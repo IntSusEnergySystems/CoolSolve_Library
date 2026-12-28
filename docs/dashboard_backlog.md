@@ -105,14 +105,14 @@ A small exercise deserves a small page: a drawing, two or three results, two sli
 - [x] `CSL-0221` supercharged_engine_air_flow · **G** · compressor, engine, air flow; pressure ratio
 - [x] `CSL-0223` turbocharged_engine_expander · **A** · turbocharger and engine, temperatures before and after the turbine
 - [x] `CSL-0272` gas_engine_identified_nominal_point · **F** · engine block, nominal point, identified parameters; heat balance bar
-- [ ] `CSL-0151` engine_derating_iso3046 · **K** · power available against altitude or ambient temperature, solved point marked
-- [ ] `CSL-0188` fuel_co2_per_km · **K** · car, litres per 100 km, grams CO2 per km; bar against a reference line only if the model has one
-- [ ] `CSL-0244` engine_dynamometer_test · **G** · engine and brake arm with force, torque, speed, power
-- [ ] `CSL-0273` engine_data_coherence_derating · **F** · table of data-sheet value against computed value, derating curve
-- [ ] `CSL-0274` scania_marine_diesel_handbook · **F** · curves of torque, power and consumption from the arrays of the model
-- [ ] `CSL-0278` vehicle_exhaust_emissions · **K** · exhaust composition as a stacked bar, emissions in g/km or g/kWh
-- [ ] `CSL-0279` engine_bsfc_bore_stroke_afr · **G** · cylinder with bore and stroke to scale; bmep, torque, consumption
-- [ ] `CSL-0403` road_load_power · **B** · car with rolling resistance and drag arrows; power against speed, both parts and the total
+- [x] `CSL-0151` engine_derating_iso3046 · **K** · power available against altitude or ambient temperature, solved point marked
+- [x] `CSL-0188` fuel_co2_per_km · **K** · car, litres per 100 km, grams CO2 per km; bar against a reference line only if the model has one
+- [x] `CSL-0244` engine_dynamometer_test · **G** · engine and brake arm with force, torque, speed, power
+- [x] `CSL-0273` engine_data_coherence_derating · **F** · table of data-sheet value against computed value, derating curve
+- [x] `CSL-0274` scania_marine_diesel_handbook · **F** · curves of torque, power and consumption from the arrays of the model
+- [x] `CSL-0278` vehicle_exhaust_emissions · **K** · exhaust composition as a stacked bar, emissions in g/km or g/kWh
+- [x] `CSL-0279` engine_bsfc_bore_stroke_afr · **G** · cylinder with bore and stroke to scale; bmep, torque, consumption
+- [x] `CSL-0403` road_load_power · **B** · car with rolling resistance and drag arrows; power against speed, both parts and the total
 - [ ] `CSL-0178` intake_valve_sizing · **B** · cylinder head from below with the intake valve to scale; gas speed in the valve
 - [ ] `CSL-0185` diesel_injection_sizing · **J** · crank circle with the injection sector; injected volume, duration
 - [ ] `CSL-0206` gasoline_double_injection · **J** · crank circle with the two injection sectors

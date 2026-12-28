@@ -189,6 +189,7 @@ MCI, TP3, exercise 5. Published under the library licence (MIT).
   efficiencies are given data (no calibration, off-design, part-load or
   dynamics) → 0; converges from the default guess in 3 iterations, without
   a tuned configuration → 0. Score 0 → **level 1**.
+- **2026-12-27 — dashboard** `dashboards/main.html`: engine on the brake with speed, torque and power, and the split of the indicated power into friction, dynamometer loss and reading. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

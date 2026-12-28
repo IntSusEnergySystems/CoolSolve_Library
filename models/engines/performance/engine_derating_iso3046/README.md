@@ -150,6 +150,7 @@ Published under the library licence (MIT).
   used → 1; no multi-zone/multi-component structure → 0; semi-empirical
   correction law (ISO derating) → 1; no curated guesses needed → 0.
   Score 2 → **level 2**.
+- **2026-12-27 — dashboard** `dashboards/main.html`: reference and site power drawn to scale, derating factor, power against altitude and air temperature, both exercises selectable. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations
 

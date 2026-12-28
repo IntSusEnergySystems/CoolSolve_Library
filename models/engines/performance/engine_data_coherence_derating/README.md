@@ -136,6 +136,7 @@ common variables agree to < 2.6e-4 (mostly exact).
 - The original header stamps the file as an exam resolution; per the
   maintainer decision on exams (`sources/thermo_models/README.md`) it is
   published here as a worked example.
+- **2026-12-27 — dashboard** `dashboards/main.html`: data-sheet values against computed ones, heat balance, derating against altitude, with two warnings on the model (temperature ratio, CO2). The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

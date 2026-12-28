@@ -152,6 +152,7 @@ licence stamp P. Ngendakumana). Authors P. Ngendakumana, R. Dickes
 - **Level**: equations 24 → 0; largest block 1 → 0; no special structure → 0;
   not multi-zone → 0; no calibration/off-design → 0; default guesses → 0.
   Score 0 → level 1.
+- **2026-12-27 — dashboard** `dashboards/main.html`: cylinder to scale with air and fuel flows, specific consumptions, and consumption against intake pressure, with a warning on the data. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

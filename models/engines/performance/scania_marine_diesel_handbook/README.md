@@ -177,6 +177,7 @@ CoolSolve Library workers (MIT).
 - **Level**: score of docs/taxonomy.md §3 — equations 88 (1), largest block
   1 (0), no functions/arrays (0), no multi-zone structure (0), semi-empirical
   ISO 3046-type derating law (1), no curated guesses (0) → score 2 → **level 2**.
+- **2026-12-27 — dashboard** `dashboards/main.html`: fuel heat balance, handbook against computed values and derated power against altitude for the four engines. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 
