@@ -104,10 +104,33 @@ def data_of(cs, folder, main):
     sys.exit("no data document in the export of " + main)
 
 
+def active(bare, values):
+    """Blank the lines of the $IF branches that the solver skips, so that an input is changed where it counts."""
+    texts = {m[1].lower(): m[2] for m in re.finditer(r"(?m)^[ \t]*(\w+\$)[ \t]*=[ \t]*'([^']*)'", bare)}
+    texts.update({k.lower(): v for k, v in values.items() if isinstance(v, str)})
+
+    def holds(cond):        # name$='text' with OR; a parametric table is never running here
+        return any(m[2].strip() == texts.get(m[1].lower(), "").strip() for m in re.finditer(r"(\w+\$)\s*=\s*'([^']*)'", cond))
+    out, stack = [], []
+    for ln in bare.splitlines(True):
+        m = re.match(r"\s*\$(ifnot|if|else|endif)\b(.*)", ln, re.I | re.S)
+        word = m[1].lower() if m else ""
+        if word in ("if", "ifnot"):
+            stack.append(holds(m[2]) == (word == "if"))
+        elif word == "else" and stack:
+            stack[-1] = not stack[-1]
+        elif word == "endif" and stack:
+            stack.pop()
+        out.append(ln if all(stack) and not m else re.sub(r"[^\n]", " ", ln))
+    return "".join(out)
+
+
 def set_inputs(code, values):
     """Rewrite `name = constant` in the code, outside comments. Returns the code and the names not found."""
     blank = lambda m: re.sub(r"[^\n]", " ", m.group())
     bare = re.sub(r"\{.*?\}|\"[^\"]*\"", blank, code, flags=re.S)
+    keep = active(bare, values)
+    bare = keep if len(keep) == len(code) else bare
     missing = []
     for name, value in values.items():
         num = r"'[^']*'" if isinstance(value, str) else r"[-+]?[\d.]+(?:[eE][-+]?\d+)?(?:[ \t]*[-+*/^][ \t]*[-+]?[\d.]+(?:[eE][-+]?\d+)?)*"
