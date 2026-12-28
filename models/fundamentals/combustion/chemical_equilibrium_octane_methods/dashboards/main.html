@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Chemical equilibrium of octane, two methods</title>
+  <style>
+    .draw text { font: 14px system-ui, sans-serif; fill: var(--cs-fg); }
+    .draw .k { fill: var(--cs-muted); font-size: 13px; }
+    .draw .b { font-weight: 600; font-size: 15px; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+<header class="cs-header">
+  <h1>Equilibrium of octane in 120 % air: two methods, one answer</h1>
+  <cs-status></cs-status>
+</header>
+<main class="cs-page">
+  <section class="cs-card cs-two-thirds">
+    <h2>Reaction, per kmol of octane</h2>
+    <svg class="draw" viewBox="0 0 640 300" role="img" aria-label="Octane and air enter a reactor at fixed temperature and pressure and leave as six species in equilibrium under two dissociation reactions">
+      <path d="M10 130H150" stroke="#60a5fa" stroke-width="16" fill="none"/>
+      <path d="M370 130H430" stroke="#dc2626" stroke-width="16" fill="none"/>
+      <rect x="150" y="56" width="220" height="150" rx="28" fill="none" stroke="#94a3b8" stroke-width="10"/>
+      <text class="b" x="260" y="92" text-anchor="middle">equilibrium at</text>
+      <text class="b" x="260" y="120" text-anchor="middle" id="tp"></text>
+      <text x="260" y="156" text-anchor="middle">CO2 ⇌ CO + ½ O2</text>
+      <text x="260" y="182" text-anchor="middle">N2 + O2 ⇌ 2 NO</text>
+      <text class="b" x="10" y="72">C8H18</text>
+      <text x="10" y="94">+ <tspan id="o2"></tspan> O2</text>
+      <text x="10" y="114" id="n2"></text>
+      <text class="k" x="10" y="164">120 % of the</text>
+      <text class="k" x="10" y="182">stoichiometric air</text>
+      <g id="prod"></g>
+      <text x="260" y="248" text-anchor="middle" id="k1"></text>
+      <text x="260" y="272" text-anchor="middle" id="k2"></text>
+    </svg>
+  </section>
+  <section class="cs-card cs-third">
+    <h2>Result and inputs</h2>
+    <div class="cs-kpis">
+      <cs-value name="y_CO" label="CO" unit="%" decimals="3"></cs-value>
+      <cs-value name="y_NO" label="NO" unit="%" decimals="3"></cs-value>
+      <cs-value name="y_O2" label="O2" unit="%" decimals="2"></cs-value>
+    </div>
+    <div class="cs-inputs" style="margin-top:16px">
+      <cs-input name="T" label="Temperature" min="1200" max="1800" step="25"></cs-input>
+      <cs-input name="P" label="Pressure" unit="bar" min="1" max="10" step="1"></cs-input>
+    </div>
+    <div class="cs-buttons"><cs-button action="solve"></cs-button><cs-button action="reset-inputs"></cs-button></div>
+  </section>
+  <section class="cs-card cs-two-thirds">
+    <h2>Mole fractions by the two methods (log scale)</h2>
+    <svg class="draw" id="bars" viewBox="0 0 640 340" role="img" aria-label="For each of the six species, one bar for the law of mass action and one for the Lagrange multipliers"></svg>
+  </section>
+  <section class="cs-card cs-third">
+    <h2>Lagrange: element potentials</h2>
+    <svg class="draw" id="lam" viewBox="0 0 320 340" role="img" aria-label="Table of the four element potentials and the largest difference between the two methods"></svg>
+  </section>
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const SP = ['N2', 'H2O', 'CO2', 'O2', 'NO', 'CO'];
+  // atoms of C, H, O, N in each species
+  const A = { CO2: [1, 0, 2, 0], CO: [1, 0, 1, 0], H2O: [0, 2, 1, 0], N2: [0, 0, 0, 2], O2: [0, 0, 2, 0], NO: [0, 0, 1, 1] };
+  // Lagrange: ln y_i = sum(l_j a_ij) - g_i/RT - ln(P/P_ref), with the atom balances C, O, N and sum(y) = 1.
+  // Hydrogen is only in H2O, so the H balance gives n_H2O = 9 kmol directly.
+  const FREE = ['N2', 'CO2', 'O2', 'NO', 'CO'];
+  function lagrange(g, lnP, b) {
+    const at = (k, u) => Math.exp(A[k][0] * u[0] + A[k][2] * u[1] + A[k][3] * u[2] - g[k] - lnP);
+    const sum = (u, j) => FREE.reduce((acc, k) => acc + at(k, u) * (j < 0 ? 1 : A[k][j]), 0);
+    const res = (u) => { const n = Math.exp(u[3]); return [Math.log(sum(u, 0) * n / b[0]), Math.log((sum(u, 2) * n + 9) / b[2]), Math.log(sum(u, 3) * n / b[3]), Math.log(sum(u, -1) + 9 / n)]; };
+    const O = (Math.log(0.03) + lnP + g.O2) / 2;
+    let u = [Math.log(0.1) + lnP + g.CO2 - 2 * O, O, (Math.log(0.74) + lnP + g.N2) / 2, Math.log(76)];
+    for (let it = 0; it < 100; it++) {
+      const r = res(u);
+      if (Math.max(...r.map(Math.abs)) < 1e-11) break;
+      const J = r.map(() => []);
+      for (let k = 0; k < 4; k++) { const w = u.slice(); w[k] += 1e-6; res(w).forEach((x, i) => J[i][k] = (x - r[i]) / 1e-6); }
+      const M = J.map((row, i) => [...row, -r[i]]);
+      for (let k = 0; k < 4; k++) {
+        let p = k; for (let i = k + 1; i < 4; i++) if (Math.abs(M[i][k]) > Math.abs(M[p][k])) p = i;
+        [M[k], M[p]] = [M[p], M[k]];
+        for (let i = 0; i < 4; i++) if (i !== k) { const f = M[i][k] / M[k][k]; M[i] = M[i].map((x, j) => x - f * M[k][j]); }
+      }
+      const d = M.map((row, k) => row[4] / row[k]), step = Math.min(1, 1 / Math.max(...d.map(Math.abs)));
+      u = u.map((x, k) => x + step * d[k]);
+    }
+    const y = Object.fromEntries(FREE.map((k) => [k, at(k, u)]));
+    y.H2O = 9 / Math.exp(u[3]);
+    return { u, y };
+  }
+  CoolSolve.onData(() => {
+    const v = CoolSolve.value, T = v('T'), P = v('P'), RT = v('R') * v('T_K'), a = v('a');
+    if (!isFinite(v('y_CO'))) return;
+    $('tp').textContent = `${(T + 273.15).toFixed(0)} K, ${(P / 1e5).toFixed(P < 1e6 ? 1 : 0)} bar`;
+    $('o2').textContent = a.toFixed(1); $('n2').textContent = `+ ${(3.76 * a).toFixed(1)} N2`;
+    const amt = { CO2: 'b', CO: 'c', H2O: 'd', N2: 'e', O2: 'f', NO: 'g' };
+    $('prod').innerHTML = '<text class="b" x="440" y="52">Products [kmol]</text>' + SP.map((s, k) => `<text x="440" y="${80 + 24 * k}">${s}</text><text x="600" y="${80 + 24 * k}" text-anchor="end">${v(amt[s]).toFixed(v(amt[s]) < 1 ? 4 : 2)}</text>`).join('') + `<text class="k" x="440" y="228">total</text><text class="k" x="600" y="228" text-anchor="end">${v('n_tot').toFixed(2)}</text>`;
+    const e = (x) => x.toExponential(3).replace(/e(.*)/, ' ×10^$1').replace('^-', '^−').replace(/\^(.*)/, (m, p) => [...p].map((c) => '⁰¹²³⁴⁵⁶⁷⁸⁹⁻'['0123456789−'.indexOf(c)] || '').join(''));
+    $('k1').textContent = `K1 = y CO · √(y O2 · P/P ref) / y CO2 = ${e(v('K_1'))}`;
+    $('k2').textContent = `K2 = y NO² / (y O2 · y N2) = ${e(v('K_2'))}`;
+    const g = Object.fromEntries(FREE.map((k) => [k, v(`g|o_${k}`) / RT]));
+    const L = lagrange(g, Math.log(P / v('P_ref')), [8, 18, 2 * a, 2 * 3.76 * a]);
+    const px = (f) => 60 + 430 * (Math.log10(Math.max(f, 1e-6)) + 6) / 6;
+    let h = '<rect x="60" y="2" width="14" height="12" fill="var(--cs-s0)"/><text x="80" y="13">law of mass action (model)</text><rect x="320" y="2" width="14" height="12" fill="var(--cs-cycle)"/><text x="340" y="13">Lagrange (solved here)</text>';
+    let worst = 0;
+    SP.forEach((s, k) => {
+      const y = 30 + 46 * k, m = v('y_' + s), l = L.y[s];
+      worst = Math.max(worst, Math.abs(l / m - 1));
+      h += `<text x="52" y="${y + 22}" text-anchor="end">${s}</text><rect x="60" y="${y}" width="${(px(m) - 60).toFixed(1)}" height="17" fill="var(--cs-s0)"/><rect x="60" y="${y + 19}" width="${(px(l) - 60).toFixed(1)}" height="17" fill="var(--cs-cycle)"/>`;
+      h += `<text x="${(px(m) + 8).toFixed(1)}" y="${y + 13}">${(100 * m).toPrecision(5)} %</text><text x="${(px(l) + 8).toFixed(1)}" y="${y + 33}">${(100 * l).toPrecision(5)} %</text>`;
+    });
+    h += '<path d="M60 312H490" stroke="var(--cs-muted)"/>';
+    ['1 ppm', '10 ppm', '100 ppm', '0.1 %', '1 %', '10 %', '100 %'].forEach((t, i) => h += `<path d="M${(60 + i * 430 / 6).toFixed(1)} 312v5" stroke="var(--cs-muted)"/><text class="k" x="${(60 + i * 430 / 6).toFixed(1)}" y="332" text-anchor="middle">${t}</text>`);
+    $('bars').innerHTML = h;
+    let t = '<text class="k" x="0" y="16">Gibbs function stationary under the</text><text class="k" x="0" y="34">atom balances</text><text class="b" x="0" y="72">element</text><text class="b" x="310" y="72" text-anchor="end">λ [MJ/kmol]</text><path d="M0 82H310" stroke="var(--cs-line)"/>';
+    ['carbon', 'oxygen', 'nitrogen'].forEach((n, j) => t += `<text x="0" y="${108 + 28 * j}">${n}</text><text x="310" y="${108 + 28 * j}" text-anchor="end">${(RT * L.u[j] / 1e6).toFixed(1)}</text>`);
+    t += '<text class="k" x="0" y="192">hydrogen is all in H2O: 9 kmol</text>';
+    t += `<path d="M0 210H310" stroke="var(--cs-line)"/><text x="0" y="242">largest difference between</text><text x="0" y="262">the two methods</text><text class="b" x="310" y="262" text-anchor="end">${worst < 1e-4 ? '&lt; 0.01 %' : (100 * worst).toFixed(2) + ' %'}</text><text class="k" x="0" y="298">Unknowns: 2 equilibrium constants,</text><text class="k" x="0" y="316">or one potential per element.</text>`;
+    $('lam').innerHTML = t;
+  });
+</script>
+</body>
+</html>

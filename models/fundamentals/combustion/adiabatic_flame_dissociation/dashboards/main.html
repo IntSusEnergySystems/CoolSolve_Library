@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Adiabatic flame temperature</title>
+  <style>
+    .draw text, .bars text { font: 14px system-ui, sans-serif; fill: var(--cs-fg); }
+    .draw .k, .bars .k { fill: var(--cs-muted); font-size: 13px; }
+    .draw .b, .bars .b { font-weight: 600; font-size: 15px; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+<header class="cs-header">
+  <h1>Adiabatic flame temperature: what dissociation costs</h1>
+  <cs-status></cs-status>
+</header>
+<main class="cs-page">
+  <section class="cs-card cs-two-thirds">
+    <h2>Insulated burner at constant pressure</h2>
+    <svg class="draw" viewBox="0 0 640 290" role="img" aria-label="Insulated burner: fuel and air enter, hot products leave at the adiabatic flame temperature, no heat crosses the wall">
+      <path d="M20 100H180" stroke="#f97316" stroke-width="10" fill="none"/>
+      <path d="M20 200H180" stroke="#60a5fa" stroke-width="18" fill="none"/>
+      <path d="M440 150H620" stroke="#dc2626" stroke-width="22" fill="none"/>
+      <rect x="180" y="62" width="260" height="176" rx="30" fill="none" stroke="#fde68a" stroke-width="22"/>
+      <rect x="192" y="74" width="236" height="152" rx="20" fill="none" stroke="#94a3b8" stroke-width="3"/>
+      <path d="M232 150C262 100 300 122 318 94C330 134 388 136 374 172C362 208 270 212 244 182C232 172 228 160 232 150Z" data-cs-fill="T_adiab" data-cs-colormap="1000:#fde68a,1800:#f97316,2600:#dc2626" opacity=".55"/>
+      <text class="b" x="310" y="154" text-anchor="middle" id="tf"></text>
+      <text class="b" x="310" y="35" text-anchor="middle">no heat through the wall</text>
+      <text class="b" x="20" y="70" id="fuel">Fuel</text>
+      <text x="20" y="128">at <tspan data-cs-value="T_fuel" data-cs-decimals="0"></tspan></text>
+      <text class="b" x="20" y="176">Air</text>
+      <text x="20" y="232">at <tspan data-cs-value="T_air" data-cs-decimals="0"></tspan></text>
+      <text class="k" x="20" y="250">excess <tspan data-cs-value="e*100" data-cs-decimals="0" data-cs-hide-unit></tspan> %</text>
+      <text class="b" x="465" y="118">Products</text>
+      <text x="465" y="185" id="pr"></text>
+      <text class="k" x="310" y="274" text-anchor="middle" id="law">enthalpy of the reactants = enthalpy of the products</text>
+    </svg>
+  </section>
+  <section class="cs-card cs-third">
+    <h2>Result and inputs</h2>
+    <div class="cs-kpis">
+      <cs-value name="T_adiab" label="Flame temperature [°C]" decimals="0"></cs-value>
+      <cs-value name="T_adiab_K" label="Absolute" unit="K" decimals="0"></cs-value>
+    </div>
+    <div class="cs-inputs" style="margin-top:16px">
+      <cs-input name="FUEL$" label="Fuel" widget="select" options="CH4, Oil"></cs-input>
+      <cs-input name="DISSOCIATION$" label="Dissociation" widget="select" options="YES, NO"></cs-input>
+      <cs-input name="e" label="Excess air e" min="0" max="1" step="0.05"></cs-input>
+      <cs-input name="P_comb" label="Pressure" unit="bar" min="1" max="60" step="1"></cs-input>
+      <cs-input name="T_air" label="Air temperature" min="0" max="500" step="5"></cs-input>
+    </div>
+    <div class="cs-buttons">
+      <cs-button action="solve"></cs-button><cs-button action="reset-inputs"></cs-button>
+      <button data-cs-set="e = 0; P_comb = 101325" data-cs-action="solve">Stoichiometric, 1 atm</button>
+    </div>
+  </section>
+  <section class="cs-card cs-half">
+    <h2>With and without dissociation</h2>
+    <svg class="bars" id="two" viewBox="0 0 520 210" role="img" aria-label="Flame temperature with and without dissociation"></svg>
+    <div class="cs-muted" id="note"></div>
+  </section>
+  <section class="cs-card cs-half">
+    <h2>Composition of the products (mole fraction, log scale)</h2>
+    <svg class="bars" id="comp" viewBox="0 0 520 320" role="img" aria-label="Mole fractions of the species of the products on a logarithmic scale"></svg>
+  </section>
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const NAMES = ['H2', 'O2', 'H2O', 'CO', 'CO2', 'OH', 'H', 'O', 'N2', 'N', 'NO', 'NO2', 'CH4', 'Ar'];
+  CoolSolve.onData(() => {
+    const v = CoolSolve.value, T = v('T_adiab');
+    if (!isFinite(T)) return;
+    const oil = isFinite(v('LHV_f')), dis = isFinite(v('ntot')), m = v('m'), n = v('n'), e = v('e'), a = m + n / 4;
+    $('fuel').textContent = oil ? 'Fuel oil' : 'Methane';
+    $('tf').textContent = T.toFixed(0) + ' °C';
+    $('pr').textContent = `at ${(v('P_comb') / 1e5).toFixed(v('P_comb') < 5e5 ? 2 : 0)} bar`;
+    // complete combustion products CO2, H2O, O2, N2 (the nkmol[i] of the model) and their index in H[i]
+    const nk = [m, n / 2, a * e, a * 79 / 21 * (1 + e)], idx = [5, 3, 2, 9];
+    let cc = T, note;
+    if (dis) {
+      // mean heat capacities of the model between T_ref and T_adiab
+      let C = 0, H0 = 0;
+      idx.forEach((i, k) => { const r = v(`H_ref[${i}]`); C += nk[k] * (v(`H[${i}]`) - r) / (T - v('T_ref')); H0 += nk[k] * r; });
+      cc = v('T_ref') + (v('H_react') - (oil ? 0 : H0)) / C;
+      note = oil ? 'Fuel oil: the model balances sensible enthalpy against the lower heating value, so the energy absorbed by dissociation is missing and both temperatures are almost equal.'
+        : `Dissociation lowers the flame by about ${(cc - T).toFixed(0)} K. "No dissociation" is estimated here from the mean heat capacities of the solution (it reads up to 15 K high when the gap is large); select NO to solve it.`;
+    } else note = 'Solved without dissociation. Select YES to compare.';
+    $('note').textContent = note;
+    const rows = dis ? [['with dissociation (solved)', T, '#dc2626'], ['no dissociation (≈ estimate)', cc, '#94a3b8']] : [['no dissociation (solved)', T, '#dc2626']];
+    const max = Math.ceil(Math.max(T, cc) / 500) * 500;
+    let g = '';
+    rows.forEach(([t, x, c], k) => {
+      const y = 22 + 76 * k, w = 420 * x / max;
+      g += `<text x="0" y="${y}">${t}</text><rect x="0" y="${y + 9}" width="${w.toFixed(1)}" height="32" fill="${c}"/><text class="b" x="${(w + 8).toFixed(1)}" y="${y + 31}">${x.toFixed(0)} °C</text>`;
+    });
+    g += '<path d="M0 172H420" stroke="var(--cs-muted)"/>';
+    for (let t = 0; t <= max; t += 500) g += `<path d="M${420 * t / max} 172v5" stroke="var(--cs-muted)"/><text class="k" x="${420 * t / max}" y="193" text-anchor="${t ? 'middle' : 'start'}">${t}</text>`;
+    $('two').innerHTML = g;
+    const tot = nk.reduce((s, x) => s + x, 0);
+    const x = dis ? NAMES.map((s, i) => [s, v(`x[${i + 1}]`)]) : ['CO2', 'H2O', 'O2', 'N2'].map((s, k) => [s, nk[k] / tot]);
+    const list = x.filter((p) => p[1] > 1e-7).sort((p, q) => q[1] - p[1]);
+    const px = (f) => 46 + 380 * (Math.log10(f) + 7) / 7;
+    let h = '';
+    list.forEach(([s, f], k) => {
+      const y = 4 + 25 * k;
+      h += `<text x="40" y="${y + 14}" text-anchor="end">${s}</text><rect x="46" y="${y}" width="${(px(f) - 46).toFixed(1)}" height="18" fill="${f > 0.01 ? 'var(--cs-s0)' : 'var(--cs-cycle)'}"/><text class="k" x="${(px(f) + 6).toFixed(1)}" y="${y + 14}">${f >= 1e-3 ? (100 * f).toFixed(2) + ' %' : (1e6 * f).toFixed(f > 1e-4 ? 0 : 1) + ' ppm'}</text>`;
+    });
+    $('comp').innerHTML = h;
+    $('comp').setAttribute('viewBox', `0 0 520 ${Math.max(100, 25 * list.length + 8)}`);
+  });
+</script>
+</body>
+</html>

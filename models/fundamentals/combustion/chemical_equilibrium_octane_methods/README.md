@@ -198,6 +198,7 @@ ideal-gas substances (formation enthalpies included) and the NASA-Glenn polynomi
   and the `$UnitSystem` line dropped (GUI/display lines). `.initials` = stored values of T (converted
   to °C) and b…g. No figure: single operating point, no sweep in the original. `coolsolve.conf` of the
   folder (Newton + TrustRegion, equation scaling) applies to the variant as well (largest block 28).
+- **2026-12-28 — dashboard** `dashboards/main.html`: equilibrium reactor with the two reactions, mole fractions of the law of mass action beside a Lagrange solve done in the page, element potentials. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

@@ -125,17 +125,17 @@ A small exercise deserves a small page: a drawing, two or three results, two sli
 
 - [ ] `CSL-0005` cpbar_combustion_products · **H** · mean specific heat against temperature for several excess-air values
 - [x] `CSL-0046` octane_combustion_400pct_air · **G** · combustion chamber, fuel and air in, products out; composition bars; heat released
-- [ ] `CSL-0139` combustion_chamber · **G** · chamber with fuel, air, flue gas; composition bars
-- [ ] `CSL-0150` adiabatic_flame_dissociation · **G** · flame temperature with and without dissociation, two bars; composition of the products
-- [ ] `CSL-0264` temperature_pressure_effects_dissociation · **K** · composition of the products as stacked bars; effect of temperature and pressure from the arrays
-- [ ] `CSL-0366` chemical_equilibrium_octane_methods · **K** · equilibrium composition by the two methods side by side (the bars must agree)
-- [ ] `CSL-0376` octane_combustion_humid_excess_air · **G** · chamber with humid air; flame temperature against excess air only if the model has the array
+- [x] `CSL-0139` combustion_chamber · **G** · chamber with fuel, air, flue gas; composition bars
+- [x] `CSL-0150` adiabatic_flame_dissociation · **G** · flame temperature with and without dissociation, two bars; composition of the products
+- [x] `CSL-0264` temperature_pressure_effects_dissociation · **K** · composition of the products as stacked bars; effect of temperature and pressure from the arrays
+- [x] `CSL-0366` chemical_equilibrium_octane_methods · **K** · equilibrium composition by the two methods side by side (the bars must agree)
+- [x] `CSL-0376` octane_combustion_humid_excess_air · **G** · chamber with humid air; flame temperature against excess air only if the model has the array
 
 ### Pistons and properties
 
-- [ ] `CSL-0047` nonideal_gas_isothermal_work · **E** · piston before and after, p-V curve with the work shaded, equation of the model
-- [ ] `CSL-0285` argon_piston_compression · **E** · piston; p-V curves adiabatic, isothermal, polytropic from the same start, three works as bars
-- [ ] `CSL-0393` reversible_irreversible_piston_work · **E** · piston; p-V path reversible and irreversible, two shaded works
+- [x] `CSL-0047` nonideal_gas_isothermal_work · **E** · piston before and after, p-V curve with the work shaded, equation of the model
+- [x] `CSL-0285` argon_piston_compression · **E** · piston; p-V curves adiabatic, isothermal, polytropic from the same start, three works as bars
+- [x] `CSL-0393` reversible_irreversible_piston_work · **E** · piston; p-V path reversible and irreversible, two shaded works
 - [ ] `CSL-0044` rigid_tank_water_mixture · **E** · tank with liquid level from the volumes, p-h or T-s diagram of water with the state
 - [ ] `CSL-0225` co2_tank_ideal_gas · **E** · tank with a pressure gauge, real and ideal mass as two bars
 - [ ] `CSL-0237` air_isentropic_compression_cp · **K** · T-s sketch or two bars: outlet temperature with constant and variable cp

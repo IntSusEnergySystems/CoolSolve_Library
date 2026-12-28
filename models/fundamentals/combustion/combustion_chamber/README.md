@@ -281,6 +281,7 @@ result table `tests/test_models/cgam-ebsilon-results.csv` (CGAM benchmark).
   without curated guesses (0) = 2 → level 2. One level above the teaching
   models because the model is a reusable building block with seven species
   and two specification modes rather than a single numerical exercise.
+- **2026-12-27 — dashboard** `dashboards/main.html`: streams of the chamber, flue-gas temperature and thermal input, composition by mass and by moles, molar fractions against the excess-air ratio. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

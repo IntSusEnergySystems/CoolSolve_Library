@@ -125,6 +125,7 @@ JANAF-based ideal-gas data: `w` agrees within 4.2e-3.
   EEX-055 (ees-examples text copy of the same example) is `duplicate` of it — one model, CSL-0376.
 - **Level** (taxonomy.md §3): 14 equations (0) + largest block 3 (0) + no functions/arrays (0) +
   no multi-zone (0) + no off-design (0) + no curated guesses needed in CoolSolve (0) = 0 → level 1.
+- **2026-12-28 — dashboard** `dashboards/main.html`: adiabatic chamber with the amounts of reactants and products, flame temperature, composition of the products and origin of their water. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Related models
 

@@ -90,6 +90,7 @@ for the rest of this TP. MIT.
   `$UnitSystem` removed. Equations otherwise unchanged.
 - **Level**: 21 equations (0) + largest block 14 (1) + no user routine (0) +
   no multi-zone, calibration or curated guesses (0) = 1 → level 1.
+- **2026-12-27 — dashboard** `dashboards/main.html`: the four dissociation reactions with the share split, composition by moles (stacked bar and log bars against the shipped point), sliders of temperature and pressure. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations
 

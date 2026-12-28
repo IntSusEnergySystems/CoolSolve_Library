@@ -136,6 +136,7 @@ used as reference. The plain-text `.ees` of the repository holds the same equati
 - **Level**: taxonomy.md §3 score — equations 0 (< 50), largest block 0 (≤ 5), no
   functions/arrays 0, no multi-zone 0, no semi-empirical/dynamics 0, no curated guesses 0
   → score 0 → level 1.
+- **2026-12-28 — dashboard** `dashboards/main.html`: piston at the start and at the end under its load, p-V areas of the reversible and irreversible works, bars of where the difference goes. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

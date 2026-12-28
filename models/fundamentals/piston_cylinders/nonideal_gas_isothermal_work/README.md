@@ -190,6 +190,7 @@ Source file (EES 10.836, comments in French), collection of S. Quoilin:
   parameter, not time). CoolSolve nevertheless routes any model with an
   `INTEGRAL` call to its dynamic solver, which is why the `-d` analysis reports
   a non-square system and 0 blocks.
+- **2026-12-28 — dashboard** `dashboards/main.html`: cylinder before and after to scale, p(V) curve of the equation of state with the work shaded, ideal-gas comparison. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations
 

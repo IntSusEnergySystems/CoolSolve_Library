@@ -128,6 +128,7 @@ Source file (EES 8.423, comments in French):
 - **Level**: equations 39 (< 50) = 0; largest block 1 (≤ 5) = 0; structure 0;
   multi-zone 0; semi-empirical/off-design 0; curated guesses 0 → score 0,
   level 1 (matches the inventory guess).
+- **2026-12-28 — dashboard** `dashboards/main.html`: cylinder at the end of each of the three paths to scale, p-V curves from the same start, work and heat of each path as bars. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Niche
 

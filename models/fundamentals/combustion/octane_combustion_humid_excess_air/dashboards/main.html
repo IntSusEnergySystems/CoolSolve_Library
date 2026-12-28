@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Octane burnt in humid air</title>
+  <style>
+    .draw text { font: 14px system-ui, sans-serif; fill: var(--cs-fg); }
+    .draw .k { fill: var(--cs-muted); font-size: 13px; }
+    .draw .b { font-weight: 600; font-size: 15px; }
+    .draw .in { fill: #111827; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+<header class="cs-header">
+  <h1>Adiabatic flame of octane in humid air, 30 % excess</h1>
+  <cs-status></cs-status>
+</header>
+<main class="cs-page">
+  <section class="cs-card cs-two-thirds">
+    <h2>Adiabatic chamber, amounts per kmol of octane</h2>
+    <svg class="draw" viewBox="0 0 640 310" role="img" aria-label="Gaseous octane and humid air enter an insulated chamber, the products leave at the adiabatic flame temperature">
+      <path d="M10 92H210" stroke="#f97316" stroke-width="9" fill="none"/>
+      <path d="M10 208H210" stroke="#60a5fa" stroke-width="20" fill="none"/>
+      <path d="M420 150H630" stroke="#dc2626" stroke-width="24" fill="none" data-cs-stroke="T" data-cs-colormap="800:#f97316,1700:#dc2626"/>
+      <rect x="210" y="52" width="210" height="196" rx="30" fill="none" stroke="#fde68a" stroke-width="20"/>
+      <rect x="221" y="63" width="188" height="174" rx="21" fill="none" stroke="#94a3b8" stroke-width="3"/>
+      <path d="M252 162C280 112 316 134 332 104C344 142 396 144 383 182C372 220 288 222 264 194C252 184 248 172 252 162Z" fill="#f97316" opacity=".45"/>
+      <text class="b" x="315" y="162" text-anchor="middle" id="tf"></text>
+      <text class="b" x="10" y="54">Octane vapour</text>
+      <text x="10" y="74">1 kmol at 25 °C</text>
+      <text class="b" x="10" y="172">Humid air</text>
+      <text x="10" y="192">at <tspan data-cs-value="TR" data-cs-decimals="0"></tspan>, φ = <tspan data-cs-value="R_h*100" data-cs-decimals="0" data-cs-hide-unit></tspan> %</text>
+      <g id="air"></g>
+      <text class="b" x="450" y="44">Products</text>
+      <g id="prod"></g>
+      <text class="k" x="315" y="292" text-anchor="middle">no heat lost: enthalpy of reactants = enthalpy of products</text>
+    </svg>
+  </section>
+  <section class="cs-card cs-third">
+    <h2>Result and inputs</h2>
+    <div class="cs-kpis">
+      <cs-value name="T" label="Flame temperature" decimals="0"></cs-value>
+      <cs-value name="a" label="O2 supplied [kmol]" hide-unit decimals="2"></cs-value>
+      <cs-value name="w" label="H2O per O2 [mol/mol]" hide-unit decimals="3"></cs-value>
+    </div>
+    <div class="cs-inputs" style="margin-top:16px">
+      <cs-input name="R_h" label="Relative humidity" min="0" max="1" step="0.05"></cs-input>
+      <cs-input name="TR" label="Air temperature" min="0" max="40" step="1"></cs-input>
+      <cs-input name="P_atm" label="Pressure" unit="kPa" min="70" max="110" step="1"></cs-input>
+    </div>
+    <div class="cs-buttons"><cs-button action="solve"></cs-button><cs-button action="reset-inputs"></cs-button></div>
+    <p class="cs-muted">The equations also have an absurd root near absolute zero: the guess on T must start high enough.</p>
+  </section>
+  <section class="cs-card cs-half">
+    <h2>Composition of the products by moles</h2>
+    <svg class="draw" id="comp" viewBox="0 0 520 190" role="img" aria-label="Stacked bar of carbon dioxide, water, oxygen and nitrogen in the products"></svg>
+  </section>
+  <section class="cs-card cs-half">
+    <h2>Where the water in the products comes from</h2>
+    <svg class="draw" id="water" viewBox="0 0 520 190" role="img" aria-label="Water from the hydrogen of the fuel and water carried in by the air"></svg>
+  </section>
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  CoolSolve.onData(() => {
+    const v = CoolSolve.value, T = v('T'), a = v('a'), b = v('b'), c = v('c'), d = v('d'), w = v('w');
+    if (!isFinite(T)) return;
+    $('tf').textContent = `${T.toFixed(0)} °C`;
+    const col = (x, y0, rows) => rows.map(([s, n], k) => `<text x="${x}" y="${y0 + 20 * k}">${n.toFixed(2)} ${s}</text>`).join('');
+    $('air').innerHTML = col(10, 238, [['kmol O2', a], ['kmol N2', 3.76 * a], ['kmol H2O', a * w]]);
+    $('prod').innerHTML = col(450, 68, [['kmol CO2', 8], ['kmol H2O', b], ['kmol O2', d]]) + col(450, 188, [['kmol N2', c]]) + `<text class="k" x="450" y="214">leave at ${(T + 273.15).toFixed(0)} K</text>`;
+    const parts = [['CO2', 8, '#c2643f'], ['H2O', b, '#60a5fa'], ['O2', d, '#22c55e'], ['N2', c, '#94a3b8']], n = 8 + b + c + d;
+    let x = 0, g = '';
+    parts.forEach(([s, m, f], k) => {
+      const q = 520 * m / n;
+      g += `<rect x="${x.toFixed(1)}" y="10" width="${q.toFixed(1)}" height="56" fill="${f}"/>`;
+      x += q;
+      const lx = 130 * k;
+      g += `<rect x="${lx}" y="90" width="12" height="12" fill="${f}"/><text x="${lx + 18}" y="101">${s}</text><text class="b" x="${lx}" y="128">${(100 * m / n).toFixed(1)} %</text>`;
+    });
+    g += `<text class="k" x="0" y="166">total ${n.toFixed(2)} kmol per kmol of octane</text>`;
+    $('comp').innerHTML = g;
+    const air = a * w, fuel = b - air, qf = 520 * fuel / b;
+    $('water').innerHTML = `<rect x="0" y="10" width="${qf.toFixed(1)}" height="56" fill="#2563eb"/><rect x="${qf.toFixed(1)}" y="10" width="${(520 - qf).toFixed(1)}" height="56" fill="#f97316"/>`
+      + `<rect x="0" y="90" width="12" height="12" fill="#2563eb"/><text x="18" y="101">burning the hydrogen of C8H18</text><text class="b" x="0" y="128">${fuel.toFixed(2)} kmol</text>`
+      + `<rect x="300" y="90" width="12" height="12" fill="#f97316"/><text x="318" y="101">carried in by the air</text><text class="b" x="300" y="128">${air.toFixed(2)} kmol</text>`
+      + `<text class="k" x="0" y="166">${(100 * air / b).toFixed(1)} % of the water comes from the humidity</text>`;
+  });
+</script>
+</body>
+</html>

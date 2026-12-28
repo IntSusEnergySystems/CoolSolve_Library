@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Dissociation of combustion products</title>
+  <style>
+    .draw text { font: 14px system-ui, sans-serif; fill: var(--cs-fg); }
+    .draw .k { fill: var(--cs-muted); font-size: 13px; }
+    .draw .b { font-weight: 600; font-size: 15px; }
+    .draw .in { fill: #111827; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+<header class="cs-header">
+  <h1>Dissociation of octane combustion products (20 % excess air)</h1>
+  <cs-status></cs-status>
+</header>
+<main class="cs-page">
+  <section class="cs-card cs-two-thirds">
+    <h2>Reactions that split the products</h2>
+    <svg class="draw" viewBox="0 0 640 300" role="img" aria-label="Four dissociation reactions, each with the share of the molecules that are split at the chosen temperature and pressure">
+      <g id="react"></g>
+    </svg>
+    <div class="cs-muted">Heat splits molecules (left to right); a high pressure favours the side with fewer molecules.</div>
+  </section>
+  <section class="cs-card cs-third">
+    <h2>Result and inputs</h2>
+    <div class="cs-kpis">
+      <cs-value expr="x_CO/(x_CO+x_CO2)" label="Carbon left as CO" unit="%" units="-" decimals="2"></cs-value>
+      <cs-value expr="(2*x_H2+x_OH+x_H)/(2*x_H2O+2*x_H2+x_OH+x_H)" label="Hydrogen not in water" unit="%" units="-" decimals="2"></cs-value>
+      <cs-value name="x_NO" label="NO" unit="%" decimals="2"></cs-value>
+    </div>
+    <div class="cs-inputs" style="margin-top:16px">
+      <cs-input name="T" label="Temperature" min="1500" max="3000" step="25"></cs-input>
+      <cs-input name="P" label="Pressure" unit="bar" min="1" max="150" step="1"></cs-input>
+    </div>
+    <div class="cs-buttons">
+      <cs-button action="solve"></cs-button><cs-button action="reset-inputs"></cs-button>
+      <button data-cs-set="P = 1E5" data-cs-action="solve">1 bar</button>
+      <button data-cs-set="T = 2726.85" data-cs-action="solve">3000 K</button>
+    </div>
+  </section>
+  <section class="cs-card">
+    <h2>Composition of the products by moles</h2>
+    <svg class="draw" id="comp" viewBox="0 0 1000 420" role="img" aria-label="Stacked bar of the main species and logarithmic bars of the dissociation products, compared with the shipped point"></svg>
+  </section>
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  // shipped point of the model (.sol): 10 MPa, 2500 K
+  const REF = { N2: 0.73723, H2O: 0.116215, CO2: 0.10294, O2: 0.029069, NO: 0.0082754, OH: 0.0033199, CO: 0.0022207, H2: 0.00040475, O: 0.00024689, H: 5.0665e-5, NO2: 2.7614e-5, N: 2.5066e-8 };
+  CoolSolve.onData(() => {
+    const pre = 'x' + String.fromCharCode(95), v = (s) => CoolSolve.value(pre + s), T = CoolSolve.value('T'), P = CoolSolve.value('P');
+    if (!isFinite(v('N2'))) return;
+    const pc = (f) => f >= 1e-3 ? (100 * f).toFixed(2) + ' %' : (1e6 * f).toFixed(f > 1e-4 ? 0 : f > 1e-6 ? 1 : 2) + ' ppm';
+    const R = [['CO2 ⇌ CO + ½ O2', 'of the carbon is CO', v('CO') / (v('CO') + v('CO2'))],
+      ['H2O ⇌ H2 + ½ O2', 'of the H2O + H2 is H2', v('H2') / (v('H2') + v('H2O'))],
+      ['H2O ⇌ OH + ½ H2', 'of the H2O + OH is OH', v('OH') / (v('OH') + v('H2O'))],
+      ['N2 + O2 ⇌ 2 NO', 'of the nitrogen atoms are in NO', v('NO') / (2 * v('N2') + v('NO'))]];
+    let g = `<text class="b" x="0" y="20">${(T + 273.15).toFixed(0)} K, ${(P / 1e5).toFixed(P < 1e6 ? 1 : 0)} bar</text>`;
+    R.forEach(([eq, what, f], k) => {
+      const y = 40 + 66 * k, w = Math.max(2, 260 * Math.min(1, Math.sqrt(f / 0.5)));
+      g += `<text class="b" x="0" y="${y + 24}">${eq}</text><rect x="190" y="${y + 6}" width="260" height="26" rx="5" fill="none" stroke="var(--cs-line)"/><rect x="190" y="${y + 6}" width="${w.toFixed(1)}" height="26" rx="5" fill="#f97316"/><text class="b" x="462" y="${y + 25}">${pc(f)}</text><text class="k" x="190" y="${y + 49}">${what}</text>`;
+    });
+    g += '<text class="k" x="450" y="20" text-anchor="end">bar length ∝ √share</text>';
+    $('react').innerHTML = g;
+    let h = '', x = 0;
+    for (const [s, c] of [['N2', '#94a3b8'], ['H2O', '#60a5fa'], ['CO2', '#c2643f'], ['O2', '#22c55e']]) {
+      const w = 1000 * v(s);
+      h += `<rect x="${x.toFixed(1)}" y="0" width="${w.toFixed(1)}" height="46" fill="${c}"/>`;
+      if (w > 60) h += `<text class="in" x="${(x + w / 2).toFixed(1)}" y="28" text-anchor="middle">${s} ${(100 * v(s)).toFixed(1)} %</text>`;
+      x += w;
+    }
+    const rest = 1000 - x;
+    h += `<rect x="${x.toFixed(1)}" y="0" width="${rest.toFixed(1)}" height="46" fill="#f97316"/><text class="k" x="1000" y="66" text-anchor="end">all other species: ${(rest / 10).toFixed(2)} %</text>`;
+    const px = (f) => 60 + 780 * (Math.log10(Math.max(f, 1e-8)) + 8) / 8;
+    ['O2', 'NO', 'OH', 'CO', 'H2', 'O', 'H', 'NO2', 'N'].forEach((s, k) => {
+      const y = 90 + 32 * k, f = v(s), r = px(REF[s]);
+      h += `<text x="50" y="${y + 15}" text-anchor="end">${s}</text><rect x="60" y="${y + 1}" width="${(px(f) - 60).toFixed(1)}" height="19" fill="${s === 'O2' ? '#22c55e' : '#f97316'}"/><path d="M${r.toFixed(1)} ${y - 3}v27" stroke="var(--cs-fg)" stroke-width="2"/><text x="${(Math.max(px(f), r) + 9).toFixed(1)}" y="${y + 15}">${pc(f)}</text>`;
+    });
+    h += '<path d="M60 382H840" stroke="var(--cs-muted)"/>';
+    ['0.01 ppm', '0.1 ppm', '1 ppm', '10 ppm', '100 ppm', '0.1 %', '1 %', '10 %', '100 %'].forEach((t, i) => h += `<path d="M${60 + 97.5 * i} 382v5" stroke="var(--cs-muted)"/><text class="k" x="${60 + 97.5 * i}" y="402" text-anchor="middle">${t}</text>`);
+    h += '<path d="M862 86v24" stroke="var(--cs-fg)" stroke-width="2"/><text class="k" x="872" y="96">shipped point</text><text class="k" x="872" y="112">10 MPa, 2500 K</text>';
+    $('comp').innerHTML = h;
+  });
+</script>
+</body>
+</html>

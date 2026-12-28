@@ -182,6 +182,7 @@ S. Quoilin:
   equilibrium composition computed by one built-in routine.
 - **Reference values**: the EES stored run (fuel oil, e = 0, 1 atm, see
   *Verification*); the CH4 records of the file are stale.
+- **2026-12-27 — dashboard** `dashboards/main.html`: burner with its streams, flame temperature with and without dissociation, mole fractions of the species on a log scale. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations
 
