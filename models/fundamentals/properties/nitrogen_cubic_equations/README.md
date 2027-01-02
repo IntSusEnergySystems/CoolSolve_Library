@@ -165,6 +165,7 @@ The original file spells the title "Dioeterici" (sic).
 - **Level**: score 0 (equations 20 < 50: 0; largest block 1 ≤ 5: 0; no
   function/array structure: 0; no multi-zone: 0; no semi-empirical physics: 0;
   default guesses suffice: 0) → level 1. The source inventory guessed level 2.
+- **2027-01-02 — dashboard** `dashboards/main.html`: compressibility factor Z vs. reduced pressure P_r for the van der Waals and Dieterici EOS with solved points and built-in nitrogen reference, critical-point Z_c comparison bars, state comparison table, and P_r/T_r sliders with presets. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

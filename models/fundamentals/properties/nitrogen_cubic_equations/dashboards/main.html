@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Nitrogen compressibility: Dieterici and van der Waals EOS</title>
+  <style>
+    .nc-d { width: 100%; height: auto; display: block; }
+    .nc-d text { font: 12.5px system-ui, -apple-system, sans-serif; fill: var(--cs-fg); }
+    .nc-d .nc-m { fill: var(--cs-muted); font-size: 12px; }
+    .nc-d .nc-b { font-weight: 600; }
+    .nc-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+    .nc-note { margin: 8px 0 0; font-size: 12.5px; line-height: 1.4; color: var(--cs-muted); }
+    .cs-card h2.nc-sub { font-size: 1.02em; margin: 14px 0 8px; padding-top: 10px; border-top: 1px solid var(--cs-line); }
+    .nc-eq { margin: 10px 0 0; padding: 8px 10px; border: 1px solid var(--cs-line); border-radius: 6px; font-size: 12px; line-height: 1.45; color: var(--cs-muted); }
+    .nc-eq strong { color: var(--cs-fg); font-weight: 600; }
+    .nc-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 4px; }
+    .nc-tbl th, .nc-tbl td { padding: 5px 6px; border-bottom: 1px solid var(--cs-line); text-align: right; font-variant-numeric: tabular-nums; }
+    .nc-tbl th:first-child, .nc-tbl td:first-child { text-align: left; }
+    .nc-tbl th { color: var(--cs-muted); font-weight: 600; font-size: 12px; }
+    .nc-tbl tr:last-child td { border-bottom: none; }
+    .nc-sw { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+    .nc-lbl { font: 600 12px system-ui, -apple-system, sans-serif; paint-order: stroke; stroke: var(--cs-card); stroke-width: 3.5px; stroke-linejoin: round; }
+    .nc-const { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--cs-line); font-size: 12px; color: var(--cs-muted); font-variant-numeric: tabular-nums; }
+    .nc-const strong { color: var(--cs-fg); font-weight: 600; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+
+<header class="cs-header">
+  <h1>Nitrogen compressibility: Dieterici and van der Waals EOS</h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+  <section class="cs-card cs-two-thirds">
+    <h2>Compressibility factor Z vs. reduced pressure P<sub>r</sub></h2>
+    <div id="z-chart"></div>
+    <p class="nc-note" id="chart-note"></p>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Results</h2>
+    <div class="cs-kpis nc-kpis">
+      <cs-value name="Z" label="van der Waals Z" decimals="4"></cs-value>
+      <cs-value name="Z_D" label="Dieterici Z_D" decimals="4"></cs-value>
+      <cs-value name="Z_EES" label="Built-in N₂ Z_EES" decimals="4"></cs-value>
+      <cs-value name="P" label="Pressure P" unit="bar" decimals="2"></cs-value>
+    </div>
+    <h2 class="nc-sub">Inputs</h2>
+    <div class="cs-inputs">
+      <cs-input name="P_r" label="Pressure ratio P_r" min="0.1" max="40" step="0.1"></cs-input>
+      <cs-input name="T_r" label="Temp. ratio T_r" min="1" max="4" step="0.05"></cs-input>
+    </div>
+    <div class="cs-buttons">
+      <button data-cs-set="P_r = 0.9999; T_r = 1" data-cs-action="solve">Near-crit</button>
+      <button data-cs-set="P_r = 1; T_r = 1" data-cs-action="solve">Critical</button>
+      <button data-cs-set="P_r = 2; T_r = 1.5" data-cs-action="solve">Supercrit</button>
+      <button data-cs-set="P_r = 40; T_r = 1" data-cs-action="solve">P_r = 40</button>
+    </div>
+    <div class="cs-buttons">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+    <p class="nc-eq" id="state-note"></p>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Critical-point compressibility (Z<sub>c</sub>)</h2>
+    <svg id="zc-bars" class="nc-d" viewBox="0 0 540 206" role="img" aria-label="Horizontal bar chart comparing critical compressibility factor Zc of ideal gas, van der Waals, real nitrogen, and Dieterici EOS"></svg>
+    <p class="nc-eq">
+      <strong>van der Waals:</strong> P = RT/(v − b) − a/v² &nbsp;·&nbsp; a = 27R²T<sub>c</sub>²/(64P<sub>c</sub>), b = RT<sub>c</sub>/(8P<sub>c</sub>)<br>
+      <strong>Dieterici:</strong> P = RT·exp(−a<sub>D</sub>/(RTv<sub>D</sub>))/(v<sub>D</sub> − b<sub>D</sub>) &nbsp;·&nbsp; a<sub>D</sub> = 4R²T<sub>c</sub>²/(P<sub>c</sub>e²), b<sub>D</sub> = RT<sub>c</sub>/(P<sub>c</sub>e²)
+    </p>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>State comparison at current (P<sub>r</sub>, T<sub>r</sub>)</h2>
+    <table class="nc-tbl">
+      <thead><tr><th>Model</th><th>v [m³/kg]</th><th>Z [–]</th><th>ΔZ vs. N₂</th><th>Rel. error</th></tr></thead>
+      <tbody id="cmp-tbl"></tbody>
+    </table>
+    <div class="nc-const" id="eos-const"></div>
+  </section>
+</main>
+
+<script src="coolsolve-dashboard.js"></script>
+<script data-csl="draw">
+/* csl-draw 2fbaf8cafe: minified copy of templates/dashboard/csl-draw.js, see docs/dashboards.md */
+const CSL={colors:["var(--cs-s0)","var(--cs-cycle)","#9333ea","var(--cs-ok)"],v:(n,k=1)=>CoolSolve.value(n)*k,arr(n,a,b,k=1,o=0){const r=[];for(let i=a;i<=b;i++)r.push(CoolSolve.value(`${n}[${i}]`)*k+o);return r},zip:(x,y)=>x.map((v,i)=>[v,y[i]]),fn:(f,a,b,n=80)=>Array.from({length:n+1},(_,i)=>{const x=a+(b-a)*i/n;return[x,f(x)]}),num:v=>isFinite(v)?v===0?"0":Math.abs(v)>=1e5||Math.abs(v)<.001?v.toExponential(2):String(+v.toPrecision(4)):"–",tick:(t,l)=>l&&(t>9e4||t<9e-4)?"10"+String(Math.round(Math.log10(t))).replace(/./g,c=>"⁻⁰¹²³⁴⁵⁶⁷⁸⁹"["-0123456789".indexOf(c)]):CSL.num(t),ticks(a,b,n){const r=(b-a)/n,p=10**Math.floor(Math.log10(r)),s=[1,2,2.5,5,10].find(m=>m*p>=r*.999)*p,t=[];for(let v=Math.ceil(a/s-1e-9)*s;v<=b+s*1e-9;v+=s)t.push(+v.toPrecision(10));return t},chart(id,o){const el=document.getElementById(id),W=o.width||560,H=o.height||300,C=CSL.colors,S=o.series.map((s,i)=>({...s,color:s.color||C[i%4],pts:s.pts.filter(p=>isFinite(p[0])&&isFinite(p[1]))})),M=(o.marks||[]).filter(m=>isFinite(m.x)&&isFinite(m.y)),all=S.flatMap(s=>s.pts).concat(M.map(m=>[m.x,m.y]));if(!all.length){el.innerHTML='<p class="cs-muted">Solve the model to see this chart.</p>';return}const lim=(k,ax)=>{const v=all.map(p=>p[k]).filter(u=>!ax.log||u>0),r=ax.range||[];let a=r[0]??Math.min(...v),b=r[1]??Math.max(...v);if(ax.log)return[Math.log10(a),Math.log10(b)>Math.log10(a)?Math.log10(b):Math.log10(a)+1];const d=b-a||Math.abs(b)||1;return k&&r[0]==null&&(a=a>=0&&a<.25*d?0:a-.06*d),k&&r[1]==null&&(b+=.08*d),b>a?[a,b]:[a-d/2,a+d/2]},X=o.x||{},Y=o.y||{},[x0,x1]=lim(0,X),[y0,y1]=lim(1,Y),tk=(a,b,l,n)=>l?Array.from({length:Math.floor(b+1e-9)-Math.ceil(a-1e-9)+1},(_,i)=>10**(Math.ceil(a-1e-9)+i)):CSL.ticks(a,b,n),tx=tk(x0,x1,X.log,7),ty=tk(y0,y1,Y.log,5),N=S.filter(s=>s.name),lg=N.length>1?20:4,L=28+7*Math.max(...ty.map(t=>CSL.tick(t,Y.log).length))+4,R=18,T=lg+6,B=40,px=v=>L+((X.log?Math.log10(v):v)-x0)/(x1-x0)*(W-L-R),py=v=>H-B-((Y.log?Math.log10(v):v)-y0)/(y1-y0)*(H-T-B),f=v=>v.toFixed(1),clip=`${id}-c`,esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");let g=`<defs><clipPath id="${clip}"><rect x="${L-6}" y="${T-6}" width="${W-L-R+12}" height="${H-T-B+12}"/></clipPath></defs>`;for(const b of o.bands||[]){const a=px(b.from),c=px(b.to);g+=`<rect x="${f(Math.min(a,c))}" y="${T}" width="${f(Math.abs(c-a))}" height="${H-T-B}" fill="${b.color||"var(--cs-muted)"}" opacity=".12"/><text class="cs-tick" x="${f((a+c)/2)}" y="${T+13}" text-anchor="middle">${esc(b.label||"")}</text>`}for(const t of tx)g+=`<path class="cs-grid" d="M${f(px(t))} ${T}V${H-B}"/><text class="cs-tick" x="${f(px(t))}" y="${H-B+15}" text-anchor="middle">${CSL.tick(t,X.log)}</text>`;for(const t of ty)g+=`<path class="cs-grid" d="M${L} ${f(py(t))}H${W-R}"/><text class="cs-tick" x="${L-6}" y="${f(py(t)+4)}" text-anchor="end">${CSL.tick(t,Y.log)}</text>`;g+=`<path class="cs-frame" d="M${L} ${T}V${H-B}H${W-R}"/><text class="cs-axis" x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle">${esc(X.label||"")}</text><text class="cs-axis" transform="translate(15 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle">${esc(Y.label||"")}</text><g clip-path="url(#${clip})">`;for(const h of o.hlines||[])g+=`<path d="M${L} ${f(py(h.y))}H${W-R}" stroke="var(--cs-muted)" stroke-dasharray="5 4"/><text class="cs-tick" x="${W-R-4}" y="${f(py(h.y)-5)}" text-anchor="end">${esc(h.label||"")}</text>`;for(const h of o.vlines||[])g+=`<path d="M${f(px(h.x))} ${T}V${H-B}" stroke="var(--cs-muted)" stroke-dasharray="5 4"/><text class="cs-tick" x="${f(px(h.x)+5)}" y="${T+13}">${esc(h.label||"")}</text>`;for(const s of S)s.line!==!1&&(g+=`<path fill="none" stroke="${s.color}" stroke-width="${s.width||2}" stroke-linejoin="round" ${s.dash?'stroke-dasharray="6 4"':""} d="${s.pts.map((p,i)=>i&&s.step?`H${f(px(p[0]))}V${f(py(p[1]))}`:`${i?"L":"M"}${f(px(p[0]))} ${f(py(p[1]))}`).join("")}"/>`),s.dots&&(g+=s.pts.map(p=>`<circle cx="${f(px(p[0]))}" cy="${f(py(p[1]))}" r="4" fill="${s.color}" stroke="var(--cs-card)" stroke-width="1.5"/>`).join(""));g+="</g>";const dots=S.filter(s=>s.line!==!1).flatMap(s=>s.pts.slice(1).flatMap((p,i)=>{const q=s.pts[i],n=Math.min(60,Math.ceil(Math.abs(px(p[0])-px(q[0]))/4)+1);return Array.from({length:n},(_,k)=>[px(q[0])+(px(p[0])-px(q[0]))*k/n,py(q[1])+(py(p[1])-py(q[1]))*k/n])})).concat(M.map(m=>[px(m.x),py(m.y)]),(o.hlines||[]).flatMap(h=>CSL.fn(()=>py(h.y),L,W,99)));for(const m of M){const t=String(m.label||""),w=6.8*t.length,cx=px(m.x),cy=py(m.y),c=[[10,-8],[-10-w,-8],[10,18],[-10-w,18],[-w/2,-13],[-w/2,23]].map(([a,b],i)=>{const l=cx+a,y=cy+b;return[dots.filter(p=>p[0]>l-3&&p[0]<l+w+3&&p[1]>y-13&&p[1]<y+4).length+(l<L+2||l+w>W||y-12<T||y>H-B-2?1e3:0)+i/10,l,y]}).sort((a,b)=>a[0]-b[0])[0];g+=`<circle cx="${f(cx)}" cy="${f(cy)}" r="5.5" fill="${m.color||"var(--cs-fg)"}" stroke="var(--cs-card)" stroke-width="2"/><text class="cs-axis" x="${f(c[1]+w/2)}" y="${f(c[2])}" text-anchor="middle">${esc(t)}</text>`,dots.push([c[1]+w/4,c[2]-5],[c[1]+w/2,c[2]-5],[c[1]+3*w/4,c[2]-5])}if(N.length>1){let u=L;for(const s of N)g+=`<path d="M${u} 11h18" stroke="${s.color}" stroke-width="3" ${s.dash?'stroke-dasharray="6 4"':""}/><text class="cs-axis" x="${u+23}" y="15">${esc(s.name)}</text>`,u+=40+6.4*s.name.length}el.innerHTML=`<svg class="cs-plot-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.title||Y.label||"")}">${g}<path class="cs-cursor-line" d=""/><g></g><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/></svg>`;const svg=el.firstChild,box=svg.lastChild,tip=box.previousSibling,cur=tip.previousSibling;return box.onpointerleave=()=>{tip.innerHTML="",cur.setAttribute("d","")},box.onpointermove=e=>{const q=svg.getBoundingClientRect(),mx=(e.clientX-q.left)*W/q.width,hit=S.filter(s=>s.pts.length).map(s=>[s,s.pts.reduce((a,p)=>Math.abs(px(p[0])-mx)<Math.abs(px(a[0])-mx)?p:a)]),cx=px(hit[0][1][0]),rows=[`${X.label||"x"}: ${CSL.num(hit[0][1][0])}`,...hit.map(([s,p])=>`${s.name||Y.label||"y"}: ${CSL.num(p[1])}`)],w=14+6.3*Math.max(...rows.map(r=>r.length)),bx=cx+w+12>W?cx-w-8:cx+8;cur.setAttribute("d",`M${f(cx)} ${T}V${H-B}`),tip.innerHTML=`<rect x="${f(bx)}" y="${T+4}" width="${f(w)}" height="${rows.length*15+8}" rx="5" fill="var(--cs-card)" stroke="var(--cs-line)"/>`+rows.map((r,i)=>`<text class="cs-axis" x="${f(bx+7)}" y="${T+19+15*i}">${esc(r)}</text>`).join("")+hit.map(([s,p])=>`<circle cx="${f(px(p[0]))}" cy="${f(py(p[1]))}" r="4" fill="${s.color}"/>`).join("")},{svg,px,py}},trail(ref,pts,n=pts.length,color="var(--cs-cycle)"){const s=document.querySelector(`cs-plot[ref="${ref}"] svg.cs-diagram`),b=s&&s.querySelector(".cp-background");if(!b)return;const a=k=>+b.getAttribute(k),at=(z,v,p,w)=>{const[l,h]=s.getAttribute(`data-${z}-limits`).split(" ").map(Number);return p+w*(s.getAttribute(`data-${z}-log`)==="1"?Math.log(v/l)/Math.log(h/l):(v-l)/(h-l))},d=P=>P.length?"M"+P.map(([x,y])=>`${at("x",x,a("x"),a("width")).toFixed(1)} ${at("y",y,a("y")+a("height"),-a("height")).toFixed(1)}`).join("L"):"";let g=s.querySelector(".csl-trail");g||((s.querySelector(".cs-diagram-overlay")||s.lastChild).insertAdjacentHTML("beforebegin",`<g class="csl-trail" fill="none" stroke="${color}" stroke-width="3"><path opacity=".3"/><path/><circle r="6.5" fill="${color}" stroke="#fff" stroke-width="2"/></g>`),g=s.querySelector(".csl-trail"));const c=d(pts.slice(0,n)),e=(n?c:"M-9 -9").split(/[ML ]/).slice(-2);g.children[0].setAttribute("d",d(pts)),g.children[1].setAttribute("d",c),g.children[2].setAttribute("cx",e[0]),g.children[2].setAttribute("cy",e[1])}};
+</script>
+<script>
+const $ = (id) => document.getElementById(id);
+const f = (x, d) => Number.isFinite(x) ? x.toFixed(d) : '–';
+const sgn = (x, d) => !Number.isFinite(x) ? '–' : (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(d);
+const C_VDW = 'var(--cs-s0)', C_D = 'var(--cs-cycle)', C_N2 = 'var(--cs-ok)', C_ID = 'var(--cs-muted)';
+const sw = (c) => `<span class="nc-sw" style="background:${c}"></span>`;
+
+function eosCurve(fn, b, uLo, uHi, n, xMax) {
+  const pts = [];
+  for (let i = 0; i <= n; i++) {
+    const u = uLo * Math.pow(uHi / uLo, i / n);
+    const [pr, z] = fn(b * (1 + u));
+    if (Number.isFinite(pr) && Number.isFinite(z) && pr >= 0 && pr <= xMax * 1.1 && z >= 0) {
+      pts.push([pr, z]);
+    }
+  }
+  return pts.sort((p, q) => p[0] - q[0]);
+}
+
+function drawZcBars(zCritD) {
+  const zN2c = 0.28939; // CoolSolve Nitrogen at P_r = 1, T_r = 1
+  const rows = [
+    { name: 'Ideal gas', sub: 'PV/RT = 1', val: 1.0, col: C_ID, note: 'ideal limit' },
+    { name: 'van der Waals', sub: 'Z_c = 3/8', val: 0.375, col: C_VDW, note: `${sgn((0.375 - zN2c) / zN2c * 100, 1)}% vs. N₂` },
+    { name: 'Real N₂', sub: 'CoolSolve', val: zN2c, col: C_N2, note: 'P_r = T_r = 1' },
+    { name: 'Dieterici', sub: 'Z_c = 2·e⁻²', val: zCritD, col: C_D, note: `${sgn((zCritD - zN2c) / zN2c * 100, 1)}% vs. N₂` },
+  ];
+  const x0 = 114, xW = 248, rowH = 38, y0 = 14;
+  const px = (z) => x0 + z * xW;
+  let g = '';
+  for (const t of [0, 0.25, 0.5, 0.75, 1.0]) {
+    g += `<line x1="${px(t).toFixed(1)}" y1="${y0 - 4}" x2="${px(t).toFixed(1)}" y2="${y0 + rows.length * rowH - 8}" stroke="var(--cs-line)" stroke-dasharray="${t === 0 ? '' : '3 3'}"/>`;
+    g += `<text x="${px(t).toFixed(1)}" y="${y0 + rows.length * rowH + 10}" text-anchor="middle" class="nc-m">${t.toFixed(t % 0.5 === 0 ? 1 : 2)}</text>`;
+  }
+  g += `<text x="${x0 + xW / 2}" y="${y0 + rows.length * rowH + 30}" text-anchor="middle" class="nc-m">Critical compressibility factor Z_c [–]</text>`;
+  rows.forEach((r, i) => {
+    const y = y0 + i * rowH;
+    const bw = Math.max(2, r.val * xW);
+    g += `<text x="${x0 - 10}" y="${y + 11}" text-anchor="end" class="nc-b">${r.name}</text>`;
+    g += `<text x="${x0 - 10}" y="${y + 25}" text-anchor="end" class="nc-m">${r.sub}</text>`;
+    g += `<rect x="${x0}" y="${y + 3}" width="${bw.toFixed(1)}" height="20" rx="3" fill="${r.col}" opacity="${i === 0 ? '0.45' : '0.88'}"/>`;
+    g += `<text x="${(x0 + bw + 7).toFixed(1)}" y="${y + 17}" class="nc-b">${r.val.toFixed(3)}</text>`;
+    g += `<text x="530" y="${y + 17}" text-anchor="end" class="nc-m">${r.note}</text>`;
+  });
+  $('zc-bars').innerHTML = g;
+}
+
+CoolSolve.onData(() => {
+  const g = (n) => CoolSolve.value(n);
+  const Pr = g('P_r'), Tr = g('T_r'), Pc = g('P_crit'), Tc = g('T_crit');
+  const P = g('P'), T = g('T'), R = g('R'), MW = g('MW');
+  const a = g('a'), b = g('b'), aD = g('a_D'), bD = g('b_D');
+  const v = g('v'), vD = g('v_D'), vE = g('v_EES');
+  const Z = g('Z'), ZD = g('Z_D'), ZE = g('Z_EES'), Zc = g('Z_crit');
+  if (![Pr, Tr, Pc, Tc, P, T, R, a, b, aD, bD, v, vD, vE, Z, ZD, ZE, Zc].every(Number.isFinite)) return;
+
+  const TK = T + 273.15;
+  const TcK = Tc + 273.15;
+  const vId = R * TK / P;
+
+  const xMax = Pr <= 8 ? 10 : Math.ceil(Math.max(10, Pr * 1.12) / 5) * 5;
+  const vdW = eosCurve((vx) => {
+    const px = R * TK / (vx - b) - a / (vx * vx);
+    return [px / Pc, px * vx / (R * TK)];
+  }, b, 0.02, 500, 260, xMax);
+  const die = eosCurve((vx) => {
+    const px = R * TK * Math.exp(-aD / (R * TK * vx)) / (vx - bD);
+    return [px / Pc, px * vx / (R * TK)];
+  }, bD, 1e-4, 500, 280, xMax);
+
+  const zVals = vdW.concat(die).filter((p) => p[0] <= xMax).map((p) => p[1]);
+  const yMaxRaw = Math.max(1.15, Z, ZD, ZE, ...zVals) * 1.06;
+  const yHi = xMax <= 10 ? Math.max(1.8, Math.ceil(yMaxRaw / 0.2) * 0.2) : Math.ceil(yMaxRaw / 0.5) * 0.5;
+
+  const ch = CSL.chart('z-chart', {
+    height: 300,
+    title: 'Compressibility factor Z versus reduced pressure Pr for nitrogen',
+    x: { label: 'Reduced pressure P_r = P / P_crit [–]', range: [0, xMax] },
+    y: { label: 'Compressibility factor Z [–]', range: [0, yHi] },
+    series: [
+      { name: 'van der Waals', pts: vdW, color: C_VDW, width: 2.3 },
+      { name: 'Dieterici', pts: die, color: C_D, width: 2.3 },
+      { name: 'Built-in N₂', pts: [[Pr, ZE]], color: C_N2, line: false, dots: true },
+    ],
+    hlines: [{ y: 1, label: '' }],
+    vlines: [{ x: Pr, label: '' }],
+    marks: [
+      { x: Pr, y: Z, label: '', color: C_VDW },
+      { x: Pr, y: ZE, label: '', color: C_N2 },
+      { x: Pr, y: ZD, label: '', color: C_D },
+    ],
+  });
+
+  // Collision-free vertical stack for the three markers sharing x = P_r
+  if (ch && ch.svg) {
+    const cx = ch.px(Pr);
+    const leftSide = cx > 390;
+    const tx = cx + (leftSide ? -28 : 28);
+    const anchor = leftSide ? 'end' : 'start';
+    const items = [
+      { y: ch.py(Z), t: `vdW ${f(Z, 3)}`, c: C_VDW },
+      { y: ch.py(ZE), t: `N₂ ${f(ZE, 3)}`, c: C_N2 },
+      { y: ch.py(ZD), t: `D ${f(ZD, 3)}`, c: C_D },
+    ].sort((p, q) => p.y - q.y);
+    const gap = 18, yTop = 40, yBot = 250;
+    items[0].ly = Math.max(yTop, items[0].y - 16);
+    for (let i = 1; i < items.length; i++) items[i].ly = Math.max(items[i].y, items[i - 1].ly + gap);
+    if (items[items.length - 1].ly > yBot) {
+      items[items.length - 1].ly = yBot;
+      for (let i = items.length - 2; i >= 0; i--) items[i].ly = Math.min(items[i].ly, items[i + 1].ly - gap);
+    }
+    const idealLbl = `<text class="nc-lbl" x="${(ch.px(xMax) - 6).toFixed(1)}" y="${(ch.py(1) + 15).toFixed(1)}" text-anchor="end" style="fill:var(--cs-muted);font-weight:500">Ideal gas (Z = 1)</text>`;
+    const callouts = idealLbl + items.map((m) =>
+      `<path d="M${(cx + (leftSide ? -6 : 6)).toFixed(1)} ${m.y.toFixed(1)}L${(tx + (leftSide ? 4 : -4)).toFixed(1)} ${(m.ly - 4).toFixed(1)}" stroke="${m.c}" stroke-width="1.2" opacity=".75"/>` +
+      `<text class="nc-lbl" x="${tx.toFixed(1)}" y="${m.ly.toFixed(1)}" text-anchor="${anchor}" fill="${m.c}">${m.t}</text>`
+    ).join('');
+    ch.svg.lastChild.insertAdjacentHTML('beforebegin', `<g>${callouts}</g>`);
+  }
+
+  const dVdw = (Z - ZE) / ZE * 100, dDie = (ZD - ZE) / ZE * 100;
+  const closer = Math.abs(ZD - ZE) < Math.abs(Z - ZE) ? 'Dieterici' : 'van der Waals';
+  $('chart-note').textContent =
+    `Isotherm T_r = ${f(Tr, 2)} (T = ${f(TK, 2)} K, ${f(T, 2)} °C). At P_r = ${f(Pr, Pr < 1.1 ? 4 : 2)}, ${closer} is closer to built-in N₂ (vdW: ${sgn(dVdw, 1)}%, Dieterici: ${sgn(dDie, 1)}%).`;
+
+  const nearCrit = Math.abs(Tr - 1) < 0.02 && Pr >= 0.9 && Pr <= 1.1;
+  $('state-note').innerHTML =
+    `<strong>Nitrogen (N₂)</strong> · T = ${f(T, 2)} °C (${f(TK, 2)} K)<br>` +
+    `P_crit = ${f(Pc / 1e5, 3)} bar · T_crit = ${f(TcK, 3)} K` +
+    (nearCrit ? '<br>Near-critical state: cubic EOS roots lie close together.' : '');
+
+  drawZcBars(Zc);
+
+  const row = (lbl, c, vx, zx, ref) =>
+    `<tr><td>${sw(c)}${lbl}</td><td>${vx.toExponential(4)}</td><td><strong>${f(zx, 4)}</strong></td>` +
+    `<td>${ref ? 'ref.' : sgn(zx - ZE, 4)}</td><td>${ref ? '–' : sgn((zx - ZE) / ZE * 100, 1) + '%'}</td></tr>`;
+  $('cmp-tbl').innerHTML =
+    row('van der Waals', C_VDW, v, Z, false) +
+    row('Dieterici', C_D, vD, ZD, false) +
+    row('Built-in N₂', C_N2, vE, ZE, true) +
+    row('Ideal gas', C_ID, vId, 1, false);
+
+  $('eos-const').innerHTML =
+    `<div><strong>a</strong> = ${f(a, 2)} N·m⁴/kg²</div><div><strong>b</strong> = ${b.toExponential(4)} m³/kg</div>` +
+    `<div><strong>a<sub>D</sub></strong> = ${f(aD, 2)} N·m⁴/kg²</div><div><strong>b<sub>D</sub></strong> = ${bD.toExponential(4)} m³/kg</div>` +
+    `<div><strong>R</strong> = ${f(R, 3)} J/kg-K</div><div><strong>MW</strong> = ${f(MW, 3)} kg/kmol</div>` +
+    `<div><strong>P<sub>crit</sub></strong> = ${f(Pc / 1e5, 3)} bar</div><div><strong>T<sub>crit</sub></strong> = ${f(Tc, 3)} °C</div>`;
+});
+</script>
+</body>
+</html>
