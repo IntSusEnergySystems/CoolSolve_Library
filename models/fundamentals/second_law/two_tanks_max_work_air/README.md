@@ -255,6 +255,7 @@ original ("la machine motrice importe **peu**" against "… importe **peut**",
   discretisation and fewer than three coupled components (0), no semi-empirical,
   off-design or dynamic physics (0), one curated guess in
   `<model>.initials` needed to converge (1) → score 1 → level 1.
+- **2027-01-02 — dashboard** `dashboards/main.html`: before-and-after diagram of the two insulated rigid air tanks and intervening heat engine, geometric-mean vs direct-equilibration temperature scale and first-law energy bars, work delivered vs entropy-generated curve, and sliders for `T_1a`, `T_1b`, `m_air`, and `DELTA_S_heat_engine`. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

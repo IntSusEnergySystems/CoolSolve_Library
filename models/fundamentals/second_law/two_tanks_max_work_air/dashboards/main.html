@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Maximum work from two air tanks</title>
+  <style>
+    .tt-svg { width: 100%; height: auto; display: block; }
+    #two-tanks text, #compare text { font-family: system-ui, sans-serif; font-size: 12.5px; fill: var(--cs-fg); }
+    #two-tanks .lbl, #compare .lbl { fill: var(--cs-muted); font-size: 12px; }
+    #two-tanks .title, #compare .title { font-weight: 600; font-size: 13px; }
+    #two-tanks .val, #compare .val { font-weight: 600; font-size: 12.5px; }
+    #two-tanks .big { font-weight: 700; font-size: 16px; }
+    #two-tanks .pill { fill: var(--cs-card); fill-opacity: .92; stroke: var(--cs-line); stroke-width: 1; }
+    #compare .bar-in { fill: #fff; font-weight: 600; font-size: 12px; }
+    .tt-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+    .tt-extra { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--cs-line); }
+    .tt-note { margin: 8px 0 0; font-size: 12px; color: var(--cs-muted); line-height: 1.45; }
+    .tt-presets { margin-top: 8px; flex-wrap: wrap; }
+    .tt-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 12px; color: var(--cs-muted); }
+    .tt-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+
+<header class="cs-header">
+  <h1>Maximum work from two air tanks</h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+
+  <section class="cs-card cs-two-thirds">
+    <h2>Two tanks &amp; heat engine — before and after</h2>
+    <svg id="two-tanks" class="tt-svg" viewBox="0 0 680 356" role="img" aria-label="Before and after diagram of two insulated rigid air tanks coupled by a heat engine reaching a common equilibrium temperature T2 below the direct thermal equilibrium temperature">
+      <defs>
+        <pattern id="tt-insul" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="8" height="8" fill="#fde68a" fill-opacity=".55"/>
+          <line x1="0" y1="0" x2="0" y2="8" stroke="#d97706" stroke-width="1.6" stroke-opacity=".45"/>
+        </pattern>
+        <marker id="tt-arrQ" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0 1L10 5L0 9Z" fill="#dc2626"/>
+        </marker>
+        <marker id="tt-arrQc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0 1L10 5L0 9Z" fill="#f97316"/>
+        </marker>
+        <marker id="tt-arrW" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+          <path d="M0 1L10 5L0 9Z" fill="#16a34a"/>
+        </marker>
+        <marker id="tt-arrWr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+          <path d="M0 1L10 5L0 9Z" fill="#dc2626"/>
+        </marker>
+        <marker id="tt-arrM" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+          <path d="M0 1L10 5L0 9Z" fill="var(--cs-muted)"/>
+        </marker>
+      </defs>
+      <g id="tt-g"></g>
+    </svg>
+    <div class="tt-legend">
+      <span><span class="tt-sw" style="background:#fde68a;border:1px solid #b45309"></span>Insulation (adiabatic)</span>
+      <span><span class="tt-sw" style="background:#dc2626"></span>Hot air / Q_source</span>
+      <span><span class="tt-sw" style="background:#f97316"></span>Q_sink</span>
+      <span><span class="tt-sw" style="background:#2563eb"></span>Cold air</span>
+      <span><span class="tt-sw" style="background:#16a34a"></span>Work delivered</span>
+      <span><span class="tt-sw" style="border:1.5px dashed var(--cs-muted)"></span>Extended isolated system</span>
+    </div>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Results &amp; inputs</h2>
+    <div class="cs-kpis tt-kpis">
+      <cs-value name="W_max_delivered" label="Work delivered" unit="MJ" decimals="3"></cs-value>
+      <cs-value name="T_2" label="Final temp T₂" unit="°C" decimals="2"></cs-value>
+      <cs-value name="eta_max" label="Efficiency η" unit="%" decimals="2"></cs-value>
+      <cs-value name="Q_source" label="Heat Q_source" unit="MJ" decimals="3"></cs-value>
+    </div>
+    <div class="cs-list tt-extra">
+      <cs-value name="Q_sink" label="Heat Q_sink" unit="MJ" decimals="3"></cs-value>
+      <cs-value name="cv_air" label="Air cᵥ at T₂" unit="J/kg-K" decimals="1"></cs-value>
+    </div>
+    <div class="cs-inputs" style="margin-top:12px">
+      <cs-input name="T_1a" label="Hot tank T_1a" min="560" max="640" step="10"></cs-input>
+      <cs-input name="T_1b" label="Cold tank T_1b" min="5" max="30" step="5"></cs-input>
+      <cs-input name="m_air" label="Mass per tank m" min="10" max="100" step="5"></cs-input>
+      <cs-input name="DELTA_S_heat_engine" label="Engine ΔS (S_gen)" min="0" max="6000" step="200"></cs-input>
+    </div>
+    <div class="cs-buttons" style="margin-top:12px">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+    <div class="cs-buttons tt-presets">
+      <button data-cs-set="T_1a = 626.85; T_1b = 26.85; m_air = 30; DELTA_S_heat_engine = 0" data-cs-action="solve">900 / 300 K</button>
+      <button data-cs-set="DELTA_S_heat_engine = 3000" data-cs-action="solve">ΔS = 3 kJ/K</button>
+      <button data-cs-set="DELTA_S_heat_engine = 6000" data-cs-action="solve">ΔS = 6 kJ/K</button>
+    </div>
+    <p class="tt-note">Slider bounds stay inside the fixed-guess solver window (<i>T</i><sub>2</sub> ≈ 246 °C).</p>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Temperature gap &amp; energy balance</h2>
+    <svg id="compare" class="tt-svg" viewBox="0 0 560 282" role="img" aria-label="Comparison of final equilibrium temperature and energy balance between the heat engine and direct thermal equilibration">
+      <g id="cmp-g"></g>
+    </svg>
+    <p class="tt-note">Direct equilibration (<i>W</i> = 0) reaches the arithmetic mean <i>T</i><sub>eq</sub> = (<i>T</i><sub>1a</sub> + <i>T</i><sub>1b</sub>)/2. Constant <i>c</i><sub>v</sub> evaluated at <i>T</i><sub>2</sub>; work extracted equals 2<i>mc</i><sub>v</sub>(<i>T</i><sub>eq</sub> − <i>T</i><sub>2</sub>).</p>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Work delivered vs. entropy generated</h2>
+    <div id="sgen-plot"></div>
+    <p class="tt-note">Computed from the model equation with constant <i>c</i><sub>v</sub> at solved <i>T</i><sub>2</sub>: <i>W</i><sub>max</sub> = <i>mc</i><sub>v</sub>(√<i>T</i><sub>1a</sub> − √<i>T</i><sub>1b</sub>)² at Δ<i>S</i> = 0, falling to 0 at direct equilibration.</p>
+  </section>
+
+</main>
+
+<script src="coolsolve-dashboard.js"></script>
+<script data-csl="draw">
+/* csl-draw 2fbaf8cafe: minified copy of templates/dashboard/csl-draw.js, see docs/dashboards.md */
+const CSL={colors:["var(--cs-s0)","var(--cs-cycle)","#9333ea","var(--cs-ok)"],v:(n,k=1)=>CoolSolve.value(n)*k,arr(n,a,b,k=1,o=0){const r=[];for(let i=a;i<=b;i++)r.push(CoolSolve.value(`${n}[${i}]`)*k+o);return r},zip:(x,y)=>x.map((v,i)=>[v,y[i]]),fn:(f,a,b,n=80)=>Array.from({length:n+1},(_,i)=>{const x=a+(b-a)*i/n;return[x,f(x)]}),num:v=>isFinite(v)?v===0?"0":Math.abs(v)>=1e5||Math.abs(v)<.001?v.toExponential(2):String(+v.toPrecision(4)):"–",tick:(t,l)=>l&&(t>9e4||t<9e-4)?"10"+String(Math.round(Math.log10(t))).replace(/./g,c=>"⁻⁰¹²³⁴⁵⁶⁷⁸⁹"["-0123456789".indexOf(c)]):CSL.num(t),ticks(a,b,n){const r=(b-a)/n,p=10**Math.floor(Math.log10(r)),s=[1,2,2.5,5,10].find(m=>m*p>=r*.999)*p,t=[];for(let v=Math.ceil(a/s-1e-9)*s;v<=b+s*1e-9;v+=s)t.push(+v.toPrecision(10));return t},chart(id,o){const el=document.getElementById(id),W=o.width||560,H=o.height||300,C=CSL.colors,S=o.series.map((s,i)=>({...s,color:s.color||C[i%4],pts:s.pts.filter(p=>isFinite(p[0])&&isFinite(p[1]))})),M=(o.marks||[]).filter(m=>isFinite(m.x)&&isFinite(m.y)),all=S.flatMap(s=>s.pts).concat(M.map(m=>[m.x,m.y]));if(!all.length){el.innerHTML='<p class="cs-muted">Solve the model to see this chart.</p>';return}const lim=(k,ax)=>{const v=all.map(p=>p[k]).filter(u=>!ax.log||u>0),r=ax.range||[];let a=r[0]??Math.min(...v),b=r[1]??Math.max(...v);if(ax.log)return[Math.log10(a),Math.log10(b)>Math.log10(a)?Math.log10(b):Math.log10(a)+1];const d=b-a||Math.abs(b)||1;return k&&r[0]==null&&(a=a>=0&&a<.25*d?0:a-.06*d),k&&r[1]==null&&(b+=.08*d),b>a?[a,b]:[a-d/2,a+d/2]},X=o.x||{},Y=o.y||{},[x0,x1]=lim(0,X),[y0,y1]=lim(1,Y),tk=(a,b,l,n)=>l?Array.from({length:Math.floor(b+1e-9)-Math.ceil(a-1e-9)+1},(_,i)=>10**(Math.ceil(a-1e-9)+i)):CSL.ticks(a,b,n),tx=tk(x0,x1,X.log,7),ty=tk(y0,y1,Y.log,5),N=S.filter(s=>s.name),lg=N.length>1?20:4,L=28+7*Math.max(...ty.map(t=>CSL.tick(t,Y.log).length))+4,R=18,T=lg+6,B=40,px=v=>L+((X.log?Math.log10(v):v)-x0)/(x1-x0)*(W-L-R),py=v=>H-B-((Y.log?Math.log10(v):v)-y0)/(y1-y0)*(H-T-B),f=v=>v.toFixed(1),clip=`${id}-c`,esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");let g=`<defs><clipPath id="${clip}"><rect x="${L-6}" y="${T-6}" width="${W-L-R+12}" height="${H-T-B+12}"/></clipPath></defs>`;for(const b of o.bands||[]){const a=px(b.from),c=px(b.to);g+=`<rect x="${f(Math.min(a,c))}" y="${T}" width="${f(Math.abs(c-a))}" height="${H-T-B}" fill="${b.color||"var(--cs-muted)"}" opacity=".12"/><text class="cs-tick" x="${f((a+c)/2)}" y="${T+13}" text-anchor="middle">${esc(b.label||"")}</text>`}for(const t of tx)g+=`<path class="cs-grid" d="M${f(px(t))} ${T}V${H-B}"/><text class="cs-tick" x="${f(px(t))}" y="${H-B+15}" text-anchor="middle">${CSL.tick(t,X.log)}</text>`;for(const t of ty)g+=`<path class="cs-grid" d="M${L} ${f(py(t))}H${W-R}"/><text class="cs-tick" x="${L-6}" y="${f(py(t)+4)}" text-anchor="end">${CSL.tick(t,Y.log)}</text>`;g+=`<path class="cs-frame" d="M${L} ${T}V${H-B}H${W-R}"/><text class="cs-axis" x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle">${esc(X.label||"")}</text><text class="cs-axis" transform="translate(15 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle">${esc(Y.label||"")}</text><g clip-path="url(#${clip})">`;for(const h of o.hlines||[])g+=`<path d="M${L} ${f(py(h.y))}H${W-R}" stroke="var(--cs-muted)" stroke-dasharray="5 4"/><text class="cs-tick" x="${W-R-4}" y="${f(py(h.y)-5)}" text-anchor="end">${esc(h.label||"")}</text>`;for(const h of o.vlines||[])g+=`<path d="M${f(px(h.x))} ${T}V${H-B}" stroke="var(--cs-muted)" stroke-dasharray="5 4"/><text class="cs-tick" x="${f(px(h.x)+5)}" y="${T+13}">${esc(h.label||"")}</text>`;for(const s of S)s.line!==!1&&(g+=`<path fill="none" stroke="${s.color}" stroke-width="${s.width||2}" stroke-linejoin="round" ${s.dash?'stroke-dasharray="6 4"':""} d="${s.pts.map((p,i)=>i&&s.step?`H${f(px(p[0]))}V${f(py(p[1]))}`:`${i?"L":"M"}${f(px(p[0]))} ${f(py(p[1]))}`).join("")}"/>`),s.dots&&(g+=s.pts.map(p=>`<circle cx="${f(px(p[0]))}" cy="${f(py(p[1]))}" r="4" fill="${s.color}" stroke="var(--cs-card)" stroke-width="1.5"/>`).join(""));g+="</g>";const dots=S.filter(s=>s.line!==!1).flatMap(s=>s.pts.slice(1).flatMap((p,i)=>{const q=s.pts[i],n=Math.min(60,Math.ceil(Math.abs(px(p[0])-px(q[0]))/4)+1);return Array.from({length:n},(_,k)=>[px(q[0])+(px(p[0])-px(q[0]))*k/n,py(q[1])+(py(p[1])-py(q[1]))*k/n])})).concat(M.map(m=>[px(m.x),py(m.y)]),(o.hlines||[]).flatMap(h=>CSL.fn(()=>py(h.y),L,W,99)));for(const m of M){const t=String(m.label||""),w=6.8*t.length,cx=px(m.x),cy=py(m.y),c=[[10,-8],[-10-w,-8],[10,18],[-10-w,18],[-w/2,-13],[-w/2,23]].map(([a,b],i)=>{const l=cx+a,y=cy+b;return[dots.filter(p=>p[0]>l-3&&p[0]<l+w+3&&p[1]>y-13&&p[1]<y+4).length+(l<L+2||l+w>W||y-12<T||y>H-B-2?1e3:0)+i/10,l,y]}).sort((a,b)=>a[0]-b[0])[0];g+=`<circle cx="${f(cx)}" cy="${f(cy)}" r="5.5" fill="${m.color||"var(--cs-fg)"}" stroke="var(--cs-card)" stroke-width="2"/><text class="cs-axis" x="${f(c[1]+w/2)}" y="${f(c[2])}" text-anchor="middle">${esc(t)}</text>`,dots.push([c[1]+w/4,c[2]-5],[c[1]+w/2,c[2]-5],[c[1]+3*w/4,c[2]-5])}if(N.length>1){let u=L;for(const s of N)g+=`<path d="M${u} 11h18" stroke="${s.color}" stroke-width="3" ${s.dash?'stroke-dasharray="6 4"':""}/><text class="cs-axis" x="${u+23}" y="15">${esc(s.name)}</text>`,u+=40+6.4*s.name.length}el.innerHTML=`<svg class="cs-plot-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.title||Y.label||"")}">${g}<path class="cs-cursor-line" d=""/><g></g><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/></svg>`;const svg=el.firstChild,box=svg.lastChild,tip=box.previousSibling,cur=tip.previousSibling;return box.onpointerleave=()=>{tip.innerHTML="",cur.setAttribute("d","")},box.onpointermove=e=>{const q=svg.getBoundingClientRect(),mx=(e.clientX-q.left)*W/q.width,hit=S.filter(s=>s.pts.length).map(s=>[s,s.pts.reduce((a,p)=>Math.abs(px(p[0])-mx)<Math.abs(px(a[0])-mx)?p:a)]),cx=px(hit[0][1][0]),rows=[`${X.label||"x"}: ${CSL.num(hit[0][1][0])}`,...hit.map(([s,p])=>`${s.name||Y.label||"y"}: ${CSL.num(p[1])}`)],w=14+6.3*Math.max(...rows.map(r=>r.length)),bx=cx+w+12>W?cx-w-8:cx+8;cur.setAttribute("d",`M${f(cx)} ${T}V${H-B}`),tip.innerHTML=`<rect x="${f(bx)}" y="${T+4}" width="${f(w)}" height="${rows.length*15+8}" rx="5" fill="var(--cs-card)" stroke="var(--cs-line)"/>`+rows.map((r,i)=>`<text class="cs-axis" x="${f(bx+7)}" y="${T+19+15*i}">${esc(r)}</text>`).join("")+hit.map(([s,p])=>`<circle cx="${f(px(p[0]))}" cy="${f(py(p[1]))}" r="4" fill="${s.color}"/>`).join("")},{svg,px,py}},trail(ref,pts,n=pts.length,color="var(--cs-cycle)"){const s=document.querySelector(`cs-plot[ref="${ref}"] svg.cs-diagram`),b=s&&s.querySelector(".cp-background");if(!b)return;const a=k=>+b.getAttribute(k),at=(z,v,p,w)=>{const[l,h]=s.getAttribute(`data-${z}-limits`).split(" ").map(Number);return p+w*(s.getAttribute(`data-${z}-log`)==="1"?Math.log(v/l)/Math.log(h/l):(v-l)/(h-l))},d=P=>P.length?"M"+P.map(([x,y])=>`${at("x",x,a("x"),a("width")).toFixed(1)} ${at("y",y,a("y")+a("height"),-a("height")).toFixed(1)}`).join("L"):"";let g=s.querySelector(".csl-trail");g||((s.querySelector(".cs-diagram-overlay")||s.lastChild).insertAdjacentHTML("beforebegin",`<g class="csl-trail" fill="none" stroke="${color}" stroke-width="3"><path opacity=".3"/><path/><circle r="6.5" fill="${color}" stroke="#fff" stroke-width="2"/></g>`),g=s.querySelector(".csl-trail"));const c=d(pts.slice(0,n)),e=(n?c:"M-9 -9").split(/[ML ]/).slice(-2);g.children[0].setAttribute("d",d(pts)),g.children[1].setAttribute("d",c),g.children[2].setAttribute("cx",e[0]),g.children[2].setAttribute("cy",e[1])}};
+</script>
+<script>
+const $ = (id) => document.getElementById(id);
+const fmt = (x, d = 1) => Number.isFinite(x) ? x.toFixed(d) : '–';
+const f1 = (x) => x.toFixed(1);
+const MJ = (j, d = 2) => `${fmt(j / 1e6, d)} MJ`;
+const R = (x, y, w, h, a = '') => `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" ${a}/>`;
+const TX = (x, y, s, a = '') => `<text x="${f1(x)}" y="${f1(y)}" ${a}>${s}</text>`;
+const seg = (x, y, w, h, fill, s) => w <= 0.4 ? '' :
+  R(x, y, w, h, `fill="${fill}"`) + (s && w >= 66 ? TX(x + w / 2, y + 17.5, s, 'text-anchor="middle" class="bar-in"') : '');
+
+function lerp(val, stops) {
+  const x = Math.max(stops[0][0], Math.min(stops[stops.length - 1][0], val));
+  for (let i = 1; i < stops.length; i++) {
+    if (x <= stops[i][0]) {
+      const [a, c0] = stops[i - 1], [b, c1] = stops[i], f = b === a ? 0 : (x - a) / (b - a);
+      return `rgb(${c0.map((v, k) => Math.round(v + f * (c1[k] - v))).join(',')})`;
+    }
+  }
+  return `rgb(${stops[0][1].join(',')})`;
+}
+const airCol = (Tk) => lerp(Tk, [[250,[29,78,216]],[350,[59,130,246]],[520,[245,158,11]],[750,[234,88,12]],[1050,[185,28,28]]]);
+
+CoolSolve.onData(() => {
+  const v = CoolSolve.value;
+  const T1a = v('T_1a'), T1b = v('T_1b'), T2 = v('T_2'), m = v('m_air'), cv = v('cv_air');
+  const Qsrc = v('Q_source'), Qsnk = v('Q_sink'), Wd = v('W_max_delivered'), eta = v('eta_max');
+  const dS1 = v('DELTA_S_1'), dS2 = v('DELTA_S_2'), dSe = v('DELTA_S_heat_engine');
+  if (!Number.isFinite(T2) || !Number.isFinite(Wd)) return;
+
+  const TaK = T1a + 273.15, TbK = T1b + 273.15, T2K = T2 + 273.15;
+  const TgeoK = Math.sqrt(TaK * TbK), Tgeo = TgeoK - 273.15;
+  const TeqK = 0.5 * (TaK + TbK), Teq = TeqK - 273.15;
+  const isRev = Math.abs(dSe) < 1e-6;
+  const Smax = 2 * m * cv * Math.log(TeqK / TgeoK);
+  const Wrev = m * cv * (Math.sqrt(TaK) - Math.sqrt(TbK)) ** 2;
+  const Wlost = Math.max(0, Wrev - Wd);
+  const QsrcAbs = Math.max(0, -Qsrc), QsnkAbs = Math.max(0, Qsnk);
+  const QsrcRev = m * cv * (TaK - TgeoK), QsnkRev = m * cv * (TgeoK - TbK);
+  const Qdir = m * cv * (TeqK - TbK);
+  const overS = dSe > Smax + 1 || Wd < -1;
+  const wCol = overS ? '#dc2626' : '#16a34a';
+
+  // Tank helper (insulated rigid box)
+  const tank = (x, y, w, h, col, label, line1, line2) => {
+    const pad = 7;
+    return R(x, y, w, h, 'rx="5" fill="url(#tt-insul)" stroke="#b45309" stroke-width="1.2"') +
+      R(x + pad, y + pad, w - 2 * pad, h - 2 * pad, `rx="2" fill="${col}" fill-opacity=".86" stroke="var(--cs-fg)" stroke-width="1.6"`) +
+      TX(x + w / 2, y - 6, label, 'text-anchor="middle" class="title"') +
+      R(x + pad + 6, y + h / 2 - 20, w - 2 * pad - 12, 40, 'rx="4" class="pill"') +
+      TX(x + w / 2, y + h / 2 - 3, line1, 'text-anchor="middle" class="val"') +
+      TX(x + w / 2, y + h / 2 + 13, line2, 'text-anchor="middle" class="lbl"');
+  };
+
+  // 1. Before-and-after SVG
+  const cA = airCol(TaK), cB = airCol(TbK), c2 = airCol(T2K);
+  const wTxt = `${fmt(Wd / 1e6, 2)} MJ`;
+  const wArrow = overS ? 'url(#tt-arrWr)' : 'url(#tt-arrW)';
+  const dSeTxt = isRev ? 'ΔS = 0 (rev.)' : `ΔS = ${fmt(dSe / 1e3, 2)} kJ/K`;
+
+  $('tt-g').innerHTML =
+    // Left box: Extended system initial state
+    R(12, 12, 304, 304, 'rx="10" fill="var(--cs-s0)" fill-opacity=".04" stroke="var(--cs-muted)" stroke-width="1.4" stroke-dasharray="6 4"') +
+    TX(164, 33, 'Initial state (1) · extended system', 'text-anchor="middle" class="title"') +
+    tank(24, 62, 124, 86, cA, 'Tank A (hot)', `${fmt(T1a, 1)} °C`, `${fmt(TaK, 0)} K · ${fmt(m, 0)} kg`) +
+    tank(24, 212, 124, 86, cB, 'Tank B (cold)', `${fmt(T1b, 1)} °C`, `${fmt(TbK, 0)} K · ${fmt(m, 0)} kg`) +
+    // Heat arrows Tank A -> Engine -> Tank B
+    `<path d="M148 105 H200 V142" fill="none" stroke="#dc2626" stroke-width="2.8" marker-end="url(#tt-arrQ)"/>` +
+    TX(212, 98, 'Q_source', 'class="val" style="fill:#dc2626"') +
+    TX(212, 114, `−${MJ(QsrcAbs, 2)}`, 'class="lbl"') +
+    `<path d="M200 214 V255 H152" fill="none" stroke="#f97316" stroke-width="2.8" marker-end="url(#tt-arrQc)"/>` +
+    TX(212, 248, 'Q_sink', 'class="val" style="fill:#f97316"') +
+    TX(212, 264, `+${MJ(QsnkAbs, 2)}`, 'class="lbl"') +
+    // Engine circle
+    `<circle cx="200" cy="178" r="29" fill="var(--cs-card)" stroke="var(--cs-fg)" stroke-width="2.2"/>` +
+    TX(200, 174, 'Heat', 'text-anchor="middle" class="val"') +
+    TX(200, 189, 'engine', 'text-anchor="middle" class="lbl"') +
+    TX(163, 182, isRev ? 'Rev.' : 'Irrev.', 'text-anchor="end" class="lbl"') +
+    // Work arrow (stays inside extended boundary)
+    `<line x1="229" y1="178" x2="302" y2="178" stroke="${wCol}" stroke-width="3.2" marker-end="${wArrow}"/>` +
+    TX(266, 166, overS ? 'W < 0' : 'W', `text-anchor="middle" class="val" style="fill:${wCol}"`) +
+    TX(266, 198, wTxt, `text-anchor="middle" class="val" style="fill:${wCol}"`) +
+    TX(164, 338, `Air ideal gas · cᵥ(T₂) = ${fmt(cv, 1)} J/(kg·K) · ${dSeTxt}`, 'text-anchor="middle" class="lbl"') +
+
+    // Transition arrow (widened gap: 316..394 = 78 px)
+    `<line x1="330" y1="178" x2="378" y2="178" stroke="var(--cs-muted)" stroke-width="2.4" marker-end="url(#tt-arrM)"/>` +
+    TX(355, 161, 'ΔV = 0', 'text-anchor="middle" class="lbl"') +
+    TX(355, 199, isRev ? 'S_gen = 0' : 'S_gen > 0', 'text-anchor="middle" class="lbl"') +
+
+    // Right box: Final state (2)
+    R(394, 12, 274, 304, 'rx="10" fill="var(--cs-s0)" fill-opacity=".04" stroke="var(--cs-muted)" stroke-width="1.4" stroke-dasharray="6 4"') +
+    TX(531, 33, 'Final equilibrium (2)', 'text-anchor="middle" class="title"') +
+    tank(408, 62, 118, 86, c2, 'Tank A', `${fmt(T2, 1)} °C`, `ΔT = ${fmt(T2 - T1a, 0)} K`) +
+    tank(536, 62, 118, 86, c2, 'Tank B', `${fmt(T2, 1)} °C`, `ΔT = +${fmt(T2 - T1b, 0)} K`) +
+    // Common equilibrium summary card
+    R(408, 164, 246, 92, 'rx="7" fill="var(--cs-card)" stroke="var(--cs-line)" stroke-width="1.2"') +
+    TX(531, 184, isRev ? 'Geometric mean T₂ = √(T_1a·T_1b)' : 'Equilibrium temperature T₂', 'text-anchor="middle" class="lbl"') +
+    TX(531, 209, `${fmt(T2, 2)} °C (${fmt(T2K, 1)} K)`, 'text-anchor="middle" class="big"') +
+    TX(531, 229, `vs T_eq = ${fmt(Teq, 2)} °C (${fmt(TeqK, 1)} K)`, 'text-anchor="middle" class="lbl"') +
+    TX(531, 246, overS ? `Exceeds T_eq by ${fmt(T2 - Teq, 1)} K (unphysical)` : `${fmt(Teq - T2, 1)} K below direct equilibration`, `text-anchor="middle" class="lbl" style="fill:${overS ? '#dc2626' : 'var(--cs-ok)'}"`) +
+    // Bottom result pill inside final box
+    R(408, 268, 246, 34, `rx="6" fill="${wCol}" fill-opacity=".12" stroke="${wCol}" stroke-width="1.2"`) +
+    TX(531, 290, overS ? `W = ${MJ(Wd, 2)} (ΔS > S_gen,max)` : `W = ${MJ(Wd, 3)} · η = ${fmt(100 * eta, 2)}%`, `text-anchor="middle" class="val" style="fill:${wCol}"`) +
+    TX(531, 338, 'Work stays inside extended system · not to scale', 'text-anchor="middle" class="lbl"');
+
+  // 2. Temperature gap & energy balance SVG
+  const axL = 36, axR = 524, axY = 54, tMin = TbK, tMax = Math.max(TaK, TbK + 1);
+  const tx = (Tk) => axL + (Tk - tMin) / (tMax - tMin) * (axR - axL);
+  const x2 = Math.max(axL, Math.min(axR, tx(T2K)));
+  const xEq = tx(TeqK);
+
+  // Energy bars (common MJ scale — exact first-law sums, no W_lost added onto Q_source!)
+  const bx = 114, bwMax = 336, bh = 26;
+  const maxE = Math.max(QsrcAbs, Qdir, QsnkAbs + Math.max(0, Wd), 1);
+  const eW = (z) => Math.max(0, z / maxE * bwMax);
+  const yB1 = 148, yB2 = 188;
+  const wSnk = eW(QsnkAbs), wWr = eW(Math.max(0, Wd));
+  const wDir = eW(Qdir);
+
+  const gapOk = xEq - x2 >= 20;
+  const brkTxt = overS ? `T₂ > T_eq (+${fmt(T2 - Teq, 1)} K)` : `ΔT_gap = ${fmt(Teq - T2, 1)} K`;
+  const dStotTxt = isRev ? '0 J/K' : `${dSe > 0 ? '+' : ''}${fmt(dSe, 0)} J/K`;
+  const bar1End = Math.min(bwMax, wSnk + wWr);
+  const legLine = isRev
+    ? `Model entropy terms: DELTA_S_1 = ${fmt(dS1, 0)} · DELTA_S_2 = ${fmt(dS2, 0)} · ΔS_tot = 0 J/K`
+    : `Lost work: W_max − W = ${MJ(Wlost, 2)} · DELTA_S_1 = ${fmt(dS1, 0)} · DELTA_S_2 = ${fmt(dS2, 0)} · ΔS_tot = ${dStotTxt}`;
+
+  $('cmp-g').innerHTML =
+    TX(0, 17, 'Final temperature scale: T₂ vs. direct mean T_eq', 'class="title"') +
+    // Axis line
+    `<line x1="${axL}" y1="${axY}" x2="${axR}" y2="${axY}" stroke="var(--cs-muted)" stroke-width="2"/>` +
+    // Colored gradient segment
+    R(axL, axY - 4, axR - axL, 8, 'rx="4" fill="var(--cs-s0)" fill-opacity=".14"') +
+    (gapOk ? `<line x1="${f1(x2)}" y1="${axY}" x2="${f1(xEq)}" y2="${axY}" stroke="#16a34a" stroke-width="6"/>` : '') +
+    // End ticks T_1b and T_1a
+    `<circle cx="${axL}" cy="${axY}" r="5.5" fill="#2563eb" stroke="var(--cs-card)" stroke-width="1.8"/>` +
+    TX(axL, axY + 20, `T_1b = ${fmt(TbK, 0)} K`, 'text-anchor="start" class="lbl"') +
+    `<circle cx="${axR}" cy="${axY}" r="5.5" fill="#dc2626" stroke="var(--cs-card)" stroke-width="1.8"/>` +
+    TX(axR, axY + 20, `T_1a = ${fmt(TaK, 0)} K`, 'text-anchor="end" class="lbl"') +
+    // T_eq marker (arithmetic mean)
+    `<line x1="${f1(xEq)}" y1="${axY - 11}" x2="${f1(xEq)}" y2="${axY + 11}" stroke="#f97316" stroke-width="2.2" stroke-dasharray="3 2"/>` +
+    TX(xEq + (x2 < xEq ? 6 : -6), axY - 14, `T_eq ${fmt(TeqK, 1)} K`, `text-anchor="${x2 < xEq ? 'start' : 'end'}" class="lbl" style="fill:#f97316;font-weight:600"`) +
+    // T_2 marker (actual final)
+    `<circle cx="${f1(x2)}" cy="${axY}" r="6" fill="${c2}" stroke="var(--cs-fg)" stroke-width="1.8"/>` +
+    TX(x2 + (x2 < xEq ? -6 : 6), axY - 14, `T₂ ${fmt(T2K, 1)} K`, `text-anchor="${x2 < xEq ? 'end' : 'start'}" class="val"`) +
+    TX((x2 + xEq) / 2, axY + 34, brkTxt, `text-anchor="middle" class="lbl" style="fill:${overS ? '#dc2626' : '#16a34a'};font-weight:600"`) +
+
+    '<line x1="0" y1="106" x2="560" y2="106" stroke="var(--cs-line)"/>' +
+    TX(0, 128, 'First-law balance: engine vs. direct equilibration (same cᵥ)', 'class="title"') +
+
+    // Bar 1: Engine (|Q_source| = Q_sink + W)
+    TX(0, yB1 + 12, isRev ? 'Rev. engine' : 'With engine', 'class="val"') +
+    TX(0, yB1 + 26, `ΔS = ${fmt(dSe / 1e3, 2)} kJ/K`, 'class="lbl"') +
+    R(bx, yB1, bwMax, bh, 'rx="3" fill="var(--cs-s0)" fill-opacity=".08"') +
+    seg(bx, yB1, wSnk, bh, '#2563eb', `Q_sink ${fmt(QsnkAbs / 1e6, 2)}`) +
+    seg(bx + wSnk, yB1, wWr, bh, '#16a34a', `W ${fmt(Wd / 1e6, 2)}`) +
+    TX(bx + bar1End + 8, yB1 + 17.5, MJ(QsnkAbs + Math.max(0, Wd), 2), 'class="val"') +
+
+    // Bar 2: Direct equilibration (W = 0)
+    TX(0, yB2 + 12, 'Direct eq.', 'class="val"') +
+    TX(0, yB2 + 26, 'W = 0 (no engine)', 'class="lbl"') +
+    R(bx, yB2, bwMax, bh, 'rx="3" fill="var(--cs-s0)" fill-opacity=".08"') +
+    seg(bx, yB2, wDir, bh, '#f97316', `Q_dir ${fmt(Qdir / 1e6, 2)} MJ`) +
+    TX(bx + Math.min(bwMax, wDir) + 8, yB2 + 17.5, `S_gen = ${fmt(Smax / 1e3, 2)} kJ/K`, 'class="lbl"') +
+
+    // Legend row
+    R(0, 224, 11, 11, 'rx="2" fill="#2563eb"') + TX(16, 234, 'Q_sink to Tank B', 'class="lbl"') +
+    R(156, 224, 11, 11, 'rx="2" fill="#16a34a"') + TX(172, 234, 'Work delivered W', 'class="lbl"') +
+    R(314, 224, 11, 11, 'rx="2" fill="#f97316"') + TX(330, 234, 'Direct heat Q_dir (W = 0)', 'class="lbl"') +
+
+    // Entropy / lost-work summary box
+    R(0, 246, 560, 32, 'rx="6" fill="var(--cs-s0)" fill-opacity=".06" stroke="var(--cs-line)"') +
+    TX(12, 266, legLine, 'class="lbl"');
+
+  // 3. csl-draw curve: W_delivered vs entropy generated S_gen (using solved cv_air)
+  const xEnd = Math.max(Smax, dSe * 1.05, 100) / 1e3;
+  const xMax = +(xEnd * 1.28).toPrecision(3);
+  const wMaxY = Math.max(Wrev, Wd, 1e5) / 1e6;
+  const yMin = Math.min(-0.08 * wMaxY, (Wd / 1e6) - 0.08 * wMaxY);
+  const yMax = +(wMaxY * 1.18).toPrecision(3);
+  const wAtS = (sKJ) => {
+    const t2k = TgeoK * Math.exp((sKJ * 1e3) / (2 * m * cv));
+    return m * cv * (TaK + TbK - 2 * t2k) / 1e6;
+  };
+  const marks = [{ x: dSe / 1e3, y: Wd / 1e6, color: overS ? '#dc2626' : '#16a34a', label: isRev ? `W_max ${fmt(Wd / 1e6, 2)}` : `${fmt(Wd / 1e6, 2)} MJ` }];
+  if (!isRev) marks.push({ x: 0, y: Wrev / 1e6, color: 'var(--cs-s0)', label: `W_max ${fmt(Wrev / 1e6, 2)}` });
+
+  CSL.chart('sgen-plot', {
+    height: 274,
+    x: { label: 'Entropy generated ΔS_heat_engine [kJ/K]', range: [0, xMax] },
+    y: { label: 'Work delivered [MJ]', range: [yMin, yMax] },
+    series: [
+      { name: 'W(ΔS)', pts: CSL.fn(wAtS, 0, Math.min(xMax, Smax / 1e3 * 1.05), 80), color: 'var(--cs-s0)' },
+    ],
+    hlines: [{ y: 0, label: 'W = 0' }],
+    vlines: [{ x: Smax / 1e3, label: `Direct eq. ${fmt(Smax / 1e3, 2)}` }],
+    marks,
+  });
+});
+</script>
+</body>
+</html>
