@@ -158,6 +158,7 @@ Source file (EES X10.836, comments in French), collection of S. Quoilin:
   no arrays/`DUPLICATE` (0), no multi-zone/discretisation (0), no
   semi-empirical/off-design physics (0), no curated guesses or solver
   settings (0) → score 0 → level 1.
+- **2027-01-02 — dashboard** `dashboards/main.html`: before-and-after SVG of the hot iron block quenched in the insulated rigid water tank, exergy and entropy balance bars (handling both water exergy gain and loss when T₀ > T_w,i), dead-state sensitivity curve (X_tot,i, X_destroyed, X_tot,f vs T₀), four KPIs, derived Q and S_gen, five sliders and three presets. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations
 

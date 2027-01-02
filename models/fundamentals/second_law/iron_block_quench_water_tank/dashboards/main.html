@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Iron block quenched in a water tank</title>
+  <style>
+    .iq-svg { width: 100%; height: auto; display: block; }
+    #quench text, #exbars text { font-family: system-ui, sans-serif; font-size: 13px; fill: var(--cs-fg); }
+    #quench .lbl, #exbars .lbl { fill: var(--cs-muted); font-size: 12px; }
+    #quench .title, #exbars .title { font-weight: 600; font-size: 13.5px; }
+    #quench .val, #exbars .val { font-weight: 600; font-size: 13px; }
+    #quench .on-dark, #exbars .bar-in { fill: #fff; font-weight: 600; font-size: 12px; }
+    #quench .pill { fill: var(--cs-card); fill-opacity: .92; stroke: var(--cs-line); stroke-width: 1; }
+    .iq-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+    .iq-extra { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--cs-line); }
+    .iq-note { margin: 8px 0 0; font-size: 12.5px; color: var(--cs-muted); line-height: 1.45; }
+    .iq-presets { margin-top: 8px; flex-wrap: wrap; }
+    .iq-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 12px; color: var(--cs-muted); }
+    .iq-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+
+<header class="cs-header">
+  <h1>Iron block quenched in a water tank</h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+
+  <section class="cs-card cs-two-thirds">
+    <h2>Quench process — before &amp; after</h2>
+    <svg id="quench" class="iq-svg" viewBox="0 0 680 340" role="img" aria-label="Before and after diagram of a hot iron block dropped into an insulated rigid tank of water until thermal equilibrium">
+      <defs>
+        <pattern id="insul" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="8" height="8" fill="#fde68a" fill-opacity=".55"/>
+          <line x1="0" y1="0" x2="0" y2="8" stroke="#d97706" stroke-width="1.6" stroke-opacity=".45"/>
+        </pattern>
+        <marker id="arrD" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0 1L10 5L0 9Z" fill="var(--cs-muted)"/>
+        </marker>
+        <marker id="arrH" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+          <path d="M0 1L10 5L0 9Z" fill="#f97316"/>
+        </marker>
+      </defs>
+      <g id="quench-g"></g>
+    </svg>
+    <div class="iq-legend">
+      <span><span class="iq-sw" style="background:#fde68a;border:1px solid #b45309"></span>Insulation (adiabatic)</span>
+      <span><span class="iq-sw" style="background:#3b82f6"></span>Water (color = T)</span>
+      <span><span class="iq-sw" style="background:#ea580c"></span>Iron block (color = T)</span>
+      <span><span class="iq-sw" style="border:1.5px dashed var(--cs-muted)"></span>Isolated system boundary</span>
+    </div>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Results &amp; inputs</h2>
+    <div class="cs-kpis iq-kpis">
+      <cs-value name="T_f" label="Final temp T_f" unit="°C" decimals="2"></cs-value>
+      <cs-value name="X_destroyed" label="Exergy destroyed" unit="kJ" decimals="2"></cs-value>
+      <cs-value name="X_tot_i" label="Initial exergy" unit="kJ" decimals="2"></cs-value>
+      <cs-value name="X_tot_f" label="Final exergy" unit="kJ" decimals="2"></cs-value>
+    </div>
+    <div class="cs-list iq-extra">
+      <cs-value expr="m_b*c_b*(T_b_i-T_f)" label="Heat transferred Q" units="J" unit="kJ" decimals="1"></cs-value>
+      <cs-value expr="X_destroyed/T_0_K" label="Entropy gen. S_gen" units="J/K" decimals="1"></cs-value>
+    </div>
+    <div class="cs-inputs" style="margin-top:12px">
+      <cs-input name="T_b_i" label="Block temp T_b,i" min="100" max="700" step="10"></cs-input>
+      <cs-input name="T_w_i" label="Water temp T_w,i" min="10" max="60" step="2"></cs-input>
+      <cs-input name="m_b" label="Block mass m_b" min="1" max="20" step="1"></cs-input>
+      <cs-input name="m_w" label="Water mass m_w" min="40" max="200" step="5"></cs-input>
+      <cs-input name="T_0" label="Dead state T₀" min="0" max="40" step="2"></cs-input>
+    </div>
+    <div class="cs-buttons" style="margin-top:12px">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+    <div class="cs-buttons iq-presets">
+      <button data-cs-set="T_b_i = 650; m_b = 5; T_w_i = 30; m_w = 100; T_0 = 20" data-cs-action="solve">650 °C</button>
+      <button data-cs-set="T_b_i = 350; m_b = 15; T_w_i = 30; m_w = 100; T_0 = 20" data-cs-action="solve">Heavy block</button>
+      <button data-cs-set="T_b_i = 350; m_b = 5; T_w_i = 30; m_w = 100; T_0 = 36" data-cs-action="solve">Warm T₀</button>
+    </div>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Exergy &amp; entropy balance</h2>
+    <svg id="exbars" class="iq-svg" viewBox="0 0 560 272" role="img" aria-label="Horizontal stacked bars showing exergy balance and entropy generation">
+      <g id="exbars-g"></g>
+    </svg>
+    <p class="iq-note">Constant specific heats (<i>c</i><sub>b</sub> = 450, <i>c</i><sub>w</sub> = 4180 J/(kg·K)). Across the slider box, <i>T</i><sub>f</sub> stays in 10–93 °C (liquid water).</p>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Exergy vs dead-state temperature T₀</h2>
+    <div id="t0-plot"></div>
+    <p class="iq-note">Gouy–Stodola: <i>X</i><sub>destroyed</sub> = <i>T</i><sub>0,K</sub>·<i>S</i><sub>gen</sub> grows linearly with <i>T</i><sub>0</sub>, while <i>X</i><sub>tot,f</sub> touches zero at <i>T</i><sub>0</sub> = <i>T</i><sub>f</sub>.</p>
+  </section>
+
+</main>
+
+<script src="coolsolve-dashboard.js"></script>
+<script data-csl="draw">
+/* csl-draw 2fbaf8cafe: minified copy of templates/dashboard/csl-draw.js, see docs/dashboards.md */
+const CSL={colors:["var(--cs-s0)","var(--cs-cycle)","#9333ea","var(--cs-ok)"],v:(n,k=1)=>CoolSolve.value(n)*k,arr(n,a,b,k=1,o=0){const r=[];for(let i=a;i<=b;i++)r.push(CoolSolve.value(`${n}[${i}]`)*k+o);return r},zip:(x,y)=>x.map((v,i)=>[v,y[i]]),fn:(f,a,b,n=80)=>Array.from({length:n+1},(_,i)=>{const x=a+(b-a)*i/n;return[x,f(x)]}),num:v=>isFinite(v)?v===0?"0":Math.abs(v)>=1e5||Math.abs(v)<.001?v.toExponential(2):String(+v.toPrecision(4)):"–",tick:(t,l)=>l&&(t>9e4||t<9e-4)?"10"+String(Math.round(Math.log10(t))).replace(/./g,c=>"⁻⁰¹²³⁴⁵⁶⁷⁸⁹"["-0123456789".indexOf(c)]):CSL.num(t),ticks(a,b,n){const r=(b-a)/n,p=10**Math.floor(Math.log10(r)),s=[1,2,2.5,5,10].find(m=>m*p>=r*.999)*p,t=[];for(let v=Math.ceil(a/s-1e-9)*s;v<=b+s*1e-9;v+=s)t.push(+v.toPrecision(10));return t},chart(id,o){const el=document.getElementById(id),W=o.width||560,H=o.height||300,C=CSL.colors,S=o.series.map((s,i)=>({...s,color:s.color||C[i%4],pts:s.pts.filter(p=>isFinite(p[0])&&isFinite(p[1]))})),M=(o.marks||[]).filter(m=>isFinite(m.x)&&isFinite(m.y)),all=S.flatMap(s=>s.pts).concat(M.map(m=>[m.x,m.y]));if(!all.length){el.innerHTML='<p class="cs-muted">Solve the model to see this chart.</p>';return}const lim=(k,ax)=>{const v=all.map(p=>p[k]).filter(u=>!ax.log||u>0),r=ax.range||[];let a=r[0]??Math.min(...v),b=r[1]??Math.max(...v);if(ax.log)return[Math.log10(a),Math.log10(b)>Math.log10(a)?Math.log10(b):Math.log10(a)+1];const d=b-a||Math.abs(b)||1;return k&&r[0]==null&&(a=a>=0&&a<.25*d?0:a-.06*d),k&&r[1]==null&&(b+=.08*d),b>a?[a,b]:[a-d/2,a+d/2]},X=o.x||{},Y=o.y||{},[x0,x1]=lim(0,X),[y0,y1]=lim(1,Y),tk=(a,b,l,n)=>l?Array.from({length:Math.floor(b+1e-9)-Math.ceil(a-1e-9)+1},(_,i)=>10**(Math.ceil(a-1e-9)+i)):CSL.ticks(a,b,n),tx=tk(x0,x1,X.log,7),ty=tk(y0,y1,Y.log,5),N=S.filter(s=>s.name),lg=N.length>1?20:4,L=28+7*Math.max(...ty.map(t=>CSL.tick(t,Y.log).length))+4,R=18,T=lg+6,B=40,px=v=>L+((X.log?Math.log10(v):v)-x0)/(x1-x0)*(W-L-R),py=v=>H-B-((Y.log?Math.log10(v):v)-y0)/(y1-y0)*(H-T-B),f=v=>v.toFixed(1),clip=`${id}-c`,esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");let g=`<defs><clipPath id="${clip}"><rect x="${L-6}" y="${T-6}" width="${W-L-R+12}" height="${H-T-B+12}"/></clipPath></defs>`;for(const b of o.bands||[]){const a=px(b.from),c=px(b.to);g+=`<rect x="${f(Math.min(a,c))}" y="${T}" width="${f(Math.abs(c-a))}" height="${H-T-B}" fill="${b.color||"var(--cs-muted)"}" opacity=".12"/><text class="cs-tick" x="${f((a+c)/2)}" y="${T+13}" text-anchor="middle">${esc(b.label||"")}</text>`}for(const t of tx)g+=`<path class="cs-grid" d="M${f(px(t))} ${T}V${H-B}"/><text class="cs-tick" x="${f(px(t))}" y="${H-B+15}" text-anchor="middle">${CSL.tick(t,X.log)}</text>`;for(const t of ty)g+=`<path class="cs-grid" d="M${L} ${f(py(t))}H${W-R}"/><text class="cs-tick" x="${L-6}" y="${f(py(t)+4)}" text-anchor="end">${CSL.tick(t,Y.log)}</text>`;g+=`<path class="cs-frame" d="M${L} ${T}V${H-B}H${W-R}"/><text class="cs-axis" x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle">${esc(X.label||"")}</text><text class="cs-axis" transform="translate(15 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle">${esc(Y.label||"")}</text><g clip-path="url(#${clip})">`;for(const h of o.hlines||[])g+=`<path d="M${L} ${f(py(h.y))}H${W-R}" stroke="var(--cs-muted)" stroke-dasharray="5 4"/><text class="cs-tick" x="${W-R-4}" y="${f(py(h.y)-5)}" text-anchor="end">${esc(h.label||"")}</text>`;for(const h of o.vlines||[])g+=`<path d="M${f(px(h.x))} ${T}V${H-B}" stroke="var(--cs-muted)" stroke-dasharray="5 4"/><text class="cs-tick" x="${f(px(h.x)+5)}" y="${T+13}">${esc(h.label||"")}</text>`;for(const s of S)s.line!==!1&&(g+=`<path fill="none" stroke="${s.color}" stroke-width="${s.width||2}" stroke-linejoin="round" ${s.dash?'stroke-dasharray="6 4"':""} d="${s.pts.map((p,i)=>i&&s.step?`H${f(px(p[0]))}V${f(py(p[1]))}`:`${i?"L":"M"}${f(px(p[0]))} ${f(py(p[1]))}`).join("")}"/>`),s.dots&&(g+=s.pts.map(p=>`<circle cx="${f(px(p[0]))}" cy="${f(py(p[1]))}" r="4" fill="${s.color}" stroke="var(--cs-card)" stroke-width="1.5"/>`).join(""));g+="</g>";const dots=S.filter(s=>s.line!==!1).flatMap(s=>s.pts.slice(1).flatMap((p,i)=>{const q=s.pts[i],n=Math.min(60,Math.ceil(Math.abs(px(p[0])-px(q[0]))/4)+1);return Array.from({length:n},(_,k)=>[px(q[0])+(px(p[0])-px(q[0]))*k/n,py(q[1])+(py(p[1])-py(q[1]))*k/n])})).concat(M.map(m=>[px(m.x),py(m.y)]),(o.hlines||[]).flatMap(h=>CSL.fn(()=>py(h.y),L,W,99)));for(const m of M){const t=String(m.label||""),w=6.8*t.length,cx=px(m.x),cy=py(m.y),c=[[10,-8],[-10-w,-8],[10,18],[-10-w,18],[-w/2,-13],[-w/2,23]].map(([a,b],i)=>{const l=cx+a,y=cy+b;return[dots.filter(p=>p[0]>l-3&&p[0]<l+w+3&&p[1]>y-13&&p[1]<y+4).length+(l<L+2||l+w>W||y-12<T||y>H-B-2?1e3:0)+i/10,l,y]}).sort((a,b)=>a[0]-b[0])[0];g+=`<circle cx="${f(cx)}" cy="${f(cy)}" r="5.5" fill="${m.color||"var(--cs-fg)"}" stroke="var(--cs-card)" stroke-width="2"/><text class="cs-axis" x="${f(c[1]+w/2)}" y="${f(c[2])}" text-anchor="middle">${esc(t)}</text>`,dots.push([c[1]+w/4,c[2]-5],[c[1]+w/2,c[2]-5],[c[1]+3*w/4,c[2]-5])}if(N.length>1){let u=L;for(const s of N)g+=`<path d="M${u} 11h18" stroke="${s.color}" stroke-width="3" ${s.dash?'stroke-dasharray="6 4"':""}/><text class="cs-axis" x="${u+23}" y="15">${esc(s.name)}</text>`,u+=40+6.4*s.name.length}el.innerHTML=`<svg class="cs-plot-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.title||Y.label||"")}">${g}<path class="cs-cursor-line" d=""/><g></g><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/></svg>`;const svg=el.firstChild,box=svg.lastChild,tip=box.previousSibling,cur=tip.previousSibling;return box.onpointerleave=()=>{tip.innerHTML="",cur.setAttribute("d","")},box.onpointermove=e=>{const q=svg.getBoundingClientRect(),mx=(e.clientX-q.left)*W/q.width,hit=S.filter(s=>s.pts.length).map(s=>[s,s.pts.reduce((a,p)=>Math.abs(px(p[0])-mx)<Math.abs(px(a[0])-mx)?p:a)]),cx=px(hit[0][1][0]),rows=[`${X.label||"x"}: ${CSL.num(hit[0][1][0])}`,...hit.map(([s,p])=>`${s.name||Y.label||"y"}: ${CSL.num(p[1])}`)],w=14+6.3*Math.max(...rows.map(r=>r.length)),bx=cx+w+12>W?cx-w-8:cx+8;cur.setAttribute("d",`M${f(cx)} ${T}V${H-B}`),tip.innerHTML=`<rect x="${f(bx)}" y="${T+4}" width="${f(w)}" height="${rows.length*15+8}" rx="5" fill="var(--cs-card)" stroke="var(--cs-line)"/>`+rows.map((r,i)=>`<text class="cs-axis" x="${f(bx+7)}" y="${T+19+15*i}">${esc(r)}</text>`).join("")+hit.map(([s,p])=>`<circle cx="${f(px(p[0]))}" cy="${f(py(p[1]))}" r="4" fill="${s.color}"/>`).join("")},{svg,px,py}},trail(ref,pts,n=pts.length,color="var(--cs-cycle)"){const s=document.querySelector(`cs-plot[ref="${ref}"] svg.cs-diagram`),b=s&&s.querySelector(".cp-background");if(!b)return;const a=k=>+b.getAttribute(k),at=(z,v,p,w)=>{const[l,h]=s.getAttribute(`data-${z}-limits`).split(" ").map(Number);return p+w*(s.getAttribute(`data-${z}-log`)==="1"?Math.log(v/l)/Math.log(h/l):(v-l)/(h-l))},d=P=>P.length?"M"+P.map(([x,y])=>`${at("x",x,a("x"),a("width")).toFixed(1)} ${at("y",y,a("y")+a("height"),-a("height")).toFixed(1)}`).join("L"):"";let g=s.querySelector(".csl-trail");g||((s.querySelector(".cs-diagram-overlay")||s.lastChild).insertAdjacentHTML("beforebegin",`<g class="csl-trail" fill="none" stroke="${color}" stroke-width="3"><path opacity=".3"/><path/><circle r="6.5" fill="${color}" stroke="#fff" stroke-width="2"/></g>`),g=s.querySelector(".csl-trail"));const c=d(pts.slice(0,n)),e=(n?c:"M-9 -9").split(/[ML ]/).slice(-2);g.children[0].setAttribute("d",d(pts)),g.children[1].setAttribute("d",c),g.children[2].setAttribute("cx",e[0]),g.children[2].setAttribute("cy",e[1])}};
+</script>
+<script>
+const $ = (id) => document.getElementById(id);
+const fmt = (x, d = 1) => Number.isFinite(x) ? x.toFixed(d) : '–';
+const f1 = (x) => x.toFixed(1);
+const ex = (m, c, Tk, T0k) => m * c * (Tk - T0k - T0k * Math.log(Tk / T0k));
+const kJ = (j, d = 1) => `${fmt(j / 1e3, d)} kJ`;
+const pct = (a, b) => b > 0 ? `${(100 * a / b).toFixed(1)}%` : '0.0%';
+
+function lerp(val, stops) {
+  const x = Math.max(stops[0][0], Math.min(stops[stops.length - 1][0], val));
+  for (let i = 1; i < stops.length; i++) {
+    if (x <= stops[i][0]) {
+      const [a, c0] = stops[i - 1], [b, c1] = stops[i], f = b === a ? 0 : (x - a) / (b - a);
+      return `rgb(${c0.map((v, k) => Math.round(v + f * (c1[k] - v))).join(',')})`;
+    }
+  }
+  return `rgb(${stops[0][1].join(',')})`;
+}
+const wCol = (T) => lerp(T, [[5,[29,78,216]],[35,[59,130,246]],[65,[245,158,11]],[95,[220,38,38]]]);
+const bCol = (T) => lerp(T, [[20,[100,116,139]],[120,[217,119,6]],[350,[234,88,12]],[700,[185,28,28]]]);
+
+const R = (x, y, w, h, a = '') => `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" ${a}/>`;
+const TX = (x, y, s, a = '') => `<text x="${f1(x)}" y="${f1(y)}" ${a}>${s}</text>`;
+const seg = (x, y, w, h, fill, s) => w <= .4 ? '' :
+  R(x, y, w, h, `fill="${fill}"`) + (s && w >= 54 ? TX(x + w / 2, y + 17, s, 'text-anchor="middle" class="bar-in"') : '');
+
+CoolSolve.onData(() => {
+  const v = CoolSolve.value;
+  const mb = v('m_b'), mw = v('m_w'), cb = v('c_b'), cw = v('c_w');
+  const Tbi = v('T_b_i'), Twi = v('T_w_i'), T0 = v('T_0'), p0 = v('p_0'), Tf = v('T_f');
+  const TbiK = v('T_b_i_K'), TwiK = v('T_w_i_K'), T0K = v('T_0_K'), TfK = v('T_f_K');
+  const Xbi = v('X_b_i'), Xwi = v('X_w_i'), Xti = v('X_tot_i');
+  const Xbf = v('X_b_f'), Xwf = v('X_w_f'), Xtf = v('X_tot_f'), Xd = v('X_destroyed');
+  if (!Number.isFinite(Tf) || !Number.isFinite(Xd)) return;
+
+  const Q = mb * cb * (Tbi - Tf), dXb = Xbi - Xbf, dXw = Xwf - Xwi;
+  const dSb = mb * cb * Math.log(TfK / TbiK), dSw = mw * cw * Math.log(TfK / TwiK), Sgen = dSb + dSw;
+
+  // 1. Before-and-after SVG
+  const ciW = wCol(Twi), cfW = wCol(Tf), ciB = bCol(Tbi), cfB = bCol(Tf);
+  const sc = Math.max(.68, Math.min(1.14, Math.cbrt(mb / 5))), bw = 46 * sc, bh = 36 * sc;
+  const biX = 142 - bw / 2, biY = 110 - bh, bfX = 538 - bw / 2, bfY = 264 - bh;
+  const whI = Math.max(52, Math.min(94, 52 + (mw - 40) * 42 / 160)), whF = Math.min(102, whI + 3 + mb / 4);
+  const wyI = 265 - whI, wyF = 265 - whF;
+  const pIY = Math.max(wyI + 6, Math.min(220, wyI + (whI - 40) / 2));
+  const pFY = Math.max(159, Math.min(bfY - 29, wyF + 5));
+  const xbiTxt = Xbi >= 1e3 ? kJ(Xbi, 0) : `${fmt(Xbi, 0)} J`;
+  const xbfTxt = Xbf >= 1e3 ? kJ(Xbf, 1) : `${fmt(Xbf, 0)} J`;
+
+  const tank = (x, wh, wy, col) =>
+    R(x, 156, 180, 122, 'rx="4" fill="url(#insul)" stroke="#b45309" stroke-width="1.3"') +
+    R(x + 12, 156, 156, 110, 'fill="var(--cs-card)" stroke="var(--cs-fg)" stroke-width="1.8"') +
+    R(x + 13, wy, 154, wh, `fill="${col}" fill-opacity=".82"`) +
+    `<line x1="${x + 13}" y1="${f1(wy)}" x2="${x + 167}" y2="${f1(wy)}" stroke="${col}" stroke-width="1.6"/>`;
+
+  const box = (x, title) =>
+    R(x, 12, 244, 278, 'rx="10" fill="var(--cs-s0)" fill-opacity=".04" stroke="var(--cs-muted)" stroke-width="1.4" stroke-dasharray="6 4"') +
+    TX(x + 122, 34, title, 'text-anchor="middle" class="title"');
+
+  $('quench-g').innerHTML =
+    box(20, 'Initial state (i)') + tank(52, whI, wyI, ciW) +
+    R(78, pIY, 128, 40, 'rx="5" class="pill"') +
+    TX(142, pIY + 17, `Water · ${fmt(Twi, 1)} °C`, 'text-anchor="middle" class="val"') +
+    TX(142, pIY + 33, `${fmt(mw, 0)} kg · X=${fmt(Xwi / 1e3, 1)} kJ`, 'text-anchor="middle" class="lbl"') +
+    R(biX, biY, bw, bh, `rx="4" fill="${ciB}" stroke="var(--cs-fg)" stroke-width="1.8"`) +
+    TX(142, biY + bh / 2 + 4.5, 'Fe', 'text-anchor="middle" class="on-dark"') +
+    TX(142, Math.max(52, biY - 8), `Block: ${fmt(Tbi, 0)} °C · ${fmt(mb, 0)} kg`, 'text-anchor="middle" class="val"') +
+    `<line x1="142" y1="115" x2="142" y2="152" stroke="var(--cs-muted)" stroke-width="2.2" stroke-dasharray="4 3" marker-end="url(#arrD)"/>` +
+    `<line x1="${f1(biX + bw + 2)}" y1="${f1(biY + bh / 2)}" x2="${f1(biX + bw + 14)}" y2="${f1(biY + bh / 2)}" stroke="var(--cs-muted)"/>` +
+    TX(biX + bw + 18, biY + bh / 2 + 4, xbiTxt, 'class="lbl"') +
+    TX(142, 308, `X_tot,i = ${kJ(Xti, 2)}`, 'text-anchor="middle" class="val"') +
+
+    TX(340, 96, 'Isolated, rigid,', 'text-anchor="middle" class="lbl"') +
+    TX(340, 112, 'adiabatic (ΔU = 0)', 'text-anchor="middle" class="lbl"') +
+    '<path d="M276 154H398" stroke="#f97316" stroke-width="3.2" marker-end="url(#arrH)"/>' +
+    TX(340, 142, 'Quench heat Q', 'text-anchor="middle" class="val" style="fill:#f97316"') +
+    TX(340, 176, kJ(Q, 1), 'text-anchor="middle" class="val"') +
+    TX(340, 193, 'iron → water', 'text-anchor="middle" class="lbl"') +
+    R(278, 214, 124, 48, 'rx="7" fill="#dc2626" fill-opacity=".12" stroke="#dc2626" stroke-width="1.3"') +
+    TX(340, 233, 'Exergy destroyed', 'text-anchor="middle" class="lbl" style="fill:#dc2626;font-weight:600"') +
+    TX(340, 252, kJ(Xd, 1), 'text-anchor="middle" class="val" style="fill:#dc2626"') +
+
+    box(416, 'Final equilibrium (f)') + tank(448, whF, wyF, cfW) +
+    R(bfX, bfY, bw, bh, `rx="4" fill="${cfB}" stroke="var(--cs-fg)" stroke-width="1.8"`) +
+    TX(538, bfY + bh / 2 + 4.5, 'Fe', 'text-anchor="middle" class="on-dark"') +
+    TX(538, 72, 'Thermal equilibrium', 'text-anchor="middle" class="lbl"') +
+    TX(538, 96, `T_f = ${fmt(Tf, 2)} °C`, 'text-anchor="middle" style="font-size:20px;font-weight:700"') +
+    TX(538, 114, `${fmt(TfK, 2)} K`, 'text-anchor="middle" class="lbl"') +
+    TX(538, 136, `ΔT_b = ${fmt(Tf - Tbi, 0)} °C · ΔT_w = +${fmt(Tf - Twi, 1)} °C`, 'text-anchor="middle" class="lbl"') +
+    R(470, pFY, 136, 24, 'rx="4" class="pill"') +
+    TX(538, pFY + 16, `Water: X=${fmt(Xwf / 1e3, 1)} kJ`, 'text-anchor="middle" class="lbl"') +
+    TX(bfX + bw + 5, bfY + bh / 2 + 4, xbfTxt, 'class="on-dark"') +
+    TX(538, 308, `X_tot,f = ${kJ(Xtf, 2)}`, 'text-anchor="middle" class="val"') +
+    TX(340, 331, `Dead state: T₀ = ${fmt(T0, 1)} °C (${fmt(T0K, 2)} K) · p₀ = ${fmt(p0 / 1e3, 0)} kPa (unused, ΔV = 0) · Not to scale`, 'text-anchor="middle" class="lbl"');
+
+  // 2. Exergy & entropy bars SVG
+  const x0 = 122, bw0 = 352, bh0 = 26;
+  const maxS = Math.max(Xti, Xtf + Xd, 1), sW = (z) => Math.max(0, z / maxS * bw0);
+  const maxD = Math.max(Math.abs(dXb), dXw >= 0 ? dXw + Xd : Math.abs(dXb) + Math.abs(dXw), Xd, 1), dW = (z) => Math.max(0, z / maxD * bw0);
+  const wBi = sW(Xbi), wWi = sW(Xwi), wWf = sW(Xwf), wBf = sW(Xbf), wXd = sW(Xd);
+
+  let g = TX(0, 18, 'Total exergy balance (state i vs state f)', 'class="title"') +
+    TX(0, 41, 'Initial X_tot,i', 'class="val"') + TX(0, 55, 'iron + water', 'class="lbl"') +
+    R(x0, 30, bw0, bh0, 'rx="3" fill="var(--cs-s0)" fill-opacity=".08"') +
+    seg(x0, 30, wBi, bh0, '#ea580c', kJ(Xbi)) + seg(x0 + wBi, 30, wWi, bh0, '#3b82f6', kJ(Xwi)) +
+    TX(x0 + wBi + wWi + 8, 47, kJ(Xti), 'class="val"') +
+    TX(0, 77, 'Final + destr.', 'class="val"') + TX(0, 91, `${pct(Xd, Xti)} lost`, 'class="lbl"') +
+    R(x0, 66, bw0, bh0, 'rx="3" fill="var(--cs-s0)" fill-opacity=".08"') +
+    seg(x0, 66, wWf, bh0, '#3b82f6', kJ(Xwf)) + seg(x0 + wWf, 66, wBf, bh0, '#ea580c', '') +
+    seg(x0 + wWf + wBf, 66, wXd, bh0, '#dc2626', kJ(Xd)) +
+    TX(x0 + wWf + wBf + wXd + 8, 83, kJ(Xtf + Xd), 'class="val"') +
+    '<line x1="0" y1="108" x2="556" y2="108" stroke="var(--cs-line)"/>';
+
+  if (dXw >= 0) {
+    const wG = dW(dXw), wDst = dW(Xd);
+    g += TX(0, 128, 'Exergy transfer: iron lost → water gained + destroyed', 'class="title"') +
+      TX(0, 151, 'ΔX_b lost', 'class="val"') + TX(0, 165, kJ(dXb), 'class="lbl"') +
+      R(x0, 140, bw0, bh0, 'rx="3" fill="var(--cs-s0)" fill-opacity=".08"') +
+      seg(x0, 140, wG, bh0, '#16a34a', fmt(dXw / 1e3, 1)) + seg(x0 + wG, 140, wDst, bh0, '#dc2626', kJ(Xd)) +
+      TX(x0 + Math.min(bw0, dW(dXb)) + 8, 157, kJ(dXb), 'class="val"') +
+      TX(x0, 182, `Water recovered ${kJ(dXw)} (${pct(dXw, dXb)}) of iron's lost exergy; ${pct(Xd, dXb)} was destroyed.`, 'class="lbl"');
+  } else {
+    const wBL = dW(dXb), wWL = dW(-dXw);
+    g += TX(0, 128, 'Exergy destruction: both iron &amp; water approach T₀', 'class="title"') +
+      TX(0, 151, 'X_destroyed', 'class="val"') + TX(0, 165, kJ(Xd), 'class="lbl"') +
+      R(x0, 140, bw0, bh0, 'rx="3" fill="var(--cs-s0)" fill-opacity=".08"') +
+      seg(x0, 140, wBL, bh0, '#ea580c', kJ(dXb)) + seg(x0 + wBL, 140, wWL, bh0, '#3b82f6', fmt(-dXw / 1e3, 1)) +
+      TX(x0 + Math.min(bw0, wBL + wWL) + 8, 157, kJ(Xd), 'class="val"') +
+      TX(x0, 182, `Because T₀ &gt; T_w,i, warming water decreases its exergy by ${kJ(-dXw)}.`, 'class="lbl"');
+  }
+
+  for (const [c, t, x] of [['#ea580c','Iron block',0],['#3b82f6','Water',96],['#16a34a','Water ΔX gained',176],['#dc2626','Exergy destroyed',320]])
+    g += R(x, 198, 11, 11, `rx="2" fill="${c}"`) + TX(x + 16, 208, t, 'class="lbl"');
+
+  g += R(0, 220, 556, 46, 'rx="6" fill="var(--cs-s0)" fill-opacity=".06" stroke="var(--cs-line)"') +
+    TX(12, 239, `Entropy balance: ΔS_b = ${fmt(dSb, 1)} J/K · ΔS_w = +${fmt(dSw, 1)} J/K · S_gen = ${fmt(Sgen, 1)} J/K`, 'class="val"') +
+    TX(12, 257, `Gouy–Stodola: T₀,K · S_gen = ${fmt(T0K, 2)} K × ${fmt(Sgen, 1)} J/K = ${kJ(T0K * Sgen, 2)} (= X_destroyed)`, 'class="lbl"');
+  $('exbars-g').innerHTML = g;
+
+  // 3. Sensitivity curve vs dead-state temperature T_0
+  const xMin = 0, xMax = Math.max(50, Math.ceil((Tf + 12) / 10) * 10);
+  CSL.chart('t0-plot', {
+    height: 266,
+    x: { label: 'Dead-state temperature T₀ [°C]', range: [xMin, xMax] },
+    y: { label: 'Exergy [kJ]' },
+    series: [
+      { name: 'X_tot,i', pts: CSL.fn((t) => (ex(mb, cb, TbiK, t + 273.15) + ex(mw, cw, TwiK, t + 273.15)) / 1e3, xMin, xMax), color: '#ea580c' },
+      { name: 'X_destroyed', pts: CSL.fn((t) => (t + 273.15) * Sgen / 1e3, xMin, xMax), color: '#dc2626' },
+      { name: 'X_tot,f', pts: CSL.fn((t) => (ex(mb, cb, TfK, t + 273.15) + ex(mw, cw, TfK, t + 273.15)) / 1e3, xMin, xMax), color: '#2563eb' },
+    ],
+    vlines: [{ x: T0, label: `T₀ = ${fmt(T0, 0)} °C` }],
+    marks: [
+      { x: T0, y: Xti / 1e3, color: '#ea580c', label: fmt(Xti / 1e3, 1) },
+      { x: T0, y: Xd / 1e3, color: '#dc2626', label: fmt(Xd / 1e3, 1) },
+      { x: T0, y: Xtf / 1e3, color: '#2563eb', label: fmt(Xtf / 1e3, 1) },
+    ],
+  });
+});
+</script>
+</body>
+</html>
