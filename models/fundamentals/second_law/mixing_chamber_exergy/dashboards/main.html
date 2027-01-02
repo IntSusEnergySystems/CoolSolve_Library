@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Mixing chamber exergy balance</title>
+  <style>
+    .mce-svg { width: 100%; height: auto; display: block; }
+    #chamber text, #bars text { font-family: system-ui, sans-serif; font-size: 12.5px; fill: var(--cs-fg); }
+    #chamber .lbl, #bars .lbl { fill: var(--cs-muted); font-size: 12px; }
+    #chamber .title, #bars .title { font-weight: 600; font-size: 13px; }
+    #chamber .badge { font-weight: 700; font-size: 13px; fill: #fff; }
+    #bars .bar-in { fill: #fff; font-weight: 600; font-size: 12px; }
+    #bars .val { font-weight: 600; font-size: 12px; }
+    #bars .sec { font-weight: 600; font-size: 12px; fill: var(--cs-fg); }
+    .mce-sep { border: 0; border-top: 1px solid var(--cs-line); margin: 12px 0 10px; }
+    .mce-note { margin: 8px 0 0; font-size: 12.5px; color: var(--cs-muted); line-height: 1.45; }
+    .mce-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+    .mce-extra { margin-top: 10px; border-top: 1px solid var(--cs-line); padding-top: 8px; }
+    .mce-presets { margin-top: 8px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .mce-presets button { width: 100%; }
+    .mce-summary { margin-top: 14px; border-top: 1px solid var(--cs-line); padding-top: 10px; }
+    .mce-summary h3 { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--cs-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    table.mce-mini { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .mce-mini td { padding: 4px 0; border-bottom: 1px solid var(--cs-line); }
+    .mce-mini td:first-child { color: var(--cs-muted); }
+    .mce-mini td:last-child { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+    .mce-mini tr:last-child td { border-bottom: 0; }
+    #chamber .hot { fill: #ef4444; font-weight: 600; }
+    table.mce-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .mce-tbl th, .mce-tbl td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--cs-line); white-space: nowrap; }
+    .mce-tbl th { color: var(--cs-muted); font-weight: 600; font-size: 12px; }
+    .mce-tbl th:first-child, .mce-tbl td:first-child,
+    .mce-tbl th:nth-child(2), .mce-tbl td:nth-child(2) { text-align: left; }
+    .mce-tbl tr:last-child td { border-bottom: 0; }
+    .mce-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+    .mce-wrap { overflow-x: auto; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+
+<header class="cs-header">
+  <h1>Water–steam mixing chamber: exergy balance</h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+
+  <section class="cs-card cs-two-thirds">
+    <h2>Control volume &amp; conservation balances</h2>
+    <svg id="chamber" class="mce-svg" viewBox="0 0 680 278" role="img" aria-label="Steady mixing chamber with hot steam inlet 2, cold liquid water inlet 1, warm liquid outlet 3, heat loss arrow crossing the extended control volume boundary at dead-state temperature T0, and internal exergy destruction">
+      <defs>
+        <marker id="arrHeat" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+          <path d="M0 1L10 5L0 9Z" fill="#f97316"/>
+        </marker>
+        <pattern id="destHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="8" height="8" fill="#b91c1c"/>
+          <line x1="0" y1="0" x2="0" y2="8" stroke="rgba(255,255,255,0.28)" stroke-width="2.2"/>
+        </pattern>
+      </defs>
+
+      <!-- Extended control volume (chamber + immediate ambient at T_0, p_0) -->
+      <rect x="208" y="12" width="250" height="254" rx="12" fill="var(--cs-s0)" fill-opacity="0.06" stroke="var(--cs-muted)" stroke-width="1.5" stroke-dasharray="6 4"/>
+      <text x="220" y="34" class="lbl">Extended CV</text>
+      <text x="220" y="50" class="lbl">(boundary at T₀)</text>
+
+      <!-- Heat loss arrow exiting straight up to ambient boundary -->
+      <g id="heat-group">
+        <path d="M326 92V26" stroke="#f97316" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#arrHeat)"/>
+        <text x="340" y="36" class="title" style="fill:#f97316">Heat loss Q̇ₗₒₛₛ</text>
+        <text id="svg-q-val" x="340" y="53" class="lbl">3.16 kW</text>
+        <text id="svg-xq-val" x="340" y="69" class="lbl">ẊQ = 0 kW (at T₀)</text>
+      </g>
+
+      <!-- Dead-state ambient reference inside extended CV -->
+      <text x="222" y="236" class="lbl">Dead state 0 · Air_ha</text>
+      <text id="svg-amb" x="222" y="253" class="lbl">21.0 °C · 100.0 kPa</text>
+
+      <!-- Inlet 2: Hot steam (upper left) -->
+      <path id="pipe-2" d="M22 114H251" stroke="#dc2626" stroke-width="6.5" fill="none" data-cs-stroke="T_2" data-cs-colormap="100:#f97316,120:#dc2626,200:#991b1b"/>
+      <path id="flow-2" d="M22 114H247" stroke="rgba(255,255,255,0.82)" stroke-width="2" fill="none" data-cs-flow="m_dot_2" data-cs-flow-ref="2.27"/>
+      <polygon id="head-2" points="247,104 262,114 247,124" fill="#dc2626" data-cs-fill="T_2" data-cs-colormap="100:#f97316,120:#dc2626,200:#991b1b"/>
+      <circle cx="96" cy="114" r="11" fill="#dc2626" stroke="var(--cs-card)" stroke-width="2" data-cs-fill="T_2" data-cs-colormap="100:#f97316,120:#dc2626,200:#991b1b"/>
+      <text x="96" y="118.5" text-anchor="middle" class="badge">2</text>
+      <text x="22" y="54" class="title">Steam in</text>
+      <text id="svg-s2-pt" x="22" y="72" class="lbl">115 °C · 138 kPa</text>
+      <text id="svg-s2-m" x="22" y="90" class="lbl">ṁ₂ = 0.174 kg/s</text>
+
+      <!-- Inlet 1: Cold liquid water (lower left) -->
+      <path id="pipe-1" d="M22 172H251" stroke="#2563eb" stroke-width="22" fill="none" data-cs-stroke="T_1" data-cs-colormap="5:#1d4ed8,35:#3b82f6,90:#f97316"/>
+      <path id="flow-1" d="M22 172H247" stroke="rgba(255,255,255,0.78)" stroke-width="2.5" fill="none" data-cs-flow="m_dot_1" data-cs-flow-ref="2.27"/>
+      <polygon id="head-1" points="247,156 262,172 247,188" fill="#2563eb" data-cs-fill="T_1" data-cs-colormap="5:#1d4ed8,35:#3b82f6,90:#f97316"/>
+      <circle cx="96" cy="172" r="11" fill="#2563eb" stroke="var(--cs-card)" stroke-width="2" data-cs-fill="T_1" data-cs-colormap="5:#1d4ed8,35:#3b82f6,90:#f97316"/>
+      <text x="96" y="176.5" text-anchor="middle" class="badge">1</text>
+      <text x="22" y="212" class="title">Liquid water in</text>
+      <text id="svg-s1-pt" x="22" y="230" class="lbl">10 °C · 138 kPa</text>
+      <text id="svg-s1-m" x="22" y="248" class="lbl">ṁ₁ = 2.270 kg/s</text>
+
+      <!-- Outlet 3: Mixed liquid water (right) -->
+      <path id="pipe-3" d="M398 143H642" stroke="#0d9488" stroke-width="23" fill="none" data-cs-stroke="T_3" data-cs-colormap="20:#2563eb,55:#0d9488,95:#f97316"/>
+      <path id="flow-3" d="M398 143H638" stroke="rgba(255,255,255,0.78)" stroke-width="2.5" fill="none" data-cs-flow="m_dot_3" data-cs-flow-ref="2.27"/>
+      <polygon id="head-3" points="638,127 656,143 638,159" fill="#0d9488" data-cs-fill="T_3" data-cs-colormap="20:#2563eb,55:#0d9488,95:#f97316"/>
+      <circle cx="534" cy="143" r="11" fill="#0d9488" stroke="var(--cs-card)" stroke-width="2" data-cs-fill="T_3" data-cs-colormap="20:#2563eb,55:#0d9488,95:#f97316"/>
+      <text x="534" y="147.5" text-anchor="middle" class="badge">3</text>
+      <text x="472" y="88" class="title">Mixed liquid out</text>
+      <text id="svg-s3-pt" x="472" y="106" class="lbl">55 °C · 138 kPa</text>
+      <text id="svg-s3-m" x="472" y="180" class="lbl">ṁ₃ = 2.444 kg/s</text>
+      <text id="svg-s3-psi" x="472" y="198" class="lbl">ψ₃ = 722.6 kJ/kg</text>
+
+      <!-- Mixing chamber vessel -->
+      <rect x="262" y="92" width="136" height="104" rx="14" fill="#94a3b8" fill-opacity="0.22" stroke="var(--cs-fg)" stroke-width="2.2"/>
+      <rect x="262" y="92" width="136" height="104" rx="14" fill-opacity="0.14" stroke="none" data-cs-fill="T_3" data-cs-colormap="20:#2563eb,55:#0d9488,95:#f97316"/>
+      <text x="330" y="121" text-anchor="middle" class="title">Mixing chamber</text>
+      <text id="svg-ch-p" x="330" y="139" text-anchor="middle" class="lbl">p = 138 kPa</text>
+      <text id="svg-ch-xd" x="330" y="162" text-anchor="middle" class="hot">Ẋd = 81.3 kW</text>
+      <text id="svg-ch-sg" x="330" y="180" text-anchor="middle" class="lbl">Ṡgen = 276.5 W/K</text>
+
+      <text x="658" y="264" text-anchor="end" class="lbl">pipe width ∝ √ṁ</text>
+    </svg>
+
+    <hr class="mce-sep">
+
+    <svg id="bars" class="mce-svg" viewBox="0 0 680 286" role="img" aria-label="Stacked horizontal bars showing the model exergy balance in kW, offset-free exergy split above cold stream 1, enthalpy energy balance in kW, and mass balance in kg/s">
+      <defs>
+        <pattern id="barDestHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="8" height="8" fill="#b91c1c"/>
+          <line x1="0" y1="0" x2="0" y2="8" stroke="rgba(255,255,255,0.28)" stroke-width="2.2"/>
+        </pattern>
+      </defs>
+      <g id="bars-content"></g>
+    </svg>
+    <p class="mce-note" id="bar-note"></p>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Results &amp; inputs</h2>
+    <div class="cs-kpis mce-kpis">
+      <cs-value name="X_destroyed_real" label="Destroyed Ẋd" unit="kW" decimals="2"></cs-value>
+      <cs-value name="S_dot_gen" label="Entropy gen. Ṡgen" unit="W/K" decimals="1"></cs-value>
+      <cs-value name="m_dot_2" label="Steam flow ṁ₂" unit="kg/s" decimals="4"></cs-value>
+      <cs-value name="m_dot_3" label="Outlet flow ṁ₃" unit="kg/s" decimals="4"></cs-value>
+    </div>
+    <div class="cs-list mce-extra">
+      <cs-value name="W_dot_rev_out" label="Reversible power Ẇᵣₑᵥ" unit="kW" decimals="2"></cs-value>
+    </div>
+
+    <div class="cs-inputs" style="margin-top:12px">
+      <cs-input name="m_dot_1" label="Water flow ṁ₁" min="0.5" max="5.0" step="0.1"></cs-input>
+      <cs-input name="T_1" label="Water temp T₁" min="5" max="35" step="1"></cs-input>
+      <cs-input name="T_2" label="Steam temp T₂" min="110" max="220" step="5"></cs-input>
+      <cs-input name="T_3" label="Outlet temp T₃" min="40" max="90" step="5"></cs-input>
+      <cs-input name="Q_dot_loss" label="Heat loss Q̇ₗₒₛₛ" min="0" max="50" step="1" unit="kW"></cs-input>
+      <cs-input name="T_0" label="Ambient T₀" min="0" max="45" step="1"></cs-input>
+    </div>
+
+    <div class="cs-buttons" style="margin-top:12px">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+    <div class="cs-buttons mce-presets">
+      <button data-cs-set="Q_dot_loss = 0" data-cs-action="solve">Adiabatic</button>
+      <button data-cs-set="Q_dot_loss = 50000" data-cs-action="solve">High loss</button>
+      <button data-cs-set="T_2 = 200" data-cs-action="solve">Hot steam</button>
+      <button data-cs-set="T_3 = 85" data-cs-action="solve">Warm outlet</button>
+    </div>
+
+    <div class="mce-summary">
+      <h3>Ratios &amp; balance checks</h3>
+      <table class="mce-mini" id="summary-tbl"></table>
+    </div>
+  </section>
+
+  <section class="cs-card">
+    <h2>State points &amp; dead state</h2>
+    <div class="mce-wrap">
+      <table class="mce-tbl">
+        <thead>
+          <tr>
+            <th>State</th>
+            <th>Phase</th>
+            <th>p [kPa]</th>
+            <th>T [°C]</th>
+            <th>ṁ [kg/s]</th>
+            <th>h [kJ/kg]</th>
+            <th>s [kJ/(kg·K)]</th>
+            <th>ψ [kJ/kg]</th>
+            <th>φ = h − T₀s [kJ/kg]</th>
+            <th>ṁ·ψ [kW]</th>
+          </tr>
+        </thead>
+        <tbody id="state-tbody"></tbody>
+      </table>
+    </div>
+    <p class="mce-note" id="physics-note"></p>
+  </section>
+
+</main>
+
+<script src="coolsolve-dashboard.js"></script>
+<script>
+  const fmt = (x, d = 1) => Number.isFinite(x) ? x.toFixed(d) : '–';
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+  // Antoine approximation for water saturation temperature (kPa -> °C, valid ~10-500 kPa)
+  const tSatKpa = (pKpa) => 1810.94 / (8.14019 - Math.log10(Math.max(pKpa, 1) * 7.50061683)) - 244.485;
+
+  CoolSolve.onData(() => {
+    const v = CoolSolve.value;
+    const m1 = v('m_dot_1'), m2 = v('m_dot_2'), m3 = v('m_dot_3');
+    const p = v('p'), pKpa = p / 1e3;
+    const T1 = v('T_1'), T2 = v('T_2'), T3 = v('T_3'), T0 = v('T_0'), T0K = v('T_0_K');
+    const h1 = v('h_1'), h2 = v('h_2'), h3 = v('h_3'), h0 = v('h_0');
+    const s1 = v('s_1'), s2 = v('s_2'), s3 = v('s_3'), s0 = v('s_0');
+    const psi1 = v('psi_1'), psi2 = v('psi_2'), psi3 = v('psi_3');
+    const Qloss = v('Q_dot_loss'), XQ = v('X_dot_heat_loss');
+    const Wrev = v('W_dot_rev_out'), Xd = v('X_destroyed_real'), Sgen = v('S_dot_gen');
+    if (!Number.isFinite(m2) || !Number.isFinite(Xd)) return;
+
+    const Tsat = tSatKpa(pKpa);
+    const phase = (T) => T < Tsat - 0.3 ? 'Subcooled liquid' : T > Tsat + 0.3 ? 'Superheated steam' : 'Near saturation';
+
+    // Scale pipe stroke widths with sqrt(m_dot), keeping thin streams legible
+    const mRef = Math.max(m3, m1, m2, 0.1);
+    const pw = (m) => Math.max(5, Math.min(24, 23 * Math.sqrt(Math.max(m, 0) / mRef)));
+    const w1 = pw(m1), w2 = pw(m2), w3 = pw(m3);
+    const setPipe = (id, fid, w) => {
+      document.getElementById(id).setAttribute('stroke-width', w.toFixed(1));
+      document.getElementById(fid).setAttribute('stroke-width', Math.max(1.8, Math.min(2.6, w * 0.16)).toFixed(1));
+    };
+    setPipe('pipe-1', 'flow-1', w1);
+    setPipe('pipe-2', 'flow-2', w2);
+    setPipe('pipe-3', 'flow-3', w3);
+    const setHead = (id, xBase, xTip, y, hw) => {
+      const h = Math.max(8.5, hw * 0.5 + 3.5);
+      document.getElementById(id).setAttribute('points', `${xBase},${(y - h).toFixed(1)} ${xTip},${y} ${xBase},${(y + h).toFixed(1)}`);
+    };
+    setHead('head-1', 247, 262, 172, w1);
+    setHead('head-2', 247, 262, 114, w2);
+    setHead('head-3', 638, 656, 143, w3);
+
+    // Update SVG schematic labels
+    document.getElementById('svg-s1-pt').textContent = `${fmt(T1, 0)} °C · ${fmt(pKpa, 0)} kPa`;
+    document.getElementById('svg-s1-m').textContent = `ṁ₁ = ${fmt(m1, 3)} kg/s`;
+    document.getElementById('svg-s2-pt').textContent = `${fmt(T2, 0)} °C · ${fmt(pKpa, 0)} kPa`;
+    document.getElementById('svg-s2-m').textContent = `ṁ₂ = ${fmt(m2, 3)} kg/s`;
+    document.getElementById('svg-s3-pt').textContent = `${fmt(T3, 0)} °C · ${fmt(pKpa, 0)} kPa`;
+    document.getElementById('svg-s3-m').textContent = `ṁ₃ = ${fmt(m3, 3)} kg/s`;
+    document.getElementById('svg-s3-psi').textContent = `ψ₃ = ${fmt(psi3 / 1e3, 1)} kJ/kg`;
+    document.getElementById('svg-amb').textContent = `${fmt(T0, 1)} °C · 100.0 kPa`;
+    document.getElementById('svg-q-val').textContent = `${fmt(Qloss / 1e3, 2)} kW`;
+    document.getElementById('svg-xq-val').textContent = Math.abs(XQ) < 1
+      ? 'ẊQ = 0 kW (at T₀)'
+      : `ẊQ = ${fmt(XQ / 1e3, 2)} kW`;
+    document.getElementById('heat-group').style.opacity = Math.abs(Qloss) < 1 ? '0.38' : '1';
+    document.getElementById('svg-ch-p').textContent = `p = ${fmt(pKpa, 0)} kPa`;
+    document.getElementById('svg-ch-xd').textContent = `Ẋd = ${fmt(Xd / 1e3, 1)} kW`;
+    document.getElementById('svg-ch-sg').textContent = `Ṡgen = ${fmt(Sgen, 1)} W/K`;
+
+    // Balance calculations (W and kg/s)
+    const X1 = m1 * psi1, X2 = m2 * psi2, X3 = m3 * psi3;
+    const Xin = X1 + X2, XoutTot = X3 + XQ + Xd;
+    const phi1 = h1 - T0K * s1, phi2 = h2 - T0K * s2, phi3 = h3 - T0K * s3;
+    const dX2 = m2 * (phi2 - phi1);   // net flow exergy brought by steam above stream 1
+    const dX3 = m3 * (phi3 - phi1);   // net flow exergy kept by outlet above stream 1
+    const H1 = m1 * h1, H2 = m2 * h2, H3 = m3 * h3;
+    const Hin = H1 + H2, HoutTot = H3 + Qloss;
+
+    const x0 = 150, barW = 394;
+    const seg = (x, y, h, w, fill, label, minW = 54) => {
+      if (w <= 0.4) return '';
+      let s = `<rect x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="${h}" fill="${fill}"/>`;
+      if (label && w >= minW) s += `<text x="${(x + w / 2).toFixed(1)}" y="${(y + h / 2 + 4.3).toFixed(1)}" text-anchor="middle" class="bar-in">${esc(label)}</text>`;
+      return s;
+    };
+    const track = (y, h) => `<rect x="${x0}" y="${y}" width="${barW}" height="${h}" rx="3" fill="var(--cs-s0)" fill-opacity="0.1"/>`;
+    const pct = (a, b) => b > 0 ? `${(100 * a / b).toFixed(1)}%` : '0.0%';
+
+    let g = '';
+
+    // 1. Model exergy balance (m_dot * psi)
+    const xMax = Math.max(Xin, XoutTot, 1);
+    const xS = (val) => Math.max(0, (val / xMax) * barW);
+    g += `<text x="0" y="18" class="sec">Exergy balance — model ψ [kW]</text>`;
+    g += `<text x="${x0 - 8}" y="42" text-anchor="end" class="lbl">In (1 + 2)</text>`;
+    g += track(27, 22);
+    const wx1 = xS(X1), wx2 = xS(X2);
+    g += seg(x0, 27, 22, wx1, '#2563eb', `1: ${fmt(X1 / 1e3, 0)}`, 56);
+    g += seg(x0 + wx1, 27, 22, wx2, '#dc2626', `2: ${fmt(X2 / 1e3, 0)}`, 48);
+    g += `<text x="${(x0 + Math.min(barW, wx1 + wx2) + 8).toFixed(1)}" y="42" class="val">${fmt(Xin / 1e3, 1)} kW</text>`;
+
+    g += `<text x="${x0 - 8}" y="68" text-anchor="end" class="lbl">Out (3 + Q + Ẋd)</text>`;
+    g += track(53, 22);
+    const wx3 = xS(X3), wxq = xS(Math.max(0, XQ)), wxd = xS(Math.max(0, Xd));
+    g += seg(x0, 53, 22, wx3, '#0d9488', `3: ${fmt(X3 / 1e3, 0)}`, 56);
+    if (wxq > 0.4) g += seg(x0 + wx3, 53, 22, wxq, '#f97316', `${fmt(XQ / 1e3, 0)}`, 42);
+    g += seg(x0 + wx3 + wxq, 53, 22, wxd, 'url(#barDestHatch)', `${fmt(Xd / 1e3, 0)}`, 44);
+    g += `<text x="${(x0 + Math.min(barW, wx3 + wxq + wxd) + 8).toFixed(1)}" y="68" class="val">${fmt(Xd / 1e3, 1)} dest. (${pct(Xd, Xin)})</text>`;
+
+    // 2. Offset-free exergy above stream 1 (Delta phi)
+    const dMax = Math.max(dX2, Math.max(0, dX3) + Math.max(0, XQ) + Math.max(0, Xd), 1);
+    const dS = (val) => Math.max(0, (val / dMax) * barW);
+    g += `<text x="0" y="102" class="sec">Exergy above liquid inlet 1 (Δφ = φ − φ₁) [kW]</text>`;
+    g += `<text x="${x0 - 8}" y="126" text-anchor="end" class="lbl">ṁ₂·Δφ₂ split</text>`;
+    g += track(111, 22);
+    const wd3 = dS(Math.max(0, dX3)), wdq = dS(Math.max(0, XQ)), wdd = dS(Math.max(0, Xd));
+    g += seg(x0, 111, 22, wd3, '#0d9488', `${fmt(dX3 / 1e3, 1)}`, 46);
+    if (wdq > 0.4) g += seg(x0 + wd3, 111, 22, wdq, '#f97316', `${fmt(XQ / 1e3, 1)}`, 42);
+    g += seg(x0 + wd3 + wdq, 111, 22, wdd, 'url(#barDestHatch)', `Ẋd ${fmt(Xd / 1e3, 1)} (${pct(Xd, dX2)})`, 96);
+    g += `<text x="${(x0 + Math.min(barW, wd3 + wdq + wdd) + 8).toFixed(1)}" y="126" class="val">${dX3 < 0 ? `${fmt((Math.max(0, XQ) + Math.max(0, Xd)) / 1e3, 1)} (Δφ₂ ${fmt(dX2 / 1e3, 1)})` : `${fmt(dX2 / 1e3, 1)} kW`}</text>`;
+
+    // 3. Energy balance (enthalpy)
+    const hMax = Math.max(Hin, HoutTot, 1);
+    const hS = (val) => Math.max(0, (val / hMax) * barW);
+    g += `<text x="0" y="160" class="sec">Energy balance — enthalpy [kW]</text>`;
+    g += `<text x="${x0 - 8}" y="182" text-anchor="end" class="lbl">In (1 + 2)</text>`;
+    g += track(168, 19);
+    const wh1 = hS(Math.max(0, H1)), wh2 = hS(Math.max(0, H2));
+    g += seg(x0, 168, 19, wh1, '#2563eb', `1: ${fmt(H1 / 1e3, 0)}`, 52);
+    g += seg(x0 + wh1, 168, 19, wh2, '#dc2626', `2: ${fmt(H2 / 1e3, 0)}`, 52);
+    g += `<text x="${(x0 + Math.min(barW, wh1 + wh2) + 8).toFixed(1)}" y="182" class="val">${fmt(Hin / 1e3, 1)} kW</text>`;
+
+    g += `<text x="${x0 - 8}" y="205" text-anchor="end" class="lbl">Out (3 + Q̇)</text>`;
+    g += track(191, 19);
+    const wh3 = hS(Math.max(0, H3)), whq = hS(Math.max(0, Qloss));
+    g += seg(x0, 191, 19, wh3, '#0d9488', `3: ${fmt(H3 / 1e3, 1)}`, 64);
+    g += seg(x0 + wh3, 191, 19, whq, '#f97316', '', 48);
+    g += `<text x="${(x0 + Math.min(barW, wh3 + whq) + 8).toFixed(1)}" y="205" class="val">${fmt(HoutTot / 1e3, 1)} (Q̇ ${fmt(Qloss / 1e3, 2)})</text>`;
+
+    // 4. Mass balance
+    const mMax = Math.max(m3, m1 + m2, 0.01);
+    const wm1 = (m1 / mMax) * barW, wm2 = (m2 / mMax) * barW;
+    g += `<text x="0" y="232" class="sec">Mass balance [kg/s]</text>`;
+    g += `<text x="${x0 - 8}" y="250" text-anchor="end" class="lbl">ṁ₁ + ṁ₂ = ṁ₃</text>`;
+    g += track(238, 16);
+    g += seg(x0, 238, 16, wm1, '#2563eb', `ṁ₁ = ${fmt(m1, 2)} (${pct(m1, m3)})`, 105);
+    g += seg(x0 + wm1, 238, 16, wm2, '#dc2626', '', 42);
+    g += `<text x="${(x0 + Math.min(barW, wm1 + wm2) + 8).toFixed(1)}" y="250" class="val">${fmt(m3, 3)} kg/s</text>`;
+
+    // Legend row
+    const leg = [
+      { c: '#2563eb', t: 'Inlet 1 (water)', x: 0 },
+      { c: '#dc2626', t: 'Inlet 2 (steam)', x: 118 },
+      { c: '#0d9488', t: 'Outlet 3 (mix)', x: 234 },
+      { c: '#f97316', t: 'Heat loss Q̇ / ẊQ', x: 344 },
+      { c: 'url(#barDestHatch)', t: 'Destroyed Ẋd (= Ẇrev)', x: 478 },
+    ];
+    for (const item of leg) {
+      g += `<rect x="${item.x}" y="269" width="11" height="11" rx="2" fill="${item.c}"/>`;
+      g += `<text x="${item.x + 16}" y="279" class="lbl">${esc(item.t)}</text>`;
+    }
+    document.getElementById('bars-content').innerHTML = g;
+
+    const etaII = dX2 > 0 ? (100 * dX3 / dX2) : 0;
+    const shift = (T0K * s0 - h0) / 1e3;
+    const dX3Text = dX3 < 0
+      ? `<b>${fmt(dX3 / 1e3, 2)} kW</b> (negative: <i>T</i><sub>3</sub> closer to <i>T</i><sub>0</sub> than <i>T</i><sub>1</sub>)`
+      : `<b>${fmt(dX3 / 1e3, 2)} kW</b> (${fmt(etaII, 1)}%)`;
+    document.getElementById('bar-note').innerHTML =
+      `Because the model sets dead state 0 to <code>Air_ha</code>, every <i>ψ</i> carries a constant reference offset (${shift >= 0 ? '+' : ''}${fmt(shift, 2)} kJ/kg), so <i>Ẋ</i><sub>d</sub> looks small (${pct(Xd, Xin)}) against <i>ṁ</i><sub>1</sub><i>ψ</i><sub>1</sub> + <i>ṁ</i><sub>2</sub><i>ψ</i><sub>2</sub>. Using the offset-free availability <i>φ</i> = <i>h</i> − <i>T</i><sub>0</sub><i>s</i> relative to stream 1, steam supplies <b>${fmt(dX2 / 1e3, 2)} kW</b>: ${dX3Text} reaches the outlet and <b>${fmt(Xd / 1e3, 2)} kW</b> (${pct(Xd, dX2)}) is destroyed.`;
+
+    // Populate compact ratios & balance checks in right card
+    const mRes = m1 + m2 - m3;
+    const hRes = (Hin - HoutTot) / 1e3;
+    const xRes = (Xin - XoutTot) / 1e3;
+    const sr = (k, val) => `<tr><td>${k}</td><td>${val}</td></tr>`;
+    document.getElementById('summary-tbl').innerHTML =
+      sr('2nd-law efficiency (Δφ)', `${fmt(etaII, 1)}%`) +
+      sr('Destroyed share (Δφ)', pct(Xd, dX2)) +
+      sr('Steam fraction ṁ₂/ṁ₃', pct(m2, m3)) +
+      sr('Dead-state shift T₀s₀−h₀', `${shift >= 0 ? '+' : ''}${fmt(shift, 2)} kJ/kg`) +
+      sr('Mass residual', `${Math.abs(mRes) < 1e-6 ? '0.000' : mRes.toExponential(1)} kg/s`) +
+      sr('Energy residual', `${Math.abs(hRes) < 1e-4 ? '0.00' : hRes.toExponential(1)} kW`) +
+      sr('Exergy residual (ψ)', `${Math.abs(xRes) < 1e-4 ? '0.00' : xRes.toExponential(1)} kW`);
+
+    // State points table
+    const row = (dot, name, ph, pr, T, m, h, s, psi, phi, mpsi) =>
+      `<tr><td><span class="mce-dot" style="background:${dot}"></span>${esc(name)}</td><td>${esc(ph)}</td><td>${fmt(pr, 1)}</td><td>${fmt(T, 1)}</td><td>${m}</td><td>${fmt(h / 1e3, 1)}</td><td>${fmt(s / 1e3, 4)}</td><td>${fmt(psi / 1e3, 1)}</td><td>${phi}</td><td>${mpsi}</td></tr>`;
+    document.getElementById('state-tbody').innerHTML =
+      row('#2563eb', '1 · Cold inlet', phase(T1), pKpa, T1, fmt(m1, 4), h1, s1, psi1, fmt(phi1 / 1e3, 2), fmt(X1 / 1e3, 1)) +
+      row('#dc2626', '2 · Steam inlet', phase(T2), pKpa, T2, fmt(m2, 4), h2, s2, psi2, fmt(phi2 / 1e3, 2), fmt(X2 / 1e3, 1)) +
+      row('#0d9488', '3 · Mixed outlet', phase(T3), pKpa, T3, fmt(m3, 4), h3, s3, psi3, fmt(phi3 / 1e3, 2), fmt(X3 / 1e3, 1)) +
+      row('#94a3b8', '0 · Dead state', 'Dry air (Air_ha)', 100.0, T0, '–', h0, s0, 0, '–', '–');
+
+    document.getElementById('physics-note').innerHTML =
+      `Saturation temperature of water at <i>p</i> = ${fmt(pKpa, 0)} kPa is about <b>${fmt(Tsat, 1)} °C</b> (keep <i>T</i><sub>1</sub> &lt; <i>T</i><sub>3</sub> &lt; <i>T</i><sub>sat</sub> &lt; <i>T</i><sub>2</sub>). In the model, <i>Q̇</i><sub>loss</sub> crosses the extended CV boundary at <i>T</i><sub>0</sub> (so <i>Ẋ</i><sub>Q</sub> = 0); it still raises the required steam flow <i>ṁ</i><sub>2</sub> and entropy generation <i>Ṡ</i><sub>gen</sub> = <i>ṁ</i><sub>3</sub><i>s</i><sub>3</sub> − <i>ṁ</i><sub>1</sub><i>s</i><sub>1</sub> − <i>ṁ</i><sub>2</sub><i>s</i><sub>2</sub> + <i>Q̇</i><sub>loss</sub>/<i>T</i><sub>0,K</sub>. Model check: <i>h</i><sub>2bis</sub> (<code>Steam</code>) = ${fmt(v('h_2bis') / 1e3, 1)} kJ/kg matches <i>h</i><sub>2</sub>, and <i>h</i><sub>3,bis</sub> (<code>Water</code>) = ${fmt(v('h_3_bis') / 1e3, 1)} kJ/kg matches <i>h</i><sub>3</sub>.`;
+  });
+</script>
+</body>
+</html>

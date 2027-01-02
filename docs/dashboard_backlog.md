@@ -158,7 +158,7 @@ A small exercise deserves a small page: a drawing, two or three results, two sli
 - [x] `CSL-0056` iron_block_quench_water_tank · **E** · block falling into the tank, before and after; exergy destroyed
 - [x] `CSL-0057` two_tanks_max_work_air · **E** · two tanks and an engine between them; temperatures before and after, maximum work
 - [x] `CSL-0186` carnot_engine_refrigerator · **A** · three temperature levels, engine and refrigerator between them, heat arrows scaled
-- [ ] `CSL-0193` mixing_chamber_exergy · **G** · mixing chamber with two inlets; exergy in, out, destroyed
+- [x] `CSL-0193` mixing_chamber_exergy · **G** · mixing chamber with two inlets; exergy in, out, destroyed
 - [ ] `CSL-0197` rigid_tank_compressor_exergy · **E** · tank and compressor; exergy, minimum work
 - [ ] `CSL-0350` curzon_ahlborn_max_power · **A** · temperature ladder with the drops at both exchangers; power against efficiency, maximum marked
 - [ ] `CSL-0359` effectiveness_limited_max_power · **A** · same with effectiveness; power against the working temperature, maximum marked
