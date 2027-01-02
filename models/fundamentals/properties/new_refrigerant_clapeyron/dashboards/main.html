@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Fitted vapour-pressure curve of a new refrigerant</title>
+  <style>
+    .nr-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+    .nr-kpi-sub { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--cs-line); display: flex; justify-content: space-between; align-items: baseline; }
+    .nr-kpi-sub cs-value { flex: 1; }
+    .nr-sub { font-size: 1em; margin: 14px 0 8px; padding-top: 10px; border-top: 1px solid var(--cs-line); }
+    .nr-inputs cs-input label { grid-template-columns: 4.9em minmax(0, 1fr) 4.2em 5.0em; gap: 0.4em; }
+    .nr-inputs .cs-unit { white-space: nowrap; font-size: 12px; }
+    .nr-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .nr-presets button { font: inherit; font-size: 12px; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--cs-line); background: var(--cs-card); color: var(--cs-fg); cursor: pointer; }
+    .nr-presets button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .nr-legend { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 0 0 4px 6px; font-size: 12px; color: var(--cs-muted); }
+    .nr-leg-item { display: inline-flex; align-items: center; gap: 6px; }
+    .nr-leg-line { display: inline-block; width: 18px; height: 2.5px; background: var(--cs-s0); border-radius: 2px; }
+    .nr-leg-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--cs-card); }
+    .nr-note { margin: 8px 0 0; font-size: 12px; line-height: 1.45; color: var(--cs-muted); }
+    .nr-eq { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--cs-fg); }
+    .nr-warn { color: #d97706; font-weight: 600; }
+    .nr-svg { width: 100%; height: auto; display: block; }
+    .nr-svg text { font: 12px system-ui, -apple-system, sans-serif; fill: var(--cs-fg); }
+    .nr-svg .nr-m { fill: var(--cs-muted); }
+    .nr-svg .nr-b { font-weight: 600; }
+    .nr-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 10px; }
+    .nr-tbl th, .nr-tbl td { padding: 5px 6px; border-bottom: 1px solid var(--cs-line); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .nr-tbl th:first-child, .nr-tbl td:first-child { text-align: left; }
+    .nr-tbl th { color: var(--cs-muted); font-weight: 600; font-size: 12px; }
+    .nr-tbl tr:last-child td { border-bottom: none; }
+    .nr-tbl .nr-left { text-align: left; color: var(--cs-muted); font-size: 12px; }
+    .cs-plot-svg .cs-tick { font-size: 12px; }
+    .cs-plot-svg .cs-axis { font-size: 12px; }
+    @media (max-width: 820px) {
+      .nr-kpis { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+
+<header class="cs-header">
+  <h1>Fitted vapour-pressure curve of a new refrigerant</h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+
+  <section class="cs-card cs-two-thirds">
+    <h2>Saturation vapour-pressure curve P<sub>sat</sub>(T) — log scale</h2>
+    <div class="nr-legend">
+      <span class="nr-leg-item"><span class="nr-leg-line"></span>Fit P<sub>sat</sub>(T)</span>
+      <span class="nr-leg-item"><span class="nr-leg-dot" style="background:#2563eb"></span>Model states 1 &amp; 4</span>
+      <span class="nr-leg-item"><span class="nr-leg-dot" style="background:#dc2626"></span>Given P<sub>crit</sub></span>
+    </div>
+    <div id="psat-chart"></div>
+    <p class="nr-note" id="psat-note"></p>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Results</h2>
+    <div class="cs-kpis nr-kpis">
+      <cs-value name="P_4" label="Condenser P₄ (35 °C)" unit="bar" decimals="3"></cs-value>
+      <cs-value name="P_1" label="Evaporator P₁ (−10 °C)" unit="bar" decimals="3"></cs-value>
+      <cs-value name="Dh_fg_1" label="Latent heat Δh_fg,1" unit="kJ/kg" decimals="1"></cs-value>
+      <cs-value name="Q_dot_evap\m_dot" label="Evap. heat q_evap" unit="kJ/kg" decimals="1"></cs-value>
+    </div>
+    <div class="nr-kpi-sub">
+      <cs-value name="v_g" label="Sat. vapour v_g (−10 °C)" unit="m^3/kg" decimals="3"></cs-value>
+    </div>
+
+    <h2 class="nr-sub">Fluid properties</h2>
+    <div class="cs-inputs nr-inputs">
+      <cs-input name="MW" label="Mol. wt." min="80" max="160" step="1"></cs-input>
+      <cs-input name="T_crit" label="T_crit" min="420" max="540" step="1"></cs-input>
+      <cs-input name="c_f" label="Liquid c_f" min="700" max="1600" step="25"></cs-input>
+    </div>
+    <div class="nr-presets">
+      <button data-cs-set="MW = 85; T_crit = 477; c_f = 1050" data-cs-action="solve">Lighter MW</button>
+      <button data-cs-set="MW = 117; T_crit = 510; c_f = 1050" data-cs-action="solve">Higher T_crit</button>
+      <button data-cs-set="MW = 117; T_crit = 477; c_f = 1500" data-cs-action="solve">Higher c_f</button>
+    </div>
+    <div class="cs-buttons" style="margin-top:8px">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+    <p class="nr-note">T<sub>cond</sub> = 35 °C and T<sub>evap</sub> = −10 °C are <code>ConvertTemp</code> expressions in the model (fixed).</p>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Clapeyron latent heat Δh<sub>fg</sub>(T) at saturation</h2>
+    <div id="hfg-chart"></div>
+    <p class="nr-note" id="hfg-note"></p>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Evaporator energy split &amp; state summary</h2>
+    <svg id="energy-bar" class="nr-svg" viewBox="0 0 540 120" role="img" aria-label="Horizontal breakdown bar of latent heat into useful evaporator duty, liquid sensible cooling, and liquid pump term"></svg>
+    <table class="nr-tbl">
+      <thead><tr><th>Quantity</th><th>Model value</th><th class="nr-left">Reference / note</th></tr></thead>
+      <tbody id="summary-tbl"></tbody>
+    </table>
+    <p class="nr-note" id="balance-note"></p>
+  </section>
+
+</main>
+
+<script src="coolsolve-dashboard.js"></script>
+<script data-csl="draw">
+/* csl-draw 2fbaf8cafe: minified copy of templates/dashboard/csl-draw.js, see docs/dashboards.md */
+const CSL={colors:["var(--cs-s0)","var(--cs-cycle)","#9333ea","var(--cs-ok)"],v:(n,k=1)=>CoolSolve.value(n)*k,arr(n,a,b,k=1,o=0){const r=[];for(let i=a;i<=b;i++)r.push(CoolSolve.value(`${n}[${i}]`)*k+o);return r},zip:(x,y)=>x.map((v,i)=>[v,y[i]]),fn:(f,a,b,n=80)=>Array.from({length:n+1},(_,i)=>{const x=a+(b-a)*i/n;return[x,f(x)]}),num:v=>isFinite(v)?v===0?"0":Math.abs(v)>=1e5||Math.abs(v)<.001?v.toExponential(2):String(+v.toPrecision(4)):"–",tick:(t,l)=>l&&(t>9e4||t<9e-4)?"10"+String(Math.round(Math.log10(t))).replace(/./g,c=>"⁻⁰¹²³⁴⁵⁶⁷⁸⁹"["-0123456789".indexOf(c)]):CSL.num(t),ticks(a,b,n){const r=(b-a)/n,p=10**Math.floor(Math.log10(r)),s=[1,2,2.5,5,10].find(m=>m*p>=r*.999)*p,t=[];for(let v=Math.ceil(a/s-1e-9)*s;v<=b+s*1e-9;v+=s)t.push(+v.toPrecision(10));return t},chart(id,o){const el=document.getElementById(id),W=o.width||560,H=o.height||300,C=CSL.colors,S=o.series.map((s,i)=>({...s,color:s.color||C[i%4],pts:s.pts.filter(p=>isFinite(p[0])&&isFinite(p[1]))})),M=(o.marks||[]).filter(m=>isFinite(m.x)&&isFinite(m.y)),all=S.flatMap(s=>s.pts).concat(M.map(m=>[m.x,m.y]));if(!all.length){el.innerHTML='<p class="cs-muted">Solve the model to see this chart.</p>';return}const lim=(k,ax)=>{const v=all.map(p=>p[k]).filter(u=>!ax.log||u>0),r=ax.range||[];let a=r[0]??Math.min(...v),b=r[1]??Math.max(...v);if(ax.log)return[Math.log10(a),Math.log10(b)>Math.log10(a)?Math.log10(b):Math.log10(a)+1];const d=b-a||Math.abs(b)||1;return k&&r[0]==null&&(a=a>=0&&a<.25*d?0:a-.06*d),k&&r[1]==null&&(b+=.08*d),b>a?[a,b]:[a-d/2,a+d/2]},X=o.x||{},Y=o.y||{},[x0,x1]=lim(0,X),[y0,y1]=lim(1,Y),tk=(a,b,l,n)=>l?Array.from({length:Math.floor(b+1e-9)-Math.ceil(a-1e-9)+1},(_,i)=>10**(Math.ceil(a-1e-9)+i)):CSL.ticks(a,b,n),tx=tk(x0,x1,X.log,7),ty=tk(y0,y1,Y.log,5),N=S.filter(s=>s.name),lg=N.length>1?20:4,L=28+7*Math.max(...ty.map(t=>CSL.tick(t,Y.log).length))+4,R=18,T=lg+6,B=40,px=v=>L+((X.log?Math.log10(v):v)-x0)/(x1-x0)*(W-L-R),py=v=>H-B-((Y.log?Math.log10(v):v)-y0)/(y1-y0)*(H-T-B),f=v=>v.toFixed(1),clip=`${id}-c`,esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");let g=`<defs><clipPath id="${clip}"><rect x="${L-6}" y="${T-6}" width="${W-L-R+12}" height="${H-T-B+12}"/></clipPath></defs>`;for(const b of o.bands||[]){const a=px(b.from),c=px(b.to);g+=`<rect x="${f(Math.min(a,c))}" y="${T}" width="${f(Math.abs(c-a))}" height="${H-T-B}" fill="${b.color||"var(--cs-muted)"}" opacity=".12"/><text class="cs-tick" x="${f((a+c)/2)}" y="${T+13}" text-anchor="middle">${esc(b.label||"")}</text>`}for(const t of tx)g+=`<path class="cs-grid" d="M${f(px(t))} ${T}V${H-B}"/><text class="cs-tick" x="${f(px(t))}" y="${H-B+15}" text-anchor="middle">${CSL.tick(t,X.log)}</text>`;for(const t of ty)g+=`<path class="cs-grid" d="M${L} ${f(py(t))}H${W-R}"/><text class="cs-tick" x="${L-6}" y="${f(py(t)+4)}" text-anchor="end">${CSL.tick(t,Y.log)}</text>`;g+=`<path class="cs-frame" d="M${L} ${T}V${H-B}H${W-R}"/><text class="cs-axis" x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle">${esc(X.label||"")}</text><text class="cs-axis" transform="translate(15 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle">${esc(Y.label||"")}</text><g clip-path="url(#${clip})">`;for(const h of o.hlines||[])g+=`<path d="M${L} ${f(py(h.y))}H${W-R}" stroke="var(--cs-muted)" stroke-dasharray="5 4"/><text class="cs-tick" x="${W-R-4}" y="${f(py(h.y)-5)}" text-anchor="end">${esc(h.label||"")}</text>`;for(const h of o.vlines||[])g+=`<path d="M${f(px(h.x))} ${T}V${H-B}" stroke="var(--cs-muted)" stroke-dasharray="5 4"/><text class="cs-tick" x="${f(px(h.x)+5)}" y="${T+13}">${esc(h.label||"")}</text>`;for(const s of S)s.line!==!1&&(g+=`<path fill="none" stroke="${s.color}" stroke-width="${s.width||2}" stroke-linejoin="round" ${s.dash?'stroke-dasharray="6 4"':""} d="${s.pts.map((p,i)=>i&&s.step?`H${f(px(p[0]))}V${f(py(p[1]))}`:`${i?"L":"M"}${f(px(p[0]))} ${f(py(p[1]))}`).join("")}"/>`),s.dots&&(g+=s.pts.map(p=>`<circle cx="${f(px(p[0]))}" cy="${f(py(p[1]))}" r="4" fill="${s.color}" stroke="var(--cs-card)" stroke-width="1.5"/>`).join(""));g+="</g>";const dots=S.filter(s=>s.line!==!1).flatMap(s=>s.pts.slice(1).flatMap((p,i)=>{const q=s.pts[i],n=Math.min(60,Math.ceil(Math.abs(px(p[0])-px(q[0]))/4)+1);return Array.from({length:n},(_,k)=>[px(q[0])+(px(p[0])-px(q[0]))*k/n,py(q[1])+(py(p[1])-py(q[1]))*k/n])})).concat(M.map(m=>[px(m.x),py(m.y)]),(o.hlines||[]).flatMap(h=>CSL.fn(()=>py(h.y),L,W,99)));for(const m of M){const t=String(m.label||""),w=6.8*t.length,cx=px(m.x),cy=py(m.y),c=[[10,-8],[-10-w,-8],[10,18],[-10-w,18],[-w/2,-13],[-w/2,23]].map(([a,b],i)=>{const l=cx+a,y=cy+b;return[dots.filter(p=>p[0]>l-3&&p[0]<l+w+3&&p[1]>y-13&&p[1]<y+4).length+(l<L+2||l+w>W||y-12<T||y>H-B-2?1e3:0)+i/10,l,y]}).sort((a,b)=>a[0]-b[0])[0];g+=`<circle cx="${f(cx)}" cy="${f(cy)}" r="5.5" fill="${m.color||"var(--cs-fg)"}" stroke="var(--cs-card)" stroke-width="2"/><text class="cs-axis" x="${f(c[1]+w/2)}" y="${f(c[2])}" text-anchor="middle">${esc(t)}</text>`,dots.push([c[1]+w/4,c[2]-5],[c[1]+w/2,c[2]-5],[c[1]+3*w/4,c[2]-5])}if(N.length>1){let u=L;for(const s of N)g+=`<path d="M${u} 11h18" stroke="${s.color}" stroke-width="3" ${s.dash?'stroke-dasharray="6 4"':""}/><text class="cs-axis" x="${u+23}" y="15">${esc(s.name)}</text>`,u+=40+6.4*s.name.length}el.innerHTML=`<svg class="cs-plot-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.title||Y.label||"")}">${g}<path class="cs-cursor-line" d=""/><g></g><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/></svg>`;const svg=el.firstChild,box=svg.lastChild,tip=box.previousSibling,cur=tip.previousSibling;return box.onpointerleave=()=>{tip.innerHTML="",cur.setAttribute("d","")},box.onpointermove=e=>{const q=svg.getBoundingClientRect(),mx=(e.clientX-q.left)*W/q.width,hit=S.filter(s=>s.pts.length).map(s=>[s,s.pts.reduce((a,p)=>Math.abs(px(p[0])-mx)<Math.abs(px(a[0])-mx)?p:a)]),cx=px(hit[0][1][0]),rows=[`${X.label||"x"}: ${CSL.num(hit[0][1][0])}`,...hit.map(([s,p])=>`${s.name||Y.label||"y"}: ${CSL.num(p[1])}`)],w=14+6.3*Math.max(...rows.map(r=>r.length)),bx=cx+w+12>W?cx-w-8:cx+8;cur.setAttribute("d",`M${f(cx)} ${T}V${H-B}`),tip.innerHTML=`<rect x="${f(bx)}" y="${T+4}" width="${f(w)}" height="${rows.length*15+8}" rx="5" fill="var(--cs-card)" stroke="var(--cs-line)"/>`+rows.map((r,i)=>`<text class="cs-axis" x="${f(bx+7)}" y="${T+19+15*i}">${esc(r)}</text>`).join("")+hit.map(([s,p])=>`<circle cx="${f(px(p[0]))}" cy="${f(py(p[1]))}" r="4" fill="${s.color}"/>`).join("")},{svg,px,py}},trail(ref,pts,n=pts.length,color="var(--cs-cycle)"){const s=document.querySelector(`cs-plot[ref="${ref}"] svg.cs-diagram`),b=s&&s.querySelector(".cp-background");if(!b)return;const a=k=>+b.getAttribute(k),at=(z,v,p,w)=>{const[l,h]=s.getAttribute(`data-${z}-limits`).split(" ").map(Number);return p+w*(s.getAttribute(`data-${z}-log`)==="1"?Math.log(v/l)/Math.log(h/l):(v-l)/(h-l))},d=P=>P.length?"M"+P.map(([x,y])=>`${at("x",x,a("x"),a("width")).toFixed(1)} ${at("y",y,a("y")+a("height"),-a("height")).toFixed(1)}`).join("L"):"";let g=s.querySelector(".csl-trail");g||((s.querySelector(".cs-diagram-overlay")||s.lastChild).insertAdjacentHTML("beforebegin",`<g class="csl-trail" fill="none" stroke="${color}" stroke-width="3"><path opacity=".3"/><path/><circle r="6.5" fill="${color}" stroke="#fff" stroke-width="2"/></g>`),g=s.querySelector(".csl-trail"));const c=d(pts.slice(0,n)),e=(n?c:"M-9 -9").split(/[ML ]/).slice(-2);g.children[0].setAttribute("d",d(pts)),g.children[1].setAttribute("d",c),g.children[2].setAttribute("cx",e[0]),g.children[2].setAttribute("cy",e[1])}};
+</script>
+<script>
+const $ = (id) => document.getElementById(id);
+const fmt = (x, d) => Number.isFinite(x) ? x.toFixed(d) : '–';
+
+function psatPa(TK, a1, a2, a3, a4, Tc) {
+  const tr = 1 - TK / Tc;
+  if (tr < 0 || TK <= 0) return NaN;
+  return a1 * Math.exp(a2 / TK + a3 * TK + a4 * Math.pow(tr, 1.5));
+}
+
+function dlnPdTModel(TK, a2, a3, a4, Tc) {
+  return -a2 / (TK * TK) + a3 - 1.5 * a4 * (1 - TK / Tc) / Tc;
+}
+
+function dlnPdTExact(TK, a2, a3, a4, Tc) {
+  const tr = 1 - TK / Tc;
+  if (tr < 0) return NaN;
+  return -a2 / (TK * TK) + a3 - 1.5 * a4 * Math.sqrt(tr) / Tc;
+}
+
+function drawEnergyBar(hfg, qEvap, qSens, qPump, hfgExact) {
+  const x0 = 18, wMax = 504;
+  const ref = Math.max(hfg, qSens + qPump + Math.max(0, qEvap), 1);
+  const wEv = Math.max(0, qEvap) / ref * wMax;
+  const wSn = Math.max(0, qSens) / ref * wMax;
+  const wPm = Math.max(2, Math.max(0, qPump) / ref * wMax);
+  const pctEv = hfg > 0 ? 100 * qEvap / hfg : 0;
+  const pctSn = hfg > 0 ? 100 * qSens / hfg : 0;
+  const pctPm = hfg > 0 ? 100 * qPump / hfg : 0;
+
+  const g = [];
+  g.push(`<defs><clipPath id="nr-bar-clip"><rect x="${x0}" y="30" width="${wMax}" height="28" rx="4"/></clipPath></defs>`);
+  g.push(`<text x="${x0}" y="18" class="nr-b">Clapeyron latent heat Δh_fg,1 = ${fmt(hfg / 1e3, 1)} kJ/kg (100%)</text>`);
+  g.push(`<g clip-path="url(#nr-bar-clip)">`);
+  g.push(`<rect x="${x0}" y="30" width="${wMax}" height="28" fill="var(--cs-line)" opacity="0.35"/>`);
+  g.push(`<rect x="${x0}" y="30" width="${wEv.toFixed(1)}" height="28" fill="#2563eb"/>`);
+  g.push(`<rect x="${(x0 + wEv).toFixed(1)}" y="30" width="${wSn.toFixed(1)}" height="28" fill="#f97316"/>`);
+  g.push(`<rect x="${(x0 + wEv + wSn).toFixed(1)}" y="30" width="${wPm.toFixed(1)}" height="28" fill="#dc2626"/>`);
+  g.push(`</g>`);
+
+  if (wEv > 95) {
+    g.push(`<text x="${(x0 + wEv / 2).toFixed(1)}" y="48" text-anchor="middle" style="fill:#fff;font-weight:600">q_evap ${fmt(pctEv, 1)}%</text>`);
+  }
+  if (wSn > 58) {
+    const sensTextX = x0 + wEv + Math.min(wSn / 2, 42);
+    g.push(`<text x="${sensTextX.toFixed(1)}" y="48" text-anchor="middle" style="fill:#fff;font-weight:600">${fmt(pctSn, 1)}%</text>`);
+  }
+
+  // Exact derivative marker drawn as a crisp triangle pointer above the bar so it never cuts text
+  const xEx = x0 + Math.min(wMax, Math.max(0, hfgExact / ref * wMax));
+  g.push(`<path d="M${xEx.toFixed(1)} 29 L${(xEx - 5).toFixed(1)} 22 H${(xEx + 5).toFixed(1)} Z" fill="var(--cs-cycle)"/>`);
+  g.push(`<text x="${(xEx - 8).toFixed(1)}" y="24" text-anchor="end" style="fill:var(--cs-cycle);font-weight:600;font-size:12px">exact Δh_fg</text>`);
+
+  // Legend below bar
+  g.push(`<rect x="${x0}" y="74" width="11" height="11" rx="2" fill="#2563eb"/>`);
+  g.push(`<text x="${x0 + 16}" y="84">q_evap: <tspan class="nr-b">${fmt(qEvap / 1e3, 1)}</tspan> kJ/kg</text>`);
+
+  g.push(`<rect x="${x0 + 168}" y="74" width="11" height="11" rx="2" fill="#f97316"/>`);
+  g.push(`<text x="${x0 + 184}" y="84">c_fΔT: <tspan class="nr-b">${fmt(qSens / 1e3, 2)}</tspan> kJ/kg</text>`);
+
+  g.push(`<rect x="${x0 + 340}" y="74" width="11" height="11" rx="2" fill="#dc2626"/>`);
+  g.push(`<text x="${x0 + 356}" y="84">v_fΔP: <tspan class="nr-b">${fmt(qPump / 1e3, 2)}</tspan> kJ/kg (${fmt(pctPm, 2)}%)</text>`);
+
+  g.push(`<path d="M${x0} 102 L${x0 + 10} 102 L${x0 + 5} 109 Z" fill="var(--cs-cycle)"/>`);
+  g.push(`<text x="${x0 + 16}" y="108" class="nr-m">Exact dP/dT (^0.5): Δh_fg = ${fmt(hfgExact / 1e3, 1)} kJ/kg, q_evap = ${fmt((hfgExact - qSens - qPump) / 1e3, 1)} kJ/kg</text>`);
+
+  $('energy-bar').innerHTML = g.join('');
+}
+
+CoolSolve.onData(() => {
+  const g = (n) => CoolSolve.value(n);
+  const a1 = g('a1'), a2 = g('a2'), a3 = g('a3'), a4 = g('a4');
+  const Tc = g('T_crit'), Pc = g('P_crit');
+  const T1 = g('T_1'), T4 = g('T_4');
+  const P1 = g('P_1'), P4 = g('P_4');
+  const R = g('R'), vg = g('v_g'), vf = g('v_f'), cf = g('c_f');
+  const dPdT1 = g('dPsatdT_1'), hfg1 = g('Dh_fg_1'), qEvap = g('Q_dot_evap\\m_dot');
+  if (![a1, a2, a3, a4, Tc, Pc, T1, T4, P1, P4, R, vg, vf, cf, dPdT1, hfg1, qEvap].every(Number.isFinite)) return;
+
+  const T1C = T1 - 273.15, T4C = T4 - 273.15, TcC = Tc - 273.15;
+  const PcFit = psatPa(Tc, a1, a2, a3, a4, Tc);
+  const xMaxP = Math.max(220, Math.ceil((TcC + 15) / 20) * 20);
+  const yMinBar = P1 / 1e5 < 0.02 ? 0.001 : 0.01;
+  const yMaxBar = Math.max(Pc, PcFit) / 1e5 > 80 ? 1000 : 100;
+
+  const pCurvePts = CSL.fn((tC) => psatPa(tC + 273.15, a1, a2, a3, a4, Tc) / 1e5, -40, TcC, 100);
+  const statePts = [[T1C, P1 / 1e5], [T4C, P4 / 1e5]];
+  const critPt = [[TcC, Pc / 1e5]];
+
+  CSL.chart('psat-chart', {
+    title: 'Fitted saturation vapour pressure on a logarithmic axis',
+    width: 660,
+    height: 332,
+    x: { label: 'Temperature [°C]', range: [-50, xMaxP] },
+    y: { label: 'Saturation pressure [bar]', log: true, range: [yMinBar, yMaxBar] },
+    vlines: [
+      { x: T1C, label: '' },
+      { x: T4C, label: '' },
+    ],
+    series: [
+      { pts: pCurvePts, color: 'var(--cs-s0)', width: 2.3 },
+      { pts: statePts, color: '#2563eb', line: false, dots: true },
+      { pts: critPt, color: '#dc2626', line: false, dots: true },
+    ],
+    marks: [
+      { x: T1C, y: P1 / 1e5, label: `1: ${fmt(P1 / 1e5, 3)} bar`, color: '#2563eb' },
+      { x: T4C, y: P4 / 1e5, label: `4: ${fmt(P4 / 1e5, 3)} bar`, color: '#2563eb' },
+      { x: TcC, y: Pc / 1e5, label: `crit: ${fmt(Pc / 1e5, 1)} bar`, color: '#dc2626' },
+    ],
+  });
+
+  const pcDiffPct = 100 * (PcFit - Pc) / Pc;
+  $('psat-note').innerHTML =
+    `<span class="nr-eq">ln(P<sub>sat</sub>/a₁) = a₂/T + a₃T + a₄(1 − T/T<sub>crit</sub>)<sup>1.5</sup></span> [T in K]. ` +
+    `Pressure ratio P₄/P₁ = <strong>${fmt(P4 / P1, 2)}</strong>. ` +
+    `At T<sub>crit</sub> = ${fmt(Tc, 1)} K (${fmt(TcC, 1)} °C), fit gives ${fmt(PcFit / 1e5, 2)} bar vs given P<sub>crit</sub> = ${fmt(Pc / 1e5, 2)} bar (${pcDiffPct >= 0 ? '+' : ''}${fmt(pcDiffPct, 1)}%).`;
+
+  // Latent heat curve: well below T_crit where ideal-gas vapour assumption is usable
+  const hMaxT = Math.min(100, TcC - 10);
+  const hfgModelFn = (tC) => {
+    const TK = tC + 273.15;
+    const P = psatPa(TK, a1, a2, a3, a4, Tc);
+    const vgi = R * TK / P;
+    const dPdT = P * dlnPdTModel(TK, a2, a3, a4, Tc);
+    return (dPdT * TK * (vgi - vf)) / 1e3;
+  };
+  const hfgExactFn = (tC) => {
+    const TK = tC + 273.15;
+    const P = psatPa(TK, a1, a2, a3, a4, Tc);
+    const vgi = R * TK / P;
+    const dPdT = P * dlnPdTExact(TK, a2, a3, a4, Tc);
+    return (dPdT * TK * (vgi - vf)) / 1e3;
+  };
+
+  const dPdTExact1 = P1 * dlnPdTExact(T1, a2, a3, a4, Tc);
+  const hfgExact1 = dPdTExact1 * T1 * (vg - vf);
+  const hDiffPct = 100 * (hfg1 - hfgExact1) / hfgExact1;
+
+  const mPts = CSL.fn(hfgModelFn, -40, hMaxT, 90);
+  const ePts = CSL.fn(hfgExactFn, -40, hMaxT, 90);
+  const hVals = mPts.concat(ePts).map((p) => p[1]).filter(Number.isFinite);
+  const hLo = Math.floor((Math.min(...hVals) - 6) / 10) * 10;
+  const hHi = Math.ceil((Math.max(...hVals) + 12) / 10) * 10;
+
+  CSL.chart('hfg-chart', {
+    title: 'Clapeyron latent heat versus temperature',
+    width: 540,
+    height: 270,
+    x: { label: 'Temperature [°C]', range: [-40, hMaxT] },
+    y: { label: 'Latent heat [kJ/kg]', range: [hLo, hHi] },
+    vlines: [
+      { x: T1C, label: '' },
+      { x: T4C, label: 'T₄ = 35 °C' },
+    ],
+    series: [
+      { name: 'Model eq. (missing ^0.5)', pts: mPts, color: 'var(--cs-s0)', width: 2.3 },
+      { name: 'Exact dP/dT (^0.5)', pts: ePts, color: 'var(--cs-cycle)', dash: true, width: 2 },
+    ],
+    marks: [
+      { x: T1C, y: hfg1 / 1e3, label: `1: ${fmt(hfg1 / 1e3, 1)} kJ/kg`, color: 'var(--cs-s0)' },
+    ],
+  });
+
+  $('hfg-note').innerHTML =
+    `<span class="nr-warn">Model derivative note:</span> line 44 omits <code>^0.5</code> on <code>(1 − T₁/T_crit)</code>. ` +
+    `At −10 °C, model gives <strong>${fmt(dPdT1, 1)} Pa/K</strong> (${fmt(hfg1 / 1e3, 1)} kJ/kg) vs exact analytic <strong>${fmt(dPdTExact1, 1)} Pa/K</strong> (${fmt(hfgExact1 / 1e3, 1)} kJ/kg, ${hDiffPct >= 0 ? '+' : ''}${fmt(hDiffPct, 1)}%). Ideal-gas v<sub>g</sub> = RT/P holds best far below T<sub>crit</sub>.`;
+
+  // Energy split bar & summary table
+  const qSens = cf * (T4 - T1);
+  const qPump = vf * (P4 - P1);
+  drawEnergyBar(hfg1, qEvap, qSens, qPump, hfgExact1);
+
+  $('summary-tbl').innerHTML =
+    `<tr><td>P₁ at T₁ = −10 °C (263.15 K)</td><td><strong>${fmt(P1 / 1e3, 2)} kPa</strong></td><td class="nr-left">${fmt(P1 / 1e5, 4)} bar</td></tr>` +
+    `<tr><td>P₄ at T₄ = 35 °C (308.15 K)</td><td><strong>${fmt(P4 / 1e3, 2)} kPa</strong></td><td class="nr-left">${fmt(P4 / 1e5, 4)} bar</td></tr>` +
+    `<tr><td>v<sub>g</sub> sat. vapour (−10 °C)</td><td><strong>${fmt(vg, 4)} m³/kg</strong></td><td class="nr-left">R = ${fmt(R, 2)} J/kg-K</td></tr>` +
+    `<tr><td>dP<sub>sat</sub>/dT at T₁ (model)</td><td><strong>${fmt(dPdT1, 1)} Pa/K</strong></td><td class="nr-left">exact: ${fmt(dPdTExact1, 1)} Pa/K</td></tr>` +
+    `<tr><td>Δh<sub>fg,1</sub> latent heat</td><td><strong>${fmt(hfg1 / 1e3, 2)} kJ/kg</strong></td><td class="nr-left">exact: ${fmt(hfgExact1 / 1e3, 2)} kJ/kg</td></tr>` +
+    `<tr><td>q<sub>evap</sub> = Q̇<sub>evap</sub>/ṁ</td><td><strong>${fmt(qEvap / 1e3, 2)} kJ/kg</strong></td><td class="nr-left">exact: ${fmt((hfgExact1 - qSens - qPump) / 1e3, 2)} kJ/kg</td></tr>`;
+
+  $('balance-note').innerHTML =
+    `v<sub>f</sub> = ${fmt(vf * 1e3, 2)} L/kg (fixed). Liquid cooling c<sub>f</sub>(T₄ − T₁) = ${fmt(qSens / 1e3, 2)} kJ/kg; pump term v<sub>f</sub>(P₄ − P₁) = ${fmt(qPump, 1)} J/kg.`;
+});
+</script>
+</body>
+</html>

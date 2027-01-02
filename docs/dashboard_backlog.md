@@ -145,7 +145,7 @@ A small exercise deserves a small page: a drawing, two or three results, two sli
 - [x] `CSL-0399` nitrogen_polynomial_entropy · **K** · cp of the polynomial against temperature with the integration range shaded
 - [x] `CSL-0418` nitrogen_cubic_equations · **K** · compressibility against pressure for the two equations of state, solved point
 - [x] `CSL-0429` maxwell_enthalpy_derivatives · **K** · p-h or h-s diagram of steam with the state, the two values of the derivative side by side
-- [ ] `CSL-0446` new_refrigerant_clapeyron · **K** · vapour-pressure curve on a log axis with the data points, latent heat at the chosen temperature
+- [x] `CSL-0446` new_refrigerant_clapeyron · **K** · vapour-pressure curve on a log axis with the data points, latent heat at the chosen temperature
 - [ ] `CSL-0079` brineprop_secondary_refrigerants · **H** · property against temperature for several concentrations
 - [ ] `CSL-0121` heat_transfer_fluid_properties · **H** · cp, density, viscosity of the oils against temperature
 - [ ] `CSL-0132` r1233zd_thermal_conductivity · **H** · conductivity against temperature or density with the critical region

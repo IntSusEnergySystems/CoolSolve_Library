@@ -136,6 +136,7 @@ the stored solution used for the verification was extracted from the binary
   functions/arrays → 0; no zones → 0; no calibration/off-design → 0; no
   curated guesses → 0. Score 0 → **level 1** (the inventory guessed 2; the
   model is a one-page explicit exercise).
+- **2027-01-02 — dashboard** `dashboards/main.html`: vapour-pressure curve P_sat(T) on a log axis with states 1, 4 and critical point, Clapeyron latent heat curve comparing the model derivative against the exact analytic derivative, evaporator energy split bar, state summary table, and sliders for MW, T_crit and c_f. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 
