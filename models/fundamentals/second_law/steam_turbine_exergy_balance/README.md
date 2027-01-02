@@ -171,6 +171,7 @@ Source file (EES X10.836, comments in French), collection of S. Quoilin:
   structure: state arrays present (1), no multi-zone/discretisation (0), no
   semi-empirical/off-design physics (0), no curated guesses or solver settings
   (0) → score 1 → level 1.
+- **2027-01-02 — dashboard** `dashboards/main.html`: Steam turbine extended control volume SVG with animated steam flows, shaft work, heat loss and dead state, common-scale stacked exergy and enthalpy-drop balance bars, zoomed Water `h–s` and `T–s` diagrams (states 1→2 and isentropic 1→3), KPIs, six sliders, three presets, and a state-point table comparing `η_II` with the adiabatic ratio. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

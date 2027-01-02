@@ -154,7 +154,7 @@ A small exercise deserves a small page: a drawing, two or three results, two sli
 
 ### Second law
 
-- [ ] `CSL-0045` steam_turbine_exergy_balance · **G** · turbine with steam in and out; exergy in, work, destruction as a stacked bar
+- [x] `CSL-0045` steam_turbine_exergy_balance · **G** · turbine with steam in and out; exergy in, work, destruction as a stacked bar
 - [ ] `CSL-0056` iron_block_quench_water_tank · **E** · block falling into the tank, before and after; exergy destroyed
 - [ ] `CSL-0057` two_tanks_max_work_air · **E** · two tanks and an engine between them; temperatures before and after, maximum work
 - [ ] `CSL-0186` carnot_engine_refrigerator · **A** · three temperature levels, engine and refrigerator between them, heat arrows scaled

@@ -7,7 +7,7 @@ each tested and marked done. *How* each step is executed is described in
 [docs/model_workflow.md](docs/model_workflow.md); the classification rules are
 in [docs/taxonomy.md](docs/taxonomy.md).
 
-*Last update: 2027-01-02. HTML dashboards: 152 models, 227 to do (batch B11 in progress: `CSL-0429`, `CSL-0446`, `CSL-0355` done, next `CSL-0045`; see §1); `CSL-0261` and `CSL-0279` removed (ill-posed exercises); the model errors that they showed are corrected. Previous state (2026-12-28): 141 dashboards after removals. Previous state (2026-12-27): 75 dashboards, guide and work list. Previous state (2026-12-26): first ten dashboards. Previous state (2026-12-25): `CSL-0137` and `CSL-0260` corrected (an equation was missing, see §1). Previous state (2026-12-03): new source `upheat_hthp` (Abedini et al. 2023, binary mixtures in HTHPs; the maintainer's co-authored paper and code): three design models CSL-0463 (water/methanol), CSL-0464 (zeotropic toluene/ethanol with IHX), CSL-0465 (transcritical R1234ze(Z)), all verified against the publication and a source re-run — batch B-24, nothing committed. CSL-0462 stays reserved for EEX-260 (draft only, 2026-11-26). Previous state (2026-11-26): CSL-0461 last merge; index 431 models, 0 errors. CoolSolve was rebuilt from `main` @9dc4e70 (0.5.0, CoolProp pin 4e195377 = 8.1.0): the library `.sol` baselines of the other models were made with CoolProp 8eb3b778, see the B-24 note.*
+*Last update: 2027-01-02. HTML dashboards: 153 models, 226 to do (batch B11 in progress: `CSL-0429`, `CSL-0446`, `CSL-0355`, `CSL-0045` done, next `CSL-0056`; see §1); `CSL-0261` and `CSL-0279` removed (ill-posed exercises); the model errors that they showed are corrected. Previous state (2026-12-28): 141 dashboards after removals. Previous state (2026-12-27): 75 dashboards, guide and work list. Previous state (2026-12-26): first ten dashboards. Previous state (2026-12-25): `CSL-0137` and `CSL-0260` corrected (an equation was missing, see §1). Previous state (2026-12-03): new source `upheat_hthp` (Abedini et al. 2023, binary mixtures in HTHPs; the maintainer's co-authored paper and code): three design models CSL-0463 (water/methanol), CSL-0464 (zeotropic toluene/ethanol with IHX), CSL-0465 (transcritical R1234ze(Z)), all verified against the publication and a source re-run — batch B-24, nothing committed. CSL-0462 stays reserved for EEX-260 (draft only, 2026-11-26). Previous state (2026-11-26): CSL-0461 last merge; index 431 models, 0 errors. CoolSolve was rebuilt from `main` @9dc4e70 (0.5.0, CoolProp pin 4e195377 = 8.1.0): the library `.sol` baselines of the other models were made with CoolProp 8eb3b778, see the B-24 note.*
 
 ---
 
@@ -60,10 +60,10 @@ TESPy 8 / 8 / 23 / 13 / 0 · EES example library 0 / 5 / 13 / 20 / 84.
 Refresh with `python3 tools/build_index.py` (models) and
 `python3 tools/backlog_stats.py` (candidates).
 
-### DASHBOARDS, THIRD WAVE (2026-12-28; continued 2027-01-02) — 152 models have a page, B11 in progress
+### DASHBOARDS, THIRD WAVE (2026-12-28; continued 2027-01-02) — 153 models have a page, B11 in progress
 
-**State**: 79 new pages, 154 in all (152 since `CSL-0261` and `CSL-0279` are removed), merged into `main` on 2026-12-28 (branch `feat/dashboards-third-wave`; not deployed yet). The other models that run (306 at the start) were
-cut into 45 batches of 3 to 8. **B01 to B10 are done; B11 is in progress (`CSL-0429`, `CSL-0446`, `CSL-0355` done, next `CSL-0045`); B12 to B45 are waiting: 227 models.**
+**State**: 80 new pages, 155 in all (153 since `CSL-0261` and `CSL-0279` are removed), merged into `main` on 2026-12-28 (branch `feat/dashboards-third-wave`; not deployed yet). The other models that run (306 at the start) were
+cut into 45 batches of 3 to 8. **B01 to B10 are done; B11 is in progress (`CSL-0429`, `CSL-0446`, `CSL-0355`, `CSL-0045` done, next `CSL-0056`); B12 to B45 are waiting: 226 models.**
 The run was interrupted by a usage limit on 2026-12-27; continued model-by-model from 2027-01-02 (B10 completed 2027-01-02). No equation of a model was changed by the pages; the errors that they showed are corrected since, see the list below.
 
 | Category | New pages |
@@ -72,15 +72,15 @@ The run was interrupted by a usage limit on 2026-12-27; continued model-by-model
 | components | `CSL-0006`, `CSL-0075`, `CSL-0080`, `CSL-0118`, `CSL-0120`, `CSL-0122`, `CSL-0158`, `CSL-0170`, `CSL-0180`, `CSL-0190`, `CSL-0196`, `CSL-0219`, `CSL-0263`, `CSL-0265`, `CSL-0310`, `CSL-0311`, `CSL-0325`, `CSL-0345`, `CSL-0386`, `CSL-0394`, `CSL-0401` |
 | energy_systems | `CSL-0142`, `CSL-0146`, `CSL-0154`, `CSL-0233`, `CSL-0323` |
 | engines | `CSL-0034`, `CSL-0149`, `CSL-0151`, `CSL-0152`, `CSL-0178`, `CSL-0185`, `CSL-0188`, `CSL-0192`, `CSL-0206`, `CSL-0221`, `CSL-0223`, `CSL-0244`, `CSL-0272` to `CSL-0278`, `CSL-0331`, `CSL-0403` |
-| fundamentals | `CSL-0044`, `CSL-0046`, `CSL-0047`, `CSL-0139`, `CSL-0150`, `CSL-0225`, `CSL-0237`, `CSL-0238`, `CSL-0241`, `CSL-0264`, `CSL-0285`, `CSL-0355`, `CSL-0365`, `CSL-0366`, `CSL-0376`, `CSL-0393`, `CSL-0399`, `CSL-0418`, `CSL-0429`, `CSL-0446` |
+| fundamentals | `CSL-0044`, `CSL-0045`, `CSL-0046`, `CSL-0047`, `CSL-0139`, `CSL-0150`, `CSL-0225`, `CSL-0237`, `CSL-0238`, `CSL-0241`, `CSL-0264`, `CSL-0285`, `CSL-0355`, `CSL-0365`, `CSL-0366`, `CSL-0376`, `CSL-0393`, `CSL-0399`, `CSL-0418`, `CSL-0429`, `CSL-0446` |
 | heat_transfer | function libraries, one drawing per correlation: `CSL-0092`, `CSL-0093`, `CSL-0094`, `CSL-0100`, `CSL-0101` |
 
-**To resume**: `python3 tools/dashboard_run.py status`, check unticked models in `docs/dashboard_backlog.md` (currently B11: next `CSL-0045`). State of the batches:
+**To resume**: `python3 tools/dashboard_run.py status`, check unticked models in `docs/dashboard_backlog.md` (currently B11: next `CSL-0056`). State of the batches:
 [docs/dashboard_run.md](docs/dashboard_run.md); hints: [docs/dashboard_backlog.md](docs/dashboard_backlog.md).
 
 **Remaining work**, in this order:
 
-- [ ] Batches B11 to B39: 186 models, exercises and machines (B11: `CSL-0045`, `CSL-0056`, `CSL-0057`, `CSL-0186`, `CSL-0193` left).
+- [ ] Batches B11 to B39: 185 models, exercises and machines (B11: `CSL-0056`, `CSL-0057`, `CSL-0186`, `CSL-0193` left).
 - [ ] Batches B40 to B45: 41 function libraries, with one explanatory drawing per correlation (`docs/dashboards.md` §8, helper `templates/dashboard/csl-cards.js`; `shot` compares each curve with the model).
 - [ ] **Decision on the size**: 1.9 MB now. About 380 pages will take some 5 MB, above the limit of 4 MB (`TOTAL_BYTES` in `tools/dashboard_tool.py`). Compressed together they are
   about 9 times smaller. Raise the limit, or let CoolSolve serve the helpers itself (7.6 kB repeated in most pages): to add to the wishes for CoolSolve.
