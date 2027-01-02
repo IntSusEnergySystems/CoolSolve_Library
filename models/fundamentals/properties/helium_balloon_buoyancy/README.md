@@ -144,6 +144,7 @@ EES X9.920. The only words in the equation window are the comment `or:` and
 - **pi**: the window writes `pi` in `V_balloon = 4/3 * pi * r^3`. CoolSolve treats that spelling as the built-in constant. The converted window is square, so `pi` was not rewritten as `PI`.
 - **Density**: `rho_he = rho_air/7` stays. There is no call to `density(Helium)` or to any property function.
 - **Level**: equations 10 → 0; largest block 1 → 0; no function, procedure, array or `DUPLICATE` → 0; one balloon, not discretised → 0; no calibration, off-design or dynamics → 0; converges from the default guess (2 iterations without `.initials`, 2 with the stored solution) → 0. Score 0 → level 1. No ±1 shift.
+- **2027-01-02 — dashboard** `dashboards/main.html`: free-body diagram of the spherical balloon with common-scale buoyancy, weight, and net-force arrows, force/mass breakdown bars and summary table, acceleration vs. diameter curve with neutral point and `6g` asymptote, four KPIs, sliders for `d`, `rho_air`, and `g`, and four presets. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 
