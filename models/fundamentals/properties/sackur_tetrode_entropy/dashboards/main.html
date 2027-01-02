@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Sackur–Tetrode absolute entropy of helium</title>
+  <style>
+    .st-d { width: 100%; height: auto; display: block; }
+    .st-d text { font: 12.5px system-ui, -apple-system, sans-serif; fill: var(--cs-fg); }
+    .st-d .k { fill: var(--cs-muted); font-size: 12px; }
+    .st-d .b { font-weight: 600; }
+    .st-d .h { fill: var(--cs-muted); font-size: 12px; font-weight: 600; }
+    .st-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+    .st-note { margin: 8px 0 0; font-size: 12.5px; line-height: 1.4; color: var(--cs-muted); }
+    .st-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+    .st-tbl th, .st-tbl td { padding: 4px 6px; border-bottom: 1px solid var(--cs-line); text-align: right; }
+    .st-tbl th:first-child, .st-tbl td:first-child, .st-tbl th:last-child, .st-tbl td:last-child { text-align: left; }
+    .st-tbl th:nth-child(3), .st-tbl td:nth-child(3) { text-align: center; }
+    .st-tbl th { color: var(--cs-muted); font-weight: 600; font-size: 12px; }
+    .st-tbl tr:last-child td { border-bottom: none; }
+    .st-sw { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+    .cs-card h2.st-sub { font-size: 1.02em; margin: 16px 0 8px; padding-top: 12px; border-top: 1px solid var(--cs-line); }
+    .st-eq { margin: 10px 0 0; padding: 7px 10px; border: 1px solid var(--cs-line); border-radius: 6px; font-size: 12px; color: var(--cs-muted); line-height: 1.45; }
+    .st-eq strong { color: var(--cs-fg); font-weight: 600; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+
+<header class="cs-header">
+  <h1>Sackur–Tetrode absolute entropy of helium</h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+  <section class="cs-card cs-two-thirds">
+    <h2>Absolute molar entropy vs. temperature</h2>
+    <div id="st-chart"></div>
+    <p class="st-note" id="chart-note"></p>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Results</h2>
+    <div class="cs-kpis st-kpis">
+      <cs-value name="s_bar" label="Sackur–Tetrode s̄" scale="0.001" unit="J/mol-K" decimals="3"></cs-value>
+      <cs-value name="s_bar_EES" label="Property fn. s̄_EES" scale="0.001" unit="J/mol-K" decimals="3"></cs-value>
+      <cs-value expr="s_bar_EES - s_bar" label="Difference Δs̄" units="J/kmol-K" unit="J/kmol-K" decimals="3"></cs-value>
+      <cs-value name="T_K" label="Temperature" scale="1" unit="K" decimals="2"></cs-value>
+    </div>
+    <h2 class="st-sub">Inputs</h2>
+    <div class="cs-inputs">
+      <cs-input name="T" label="Temperature T" min="-260" max="1200" step="5"></cs-input>
+      <cs-input name="P" label="Pressure P" unit="kPa" min="10" max="2000" step="10"></cs-input>
+    </div>
+    <div class="cs-buttons">
+      <button data-cs-set="T = -258.15; P = 101325" data-cs-action="solve">Cryo (15 K)</button>
+      <button data-cs-set="T = 26.85; P = 101325" data-cs-action="solve">300 K, 1 atm</button>
+      <button data-cs-set="T = 726.85; P = 101325" data-cs-action="solve">1000 K</button>
+      <button data-cs-set="T = 26.85; P = 2000000" data-cs-action="solve">2 MPa</button>
+    </div>
+    <div class="cs-buttons">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+    <p class="st-eq" id="gas-note"></p>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Quantum volume vs. mean spacing</h2>
+    <svg id="pic" class="st-d" viewBox="0 0 540 272" role="img" aria-label="Schematic He atoms showing thermal de Broglie wavelength compared with mean interparticle spacing and a logarithmic length scale"></svg>
+    <p class="st-note" id="pic-note"></p>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Entropy breakdown &amp; property-function check</h2>
+    <svg id="bars" class="st-d" viewBox="0 0 540 118" role="img" aria-label="Stacked bar of Sackur-Tetrode entropy terms compared with the CoolSolve helium entropy function"></svg>
+    <table class="st-tbl">
+      <thead><tr><th>Quantity</th><th>Value</th><th>Unit</th><th>Note</th></tr></thead>
+      <tbody id="st-tbl"></tbody>
+    </table>
+  </section>
+</main>
+
+<script src="coolsolve-dashboard.js"></script>
+<script data-csl="draw">
+/* csl-draw 2fbaf8cafe: minified copy of templates/dashboard/csl-draw.js, see docs/dashboards.md */
+const CSL={colors:["var(--cs-s0)","var(--cs-cycle)","#9333ea","var(--cs-ok)"],v:(n,k=1)=>CoolSolve.value(n)*k,arr(n,a,b,k=1,o=0){const r=[];for(let i=a;i<=b;i++)r.push(CoolSolve.value(`${n}[${i}]`)*k+o);return r},zip:(x,y)=>x.map((v,i)=>[v,y[i]]),fn:(f,a,b,n=80)=>Array.from({length:n+1},(_,i)=>{const x=a+(b-a)*i/n;return[x,f(x)]}),num:v=>isFinite(v)?v===0?"0":Math.abs(v)>=1e5||Math.abs(v)<.001?v.toExponential(2):String(+v.toPrecision(4)):"–",tick:(t,l)=>l&&(t>9e4||t<9e-4)?"10"+String(Math.round(Math.log10(t))).replace(/./g,c=>"⁻⁰¹²³⁴⁵⁶⁷⁸⁹"["-0123456789".indexOf(c)]):CSL.num(t),ticks(a,b,n){const r=(b-a)/n,p=10**Math.floor(Math.log10(r)),s=[1,2,2.5,5,10].find(m=>m*p>=r*.999)*p,t=[];for(let v=Math.ceil(a/s-1e-9)*s;v<=b+s*1e-9;v+=s)t.push(+v.toPrecision(10));return t},chart(id,o){const el=document.getElementById(id),W=o.width||560,H=o.height||300,C=CSL.colors,S=o.series.map((s,i)=>({...s,color:s.color||C[i%4],pts:s.pts.filter(p=>isFinite(p[0])&&isFinite(p[1]))})),M=(o.marks||[]).filter(m=>isFinite(m.x)&&isFinite(m.y)),all=S.flatMap(s=>s.pts).concat(M.map(m=>[m.x,m.y]));if(!all.length){el.innerHTML='<p class="cs-muted">Solve the model to see this chart.</p>';return}const lim=(k,ax)=>{const v=all.map(p=>p[k]).filter(u=>!ax.log||u>0),r=ax.range||[];let a=r[0]??Math.min(...v),b=r[1]??Math.max(...v);if(ax.log)return[Math.log10(a),Math.log10(b)>Math.log10(a)?Math.log10(b):Math.log10(a)+1];const d=b-a||Math.abs(b)||1;return k&&r[0]==null&&(a=a>=0&&a<.25*d?0:a-.06*d),k&&r[1]==null&&(b+=.08*d),b>a?[a,b]:[a-d/2,a+d/2]},X=o.x||{},Y=o.y||{},[x0,x1]=lim(0,X),[y0,y1]=lim(1,Y),tk=(a,b,l,n)=>l?Array.from({length:Math.floor(b+1e-9)-Math.ceil(a-1e-9)+1},(_,i)=>10**(Math.ceil(a-1e-9)+i)):CSL.ticks(a,b,n),tx=tk(x0,x1,X.log,7),ty=tk(y0,y1,Y.log,5),N=S.filter(s=>s.name),lg=N.length>1?20:4,L=28+7*Math.max(...ty.map(t=>CSL.tick(t,Y.log).length))+4,R=18,T=lg+6,B=40,px=v=>L+((X.log?Math.log10(v):v)-x0)/(x1-x0)*(W-L-R),py=v=>H-B-((Y.log?Math.log10(v):v)-y0)/(y1-y0)*(H-T-B),f=v=>v.toFixed(1),clip=`${id}-c`,esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");let g=`<defs><clipPath id="${clip}"><rect x="${L-6}" y="${T-6}" width="${W-L-R+12}" height="${H-T-B+12}"/></clipPath></defs>`;for(const b of o.bands||[]){const a=px(b.from),c=px(b.to);g+=`<rect x="${f(Math.min(a,c))}" y="${T}" width="${f(Math.abs(c-a))}" height="${H-T-B}" fill="${b.color||"var(--cs-muted)"}" opacity=".12"/><text class="cs-tick" x="${f((a+c)/2)}" y="${T+13}" text-anchor="middle">${esc(b.label||"")}</text>`}for(const t of tx)g+=`<path class="cs-grid" d="M${f(px(t))} ${T}V${H-B}"/><text class="cs-tick" x="${f(px(t))}" y="${H-B+15}" text-anchor="middle">${CSL.tick(t,X.log)}</text>`;for(const t of ty)g+=`<path class="cs-grid" d="M${L} ${f(py(t))}H${W-R}"/><text class="cs-tick" x="${L-6}" y="${f(py(t)+4)}" text-anchor="end">${CSL.tick(t,Y.log)}</text>`;g+=`<path class="cs-frame" d="M${L} ${T}V${H-B}H${W-R}"/><text class="cs-axis" x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle">${esc(X.label||"")}</text><text class="cs-axis" transform="translate(15 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle">${esc(Y.label||"")}</text><g clip-path="url(#${clip})">`;for(const h of o.hlines||[])g+=`<path d="M${L} ${f(py(h.y))}H${W-R}" stroke="var(--cs-muted)" stroke-dasharray="5 4"/><text class="cs-tick" x="${W-R-4}" y="${f(py(h.y)-5)}" text-anchor="end">${esc(h.label||"")}</text>`;for(const h of o.vlines||[])g+=`<path d="M${f(px(h.x))} ${T}V${H-B}" stroke="var(--cs-muted)" stroke-dasharray="5 4"/><text class="cs-tick" x="${f(px(h.x)+5)}" y="${T+13}">${esc(h.label||"")}</text>`;for(const s of S)s.line!==!1&&(g+=`<path fill="none" stroke="${s.color}" stroke-width="${s.width||2}" stroke-linejoin="round" ${s.dash?'stroke-dasharray="6 4"':""} d="${s.pts.map((p,i)=>i&&s.step?`H${f(px(p[0]))}V${f(py(p[1]))}`:`${i?"L":"M"}${f(px(p[0]))} ${f(py(p[1]))}`).join("")}"/>`),s.dots&&(g+=s.pts.map(p=>`<circle cx="${f(px(p[0]))}" cy="${f(py(p[1]))}" r="4" fill="${s.color}" stroke="var(--cs-card)" stroke-width="1.5"/>`).join(""));g+="</g>";const dots=S.filter(s=>s.line!==!1).flatMap(s=>s.pts.slice(1).flatMap((p,i)=>{const q=s.pts[i],n=Math.min(60,Math.ceil(Math.abs(px(p[0])-px(q[0]))/4)+1);return Array.from({length:n},(_,k)=>[px(q[0])+(px(p[0])-px(q[0]))*k/n,py(q[1])+(py(p[1])-py(q[1]))*k/n])})).concat(M.map(m=>[px(m.x),py(m.y)]),(o.hlines||[]).flatMap(h=>CSL.fn(()=>py(h.y),L,W,99)));for(const m of M){const t=String(m.label||""),w=6.8*t.length,cx=px(m.x),cy=py(m.y),c=[[10,-8],[-10-w,-8],[10,18],[-10-w,18],[-w/2,-13],[-w/2,23]].map(([a,b],i)=>{const l=cx+a,y=cy+b;return[dots.filter(p=>p[0]>l-3&&p[0]<l+w+3&&p[1]>y-13&&p[1]<y+4).length+(l<L+2||l+w>W||y-12<T||y>H-B-2?1e3:0)+i/10,l,y]}).sort((a,b)=>a[0]-b[0])[0];g+=`<circle cx="${f(cx)}" cy="${f(cy)}" r="5.5" fill="${m.color||"var(--cs-fg)"}" stroke="var(--cs-card)" stroke-width="2"/><text class="cs-axis" x="${f(c[1]+w/2)}" y="${f(c[2])}" text-anchor="middle">${esc(t)}</text>`,dots.push([c[1]+w/4,c[2]-5],[c[1]+w/2,c[2]-5],[c[1]+3*w/4,c[2]-5])}if(N.length>1){let u=L;for(const s of N)g+=`<path d="M${u} 11h18" stroke="${s.color}" stroke-width="3" ${s.dash?'stroke-dasharray="6 4"':""}/><text class="cs-axis" x="${u+23}" y="15">${esc(s.name)}</text>`,u+=40+6.4*s.name.length}el.innerHTML=`<svg class="cs-plot-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.title||Y.label||"")}">${g}<path class="cs-cursor-line" d=""/><g></g><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/></svg>`;const svg=el.firstChild,box=svg.lastChild,tip=box.previousSibling,cur=tip.previousSibling;return box.onpointerleave=()=>{tip.innerHTML="",cur.setAttribute("d","")},box.onpointermove=e=>{const q=svg.getBoundingClientRect(),mx=(e.clientX-q.left)*W/q.width,hit=S.filter(s=>s.pts.length).map(s=>[s,s.pts.reduce((a,p)=>Math.abs(px(p[0])-mx)<Math.abs(px(a[0])-mx)?p:a)]),cx=px(hit[0][1][0]),rows=[`${X.label||"x"}: ${CSL.num(hit[0][1][0])}`,...hit.map(([s,p])=>`${s.name||Y.label||"y"}: ${CSL.num(p[1])}`)],w=14+6.3*Math.max(...rows.map(r=>r.length)),bx=cx+w+12>W?cx-w-8:cx+8;cur.setAttribute("d",`M${f(cx)} ${T}V${H-B}`),tip.innerHTML=`<rect x="${f(bx)}" y="${T+4}" width="${f(w)}" height="${rows.length*15+8}" rx="5" fill="var(--cs-card)" stroke="var(--cs-line)"/>`+rows.map((r,i)=>`<text class="cs-axis" x="${f(bx+7)}" y="${T+19+15*i}">${esc(r)}</text>`).join("")+hit.map(([s,p])=>`<circle cx="${f(px(p[0]))}" cy="${f(py(p[1]))}" r="4" fill="${s.color}"/>`).join("")},{svg,px,py}},trail(ref,pts,n=pts.length,color="var(--cs-cycle)"){const s=document.querySelector(`cs-plot[ref="${ref}"] svg.cs-diagram`),b=s&&s.querySelector(".cp-background");if(!b)return;const a=k=>+b.getAttribute(k),at=(z,v,p,w)=>{const[l,h]=s.getAttribute(`data-${z}-limits`).split(" ").map(Number);return p+w*(s.getAttribute(`data-${z}-log`)==="1"?Math.log(v/l)/Math.log(h/l):(v-l)/(h-l))},d=P=>P.length?"M"+P.map(([x,y])=>`${at("x",x,a("x"),a("width")).toFixed(1)} ${at("y",y,a("y")+a("height"),-a("height")).toFixed(1)}`).join("L"):"";let g=s.querySelector(".csl-trail");g||((s.querySelector(".cs-diagram-overlay")||s.lastChild).insertAdjacentHTML("beforebegin",`<g class="csl-trail" fill="none" stroke="${color}" stroke-width="3"><path opacity=".3"/><path/><circle r="6.5" fill="${color}" stroke="#fff" stroke-width="2"/></g>`),g=s.querySelector(".csl-trail"));const c=d(pts.slice(0,n)),e=(n?c:"M-9 -9").split(/[ML ]/).slice(-2);g.children[0].setAttribute("d",d(pts)),g.children[1].setAttribute("d",c),g.children[2].setAttribute("cx",e[0]),g.children[2].setAttribute("cy",e[1])}};
+</script>
+<script>
+const $ = (id) => document.getElementById(id);
+const f = (x, d) => Number.isFinite(x) ? x.toFixed(d) : '–';
+const cl = (x, a, b) => Math.max(a, Math.min(b, x));
+const sw = (c) => `<span class="st-sw" style="background:${c}"></span>`;
+const CB = '#2563eb', CH = '#f97316', CS = '#94a3b8';
+
+CoolSolve.onData(() => {
+  const v = (n) => CoolSolve.value(n);
+  const TK = v('T_K'), P = v('P'), MW = v('MW'), m = v('m');
+  // Exact SI constants (matching built-in R#, k#, h# in .sol; not exported in dashboard variables)
+  const R = 8314.462618, k = 1.380649e-23, h = 6.62607015e-34, pi = Math.PI;
+  const sST = v('s_bar'), sEES = v('s_bar_EES');
+  if (![TK, P, MW, m, sST, sEES].every(Number.isFinite) || TK <= 0 || P <= 0) return;
+
+  const sOf = (T, Px) => R * (Math.log(k * T * Math.pow(2 * pi * m * k * T / (h * h), 1.5) / Px) + 2.5) / 1000;
+  const lam = h / Math.sqrt(2 * pi * m * k * TK);
+  const vAtom = k * TK / P;
+  const d = Math.cbrt(vAtom);
+  const dOverLam = d / lam;
+  const dil = vAtom / (lam * lam * lam);
+  const s52 = 2.5 * R / 1000;
+  const sLog = (sST / 1000) - s52;
+  const diff = sEES - sST;
+  const relPpm = Math.abs(diff / sST) * 1e6;
+  const sgn = diff >= 0 ? '+' : '−';
+  const P0 = 101325;
+  // Classical-limit onset: T where v / lam^3 = 100
+  const Tdeg = Math.pow(100 * P / (k * Math.pow(2 * pi * m * k / (h * h), 1.5)), 0.4);
+  const isAtm = Math.abs(P - P0) / P0 < 0.01;
+
+  // Main curve: s_bar(T) in J/mol-K (= kJ/kmol-K) vs T in K
+  const tMin = 10, tMax = Math.max(1500, Math.ceil((TK + 80) / 100) * 100);
+  const yPts = [sOf(tMin, P), sOf(tMax, P), sOf(tMin, P0), sOf(tMax, P0)];
+  const yLo = Math.floor(Math.min(0, ...yPts) / 20) * 20;
+  const yHi = Math.ceil(Math.max(...yPts, sEES / 1000) / 20) * 20;
+  const series = [
+    { name: `Sackur–Tetrode (${f(P / 1000, P >= 1e5 ? 0 : 1)} kPa)`, pts: CSL.fn((T) => sOf(T, P), tMin, tMax, 140), color: CB, width: 2.4 },
+  ];
+  if (!isAtm) {
+    series.push({ name: 'Reference (1 atm)', pts: CSL.fn((T) => sOf(T, P0), tMin, tMax, 120), color: CS, dash: true, width: 1.8 });
+  }
+  const bands = Tdeg > 2 ? [{ from: 0, to: Math.min(Tdeg, tMax), label: Tdeg > 180 ? 'v/λ³ < 100' : '', color: CH }] : [];
+  CSL.chart('st-chart', {
+    height: 292,
+    title: 'Absolute molar entropy of helium versus temperature',
+    x: { label: 'Temperature T [K]', range: [0, tMax] },
+    y: { label: 'Molar entropy s̄ [J/mol-K]', range: [yLo, yHi] },
+    series,
+    bands,
+    vlines: [{ x: 300, label: '300 K' }],
+    marks: [
+      { x: TK, y: sST / 1000, label: `s̄ = ${f(sST / 1000, 2)}`, color: CB },
+      { x: TK, y: sEES / 1000, label: '', color: 'var(--cs-s1)' },
+    ],
+  });
+
+  const leg = !isAtm ? ' · Dashed: 1 atm reference.' : ' · At P = 101.325 kPa.';
+  $('chart-note').textContent =
+    `s̄ = R[ln(v/λ³) + 5/2] with v = kT/P. Red dot (s̄_EES) coincides with blue curve (s̄) within ${sgn}${f(Math.abs(diff), 3)} J/kmol-K (${f(relPpm, 2)} ppm).${leg} Orange edge: v/λ³ < 100 (T < ${f(Tdeg, 1)} K).`;
+  $('gas-note').innerHTML =
+    `<strong>He (ideal monatomic gas)</strong> · MW = ${f(MW, 4)} kg/kmol<br>s̄ = R·[ln(kT(2πmkT/h²)³ᐟ²/P) + 5/2] · ideal-gas EOS at all (T, P).`;
+
+  // Physical picture: schematic wave packets (top) + true logarithmic length scale (bottom)
+  const sp = cl(36 + Math.log10(d / 2e-10) * 30, 34, 82);
+  const wR = cl(10 + Math.pow(lam / 1e-10, 0.85) * 14, 9, 36);
+  const warn = dil < 100;
+  const col = warn ? CH : CB;
+  let p = `<defs><radialGradient id="st-wp" cx="50%" cy="50%" r="50%">` +
+    `<stop offset="0%" stop-color="${col}" stop-opacity="0.72"/>` +
+    `<stop offset="55%" stop-color="${col}" stop-opacity="0.24"/>` +
+    `<stop offset="100%" stop-color="${col}" stop-opacity="0"/></radialGradient>` +
+    `<clipPath id="st-box-c"><rect x="24" y="32" width="246" height="124" rx="6"/></clipPath></defs>`;
+  // Left cell box: 5 schematic atoms
+  const bx = 24, by = 32, bw = 246, bh = 124;
+  p += `<text x="${bx}" y="20" class="h">WAVE-PACKET PICTURE (NOT TO SCALE)</text>`;
+  p += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="6" fill="none" stroke="var(--cs-line)" stroke-dasharray="4 3"/>`;
+  const cx = bx + bw / 2, cy = by + bh / 2 + 2;
+  const pts = [[-sp, -sp * 0.32], [0, -sp * 0.32], [sp, -sp * 0.32], [-sp * 0.5, sp * 0.36], [sp * 0.5, sp * 0.36]];
+  p += `<g clip-path="url(#st-box-c)">`;
+  for (const [dx, dy] of pts) {
+    const ax = cx + dx, ay = cy + dy;
+    p += `<circle cx="${f(ax, 1)}" cy="${f(ay, 1)}" r="${f(wR, 1)}" fill="url(#st-wp)"/>`;
+    p += `<circle cx="${f(ax, 1)}" cy="${f(ay, 1)}" r="4.5" fill="${col}" stroke="var(--cs-card)" stroke-width="1.4"/>`;
+  }
+  p += `</g>`;
+  // Spacing dimension d between top-left and top-middle atoms
+  const xA = cx - sp, xB = cx, yDim = by + 20;
+  p += `<line x1="${f(xA, 1)}" y1="${yDim}" x2="${f(xB, 1)}" y2="${yDim}" stroke="var(--cs-muted)" stroke-width="1.3"/>`;
+  p += `<line x1="${f(xA, 1)}" y1="${yDim - 4}" x2="${f(xA, 1)}" y2="${yDim + 4}" stroke="var(--cs-muted)" stroke-width="1.3"/>`;
+  p += `<line x1="${f(xB, 1)}" y1="${yDim - 4}" x2="${f(xB, 1)}" y2="${yDim + 4}" stroke="var(--cs-muted)" stroke-width="1.3"/>`;
+  p += `<text x="${f((xA + xB) / 2, 1)}" y="${yDim - 5}" text-anchor="middle" class="k" style="fill:var(--cs-fg);font-weight:600">d</text>`;
+  // Regime card on right side
+  const rx = 294;
+  p += `<text x="${rx}" y="20" class="h">REGIME INDICATOR</text>`;
+  p += `<rect x="${rx}" y="${by}" width="222" height="124" rx="6" fill="var(--cs-card)" stroke="var(--cs-line)"/>`;
+  p += `<text x="${rx + 14}" y="${by + 26}" class="k">Thermal wavelength λ</text>`;
+  p += `<text x="${rx + 14}" y="${by + 45}" class="b" style="fill:${col}">${f(lam * 1e12, 1)} pm</text>`;
+  p += `<text x="${rx + 14}" y="${by + 70}" class="k">Mean spacing d = (kT/P)¹ᐟ³</text>`;
+  p += `<text x="${rx + 14}" y="${by + 89}" class="b">${f(d * 1e9, 2)} nm</text>`;
+  p += `<rect x="${rx + 14}" y="${by + 98}" width="194" height="20" rx="10" fill="${col}" fill-opacity="0.14"/>`;
+  p += `<text x="${rx + 111}" y="${by + 112}" text-anchor="middle" class="k" style="fill:${col};font-weight:600">d/λ = ${f(dOverLam, dOverLam >= 100 ? 0 : 1)} · ${warn ? 'approaching overlap' : 'classical gas'}</text>`;
+
+  // Bottom: true logarithmic scale from 10 pm to 100 nm
+  const lx0 = 32, lx1 = 508, ly = 216;
+  const logMin = -11, logMax = -7; // 10 pm .. 100 nm
+  const lx = (val) => lx0 + (cl(Math.log10(val), logMin, logMax) - logMin) / (logMax - logMin) * (lx1 - lx0);
+  const pxLam = lx(lam), pxD = lx(d);
+  p += `<text x="${lx0}" y="179" class="h">LENGTH SCALE (TRUE LOG₁₀ AXIS)</text>`;
+  p += `<line x1="${lx0}" y1="${ly}" x2="${lx1}" y2="${ly}" stroke="var(--cs-line)" stroke-width="3" stroke-linecap="round"/>`;
+  for (const [exp, lbl] of [[-11, '10 pm'], [-10, '100 pm'], [-9, '1 nm'], [-8, '10 nm'], [-7, '100 nm']]) {
+    const tx = lx(Math.pow(10, exp));
+    p += `<line x1="${f(tx, 1)}" y1="${ly - 5}" x2="${f(tx, 1)}" y2="${ly + 5}" stroke="var(--cs-muted)" stroke-width="1.3"/>`;
+    p += `<text x="${f(tx, 1)}" y="${ly + 22}" text-anchor="middle" class="k">${lbl}</text>`;
+  }
+  p += `<line x1="${f(pxLam, 1)}" y1="${ly}" x2="${f(pxD, 1)}" y2="${ly}" stroke="${col}" stroke-width="5" stroke-linecap="round"/>`;
+  p += `<circle cx="${f(pxLam, 1)}" cy="${ly}" r="6" fill="${col}" stroke="var(--cs-card)" stroke-width="2"/>`;
+  p += `<circle cx="${f(pxD, 1)}" cy="${ly}" r="6" fill="var(--cs-fg)" stroke="var(--cs-card)" stroke-width="2"/>`;
+  const lamLblX = Math.max(lx0 + 24, pxLam), dLblX = Math.min(lx1 - 24, pxD);
+  const close = Math.abs(dLblX - lamLblX) < 34;
+  p += `<text x="${f(close ? lamLblX - 10 : lamLblX, 1)}" y="${ly - 13}" text-anchor="middle" class="k" style="fill:${col};font-weight:600">λ</text>`;
+  p += `<text x="${f(close ? dLblX + 10 : dLblX, 1)}" y="${ly - 13}" text-anchor="middle" class="k" style="fill:var(--cs-fg);font-weight:600">d</text>`;
+  p += `<text x="${(lx0 + lx1) / 2}" y="259" text-anchor="middle" class="k">Dilution v/λ³ = (d/λ)³ = ${dil.toExponential(2)} · ln(v/λ³) = ${f(Math.log(dil), 2)}</text>`;
+  $('pic').innerHTML = p;
+  $('pic-note').textContent = warn
+    ? 'Approaching the quantum/real-gas onset (v/λ³ < 100). Real He deviates from the ideal-gas Sackur–Tetrode limit here.'
+    : 'Classical limit (v/λ³ ≫ 1) is satisfied. As T drops or P rises, λ approaches d and quantum statistics take over.';
+
+  // Entropy term breakdown bars
+  const bx0 = 136, bwMax = 382, sMax = Math.max(180, Math.ceil(Math.max(sST, sEES) / 1000 / 20) * 20);
+  const w52 = cl(s52 / sMax * bwMax, 0, bwMax);
+  const wLog = cl(Math.max(0, sLog) / sMax * bwMax, 0, bwMax - w52);
+  const wEES = cl(Math.max(0, sEES / 1000) / sMax * bwMax, 0, bwMax);
+  let b = `<text x="4" y="29" class="b">Sackur–Tetrode</text>`;
+  b += `<rect x="${bx0}" y="12" width="${f(w52, 1)}" height="24" fill="${CH}" stroke="var(--cs-card)"/>`;
+  b += `<rect x="${f(bx0 + w52, 1)}" y="12" width="${f(wLog, 1)}" height="24" fill="${CB}" stroke="var(--cs-card)"/>`;
+  if (w52 >= 41) b += `<text x="${f(bx0 + w52 / 2, 1)}" y="28" text-anchor="middle" style="fill:#fff;font-size:12px;font-weight:600">5/2 R</text>`;
+  if (wLog >= 112) b += `<text x="${f(bx0 + w52 + wLog / 2, 1)}" y="28" text-anchor="middle" style="fill:#fff;font-size:12px;font-weight:600">R ln(v/λ³) = ${f(sLog, 1)}</text>`;
+  else b += `<text x="${f(bx0 + w52 + wLog + 6, 1)}" y="28" class="k">R ln(v/λ³) = ${f(sLog, 1)}</text>`;
+  b += `<text x="4" y="65" class="b">CoolSolve s̄_EES</text>`;
+  b += `<rect x="${bx0}" y="48" width="${f(wEES, 1)}" height="24" fill="var(--cs-s1)" stroke="var(--cs-card)"/>`;
+  if (wEES >= 112) b += `<text x="${f(bx0 + wEES / 2, 1)}" y="64" text-anchor="middle" style="fill:#fff;font-size:12px;font-weight:600">${f(sEES / 1000, 3)} J/mol-K</text>`;
+  else b += `<text x="${f(bx0 + wEES + 6, 1)}" y="64" class="k">${f(sEES / 1000, 3)} J/mol-K</text>`;
+  // Axis ticks for bar chart
+  b += `<line x1="${bx0}" y1="80" x2="${bx0 + bwMax}" y2="80" stroke="var(--cs-line)"/>`;
+  const step = sMax <= 200 ? 40 : 50;
+  for (let t = 0; t <= sMax; t += step) {
+    const tx = bx0 + t / sMax * bwMax;
+    b += `<line x1="${f(tx, 1)}" y1="80" x2="${f(tx, 1)}" y2="84" stroke="var(--cs-muted)"/>`;
+    b += `<text x="${f(tx, 1)}" y="99" text-anchor="middle" class="k">${t}</text>`;
+  }
+  b += `<text x="${bx0 + bwMax / 2}" y="114" text-anchor="middle" class="k">Molar entropy [J/mol-K]</text>`;
+  $('bars').innerHTML = b;
+
+  // Exact model & derived table
+  const rows = [
+    [`${sw(CH)}(5/2)·R#`, f(s52, 3), 'J/mol-K', `${f(100 * s52 / (sST / 1000), 1)}% of s̄`],
+    [`${sw(CB)}R#·ln(v/λ³)`, f(sLog, 3), 'J/mol-K', `${f(100 * sLog / (sST / 1000), 1)}% of s̄`],
+    ['s̄ (Sackur–Tetrode)', f(sST, 2), 'J/kmol-K', `${f(sST / 1000, 3)} J/mol-K`],
+    [`${sw('var(--cs-s1)')}s̄_EES (CoolSolve)`, f(sEES, 2), 'J/kmol-K', `${f(sEES / 1000, 3)} J/mol-K`],
+    ['Δs̄ = s̄_EES − s̄', `${sgn}${f(Math.abs(diff), 3)}`, 'J/kmol-K', `${f(relPpm, 2)} ppm`],
+    ['m (particle mass)', m.toExponential(4), 'kg', 'MW / (NA#·1000)'],
+  ];
+  $('st-tbl').innerHTML = rows.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="k">${r[2]}</td><td class="k">${r[3]}</td></tr>`).join('');
+});
+</script>
+</body>
+</html>

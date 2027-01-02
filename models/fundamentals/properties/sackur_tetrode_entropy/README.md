@@ -142,6 +142,7 @@ authorship).
 - **Level**: 8 equations → 0; largest block 1 → 0; no functions/arrays → 0;
   not multi-zone → 0; no semi-empirical/off-design physics → 0; no curated
   guesses → 0. Score 0 → **level 1**.
+- **2027-01-02 — dashboard** `dashboards/main.html`: plots Sackur–Tetrode molar entropy against temperature with the CoolSolve `Entropy` property-function point and 1 atm reference, a wave-packet schematic with a log₁₀ de Broglie wavelength vs. mean-spacing scale, entropy term breakdown bars (`5/2·R#` + `R#·ln(v/λ³)`), T/P sliders, and presets. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 
