@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>CO2 in a rigid tank: real vs. ideal gas</title>
+  <style>
+    .co2d text { font: 13px system-ui, sans-serif; fill: var(--cs-fg); }
+    .co2d .k { fill: var(--cs-muted); font-size: 12.5px; }
+    .co2d .b { font-weight: 600; }
+    .co2d .val { font-weight: 700; font-size: 14px; }
+    .co2d .err { fill: #dc2626; font-weight: 600; }
+    .co2d .sc { fill: #f97316; font-weight: 600; }
+    .ctbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .ctbl th, .ctbl td { padding: 7px 6px; border-bottom: 1px solid var(--cs-line); text-align: right; }
+    .ctbl th:first-child, .ctbl td:first-child { text-align: left; }
+    .ctbl th { color: var(--cs-muted); font-weight: 600; font-size: 12px; }
+    .ctbl tr:last-child td { border-bottom: none; }
+    .kpis2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+    .cnote { margin: 8px 0 0; font-size: 12.5px; line-height: 1.4; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+<header class="cs-header">
+  <h1>CO<sub>2</sub> in a rigid tank: real vs. ideal gas</h1>
+  <cs-status></cs-status>
+</header>
+<main class="cs-page">
+  <section class="cs-card cs-two-thirds">
+    <h2>Tank state and mass comparison</h2>
+    <svg class="co2d" viewBox="0 0 700 330" role="img" aria-label="Rigid CO2 tank with pressure gauge and scaled comparison bars for real-gas and ideal-gas mass">
+      <defs>
+        <clipPath id="tank-clip"><rect x="48" y="92" width="174" height="188" rx="14"/></clipPath>
+      </defs>
+      <g id="tank-g"></g>
+      <g id="bars-g"></g>
+    </svg>
+    <p class="cs-muted cnote" id="cap"></p>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Results</h2>
+    <div class="cs-kpis kpis2">
+      <cs-value name="m" label="Real-gas mass" decimals="3"></cs-value>
+      <cs-value name="m_gp" label="Ideal-gas mass" decimals="3"></cs-value>
+      <cs-value name="erreur" label="Ideal-gas error" decimals="2"></cs-value>
+      <cs-value name="v" label="Real sp. volume" decimals="5"></cs-value>
+    </div>
+    <h2 style="font-size:1.05em;margin:18px 0 8px">Inputs</h2>
+    <div class="cs-inputs">
+      <cs-input name="p" label="Pressure" unit="bar" min="1" max="80" step="1"></cs-input>
+      <cs-input name="Vol" label="Tank volume" unit="L" min="50" max="500" step="25"></cs-input>
+    </div>
+    <p class="cs-muted cnote" id="t-fixed" style="margin:6px 0 10px">Temperature fixed in model: 35.0 °C (308.15 K).</p>
+    <div class="cs-buttons">
+      <button data-cs-set="p = 100000; Vol = 0.2" data-cs-action="solve">1 bar</button>
+      <button data-cs-set="p = 2000000; Vol = 0.2" data-cs-action="solve">20 bar</button>
+      <button data-cs-set="p = 6000000; Vol = 0.2" data-cs-action="solve">60 bar</button>
+      <button data-cs-set="p = 8000000; Vol = 0.2" data-cs-action="solve">80 bar</button>
+    </div>
+    <div class="cs-buttons">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Comparison of property methods</h2>
+    <table class="ctbl">
+      <thead>
+        <tr><th>Method</th><th>v [m³/kg]</th><th>Mass [kg]</th><th>vs. real</th></tr>
+      </thead>
+      <tbody id="tbl"></tbody>
+    </table>
+    <p class="cs-muted cnote" id="consts"></p>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Compressibility and regime (T = 35 °C)</h2>
+    <svg class="co2d" id="regime" viewBox="0 0 540 148" role="img" aria-label="Compressibility factor Z relative to ideal gas and pressure position relative to CO2 critical pressure"></svg>
+    <p class="cs-muted cnote" id="z-note"></p>
+  </section>
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id), val = (n) => CoolSolve.value(n);
+  const f = (x, d) => Number.isFinite(x) ? x.toFixed(d) : '—';
+  const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+  const PC = 73.773, TC = 30.98;
+
+  function gasDots(x, y, w, h, n, col, op) {
+    let s = 37, o = '';
+    const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < n; i++) {
+      o += `<circle cx="${f(x + 8 + r() * (w - 16), 1)}" cy="${f(y + 8 + r() * (h - 16), 1)}" r="${f(1.8 + 1.4 * r(), 1)}" fill="${col}" fill-opacity="${op}"/>`;
+    }
+    return o;
+  }
+
+  CoolSolve.onData(() => {
+    const Vol = val('Vol'), pBar = val('p') / 1e5, TK = val('T'), TCel = TK - 273.15;
+    const v = val('v'), vgp = val('v_gp'), vgp2 = val('v_gp2');
+    const m = val('m'), mgp = val('m_gp'), err = val('erreur'), xq = val('x_CO2');
+    const R = val('R'), M = val('MCO2'), rCO2 = val('r_CO2');
+    const mgp2 = Vol / vgp2, err2 = (mgp2 - m) / m * 100;
+    const rho = m / Vol, Z = v / vgp, dm = mgp - m, supercrit = pBar >= PC;
+
+    // Pressure gauge (0–100 bar) and rigid tank
+    const gx = 135, gy = 40, gr = 28;
+    const ang = -135 + clamp(pBar / 100, 0, 1) * 270;
+    const pcAng = (-135 + PC / 100 * 270 - 90) * Math.PI / 180;
+    const p1x = gx + 21 * Math.cos(pcAng), p1y = gy + 21 * Math.sin(pcAng);
+    const eAng = (135 - 90) * Math.PI / 180;
+    const p2x = gx + 21 * Math.cos(eAng), p2y = gy + 21 * Math.sin(eAng);
+    const densFrac = clamp(Math.log10(1 + rho) / Math.log10(500), 0.08, 1);
+    const ndots = Math.round(clamp(12 + 125 * densFrac, 12, 130));
+    const gasCol = supercrit ? '#f97316' : '#2563eb';
+    const stateLabel = supercrit ? 'Supercritical fluid' : (xq >= 100 ? 'Superheated gas' : `Two-phase (x=${f(xq, 2)})`);
+
+    $('tank-g').innerHTML =
+      `<rect x="${gx - 6}" y="${gy + 26}" width="12" height="24" fill="#94a3b8"/>` +
+      `<circle cx="${gx}" cy="${gy}" r="${gr}" fill="var(--cs-card)" stroke="#94a3b8" stroke-width="3.5"/>` +
+      `<path d="M${gx - 15} ${gy + 15}A21 21 0 1 1 ${gx + 15} ${gy + 15}" fill="none" stroke="var(--cs-line)" stroke-width="3"/>` +
+      `<path d="M${f(p1x, 1)} ${f(p1y, 1)}A21 21 0 0 1 ${f(p2x, 1)} ${f(p2y, 1)}" fill="none" stroke="#f97316" stroke-width="3"/>` +
+      `<line x1="${gx}" y1="${gy}" x2="${gx}" y2="${gy - 19}" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" transform="rotate(${f(ang, 1)} ${gx} ${gy})"/>` +
+      `<circle cx="${gx}" cy="${gy}" r="3.5" fill="var(--cs-fg)"/>` +
+      `<text x="176" y="34" class="val">${f(pBar, 1)} bar</text>` +
+      `<text x="176" y="54" class="k">T = ${f(TCel, 1)} °C</text>` +
+      `<rect x="48" y="92" width="174" height="188" rx="14" fill="var(--cs-card)"/>` +
+      `<g clip-path="url(#tank-clip)">` +
+        `<rect x="48" y="92" width="174" height="188" fill="${gasCol}" fill-opacity="${f(0.06 + 0.28 * densFrac, 2)}"/>` +
+        gasDots(48, 92, 174, 188, ndots, gasCol, f(0.28 + 0.42 * densFrac, 2)) +
+      `</g>` +
+      `<rect x="48" y="92" width="174" height="188" rx="14" fill="none" stroke="#94a3b8" stroke-width="6"/>` +
+      `<rect x="64" y="158" width="142" height="54" rx="8" fill="var(--cs-card)" fill-opacity="0.9" stroke="var(--cs-line)" stroke-width="1"/>` +
+      `<text x="135" y="180" text-anchor="middle" class="b">ρ = ${f(rho, 1)} kg/m³</text>` +
+      `<text x="135" y="200" text-anchor="middle" class="${supercrit ? 'sc' : 'k'}">${stateLabel}</text>` +
+      `<text x="135" y="303" text-anchor="middle" class="b">Vol = ${f(1000 * Vol, 0)} L (${f(Vol, 2)} m³)</text>` +
+      `<text x="135" y="322" text-anchor="middle" class="k">x_CO2 = ${f(xq, 0)} · not to scale</text>`;
+
+    // Real vs ideal mass bars (baseline y=280, max height=176)
+    const maxM = Math.max(m, mgp, 1e-9), by = 280, bh = 176;
+    const hR = (m / maxM) * bh, hI = (mgp / maxM) * bh;
+    const yR = by - hR, yI = by - hI;
+    const bxR = 398, bxI = 548, bw = 88, gap = yI - yR;
+    const dSign = dm < 0 ? '−' : '+', errSign = err < 0 ? '−' : '+';
+    const dMass = Math.abs(dm) < 0.01 ? `${f(Math.abs(dm) * 1000, 2)} g` : `${f(Math.abs(dm), Math.abs(dm) < 1 ? 3 : 2)} kg`;
+    const mDec = maxM < 1 ? 4 : 3;
+    const dTxt = `${dSign}${dMass} (${errSign}${f(Math.abs(err), 2)} %)`;
+    const yLblI = gap < 28 ? Math.min(yR, yI) - 9 : yI - 9;
+
+    let b = `<text x="517" y="34" text-anchor="middle" class="b">Real vs. ideal-gas mass</text>` +
+      `<rect x="408" y="46" width="218" height="24" rx="12" fill="#dc2626" fill-opacity="0.1" stroke="#dc2626" stroke-opacity="0.35"/>` +
+      `<text x="517" y="62.5" text-anchor="middle" class="err">Δm = ${dTxt}</text>` +
+      `<line x1="364" y1="${by}" x2="668" y2="${by}" stroke="var(--cs-muted)" stroke-width="1.4"/>` +
+      `<rect x="${bxR}" y="${f(yR, 1)}" width="${bw}" height="${f(hR, 1)}" rx="3" fill="#2563eb" fill-opacity="0.86"/>` +
+      `<rect x="${bxI}" y="${f(yI, 1)}" width="${bw}" height="${f(hI, 1)}" rx="3" fill="#f97316" fill-opacity="0.82"/>` +
+      `<text x="${bxR + bw / 2}" y="${f(yR - 9, 1)}" text-anchor="middle" class="val">${f(m, mDec)} kg</text>` +
+      `<text x="${bxI + bw / 2}" y="${f(yLblI, 1)}" text-anchor="middle" class="val">${f(mgp, mDec)} kg</text>`;
+    if (gap > 3) {
+      b += `<line x1="${bxR + bw}" y1="${f(yR, 1)}" x2="${bxI + bw}" y2="${f(yR, 1)}" stroke="#dc2626" stroke-dasharray="4 3" stroke-width="1.2"/>` +
+        `<rect x="${bxI}" y="${f(yR, 1)}" width="${bw}" height="${f(gap, 1)}" fill="#dc2626" fill-opacity="0.13" stroke="#dc2626" stroke-dasharray="4 3" stroke-width="1.2"/>`;
+      if (gap >= 44) {
+        b += `<text x="${bxI + bw / 2}" y="${f(yR + (gap - 24) / 2 + 4, 1)}" text-anchor="middle" class="err">${errSign}${f(Math.abs(err), 1)} %</text>`;
+      }
+    }
+    b += `<text x="${bxR + bw / 2}" y="303" text-anchor="middle" class="b">Real gas</text>` +
+      `<text x="${bxR + bw / 2}" y="322" text-anchor="middle" class="k">CarbonDioxide</text>` +
+      `<text x="${bxI + bw / 2}" y="303" text-anchor="middle" class="b">Ideal gas</text>` +
+      `<text x="${bxI + bw / 2}" y="322" text-anchor="middle" class="k">CO2</text>`;
+    $('bars-g').innerHTML = b;
+
+    $('cap').textContent = supercrit
+      ? `At ${f(pBar, 1)} bar and ${f(TCel, 1)} °C (above P_c = ${f(PC, 1)} bar, T_c = ${TC} °C), CO₂ is supercritical: real density is ${f(1 / Z, 2)}× the ideal-gas value, so ideal gas underestimates the tank mass by ${f(Math.abs(err), 1)} %.`
+      : `At ${f(pBar, 1)} bar and ${f(TCel, 1)} °C (just above T_c = ${TC} °C), the ideal-gas model underestimates the CO₂ mass by ${f(Math.abs(err), 2)} % (${f(mgp, mDec)} kg vs. ${f(m, mDec)} kg; Z = ${f(Z, 4)}).`;
+
+    $('t-fixed').textContent = `T = ${f(TCel, 1)} °C (${f(TK, 2)} K) is fixed as an expression in the model.`;
+
+    // Methods table
+    $('tbl').innerHTML =
+      `<tr><td>volume(CarbonDioxide)</td><td>${f(v, 5)}</td><td>${f(m, mDec)}</td><td>ref.</td></tr>` +
+      `<tr><td>volume(CO2)</td><td>${f(vgp, 5)}</td><td>${f(mgp, mDec)}</td><td>${f(err, 2)} %</td></tr>` +
+      `<tr><td>r_CO2 · T / p</td><td>${f(vgp2, 5)}</td><td>${f(mgp2, mDec)}</td><td>${f(err2, 2)} %</td></tr>`;
+    $('consts').textContent = `Constants: R = ${f(R, 5)} J/(mol·K) · M = ${f(M, 4)} kg/kmol · r_CO2 = ${f(rCO2, 5)} J/(g·K).`;
+
+    // Compressibility Z & pressure regime chart
+    const zMax = 1.05, zx0 = 24, zw = 492;
+    const zX = (z) => zx0 + clamp(z / zMax, 0, 1) * zw;
+    const zCol = Z > 0.9 ? '#2563eb' : (Z > 0.7 ? '#f97316' : '#dc2626');
+    const px0 = 24, pw = 492, pMax = 100;
+    const pX = (p) => px0 + clamp(p / pMax, 0, 1) * pw;
+    const scX = pX(PC), curX = pX(pBar), refX = pX(20);
+    const zBarX = zX(Z), zOneX = zX(1);
+    const zLblX = Z < 0.16 ? zBarX + 8 : zBarX - 8, zAnchor = Z < 0.16 ? 'start' : 'end', zTxtCol = Z < 0.16 ? 'var(--cs-fg)' : '#fff';
+
+    let rg = `<text x="${zx0}" y="20" class="b">Compressibility factor Z = v / v_gp = m_gp / m</text>` +
+      `<text x="${zOneX}" y="20" text-anchor="end" class="k">ideal: Z = 1</text>` +
+      `<rect x="${zx0}" y="30" width="${zw}" height="24" rx="4" fill="var(--cs-line)" fill-opacity="0.35"/>` +
+      `<rect x="${zx0}" y="30" width="${f(zBarX - zx0, 1)}" height="24" rx="4" fill="${zCol}" fill-opacity="0.86"/>`;
+    if (zOneX - zBarX > 2) {
+      rg += `<rect x="${f(zBarX, 1)}" y="30" width="${f(zOneX - zBarX, 1)}" height="24" fill="#dc2626" fill-opacity="0.14" stroke="#dc2626" stroke-dasharray="3 2"/>`;
+    }
+    rg += `<line x1="${f(zOneX, 1)}" y1="26" x2="${f(zOneX, 1)}" y2="58" stroke="var(--cs-fg)" stroke-width="1.6"/>` +
+      `<text x="${f(zLblX, 1)}" y="46.5" text-anchor="${zAnchor}" style="fill:${zTxtCol};font-weight:600;font-size:12px">Z = ${f(Z, 3)}</text>` +
+      `<text x="${zx0}" y="72" class="k">0</text>` +
+      `<text x="${f(zX(0.5), 1)}" y="72" text-anchor="middle" class="k">0.5</text>` +
+      `<text x="${f(zOneX, 1)}" y="72" text-anchor="middle" class="k">1.0</text>` +
+      // Pressure regime axis
+      `<text x="${px0}" y="97" class="b">Pressure along the ${f(TCel, 0)} °C isotherm</text>` +
+      `<rect x="${f(scX, 1)}" y="106" width="${f(px0 + pw - scX, 1)}" height="16" rx="3" fill="#f97316" fill-opacity="0.22"/>` +
+      `<line x1="${px0}" y1="114" x2="${px0 + pw}" y2="114" stroke="var(--cs-muted)" stroke-width="2"/>` +
+      `<line x1="${f(scX, 1)}" y1="103" x2="${f(scX, 1)}" y2="125" stroke="#f97316" stroke-width="2"/>` +
+      `<polygon points="${refX},108 ${refX + 5},114 ${refX},120 ${refX - 5},114" fill="var(--cs-card)" stroke="var(--cs-muted)" stroke-width="1.5"/>` +
+      `<circle cx="${f(curX, 1)}" cy="114" r="6.5" fill="${zCol}" stroke="var(--cs-card)" stroke-width="2"/>` +
+      `<text x="${px0}" y="140" class="k">0</text>` +
+      `<text x="${f(refX, 1)}" y="140" text-anchor="middle" class="k">20</text>` +
+      `<text x="${f(pX(40), 1)}" y="140" text-anchor="middle" class="k">40</text>` +
+      `<text x="${f(pX(60), 1)}" y="140" text-anchor="middle" class="k">60</text>` +
+      `<text x="${f(scX, 1)}" y="140" text-anchor="middle" class="sc">P_c 74</text>` +
+      `<text x="${px0 + pw}" y="140" text-anchor="end" class="k">100 bar</text>`;
+    $('regime').innerHTML = rg;
+
+    $('z-note').textContent = `Because T = ${f(TCel, 1)} °C > T_c = ${TC} °C, CO₂ never condenses here (x_CO2 = ${f(xq, 0)}). Intermolecular attraction pulls molecules closer than an ideal gas, so Z < 1 and error = (Z − 1) × 100 %.`;
+  });
+</script>
+</body>
+</html>

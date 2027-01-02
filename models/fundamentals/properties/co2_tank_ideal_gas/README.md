@@ -137,6 +137,7 @@ exercise. Course: *Thermodynamique appliquée* (ULiège, MECA0002), repetition 1
 - **Units**: `$UnitSystem SI MASS DEG KPA K J`. Pressure: `p` 2e3 kPa → `2e6` Pa. Temperature stays in kelvin: `T = 35 [K]+273.15 [K]`, as the equation window stores it. Property calls pass `T - 273.15` because CoolSolve reads the temperature argument as °C. `R = 8.3144621` J/(mol·K) is already in J, so it is not multiplied by 1000. `MolarMass` returns kg/kmol, and `r_CO2 = R/MCO2` stays in J/(g·K) (stored 0.1889221109). `v_gp2 = r_CO2*T/(p/1000)` uses that constant with `p` in Pa, so the specific volume stays in m³/kg. `.initials`: `p` ×1000; temperatures and the other stored values left as stored.
 - **Fluids**: `volume(CARBONDIOXIDE, ...)`, `Quality(CarbonDioxide, ...)` and `MolarMass(CarbonDioxide)` are written `CarbonDioxide`. `volume(CO2, ...)` stays `CO2`. `MolarMass(C)` is not used.
 - **Level**: equations 13 → 0; largest block 1 → 0; no function, procedure, array or `DUPLICATE` → 0; one closed tank, not discretised → 0; no calibration, off-design or dynamics → 0; explicit, 0 iterations with or without guesses → 0. Score 0 → level 1.
+- **2027-01-02 — dashboard** `dashboards/main.html`: rigid CO2 tank with pressure gauge and density visual, scaled real vs. ideal-gas mass bars with error deficit highlight, comparison table of all three property methods, compressibility factor and 35 °C pressure regime bar, and sliders for `p` and `Vol` with four presets. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 
