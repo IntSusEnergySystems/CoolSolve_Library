@@ -138,7 +138,7 @@ A small exercise deserves a small page: a drawing, two or three results, two sli
 - [x] `CSL-0393` reversible_irreversible_piston_work · **E** · piston; p-V path reversible and irreversible, two shaded works
 - [x] `CSL-0044` rigid_tank_water_mixture · **E** · tank with liquid level from the volumes, p-h or T-s diagram of water with the state
 - [x] `CSL-0225` co2_tank_ideal_gas · **E** · tank with a pressure gauge, real and ideal mass as two bars
-- [ ] `CSL-0237` air_isentropic_compression_cp · **K** · T-s sketch or two bars: outlet temperature with constant and variable cp
+- [x] `CSL-0237` air_isentropic_compression_cp · **K** · T-s sketch or two bars: outlet temperature with constant and variable cp
 - [ ] `CSL-0238` r134a_two_states · **K** · p-h diagram of R134a with the three states and a table
 - [ ] `CSL-0241` helium_balloon_buoyancy · **B** · balloon with weight and buoyancy arrows, acceleration
 - [ ] `CSL-0365` sackur_tetrode_entropy · **K** · entropy against temperature, model equation against the property function, solved point

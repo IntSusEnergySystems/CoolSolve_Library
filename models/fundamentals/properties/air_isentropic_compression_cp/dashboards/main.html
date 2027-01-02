@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Isentropic compression of air: constant vs. variable cp</title>
+  <style>
+    .air-d text { font: 12.5px system-ui, sans-serif; fill: var(--cs-fg); }
+    .air-d .k { fill: var(--cs-muted); font-size: 12px; }
+    .air-d .b { font-weight: 600; font-size: 13px; }
+    .air-d .val { font-weight: 700; font-size: 13px; }
+    .air-d .halo { paint-order: stroke; stroke: var(--cs-card); stroke-width: 4px; stroke-linejoin: round; }
+    .air-d .ax { stroke: var(--cs-muted); stroke-width: 1.3; fill: none; }
+    .air-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+    .air-note { margin: 8px 0 0; font-size: 12.5px; line-height: 1.4; }
+    .air-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+    .air-tbl th, .air-tbl td { padding: 5px 6px; border-bottom: 1px solid var(--cs-line); text-align: right; }
+    .air-tbl th:first-child, .air-tbl td:first-child { text-align: left; }
+    .air-tbl th { color: var(--cs-muted); font-weight: 600; font-size: 12px; }
+    .air-tbl tr:last-child td { border-bottom: none; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+
+<header class="cs-header">
+  <h1>Isentropic compression of air: constant vs. variable c<sub>p</sub></h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+  <section class="cs-card cs-two-thirds">
+    <h2>Closed-system compression and T–s diagram</h2>
+    <svg class="air-d" id="hero" viewBox="0 0 660 330" role="img" aria-label="Piston-cylinder compression from state 1 to state 2 beside a T-s diagram with constant-pressure curves and vertical isentropic compression"></svg>
+    <p class="cs-muted air-note" id="hero-note"></p>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Results</h2>
+    <div class="cs-kpis air-kpis">
+      <cs-value name="T_2" label="Exit temp. (const cₚ)" unit="°C" decimals="2"></cs-value>
+      <cs-value name="w" label="Work (const cₚ)" unit="kJ/kg" decimals="2"></cs-value>
+      <cs-value name="w_bis" label="Work (var cₚ)" unit="kJ/kg" decimals="2"></cs-value>
+      <cs-value expr="w_bis - w" label="Work diff. Δw" units="J/kg" unit="kJ/kg" decimals="2"></cs-value>
+    </div>
+    <p class="cs-muted air-note" id="summary-line"></p>
+    <h2 style="font-size:1.05em;margin:14px 0 6px">Inputs</h2>
+    <div class="cs-inputs">
+      <cs-input name="T_1" label="Inlet temp. T₁" min="-20" max="120" step="1"></cs-input>
+      <cs-input name="p_1" label="Inlet pressure p₁" unit="kPa" min="80" max="250" step="10"></cs-input>
+      <cs-input name="p_2" label="Exit pressure p₂" unit="kPa" min="300" max="2500" step="50"></cs-input>
+    </div>
+    <div class="cs-buttons">
+      <button data-cs-set="T_1 = 17; p_1 = 100000; p_2 = 300000" data-cs-action="solve">Low (rₚ=3)</button>
+      <button data-cs-set="T_1 = 17; p_1 = 100000; p_2 = 800000" data-cs-action="solve">Nominal (8)</button>
+      <button data-cs-set="T_1 = 120; p_1 = 100000; p_2 = 2000000" data-cs-action="solve">Hot (20)</button>
+    </div>
+    <div class="cs-buttons">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Constant vs. variable c<sub>p</sub> comparison</h2>
+    <svg class="air-d" id="bars" viewBox="0 0 520 186" role="img" aria-label="Comparison bars of outlet temperature and specific work for constant and variable specific heats"></svg>
+    <table class="air-tbl">
+      <thead><tr><th>Model property</th><th>Value</th><th style="text-align:center">Unit</th><th style="text-align:left">Note</th></tr></thead>
+      <tbody id="props-tbl"></tbody>
+    </table>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Outlet-temperature error T<sub>2</sub> − T<sub>2,var</sub> vs. pressure ratio</h2>
+    <div id="rp-chart"></div>
+    <p class="cs-muted air-note">As T rises, c<sub>p</sub>(T) increases, so the constant-c<sub>p</sub> formula overpredicts T<sub>2</sub> while slightly underpredicting closed-system work w = c<sub>v</sub>(T<sub>2</sub> − T<sub>1</sub>).</p>
+  </section>
+</main>
+
+<script src="coolsolve-dashboard.js"></script>
+<script data-csl="draw">
+/* csl-draw 2fbaf8cafe: minified copy of templates/dashboard/csl-draw.js, see docs/dashboards.md */
+const CSL={colors:["var(--cs-s0)","var(--cs-cycle)","#9333ea","var(--cs-ok)"],v:(n,k=1)=>CoolSolve.value(n)*k,arr(n,a,b,k=1,o=0){const r=[];for(let i=a;i<=b;i++)r.push(CoolSolve.value(`${n}[${i}]`)*k+o);return r},zip:(x,y)=>x.map((v,i)=>[v,y[i]]),fn:(f,a,b,n=80)=>Array.from({length:n+1},(_,i)=>{const x=a+(b-a)*i/n;return[x,f(x)]}),num:v=>isFinite(v)?v===0?"0":Math.abs(v)>=1e5||Math.abs(v)<.001?v.toExponential(2):String(+v.toPrecision(4)):"–",tick:(t,l)=>l&&(t>9e4||t<9e-4)?"10"+String(Math.round(Math.log10(t))).replace(/./g,c=>"⁻⁰¹²³⁴⁵⁶⁷⁸⁹"["-0123456789".indexOf(c)]):CSL.num(t),ticks(a,b,n){const r=(b-a)/n,p=10**Math.floor(Math.log10(r)),s=[1,2,2.5,5,10].find(m=>m*p>=r*.999)*p,t=[];for(let v=Math.ceil(a/s-1e-9)*s;v<=b+s*1e-9;v+=s)t.push(+v.toPrecision(10));return t},chart(id,o){const el=document.getElementById(id),W=o.width||560,H=o.height||300,C=CSL.colors,S=o.series.map((s,i)=>({...s,color:s.color||C[i%4],pts:s.pts.filter(p=>isFinite(p[0])&&isFinite(p[1]))})),M=(o.marks||[]).filter(m=>isFinite(m.x)&&isFinite(m.y)),all=S.flatMap(s=>s.pts).concat(M.map(m=>[m.x,m.y]));if(!all.length){el.innerHTML='<p class="cs-muted">Solve the model to see this chart.</p>';return}const lim=(k,ax)=>{const v=all.map(p=>p[k]).filter(u=>!ax.log||u>0),r=ax.range||[];let a=r[0]??Math.min(...v),b=r[1]??Math.max(...v);if(ax.log)return[Math.log10(a),Math.log10(b)>Math.log10(a)?Math.log10(b):Math.log10(a)+1];const d=b-a||Math.abs(b)||1;return k&&r[0]==null&&(a=a>=0&&a<.25*d?0:a-.06*d),k&&r[1]==null&&(b+=.08*d),b>a?[a,b]:[a-d/2,a+d/2]},X=o.x||{},Y=o.y||{},[x0,x1]=lim(0,X),[y0,y1]=lim(1,Y),tk=(a,b,l,n)=>l?Array.from({length:Math.floor(b+1e-9)-Math.ceil(a-1e-9)+1},(_,i)=>10**(Math.ceil(a-1e-9)+i)):CSL.ticks(a,b,n),tx=tk(x0,x1,X.log,7),ty=tk(y0,y1,Y.log,5),N=S.filter(s=>s.name),lg=N.length>1?20:4,L=28+7*Math.max(...ty.map(t=>CSL.tick(t,Y.log).length))+4,R=18,T=lg+6,B=40,px=v=>L+((X.log?Math.log10(v):v)-x0)/(x1-x0)*(W-L-R),py=v=>H-B-((Y.log?Math.log10(v):v)-y0)/(y1-y0)*(H-T-B),f=v=>v.toFixed(1),clip=`${id}-c`,esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");let g=`<defs><clipPath id="${clip}"><rect x="${L-6}" y="${T-6}" width="${W-L-R+12}" height="${H-T-B+12}"/></clipPath></defs>`;for(const b of o.bands||[]){const a=px(b.from),c=px(b.to);g+=`<rect x="${f(Math.min(a,c))}" y="${T}" width="${f(Math.abs(c-a))}" height="${H-T-B}" fill="${b.color||"var(--cs-muted)"}" opacity=".12"/><text class="cs-tick" x="${f((a+c)/2)}" y="${T+13}" text-anchor="middle">${esc(b.label||"")}</text>`}for(const t of tx)g+=`<path class="cs-grid" d="M${f(px(t))} ${T}V${H-B}"/><text class="cs-tick" x="${f(px(t))}" y="${H-B+15}" text-anchor="middle">${CSL.tick(t,X.log)}</text>`;for(const t of ty)g+=`<path class="cs-grid" d="M${L} ${f(py(t))}H${W-R}"/><text class="cs-tick" x="${L-6}" y="${f(py(t)+4)}" text-anchor="end">${CSL.tick(t,Y.log)}</text>`;g+=`<path class="cs-frame" d="M${L} ${T}V${H-B}H${W-R}"/><text class="cs-axis" x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle">${esc(X.label||"")}</text><text class="cs-axis" transform="translate(15 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle">${esc(Y.label||"")}</text><g clip-path="url(#${clip})">`;for(const h of o.hlines||[])g+=`<path d="M${L} ${f(py(h.y))}H${W-R}" stroke="var(--cs-muted)" stroke-dasharray="5 4"/><text class="cs-tick" x="${W-R-4}" y="${f(py(h.y)-5)}" text-anchor="end">${esc(h.label||"")}</text>`;for(const h of o.vlines||[])g+=`<path d="M${f(px(h.x))} ${T}V${H-B}" stroke="var(--cs-muted)" stroke-dasharray="5 4"/><text class="cs-tick" x="${f(px(h.x)+5)}" y="${T+13}">${esc(h.label||"")}</text>`;for(const s of S)s.line!==!1&&(g+=`<path fill="none" stroke="${s.color}" stroke-width="${s.width||2}" stroke-linejoin="round" ${s.dash?'stroke-dasharray="6 4"':""} d="${s.pts.map((p,i)=>i&&s.step?`H${f(px(p[0]))}V${f(py(p[1]))}`:`${i?"L":"M"}${f(px(p[0]))} ${f(py(p[1]))}`).join("")}"/>`),s.dots&&(g+=s.pts.map(p=>`<circle cx="${f(px(p[0]))}" cy="${f(py(p[1]))}" r="4" fill="${s.color}" stroke="var(--cs-card)" stroke-width="1.5"/>`).join(""));g+="</g>";const dots=S.filter(s=>s.line!==!1).flatMap(s=>s.pts.slice(1).flatMap((p,i)=>{const q=s.pts[i],n=Math.min(60,Math.ceil(Math.abs(px(p[0])-px(q[0]))/4)+1);return Array.from({length:n},(_,k)=>[px(q[0])+(px(p[0])-px(q[0]))*k/n,py(q[1])+(py(p[1])-py(q[1]))*k/n])})).concat(M.map(m=>[px(m.x),py(m.y)]),(o.hlines||[]).flatMap(h=>CSL.fn(()=>py(h.y),L,W,99)));for(const m of M){const t=String(m.label||""),w=6.8*t.length,cx=px(m.x),cy=py(m.y),c=[[10,-8],[-10-w,-8],[10,18],[-10-w,18],[-w/2,-13],[-w/2,23]].map(([a,b],i)=>{const l=cx+a,y=cy+b;return[dots.filter(p=>p[0]>l-3&&p[0]<l+w+3&&p[1]>y-13&&p[1]<y+4).length+(l<L+2||l+w>W||y-12<T||y>H-B-2?1e3:0)+i/10,l,y]}).sort((a,b)=>a[0]-b[0])[0];g+=`<circle cx="${f(cx)}" cy="${f(cy)}" r="5.5" fill="${m.color||"var(--cs-fg)"}" stroke="var(--cs-card)" stroke-width="2"/><text class="cs-axis" x="${f(c[1]+w/2)}" y="${f(c[2])}" text-anchor="middle">${esc(t)}</text>`,dots.push([c[1]+w/4,c[2]-5],[c[1]+w/2,c[2]-5],[c[1]+3*w/4,c[2]-5])}if(N.length>1){let u=L;for(const s of N)g+=`<path d="M${u} 11h18" stroke="${s.color}" stroke-width="3" ${s.dash?'stroke-dasharray="6 4"':""}/><text class="cs-axis" x="${u+23}" y="15">${esc(s.name)}</text>`,u+=40+6.4*s.name.length}el.innerHTML=`<svg class="cs-plot-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.title||Y.label||"")}">${g}<path class="cs-cursor-line" d=""/><g></g><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/></svg>`;const svg=el.firstChild,box=svg.lastChild,tip=box.previousSibling,cur=tip.previousSibling;return box.onpointerleave=()=>{tip.innerHTML="",cur.setAttribute("d","")},box.onpointermove=e=>{const q=svg.getBoundingClientRect(),mx=(e.clientX-q.left)*W/q.width,hit=S.filter(s=>s.pts.length).map(s=>[s,s.pts.reduce((a,p)=>Math.abs(px(p[0])-mx)<Math.abs(px(a[0])-mx)?p:a)]),cx=px(hit[0][1][0]),rows=[`${X.label||"x"}: ${CSL.num(hit[0][1][0])}`,...hit.map(([s,p])=>`${s.name||Y.label||"y"}: ${CSL.num(p[1])}`)],w=14+6.3*Math.max(...rows.map(r=>r.length)),bx=cx+w+12>W?cx-w-8:cx+8;cur.setAttribute("d",`M${f(cx)} ${T}V${H-B}`),tip.innerHTML=`<rect x="${f(bx)}" y="${T+4}" width="${f(w)}" height="${rows.length*15+8}" rx="5" fill="var(--cs-card)" stroke="var(--cs-line)"/>`+rows.map((r,i)=>`<text class="cs-axis" x="${f(bx+7)}" y="${T+19+15*i}">${esc(r)}</text>`).join("")+hit.map(([s,p])=>`<circle cx="${f(px(p[0]))}" cy="${f(py(p[1]))}" r="4" fill="${s.color}"/>`).join("")},{svg,px,py}},trail(ref,pts,n=pts.length,color="var(--cs-cycle)"){const s=document.querySelector(`cs-plot[ref="${ref}"] svg.cs-diagram`),b=s&&s.querySelector(".cp-background");if(!b)return;const a=k=>+b.getAttribute(k),at=(z,v,p,w)=>{const[l,h]=s.getAttribute(`data-${z}-limits`).split(" ").map(Number);return p+w*(s.getAttribute(`data-${z}-log`)==="1"?Math.log(v/l)/Math.log(h/l):(v-l)/(h-l))},d=P=>P.length?"M"+P.map(([x,y])=>`${at("x",x,a("x"),a("width")).toFixed(1)} ${at("y",y,a("y")+a("height"),-a("height")).toFixed(1)}`).join("L"):"";let g=s.querySelector(".csl-trail");g||((s.querySelector(".cs-diagram-overlay")||s.lastChild).insertAdjacentHTML("beforebegin",`<g class="csl-trail" fill="none" stroke="${color}" stroke-width="3"><path opacity=".3"/><path/><circle r="6.5" fill="${color}" stroke="#fff" stroke-width="2"/></g>`),g=s.querySelector(".csl-trail"));const c=d(pts.slice(0,n)),e=(n?c:"M-9 -9").split(/[ML ]/).slice(-2);g.children[0].setAttribute("d",d(pts)),g.children[1].setAttribute("d",c),g.children[2].setAttribute("cx",e[0]),g.children[2].setAttribute("cy",e[1])}};
+</script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const f = (x, d) => Number.isFinite(x) ? x.toFixed(d) : '–';
+  const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+  // Ideal-gas dry-air cp0(T) [J/kg-K], 220–1200 K (matches CoolSolve Air to <= 0.06 J/kg-K)
+  const CP_C = [5.0434, -11.0186, -0.6669, 26.6742, -36.6744, -4.3428, 118.2524, 1077.1593];
+  const cp0 = (T) => { const x = (T - 710) / 490; let y = 0; for (const c of CP_C) y = y * x + c; return y; };
+  const simpson = (fn, a, b, n = 40) => {
+    const h = (b - a) / n; let s = fn(a) + fn(b);
+    for (let i = 1; i < n; i++) s += (i % 2 ? 4 : 2) * fn(a + i * h);
+    return s * h / 3;
+  };
+  function solveVarCp(T1K, rp, r) {
+    const target = r * Math.log(rp);
+    let lo = T1K, hi = Math.min(1250, T1K * Math.pow(rp, 0.3) + 15);
+    for (let i = 0; i < 36; i++) {
+      const mid = 0.5 * (lo + hi);
+      if (simpson((T) => cp0(T) / T, T1K, mid, 32) < target) lo = mid; else hi = mid;
+    }
+    return 0.5 * (lo + hi);
+  }
+  const tDiff = (T1C, rp, r) => {
+    const T1K = T1C + 273.15, cp1 = cp0(T1K), k1 = cp1 / (cp1 - r);
+    return T1K * Math.pow(rp, (k1 - 1) / k1) - solveVarCp(T1K, rp, r);
+  };
+
+  CoolSolve.onData(() => {
+    const T1 = CoolSolve.value('T_1'), T2 = CoolSolve.value('T_2');
+    const p1 = CoolSolve.value('p_1'), p2 = CoolSolve.value('p_2');
+    const cp = CoolSolve.value('c_p'), cv = CoolSolve.value('c_v');
+    const k = CoolSolve.value('k'), r = CoolSolve.value('r');
+    const s1 = CoolSolve.value('s_1'), u1 = CoolSolve.value('u_1'), u2 = CoolSolve.value('u_2');
+    const w = CoolSolve.value('w'), wBis = CoolSolve.value('w_bis');
+    if (![T1, T2, p1, p2, w, wBis, r, k].every(Number.isFinite) || p2 <= p1) return;
+
+    const rp = p2 / p1, T1K = T1 + 273.15, T2vK = solveVarCp(T1K, rp, r), T2v = T2vK - 273.15;
+    const dT = T2v - T2, dw = wBis - w, dwPct = 100 * dw / w;
+    const fmtD = (v, d) => { const n = Math.abs(v) < 0.5 * 10 ** -d ? 0 : v; return (n > 0 ? '+' : n < 0 ? '−' : '') + f(Math.abs(n), d); };
+    const rv = Math.pow(rp, 1 / k), cp2 = cp0(T2vK);
+
+    $('summary-line').textContent =
+      `rₚ = p₂/p₁ = ${f(rp, 2)} · V₁/V₂ = ${f(rv, 2)} · T₂,var ≈ ${f(T2v, 2)} °C (ΔT = ${fmtD(dT, 2)} °C vs. const cₚ).`;
+    $('hero-note').textContent =
+      `Air treated as ideal gas. s₁ = ${f(s1, 1)} J/kg-K; T₂,var derived at (p₂, s₁) from ideal-gas cₚ(T) (${f(cp, 1)} → ${f(cp2, 1)} J/kg-K). Not to scale horizontally.`;
+
+    // Left: Piston-cylinder (1 -> 2), height proportional to specific volume
+    const xL = 22, xW = 92, yBot = 264, h1 = 176, h2 = clamp(h1 / rv, 28, h1 - 12);
+    const yP1 = yBot - h1, yP2 = yBot - h2;
+    const yCyl2 = Math.max(yP2 + 12, yP1 + 38);
+    let h = `<text class="b" x="${xL + xW / 2}" y="26" text-anchor="middle">Closed cylinder</text>` +
+      `<text class="k" x="${xL + xW / 2}" y="44" text-anchor="middle">s₂ = s₁ (isentropic)</text>` +
+      `<rect x="${xL + 4}" y="${f(yP1, 1)}" width="${xW - 8}" height="${h1}" fill="#2563eb" fill-opacity="0.10"/>` +
+      `<rect x="${xL + 4}" y="${f(yP2, 1)}" width="${xW - 8}" height="${f(h2, 1)}" fill="#f97316" fill-opacity="0.42"/>` +
+      `<path d="M${xL} 68V${yBot + 3}H${xL + xW}V68" fill="none" stroke="#94a3b8" stroke-width="5"/>` +
+      `<line x1="${xL + 4}" y1="${f(yP1, 1)}" x2="${xL + xW - 4}" y2="${f(yP1, 1)}" stroke="#2563eb" stroke-width="2" stroke-dasharray="5 3"/>` +
+      `<rect x="${xL + 4}" y="${f(yP2 - 12, 1)}" width="${xW - 8}" height="12" fill="#94a3b8"/>` +
+      `<rect x="${xL + xW / 2 - 5}" y="${f(yP2 - 36, 1)}" width="10" height="24" fill="#94a3b8"/>` +
+      `<defs><marker id="wa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#dc2626"/></marker></defs>` +
+      `<line x1="${xL + xW / 2}" y1="54" x2="${xL + xW / 2}" y2="${f(Math.max(yP2 - 38, 66), 1)}" stroke="#dc2626" stroke-width="2.5" marker-end="url(#wa)"/>` +
+      `<text class="val" x="${xL + xW + 10}" y="${f(yP1 + 4, 1)}" style="fill:#2563eb">1</text>` +
+      `<text class="k" x="${xL + xW + 22}" y="${f(yP1 + 4, 1)}">${f(T1, 0)} °C</text>` +
+      `<text class="k" x="${xL + xW + 22}" y="${f(yP1 + 20, 1)}">${f(p1 / 1e3, 0)} kPa</text>` +
+      `<text class="val" x="${xL + xW + 10}" y="${f(yCyl2, 1)}" style="fill:#dc2626">2</text>` +
+      `<text class="k" x="${xL + xW + 22}" y="${f(yCyl2, 1)}">${f(T2, 2)} °C</text>` +
+      `<text class="k" x="${xL + xW + 22}" y="${f(yCyl2 + 16, 1)}">${f(p2 / 1e3, 0)} kPa</text>` +
+      `<text class="b" x="${xL + xW / 2}" y="292" text-anchor="middle">V₁/V₂ = ${f(rv, 2)}</text>` +
+      `<text class="k" x="${xL + xW / 2}" y="311" text-anchor="middle">w = ${f(w / 1e3, 2)} kJ/kg</text>`;
+
+    // Right: T-s sketch computed from exact ideal-gas entropy relation
+    const axL = 258, axR = 640, axT = 42, axB = 274;
+    const tMin = Math.floor((T1 - 25) / 50) * 50, tMax = Math.ceil((Math.max(T2, T2v) + 45) / 50) * 50;
+    const dsMin = -0.35, dsMax = 0.50; // kJ/kg-K relative to s1
+    const sx = (ds) => axL + (ds - dsMin) / (dsMax - dsMin) * (axR - axL);
+    const sy = (Tc) => axB - (Tc - tMin) / (tMax - tMin) * (axB - axT);
+    const isoPts = (p) => {
+      const ln = r * Math.log(p / p1), pts = [];
+      for (let i = 0; i <= 50; i++) {
+        const Tc = tMin + (tMax - tMin) * i / 50, TK = Tc + 273.15;
+        if (TK < 220) continue;
+        const ds = (simpson((T) => cp0(T) / T, T1K, TK, 24) - ln) / 1e3;
+        if (ds >= dsMin && ds <= dsMax) pts.push([sx(ds), sy(Tc)]);
+      }
+      return pts;
+    };
+    const pathOf = (pts) => pts.map((q, i) => `${i ? 'L' : 'M'}${f(q[0], 1)} ${f(q[1], 1)}`).join('');
+    const p1Pts = isoPts(p1), p2Pts = isoPts(p2);
+    const p1M = p1Pts[Math.floor(p1Pts.length * 0.72)] || [axR - 90, sy(T1)];
+    const p2L = p2Pts[0] || [axL + 6, sy(T2)];
+    const xP1Lbl = clamp(p1M[0] + 10, axL + 6, axR - 78);
+    const yP1Lbl = clamp(p1M[1] + 20, axT + 14, axB - 10);
+    const yP2Lbl = p2L[1] + 20 < axB - 14 ? p2L[1] + 20 : p2L[1] - 10;
+    const x0 = sx(0), y1 = sy(T1), y2c = sy(T2), y2v = sy(T2v);
+    const sep = Math.abs(y2v - y2c) < 18 ? 10 : 0;
+    const yLblC = y2c - sep, yLblV = y2v + sep;
+
+    h += `<text class="b" x="${(axL + axR) / 2}" y="24" text-anchor="middle">T–s diagram (relative to s₁)</text>` +
+      `<line class="ax" x1="${axL}" y1="${axT}" x2="${axL}" y2="${axB}"/>` +
+      `<line class="ax" x1="${axL}" y1="${axB}" x2="${axR}" y2="${axB}"/>`;
+    const stepT = (tMax - tMin) > 500 ? 200 : (tMax - tMin) > 250 ? 100 : 50;
+    for (let t = Math.ceil(tMin / stepT) * stepT; t <= tMax; t += stepT) {
+      const y = sy(t);
+      h += `<line x1="${axL}" y1="${f(y, 1)}" x2="${axR}" y2="${f(y, 1)}" stroke="var(--cs-line)" stroke-dasharray="3 4"/>` +
+        `<text class="k" x="${axL - 7}" y="${f(y + 4, 1)}" text-anchor="end">${t}</text>`;
+    }
+    for (const d of [-0.2, 0, 0.2, 0.4]) {
+      const x = sx(d);
+      h += `<line x1="${f(x, 1)}" y1="${axT}" x2="${f(x, 1)}" y2="${axB}" stroke="var(--cs-line)" stroke-dasharray="${d === 0 ? '0' : '3 4'}"/>` +
+        `<text class="k" x="${f(x, 1)}" y="${axB + 18}" text-anchor="middle">${d === 0 ? '0' : (d > 0 ? '+' : '−') + Math.abs(d).toFixed(1)}</text>`;
+    }
+    h += `<text class="k" x="${(axL + axR) / 2}" y="${axB + 38}" text-anchor="middle">Entropy change s − s₁ [kJ/kg-K]</text>` +
+      `<text class="k" transform="translate(216 ${(axT + axB) / 2}) rotate(-90)" text-anchor="middle">Temperature [°C]</text>` +
+      `<path d="${pathOf(p1Pts)}" fill="none" stroke="#2563eb" stroke-width="2.2"/>` +
+      `<path d="${pathOf(p2Pts)}" fill="none" stroke="#dc2626" stroke-width="2.2"/>` +
+      `<line x1="${f(x0, 1)}" y1="${f(y1, 1)}" x2="${f(x0, 1)}" y2="${f(Math.min(y2c, y2v), 1)}" stroke="var(--cs-fg)" stroke-width="2" stroke-dasharray="6 4"/>` +
+      `<circle cx="${f(x0, 1)}" cy="${f(y1, 1)}" r="5" fill="#2563eb" stroke="var(--cs-card)" stroke-width="1.5"/>` +
+      `<circle cx="${f(x0, 1)}" cy="${f(y2c, 1)}" r="5.5" fill="#f97316" stroke="var(--cs-card)" stroke-width="1.5"/>` +
+      `<circle cx="${f(x0, 1)}" cy="${f(y2v, 1)}" r="4.5" fill="#dc2626" stroke="var(--cs-card)" stroke-width="1.5"/>` +
+      `<text class="k halo" x="${f(xP1Lbl, 1)}" y="${f(yP1Lbl, 1)}" style="fill:#2563eb">p₁ = ${f(p1 / 1e3, 0)} kPa</text>` +
+      `<text class="k halo" x="${axL + 8}" y="${f(clamp(yP2Lbl, axT + 14, axB - 10), 1)}" style="fill:#dc2626">p₂ = ${f(p2 / 1e3, 0)} kPa</text>` +
+      `<text class="val halo" x="${f(x0 + 10, 1)}" y="${f(clamp(y1 + 14, axT + 16, axB - 6), 1)}">1 (${f(T1, 0)} °C)</text>` +
+      `<text class="val halo" x="${f(x0 - 10, 1)}" y="${f(clamp(yLblC + 4, axT + 16, axB - 20), 1)}" text-anchor="end" style="fill:#f97316">2c: ${f(T2, 2)} °C</text>` +
+      `<text class="val halo" x="${f(x0 + 10, 1)}" y="${f(clamp(yLblV + 4, axT + 16, axB - 20), 1)}" style="fill:#dc2626">2v: ${f(T2v, 2)} °C</text>`;
+    $('hero').innerHTML = h;
+
+    // Comparison bars (temperatures and specific work)
+    const maxT = Math.max(T2, T2v, 1) * 1.18, maxW = Math.max(w, wBis, 1) * 1.18 / 1e3;
+    const bX = 112, bW = 290;
+    const row = (y, lbl, val, max, unit, col) =>
+      `<text x="${bX - 10}" y="${y + 17}" text-anchor="end">${lbl}</text>` +
+      `<rect x="${bX}" y="${y}" width="${f(clamp(val / max * bW, 4, bW), 1)}" height="24" rx="3" fill="${col}"/>` +
+      `<text class="val" x="${f(bX + clamp(val / max * bW, 4, bW) + 8, 1)}" y="${y + 17}">${f(val, 2)} ${unit}</text>`;
+    $('bars').innerHTML =
+      `<text class="b" x="4" y="18">Outlet temperature (°C) — ΔT = ${fmtD(dT, 2)} °C</text>` +
+      row(28, 'const cₚ (T₂)', T2, maxT, '°C', '#f97316') +
+      row(60, 'var cₚ (T₂,var)', T2v, maxT, '°C', '#dc2626') +
+      `<text class="b" x="4" y="112">Specific work (kJ/kg) — Δw = ${fmtD(dw / 1e3, 2)} kJ/kg (${fmtD(dwPct, 2)} %)</text>` +
+      row(122, 'const cₚ (w)', w / 1e3, maxW, 'kJ/kg', '#2563eb') +
+      row(154, 'var cₚ (w_bis)', wBis / 1e3, maxW, 'kJ/kg', 'var(--cs-cycle)');
+
+    $('props-tbl').innerHTML = [
+      ['cₚ (at T₁)', f(cp, 2), 'J/kg-K', 'cp(Air, t=T₁)'],
+      ['cᵥ (cₚ − r)', f(cv, 2), 'J/kg-K', 'constant heat capacity'],
+      ['k = cₚ/cᵥ', f(k, 4), '–', `r = ${f(r, 2)} J/kg-K`],
+      ['s₁', f(s1, 2), 'J/kg-K', 'entropy(Air, T₁, p₁)'],
+      ['u₁ → u₂', `${f(u1 / 1e3, 2)} → ${f(u2 / 1e3, 2)}`, 'kJ/kg', 'intenergy at (T₁,p₁), (p₂,s₁)'],
+    ].map((a) => `<tr><td>${a[0]}</td><td>${a[1]}</td><td style="text-align:center">${a[2]}</td><td style="text-align:left;color:var(--cs-muted)">${a[3]}</td></tr>`).join('');
+
+    // Curve: T2_const - T2_var vs pressure ratio (deduplicate reference lines)
+    const dNow = T2 - T2v;
+    const series = [{ name: `T₁ = ${f(T1, 0)} °C`, color: 'var(--cs-cycle)', pts: CSL.fn((q) => tDiff(T1, q, r), 1, 32, 62) }];
+    if (Math.abs(T1) > 8) series.push({ name: 'T₁ = 0 °C', color: '#2563eb', dash: true, pts: CSL.fn((q) => tDiff(0, q, r), 1, 32, 62) });
+    if (Math.abs(T1 - 120) > 8) series.push({ name: 'T₁ = 120 °C', color: '#dc2626', dash: true, pts: CSL.fn((q) => tDiff(120, q, r), 1, 32, 62) });
+    CSL.chart('rp-chart', {
+      height: 290,
+      x: { label: 'Pressure ratio p₂ / p₁ [–]', range: [1, 32] },
+      y: { label: 'T₂ (const cₚ) − T₂,var [°C]' },
+      series,
+      marks: rp <= 32 ? [{ x: rp, y: dNow, color: '#f97316', label: `${f(dNow, 2)} °C` }] : [],
+    });
+  });
+</script>
+</body>
+</html>

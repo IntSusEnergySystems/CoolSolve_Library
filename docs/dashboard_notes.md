@@ -167,3 +167,4 @@ correct go to `roadmap.md` §1 once checked.
 ## B10 (in progress)
 - CSL-0044: rigid tank with true-scale liquid/vapour levels (magnified liquid strip at low level), volume vs. mass bars, specific-volume cubes, phase table, 3 sliders + 4 presets, Water T-s diagram (`liq`/`mix`/`vap` tie line); 13.2 kB, no errors; dark-mode `T-s` plot stays white and `2: mix` sits near `1: liq` at low `x`.
 - CSL-0225: CO₂ tank with gauge, density visual, real vs. ideal mass bars, 3-method table, `Z`/regime bar, and `p`/`Vol` sliders (`T` is an expression, fixed at 35 °C); 14.4 kB, check/sweep/light+dark+extreme shots clean, no model errors.
+- CSL-0237: piston-cylinder + ideal-gas T–s sketch (deg-7 `cp₀(T)` fit for derived `T₂,var`), const/var `c_p` bars, property table, and `T₂ − T₂,var` vs. `p₂/p₁` curve; 23.5 kB, sweep 9/9 ok, `check` warns on hand-drawn T–s (no state arrays/real-gas dome); `README.md` predates current ideal-gas `.sol` values.
