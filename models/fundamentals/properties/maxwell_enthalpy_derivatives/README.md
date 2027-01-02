@@ -126,6 +126,7 @@ part of the library).
 - **Level**: 14 equations (<50 → 0), largest block 1 (≤5 → 0), no
   functions/arrays (0), no multi-zone (0), no calibration/off-design (0), no
   curated guesses (0): score 0 → level 1.
+- **2027-01-02 — dashboard** `dashboards/main.html`: Steam h–s diagram with the state point, five-point central finite-difference stencil in (s, P), side-by-side comparison bars and table of finite-difference vs. EOS derivatives with a log-scale relative-error indicator, and an entropy slider with wet/saturation/superheat presets. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations
 

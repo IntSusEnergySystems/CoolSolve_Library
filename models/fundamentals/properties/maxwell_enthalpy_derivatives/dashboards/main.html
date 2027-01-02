@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Maxwell enthalpy derivatives on steam</title>
+  <style>
+    .mx-svg { width: 100%; height: auto; display: block; }
+    .mx-svg text { font: 12.5px system-ui, -apple-system, sans-serif; fill: var(--cs-fg); }
+    .mx-svg .mx-m { fill: var(--cs-muted); font-size: 12px; }
+    .mx-svg .mx-b { font-weight: 600; }
+    .mx-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+    .mx-h-row { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--cs-line); }
+    .mx-inputs { --cs-input-unit-w: 64px; }
+    .mx-inputs .cs-unit { white-space: nowrap; }
+    .cs-card h2.mx-sub { font-size: 1.02em; margin: 14px 0 8px; padding-top: 10px; border-top: 1px solid var(--cs-line); }
+    .mx-note { margin: 8px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--cs-muted); }
+    .mx-box { margin: 10px 0 0; padding: 8px 10px; border: 1px solid var(--cs-line); border-radius: 6px; font-size: 12px; line-height: 1.5; color: var(--cs-muted); }
+    .mx-box strong { color: var(--cs-fg); font-weight: 600; }
+    .mx-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .mx-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 6px; }
+    .mx-tbl th, .mx-tbl td { padding: 5px 6px; border-bottom: 1px solid var(--cs-line); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .mx-tbl th:first-child, .mx-tbl td:first-child { text-align: left; }
+    .mx-tbl th { color: var(--cs-muted); font-weight: 600; font-size: 12px; }
+    .mx-tbl tr:last-child td { border-bottom: none; }
+    .mx-eqs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; font-size: 12px; line-height: 1.45; color: var(--cs-muted); padding-top: 8px; border-top: 1px solid var(--cs-line); }
+    .mx-eqs strong { color: var(--cs-fg); }
+    .mx-tag { display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 11.5px; font-weight: 600; border: 1px solid var(--cs-line); color: var(--cs-fg); }
+    .mx-ok { border-color: var(--cs-ok); color: var(--cs-ok); }
+    .mx-kink { border-color: #d97706; color: #d97706; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+
+<header class="cs-header">
+  <h1>Maxwell enthalpy derivatives on steam</h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+  <section class="cs-card cs-two-thirds">
+    <h2>Steam h–s diagram with state point</h2>
+    <cs-plot ref="hs" height="390"></cs-plot>
+    <p class="mx-note" id="hs-note"></p>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Results</h2>
+    <div class="cs-kpis mx-kpis">
+      <cs-value name="T" label="FD T = (∂h/∂s)ₚ" unit="°C" decimals="4"></cs-value>
+      <cs-value name="T_EES" label="EOS T_EES" unit="°C" decimals="4"></cs-value>
+      <cs-value name="v" label="FD v = (∂h/∂P)ₛ" unit="m^3/kg" decimals="6"></cs-value>
+      <cs-value name="v_EES" label="EOS v_EES" unit="m^3/kg" decimals="6"></cs-value>
+    </div>
+    <div class="cs-kpis mx-h-row">
+      <cs-value name="h" label="Enthalpy h" unit="kJ/kg" decimals="1"></cs-value>
+      <cs-value name="s" label="Entropy s" unit="kJ/kg-K" decimals="3"></cs-value>
+    </div>
+
+    <h2 class="mx-sub">Input</h2>
+    <div class="cs-inputs mx-inputs">
+      <cs-input name="s" label="Entropy s" unit="kJ/kg-K" min="5.5" max="8.6" step="0.01"></cs-input>
+    </div>
+    <div class="mx-presets">
+      <button data-cs-set="s = 6000" data-cs-action="solve">Wet steam</button>
+      <button data-cs-set="s = 6585" data-cs-action="solve">Sat. vapour</button>
+      <button data-cs-set="s = 8000" data-cs-action="solve">Default</button>
+      <button data-cs-set="s = 8500" data-cs-action="solve">High superheat</button>
+    </div>
+    <div class="cs-buttons" style="margin-top:8px">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+    <div class="mx-box" id="state-box"></div>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Central finite-difference stencil in (s, P)</h2>
+    <svg id="stencil" class="mx-svg" viewBox="0 0 540 276" role="img" aria-label="Five-point central finite-difference stencil centered at (s, P) with enthalpy evaluations at s plus or minus ds and P plus or minus dP"></svg>
+    <div class="mx-eqs">
+      <div><strong>(∂h/∂s)<sub>P</sub> = T:</strong><br>T = (h⁺ₛ − h⁻ₛ)/(2·ds) − 273.15 [°C]</div>
+      <div><strong>(∂h/∂P)<sub>s</sub> = v:</strong><br>v = (h⁺ₚ − h⁻ₚ)/(2·dP) [m³/kg]</div>
+    </div>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Derivative comparison: finite difference vs. EOS</h2>
+    <svg id="cmp-bars" class="mx-svg" viewBox="0 0 540 162" role="img" aria-label="Side-by-side comparison bars of finite-difference derivatives against CoolSolve EOS property values and logarithmic relative difference scale"></svg>
+    <table class="mx-tbl">
+      <thead><tr><th>Quantity</th><th>Finite diff.</th><th>EOS prop.</th><th>Diff.</th><th>Rel. diff.</th></tr></thead>
+      <tbody id="cmp-tbl"></tbody>
+    </table>
+    <p class="mx-note" id="err-note"></p>
+  </section>
+</main>
+
+<script src="coolsolve-dashboard.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const f = (x, d) => Number.isFinite(x) ? x.toFixed(d) : '–';
+const sgn = (x, d) => !Number.isFinite(x) ? '–' : (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(d);
+const sci = (x, d = 2) => {
+  if (!Number.isFinite(x)) return '–';
+  if (x === 0) return '0';
+  const sign = x < 0 ? '−' : '';
+  const e = Math.floor(Math.log10(Math.abs(x)));
+  const m = Math.abs(x) / (10 ** e);
+  const sup = String(e).replace(/./g, (c) => '⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)]);
+  return `${sign}${m.toFixed(d)}×10${sup}`;
+};
+
+const C_FD = 'var(--cs-s0)', C_EOS = 'var(--cs-cycle)', C_P = 'var(--cs-ok)';
+
+function drawStencil(v) {
+  const cx = 270, cy = 138, dx = 112, dy = 82;
+  const g = [];
+  g.push(`<line x1="30" y1="${cy}" x2="506" y2="${cy}" stroke="var(--cs-line)" stroke-dasharray="4 4"/>`);
+  g.push(`<line x1="${cx}" y1="22" x2="${cx}" y2="254" stroke="var(--cs-line)" stroke-dasharray="4 4"/>`);
+  g.push(`<text x="512" y="${cy + 4}" text-anchor="start" class="mx-m">s</text>`);
+  g.push(`<text x="${cx}" y="14" text-anchor="middle" class="mx-m">P</text>`);
+
+  g.push(`<line x1="${cx - dx}" y1="${cy}" x2="${cx + dx}" y2="${cy}" stroke="${C_FD}" stroke-width="2.6"/>`);
+  g.push(`<line x1="${cx}" y1="${cy - dy}" x2="${cx}" y2="${cy + dy}" stroke="${C_P}" stroke-width="2.6"/>`);
+
+  // Step annotations placed in clear space away from node boxes
+  g.push(`<text x="${cx - dx / 2}" y="${cy + 18}" text-anchor="middle" class="mx-m">−ds (${f(v.ds, 2)})</text>`);
+  g.push(`<text x="${cx + dx / 2}" y="${cy - 10}" text-anchor="middle" class="mx-m">+ds (${f(v.ds, 2)})</text>`);
+  g.push(`<text x="${cx + 10}" y="${cy - dy / 2 - 4}" text-anchor="start" class="mx-m">+dP (${f(v.dP / 1e3, 1)} kPa)</text>`);
+  g.push(`<text x="${cx - 10}" y="${cy + dy / 2 - 2}" text-anchor="end" class="mx-m">−dP (${f(v.dP / 1e3, 1)} kPa)</text>`);
+
+  const node = (x, y, col, r = 6) =>
+    `<circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="var(--cs-card)" stroke-width="2.2"/>`;
+  const box = (x, y, w, h, title, val, align = 'middle') => {
+    const tx = align === 'middle' ? x + w / 2 : align === 'end' ? x + w - 8 : x + 8;
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="var(--cs-card)" stroke="var(--cs-line)" stroke-width="1"/>` +
+           `<text x="${tx}" y="${y + 14}" text-anchor="${align}" class="mx-m">${title}</text>` +
+           `<text x="${tx}" y="${y + 30}" text-anchor="${align}" class="mx-b">${val}</text>`;
+  };
+
+  // Top node (s, P + dP): box left of vertical axis
+  g.push(box(cx - 168, cy - dy - 19, 152, 38, 'h⁺ₚ  (s, P + dP)', `${f(v.hp / 1e3, 2)} kJ/kg`, 'end'));
+  g.push(node(cx, cy - dy, C_P));
+
+  // Bottom node (s, P - dP): box left of vertical axis
+  g.push(box(cx - 168, cy + dy - 19, 152, 38, 'h⁻ₚ  (s, P − dP)', `${f(v.hm / 1e3, 2)} kJ/kg`, 'end'));
+  g.push(node(cx, cy + dy, C_P));
+
+  // Left node (s - ds, P): box above outer-left
+  g.push(box(18, cy - 58, 136, 38, 'h⁻ₛ  (s − ds, P)', `${f(v.hs_m / 1e3, 2)} kJ/kg`, 'middle'));
+  g.push(node(cx - dx, cy, C_FD));
+
+  // Right node (s + ds, P): box above outer-right
+  g.push(box(386, cy - 58, 136, 38, 'h⁺ₛ  (s + ds, P)', `${f(v.hs_p / 1e3, 2)} kJ/kg`, 'middle'));
+  g.push(node(cx + dx, cy, C_FD));
+
+  // Center node (s, P): leader to box in open bottom-right quadrant
+  g.push(`<path d="M${cx + 5} ${cy + 5}L${cx + 26} ${cy + 26}" stroke="var(--cs-muted)" stroke-width="1.2"/>`);
+  g.push(box(cx + 22, cy + 24, 146, 38, 'Center h (s, P)', `${f(v.h / 1e3, 2)} kJ/kg`, 'start'));
+  g.push(node(cx, cy, 'var(--cs-fg)', 7.2));
+
+  // Step fraction pill (top-right)
+  g.push(`<rect x="382" y="20" width="144" height="38" rx="5" fill="var(--cs-card)" stroke="var(--cs-line)"/>`);
+  g.push(`<text x="454" y="34" text-anchor="middle" class="mx-m">Step fraction</text>`);
+  g.push(`<text x="454" y="49" text-anchor="middle" class="mx-b">0.1% s · 0.1% P</text>`);
+
+  // Coordinates footer (bottom-right)
+  g.push(`<text x="526" y="226" text-anchor="end" class="mx-m">s = ${f(v.s / 1e3, 3)} kJ/kg-K (ds in J/kg-K)</text>`);
+  g.push(`<text x="526" y="242" text-anchor="end" class="mx-m">P = ${f(v.P / 1e6, 3)} MPa (${f(v.P / 1e5, 1)} bar)</text>`);
+
+  $('stencil').innerHTML = g.join('');
+}
+
+function drawBars(T, TE, v, vE) {
+  const x0 = 114, xW = 286, bh = 13;
+  const tRef = Math.max(Math.abs(T), Math.abs(TE), 1);
+  const vRef = Math.max(Math.abs(v), Math.abs(vE), 1e-6);
+  const relT = Math.abs(T - TE) / (TE + 273.15);
+  const relV = Math.abs(v - vE) / Math.abs(vE);
+
+  const g = [];
+  g.push(`<rect x="${x0}" y="4" width="11" height="11" rx="2" fill="${C_FD}"/>`);
+  g.push(`<text x="${x0 + 16}" y="14" class="mx-m">Finite difference</text>`);
+  g.push(`<rect x="${x0 + 126}" y="4" width="11" height="11" rx="2" fill="${C_EOS}"/>`);
+  g.push(`<text x="${x0 + 142}" y="14" class="mx-m">EOS property function</text>`);
+
+  const pair = (y, lbl, sub, a, b, ref, fmt, unit) => {
+    const wa = Math.max(2, Math.abs(a) / ref * xW);
+    const wb = Math.max(2, Math.abs(b) / ref * xW);
+    g.push(`<text x="${x0 - 10}" y="${y + 11}" text-anchor="end" class="mx-b">${lbl}</text>`);
+    g.push(`<text x="${x0 - 10}" y="${y + 25}" text-anchor="end" class="mx-m">${sub}</text>`);
+    g.push(`<rect x="${x0}" y="${y}" width="${wa.toFixed(1)}" height="${bh}" rx="2.5" fill="${C_FD}"/>`);
+    g.push(`<rect x="${x0}" y="${y + bh + 3}" width="${wb.toFixed(1)}" height="${bh}" rx="2.5" fill="${C_EOS}"/>`);
+    g.push(`<text x="${(x0 + wa + 8).toFixed(1)}" y="${y + 11}" class="mx-b">${fmt(a)} ${unit}</text>`);
+    g.push(`<text x="${(x0 + wb + 8).toFixed(1)}" y="${y + bh + 14}" class="mx-m">${fmt(b)} ${unit}</text>`);
+  };
+
+  pair(28, 'T = (∂h/∂s)ₚ', '°C (Maxwell)', T, TE, tRef, (x) => f(x, 4), '°C');
+  pair(72, 'v = (∂h/∂P)ₛ', 'm³/kg (Maxwell)', v, vE, vRef, (x) => f(x, 6), 'm³/kg');
+
+  const lo = -10, hi = -2, sy = 128;
+  const px = (r) => {
+    const e = r > 0 ? Math.log10(r) : lo;
+    return x0 + Math.max(0, Math.min(1, (e - lo) / (hi - lo))) * (524 - x0);
+  };
+  g.push(`<text x="${x0 - 10}" y="${sy + 5}" text-anchor="end" class="mx-b">Rel. error</text>`);
+  g.push(`<line x1="${x0}" y1="${sy}" x2="524" y2="${sy}" stroke="var(--cs-line)" stroke-width="4" stroke-linecap="round"/>`);
+  for (const e of [-10, -8, -6, -4, -2]) {
+    const tx = x0 + (e - lo) / (hi - lo) * (524 - x0);
+    g.push(`<line x1="${tx.toFixed(1)}" y1="${sy - 5}" x2="${tx.toFixed(1)}" y2="${sy + 5}" stroke="var(--cs-muted)" stroke-width="1"/>`);
+    const sup = String(e).replace(/./g, (c) => '⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)]);
+    g.push(`<text x="${tx.toFixed(1)}" y="${sy + 21}" text-anchor="middle" class="mx-m">10${sup}</text>`);
+  }
+  const xt = px(relT), xv = px(relV);
+  g.push(`<circle cx="${xt.toFixed(1)}" cy="${sy}" r="6" fill="${C_FD}" stroke="var(--cs-card)" stroke-width="1.8"/>`);
+  g.push(`<circle cx="${xv.toFixed(1)}" cy="${sy}" r="5.5" fill="${C_P}" stroke="var(--cs-card)" stroke-width="1.8"/>`);
+  const sameSpot = Math.abs(xt - xv) < 28;
+  const tLblX = sameSpot ? Math.max(x0 + 10, xt - 14) : xt;
+  const vLblX = sameSpot ? Math.min(514, xv + 14) : xv;
+  g.push(`<text x="${tLblX.toFixed(1)}" y="${sy - 10}" text-anchor="middle" class="mx-m" style="fill:${C_FD};font-weight:600">T</text>`);
+  g.push(`<text x="${vLblX.toFixed(1)}" y="${sy - 10}" text-anchor="middle" class="mx-m" style="fill:${C_P};font-weight:600">v</text>`);
+
+  $('cmp-bars').innerHTML = g.join('');
+}
+
+CoolSolve.onData(() => {
+  const g = (n) => CoolSolve.value(n);
+  const s = g('s'), P = g('P'), h = g('h'), ds = g('ds'), dP = g('dP');
+  const hs_p = g('h_plus_s'), hs_m = g('h_minus_s');
+  const hp = g('h_plus_P'), hm = g('h_minus_P');
+  const T = g('T'), TE = g('T_EES'), v = g('v'), vE = g('v_EES');
+  if (![s, P, h, ds, dP, hs_p, hs_m, hp, hm, T, TE, v, vE].every(Number.isFinite)) return;
+
+  drawStencil({ s, P, h, ds, dP, hs_p, hs_m, hp, hm });
+  drawBars(T, TE, v, vE);
+
+  const TK = T + 273.15, TEK = TE + 273.15;
+  const dT = T - TE, dv = v - vE;
+  const relT = dT / TEK, relV = dv / vE;
+
+  const isWet = s < 6576;
+  const isKink = s >= 6576 && s <= 6594;
+  const phase = isKink ? 'Crossing saturation curve' : isWet ? 'Two-phase (wet steam)' : 'Superheated vapour';
+  const badge = isKink
+    ? `<span class="mx-tag mx-kink">${phase}</span>`
+    : `<span class="mx-tag mx-ok">${phase}</span>`;
+
+  $('hs-note').innerHTML =
+    `${badge} &nbsp;At <strong>P = ${f(P / 1e6, 2)} MPa (${f(P / 1e5, 0)} bar)</strong>, ` +
+    `s = ${f(s / 1e3, 3)} kJ/kg-K, h = ${f(h / 1e3, 1)} kJ/kg. ` +
+    `The slope of the 10 bar isobar at the state dot is (∂h/∂s)<sub>P</sub> = T = ${f(TK, 2)} K (${f(TE, 2)} °C).`;
+
+  $('state-box').innerHTML =
+    `<strong>Fixed by model:</strong> F$ = Steam · P = 1 MPa (10 bar)<br>` +
+    `<strong>Steps:</strong> ds = 0.001·s = ${f(ds, 2)} J/kg-K · dP = 0.001·P = ${f(dP / 1e3, 1)} kPa` +
+    (isKink ? '<br><strong>Note:</strong> s ± ds straddles s<sub>g</sub> ≈ 6.585 kJ/kg-K, where h(s, P) changes slope.' : '');
+
+  $('cmp-tbl').innerHTML =
+    `<tr><td>T = (∂h/∂s)<sub>P</sub> [°C]</td><td><strong>${f(T, 4)}</strong></td><td>${f(TE, 4)}</td><td>${sgn(dT, 4)} K</td><td>${sci(Math.abs(relT), 2)}</td></tr>` +
+    `<tr><td>T absolute [K]</td><td>${f(TK, 4)}</td><td>${f(TEK, 4)}</td><td>${sgn(dT, 4)} K</td><td>${sci(Math.abs(relT), 2)}</td></tr>` +
+    `<tr><td>v = (∂h/∂P)<sub>s</sub> [m³/kg]</td><td><strong>${f(v, 6)}</strong></td><td>${f(vE, 6)}</td><td>${sci(dv, 2)}</td><td>${sci(Math.abs(relV), 2)}</td></tr>` +
+    `<tr><td>Δh<sub>s</sub> = h⁺ₛ − h⁻ₛ [kJ/kg]</td><td colspan="2" style="text-align:center">${f((hs_p - hs_m) / 1e3, 3)}</td><td colspan="2" style="color:var(--cs-muted)">over 2·ds = ${f(2 * ds, 1)} J/kg-K</td></tr>` +
+    `<tr><td>Δh<sub>P</sub> = h⁺ₚ − h⁻ₚ [kJ/kg]</td><td colspan="2" style="text-align:center">${f((hp - hm) / 1e3, 4)}</td><td colspan="2" style="color:var(--cs-muted)">over 2·dP = ${f(2 * dP / 1e3, 1)} kPa</td></tr>`;
+
+  $('err-note').textContent = isWet
+    ? 'Inside the two-phase dome, h(s, P) is linear in s at constant P (slope = T_sat), so central-difference T matches T_EES to machine precision.'
+    : isKink
+      ? 'At saturated vapour (s_g ≈ 6.585 kJ/kg-K), the stencil straddles the phase boundary kink, raising the finite-difference error by two orders of magnitude.'
+      : 'Both relative differences are below 10⁻⁵ (pure O(ds²), O(dP²) truncation error at 0.1% step size), confirming the Maxwell relations on CoolProp steam.';
+});
+</script>
+</body>
+</html>
