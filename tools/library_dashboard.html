@@ -227,7 +227,7 @@ const catTitle = (c) => D.categories[c] || c;
 const readmeUrl = (m) => D.repo_url + "/blob/main/" + m.path + "/README.md";
 /**
  * Served by CoolSolve (at <base>/library/, the library embedded in its binary): the models can then be opened in
- * the running application, and READMEs are shown by its documentation viewer. Opened from disk or from GitHub,
+ * the running application, and each model has its page there. Opened from disk or from GitHub,
  * SERVED is null and the page only links to the files.
  */
 const SERVED = (() => {
@@ -235,8 +235,8 @@ const SERVED = (() => {
   return m ? {base: m[1]} : null;
 })();
 /** CoolSolve opens the model (a whole folder: code, initials, tables, configuration) in a new tab with its own session. */
-const openUrl = (m, file) => SERVED.base + "?library=" + encodeURIComponent(m.id) + (file ? "&file=" + encodeURIComponent(file) : "");
-const servedReadmeUrl = (m) => SERVED.base + "docs/#" + encodeURIComponent("library/" + m.path + "/README.md");
+const openUrl = (m, file) => SERVED.base + "app/?library=" + encodeURIComponent(m.id) + (file ? "&file=" + encodeURIComponent(file) : "");
+const servedPageUrl = (m) => SERVED.base + "library/" + m.path + "/";   // README, dashboard and code, written by CoolSolve
 const dashboardUrl = (m, d) => SERVED.base + "library/" + m.path + "/dashboards/" + d + ".html";   // snapshot made by CoolSolve
 const registerUrl = (g) => D.register_url + (g && g.anchor ? "#" + g.anchor : "");
 const STATUS_ORDER = ["verified", "modified", "blocked", "failing", "stub"];
@@ -333,7 +333,7 @@ function render() {
 $("snapshot").textContent = `${D.snapshot.models} models · ${D.snapshot.functions} functions and procedures · ` +
   `updated ${D.generated} · snapshot ${D.snapshot.content_hash}`;
 if (SERVED) {
-  $("coolsolve-links").innerHTML = `Served by CoolSolve · <a href="${esc(SERVED.base)}">Open CoolSolve</a> · ` +
+  $("coolsolve-links").innerHTML = `Served by CoolSolve · <a href="${esc(SERVED.base)}app/">Open CoolSolve</a> · ` +
     `<a href="${esc(SERVED.base)}docs/">Documentation</a>`;
   $("coolsolve-links").classList.remove("hidden");
 }
@@ -554,7 +554,7 @@ function modelDetail(m) {
         (m.status === "blocked" ? `<p class="muted" style="margin:6px 0 0">Blocked model: the native file needs a CoolSolve feature ` +
           `that is not available yet (see above), so it may not solve as is.</p>` : "") : ""}
       <h3>Links</h3><div class="links">` +
-      (SERVED ? `<a href="${esc(servedReadmeUrl(m))}">README</a><a href="${esc(readmeUrl(m))}">README (GitHub)</a>`
+      (SERVED ? `<a href="${esc(servedPageUrl(m))}">Model page</a><a href="${esc(readmeUrl(m))}">README (GitHub)</a>`
               : `<a href="${esc(readmeUrl(m))}">README (GitHub)</a><a href="${esc(m.path)}/README.md">README (local)</a>` +
                 `<a href="${esc(m.path)}/">Folder (local)</a>`) +
       `<a href="#cat-${esc(top)}" data-explore="cat-${esc(top)}">In the library tree</a></div>

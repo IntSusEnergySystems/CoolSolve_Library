@@ -34,9 +34,9 @@ Semi-infinite medium, one-dimensional conduction with constant properties and
 a uniform volumetric generation g_dot; as in the original, the temperature at
 position `x` and time `time` is evaluated by the closed-form solution
 
-$$T = (T_s - T_{ini})\,\mathrm{erfc}\!\left(\frac{x}{2\sqrt{\alpha t}}\right)
- + \frac{\dot g\,\alpha}{k}\left[t - \left(t + \frac{x^2}{2\alpha}\right)\mathrm{erfc}\!\left(\frac{x}{2\sqrt{\alpha t}}\right)
- + x\sqrt{\frac{t}{\pi\alpha}}\,e^{-x^2/(4\alpha t)}\right] + T_{ini}.$$
+$$T = (T_s - T_{ini})\,\mathrm{erfc}\!\left(\frac{x}{2\sqrt{\alpha t}}\right) +
+ \frac{\dot g\,\alpha}{k}\left[t - \left(t + \frac{x^2}{2\alpha}\right)\mathrm{erfc}\!\left(\frac{x}{2\sqrt{\alpha t}}\right) +
+ x\sqrt{\frac{t}{\pi\alpha}}\,e^{-x^2/(4\alpha t)}\right] + T_{ini}.$$
 
 The first bracket is the response to the surface/initial temperature
 difference (zero here, since `T_s` = `T_ini`), the second the contribution of

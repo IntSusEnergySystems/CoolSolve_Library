@@ -39,8 +39,8 @@ make-up *add*):
   = \dot m_{a,su}\,\omega_{su} + \dot m_{add} + \dot m_{w,su}$, with
   $\dot m_{w,ex} = \dot m_{w,su}$ (constant condenser flow); the evaporation
   is covered by the make-up water;
-- energy balance: $\dot m_{w,su}h_{w,su} + \dot m_{a,su}h_{a,su}
-  + \dot m_{add}h_{add} = \dot m_{w,ex}h_{w,ex} + \dot m_{a,ex}h_{a,ex}$. As
+- energy balance: $\dot m_{w,su}h_{w,su} + \dot m_{a,su}h_{a,su} +
+  \dot m_{add}h_{add} = \dot m_{w,ex}h_{w,ex} + \dot m_{a,ex}h_{a,ex}$. As
   noted in the original, this mixed balance works because the enthalpy
   reference scales of the humid air (AirH2O) and of the water are consistent;
   it would not hold as such with dry air.
