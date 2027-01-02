@@ -114,6 +114,7 @@ Original download page named in the file header:
 - **Level**: score 0 (13 equations < 50 → 0; largest block 1 ≤ 5 → 0; no
   functions/arrays, no multi-zone structure, no calibration, no curated
   guesses) → level 1.
+- **2027-01-02 — dashboard** `dashboards/main.html`: plots the nitrogen polynomial c_p(T) and c_v(T) = c_p(T) − R with the [T_1, T_2] integration range shaded, the c_v(T)/T integrand area equal to Δs, and a comparison against CoolSolve's N2 entropy function and the constant-c_v approximation. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 
