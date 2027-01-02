@@ -86,4 +86,3 @@ is no drive cycle.
 
 - `CSL-0188` *fuel_co2_per_km*: same session, CO2 per km from a fuel volume.
 - `CSL-0058`, `CSL-0266`: exhaust analysis used to find λ, the inverse problem.
-- `CSL-0279` *engine_bsfc_bore_stroke_afr*: exercise 2 of the same statement.

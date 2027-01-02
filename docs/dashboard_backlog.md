@@ -93,7 +93,7 @@ A small exercise deserves a small page: a drawing, two or three results, two sli
 - [x] `CSL-0146` cgam_cogeneration · **A** ★ · gas turbine with air preheater and recovery boiler; energy split; exergy or cost bars when the model has them
 - [x] `CSL-0154` investment_npv_payback · **K** · cash-flow bars year by year and cumulated discounted value crossing zero at the payback time
 - [x] `CSL-0233` cogeneration_monthly_demand · **K** · twelve months: heat demand against cogeneration heat, bars; annual totals
-- [x] `CSL-0261` gas_engine_rankine_bottoming · **A** ★ · engine, exhaust boiler, expander, condenser, pump; power of engine and bottoming cycle
+- [x] `CSL-0261` gas_engine_rankine_bottoming · **A** ★ · engine, exhaust boiler, expander, condenser, pump; power of engine and bottoming cycle — *model removed 2026-12-28*
 - [x] `CSL-0323` h2_electrolyzer_fuel_cell · **A** · electrolyser, H2 and O2 lines, fuel cell; energy in, stored, given back; round-trip efficiency
 
 ### Engines
@@ -111,7 +111,7 @@ A small exercise deserves a small page: a drawing, two or three results, two sli
 - [x] `CSL-0273` engine_data_coherence_derating · **F** · table of data-sheet value against computed value, derating curve
 - [x] `CSL-0274` scania_marine_diesel_handbook · **F** · curves of torque, power and consumption from the arrays of the model
 - [x] `CSL-0278` vehicle_exhaust_emissions · **K** · exhaust composition as a stacked bar, emissions in g/km or g/kWh
-- [x] `CSL-0279` engine_bsfc_bore_stroke_afr · **G** · cylinder with bore and stroke to scale; bmep, torque, consumption
+- [x] `CSL-0279` engine_bsfc_bore_stroke_afr · **G** · cylinder with bore and stroke to scale; bmep, torque, consumption — *model removed 2026-12-28*
 - [x] `CSL-0403` road_load_power · **B** · car with rolling resistance and drag arrows; power against speed, both parts and the total
 - [x] `CSL-0178` intake_valve_sizing · **B** · cylinder head from below with the intake valve to scale; gas speed in the valve
 - [x] `CSL-0185` diesel_injection_sizing · **J** · crank circle with the injection sector; injected volume, duration

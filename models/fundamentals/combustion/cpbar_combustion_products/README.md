@@ -251,5 +251,3 @@ Source file (plain-text EES library, comments in French):
 - `CSL-0166` *boiler_modulating_burner_refsim*: its cpbar procedure is copied into this model (modulating-burner RefSim model, 2008 model bank).
 - `CSL-0263` *fuel_oil_boiler_onoff_setpoint*: fuel-oil boiler of the MSTh
   R7 series, `cpbar` procedure copied in the same marked block.
-- `CSL-0261` *gas_engine_rankine_bottoming*: gasoline engine with a Rankine
-  bottoming cycle, `cpbar` procedure copied in the same marked block.

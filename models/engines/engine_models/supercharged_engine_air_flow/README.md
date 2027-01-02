@@ -264,6 +264,6 @@ licence (MIT).
 
 ## Related models
 
-- CSL-0279 (*engine_bsfc_bore_stroke_afr*): same volumetric-efficiency
-  definition of the air flow, applied to a naturally aspirated engine with
-  bore, stroke and specific fuel consumptions.
+- CSL-0331 (*engine_cylinder_count*): same volumetric-efficiency definition of
+  the air flow, with the bore and the stroke given and the number of cylinders
+  computed.

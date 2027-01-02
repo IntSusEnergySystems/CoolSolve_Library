@@ -99,7 +99,7 @@ statement value (120 MJ/kg); `LHV_f_EES` is only the check.
 
 ## Related models
 
-- `CSL-0279` *engine_bsfc_bore_stroke_afr*: bore and stroke sizing; the
-  cylinder count is an input.
 - `CSL-0185` *diesel_injection_sizing*: displacement and volumetric
   efficiency with a given cylinder count.
+- `CSL-0221` *supercharged_engine_air_flow*: same definition of the volumetric
+  efficiency, with a supercharger and an intercooler.
