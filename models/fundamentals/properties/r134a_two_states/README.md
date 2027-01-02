@@ -133,6 +133,7 @@ in the window, "properties of r134a", is English.
 
 - **2026-10-16 — import**: `ees_extract.py` on `03-31.EES` (EES X9.920, plain text, `$UnitSystem SI MASS DEG PA C J`, 13 stored names, 11 equation-window equations, no tables, no warnings). `$UnitSystem` was deleted. The file has no `$TABSTOPS` and no `$Export`. No number was scaled: `T_1 = -8`, `p_1 = 320e3`, `T_2 = 30`, `v_2 = 0.015`, `p_3 = 180e3` and `x_3 = 1` stay. With `$UnitSystem` removed, CoolSolve reports System square: Yes (11 equations, 11 variables, largest block 1). `t_1`/`T_1` and `t_2`/`T_2` were left as written. The fluid token stays `r134a`. `T` and `P` stay only in the EES stored solution. No diagram-state array was added. Comments are in English, with SI units.
 - **Level**: equations 11 → 0; largest block 1 → 0; no function, procedure, array or `DUPLICATE` → 0; three independent property states, not a discretised model and not coupled components → 0; no calibration, off-design or dynamics → 0; explicit, 0 iterations with or without guesses → 0. Score 0 → level 1.
+- **2027-01-02 — dashboard** `dashboards/main.html`: R134a p–h diagram with the three independent state markers (no cycle loop), dynamic phase-regime SVG with quality bars, state property table, four solved-output KPIs, five sliders, and four presets. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

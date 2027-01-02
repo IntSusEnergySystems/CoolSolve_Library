@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>R134a properties at three states</title>
+  <style>
+    .kpis2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+    .subh { font-size: 1em; margin: 18px 0 10px; padding-top: 14px; border-top: 1px solid var(--cs-line); }
+    .note { margin: 8px 0 0; font-size: 12.5px; color: var(--cs-muted); line-height: 1.45; }
+    .phase-svg { width: 100%; height: auto; display: block; }
+    .phase-svg text { font: 12px system-ui, sans-serif; fill: var(--cs-fg); }
+    .phase-svg .t-head { font-size: 13.5px; font-weight: 700; }
+    .phase-svg .t-sub { font-size: 12px; fill: var(--cs-muted); }
+    .phase-svg .t-badge { font-size: 12px; font-weight: 600; fill: #fff; }
+    .phase-svg .t-val { font-size: 12px; font-weight: 600; }
+    .phase-svg .t-ax { font-size: 12px; fill: var(--cs-muted); }
+    .stbl { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 4px; }
+    .stbl th, .stbl td { padding: 9px 7px; border-bottom: 1px solid var(--cs-line); text-align: right; white-space: nowrap; }
+    .stbl th:first-child, .stbl td:first-child,
+    .stbl th:nth-child(2), .stbl td:nth-child(2),
+    .stbl th:last-child, .stbl td:last-child { text-align: left; }
+    .stbl th { color: var(--cs-muted); font-weight: 600; font-size: 12px; }
+    .stbl td.calc { font-weight: 600; }
+    .stbl tr:last-child td { border-bottom: none; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #fff; }
+    .leg-box { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--cs-line); border-radius: 8px; font-size: 12.5px; color: var(--cs-muted); line-height: 1.5; }
+    .leg-box strong { color: var(--cs-fg); }
+    .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px; }
+    .presets button { font-size: 12px; padding: 6px 8px; width: 100%; }
+    .act-btns { margin-top: 10px; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+<header class="cs-header">
+  <h1>R134a properties at three states</h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+  <section class="cs-card cs-two-thirds">
+    <h2>R134a p–h diagram (independent states)</h2>
+    <cs-plot ref="ph" width="680" height="440"></cs-plot>
+    <p class="note">Three independent states of R134a (Cengel 3-31). No cycle connects them, and the equation window makes no enthalpy call; CoolSolve computes enthalpy only to place the markers.</p>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Solved outputs</h2>
+    <div class="cs-kpis kpis2">
+      <cs-value name="v_1" label="State 1 sp. vol." decimals="6"></cs-value>
+      <cs-value name="P_2" label="State 2 pressure" unit="kPa" decimals="1"></cs-value>
+      <cs-value name="x_2" label="State 2 quality" decimals="4"></cs-value>
+      <cs-value name="T_3" label="State 3 sat. temp." decimals="2"></cs-value>
+    </div>
+
+    <h2 class="subh">Inputs</h2>
+    <div class="cs-inputs">
+      <cs-input name="T_1" label="State 1 temp. T₁" min="-20" max="25" step="1"></cs-input>
+      <cs-input name="p_1" label="State 1 pressure p₁" unit="kPa" min="150" max="1200" step="10"></cs-input>
+      <cs-input name="T_2" label="State 2 temp. T₂" min="10" max="55" step="1"></cs-input>
+      <cs-input name="v_2" label="State 2 sp. vol. v₂" min="0.005" max="0.035" step="0.001"></cs-input>
+      <cs-input name="p_3" label="State 3 pressure p₃" unit="kPa" min="100" max="1000" step="10"></cs-input>
+    </div>
+    <p class="note">x₃ = 1 is fixed (saturated vapour): inside the dome, T₃ depends only on p₃.</p>
+
+    <div class="cs-buttons presets">
+      <button data-cs-set="T_1 = 20; p_1 = 320000" data-cs-action="solve">S1 superheated</button>
+      <button data-cs-set="T_2 = 55; v_2 = 0.015" data-cs-action="solve">S2 superheated</button>
+      <button data-cs-set="T_2 = 30; v_2 = 0.005" data-cs-action="solve">S2 low x</button>
+      <button data-cs-set="p_3 = 800000" data-cs-action="solve">p₃ = 800 kPa</button>
+    </div>
+    <div class="cs-buttons act-btns">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Phase regime of each state</h2>
+    <svg class="phase-svg" id="phaseSvg" viewBox="0 0 560 252" role="img" aria-label="Phase regime schematic for R134a states 1, 2, and 3 showing subcooled liquid, two-phase mixture, saturated vapour, or superheated vapour"></svg>
+    <p class="note">Two-phase vessel fill shows liquid mass fraction (1 − x), not liquid volume fraction; vapour occupies much more volume per kg than liquid.</p>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>State property table</h2>
+    <table class="stbl">
+      <thead>
+        <tr>
+          <th>State</th>
+          <th>Given</th>
+          <th>T [°C]</th>
+          <th>p [kPa]</th>
+          <th>v [m³/kg]</th>
+          <th>x [−]</th>
+          <th>Phase</th>
+        </tr>
+      </thead>
+      <tbody id="stateRows"></tbody>
+    </table>
+    <div class="leg-box">
+      <strong>Quality convention:</strong> CoolSolve and EES return <code>−100</code> for subcooled liquid, <code>0…1</code> inside the two-phase dome (vapour mass fraction), and <code>100</code> for superheated vapour.<br>
+      <strong>Bold values</strong> are computed by property calls; <code>v₃</code> is not evaluated in the model (<code>—</code>).
+      <div id="stateSummary" style="margin-top:6px"></div>
+    </div>
+  </section>
+</main>
+
+<script src="coolsolve-dashboard.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const val = (n) => CoolSolve.value(n);
+  const fmt = (x, d) => Number.isFinite(x) ? x.toFixed(d) : '—';
+  const fmtV = (v) => !Number.isFinite(v) ? '—' : (v < 0.01 ? v.toFixed(6) : v.toFixed(5));
+
+  function classify(x) {
+    if (!Number.isFinite(x)) return { label: '—', short: '—', color: '#94a3b8', kind: 'unk' };
+    if (x < 0) return { label: 'Subcooled liq.', short: 'Subcooled', color: '#2563eb', kind: 'sub' };
+    if (x <= 1e-4) return { label: 'Sat. liquid', short: 'Sat. liq.', color: '#2563eb', kind: 'satl' };
+    if (x >= 1 - 1e-4 && x <= 1 + 1e-4) return { label: 'Sat. vapour', short: 'Sat. vap.', color: '#d97706', kind: 'satv' };
+    if (x > 1) return { label: 'Superheated vap.', short: 'Superheated', color: '#dc2626', kind: 'sup' };
+    return { label: 'Two-phase mix', short: 'Two-phase', color: '#0284c7', kind: 'mix' };
+  }
+
+  function dots(x, y, w, h, n, fill, op, seed) {
+    if (n <= 0 || h <= 6) return '';
+    let s = seed, out = '';
+    const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < n; i++) {
+      const cx = x + 7 + rnd() * (w - 14);
+      const cy = y + 6 + rnd() * (h - 12);
+      const r = 1.6 + rnd() * 1.4;
+      out += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}" fill-opacity="${op}"/>`;
+    }
+    return out;
+  }
+
+  function drawStateCard(ox, title, given, xVal, seed) {
+    const ph = classify(xVal);
+    const w = 172, h = 236, cx = ox + w / 2;
+    const vx = ox + 30, vy = 82, vw = 112, vh = 90;
+
+    let inner = '';
+    if (ph.kind === 'sub') {
+      inner += `<rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" rx="5" fill="#2563eb" fill-opacity="0.86"/>`;
+      inner += dots(vx, vy, vw, vh, 14, '#ffffff', 0.28, seed);
+    } else if (ph.kind === 'satl') {
+      inner += `<rect x="${vx}" y="${vy + 8}" width="${vw}" height="${vh - 8}" rx="4" fill="#2563eb" fill-opacity="0.86"/>`;
+      inner += `<line x1="${vx}" y1="${vy + 8}" x2="${vx + vw}" y2="${vy + 8}" stroke="#60a5fa" stroke-width="2.5"/>`;
+      inner += dots(vx, vy + 10, vw, vh - 12, 12, '#ffffff', 0.4, seed);
+    } else if (ph.kind === 'mix') {
+      const fLiq = Math.max(0.08, Math.min(0.92, 1 - xVal));
+      const hLiq = fLiq * vh;
+      const yMen = vy + vh - hLiq;
+      inner += `<rect x="${vx}" y="${vy}" width="${vw}" height="${(vh - hLiq).toFixed(1)}" rx="4" fill="#60a5fa" fill-opacity="0.20"/>`;
+      inner += dots(vx, vy, vw, vh - hLiq, Math.max(4, Math.round(14 * xVal)), '#0284c7', 0.55, seed);
+      inner += `<rect x="${vx}" y="${yMen.toFixed(1)}" width="${vw}" height="${hLiq.toFixed(1)}" rx="3" fill="#2563eb" fill-opacity="0.84"/>`;
+      inner += `<line x1="${vx}" y1="${yMen.toFixed(1)}" x2="${vx + vw}" y2="${yMen.toFixed(1)}" stroke="#60a5fa" stroke-width="2"/>`;
+    } else if (ph.kind === 'satv') {
+      inner += `<rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" rx="5" fill="#f97316" fill-opacity="0.14"/>`;
+      inner += dots(vx, vy, vw, vh, 16, '#d97706', 0.55, seed);
+      inner += `<line x1="${vx + 6}" y1="${vy + vh - 6}" x2="${vx + vw - 6}" y2="${vy + vh - 6}" stroke="#d97706" stroke-width="2" stroke-dasharray="5 3"/>`;
+    } else {
+      inner += `<rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" rx="5" fill="#dc2626" fill-opacity="0.12"/>`;
+      inner += dots(vx, vy, vw, vh, 10, '#dc2626', 0.58, seed);
+    }
+
+    // Quality bar below vessel: [sub: 0..24] [0..1: 24..112] [sup: 112..136]
+    const bx = ox + 18, by = 192, bw = 136, bh = 8;
+    const z1 = bx + 24, z2 = bx + 112;
+    let mx = z1;
+    if (xVal < 0) mx = bx + 12;
+    else if (xVal > 1.0001) mx = z2 + 12;
+    else mx = z1 + Math.max(0, Math.min(1, xVal)) * (z2 - z1);
+
+    const xTxt = xVal < -1 ? 'x = −100' : (xVal > 1.5 ? 'x = 100' : `x = ${fmt(xVal, 3)}`);
+
+    return `
+      <rect x="${ox}" y="8" width="${w}" height="${h}" rx="10" fill="var(--cs-card)" stroke="var(--cs-line)" stroke-width="1.2"/>
+      <text x="${cx}" y="30" text-anchor="middle" class="t-head">${title}</text>
+      <text x="${cx}" y="48" text-anchor="middle" class="t-sub">given ${given}</text>
+      <rect x="${ox + 22}" y="55" width="128" height="20" rx="10" fill="${ph.color}"/>
+      <text x="${cx}" y="69" text-anchor="middle" class="t-badge">${ph.short}</text>
+      ${inner}
+      <rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" rx="5" fill="none" stroke="#94a3b8" stroke-width="2.5"/>
+      <rect x="${bx}" y="${by}" width="24" height="${bh}" rx="3" fill="#2563eb" fill-opacity="0.22"/>
+      <rect x="${z1}" y="${by}" width="${z2 - z1}" height="${bh}" fill="#60a5fa" fill-opacity="0.25"/>
+      <rect x="${z2}" y="${by}" width="24" height="${bh}" rx="3" fill="#dc2626" fill-opacity="0.20"/>
+      <line x1="${z1}" y1="${by - 2}" x2="${z1}" y2="${by + bh + 2}" stroke="var(--cs-muted)" stroke-width="1.2"/>
+      <line x1="${z2}" y1="${by - 2}" x2="${z2}" y2="${by + bh + 2}" stroke="var(--cs-muted)" stroke-width="1.2"/>
+      <circle cx="${mx.toFixed(1)}" cy="${by + bh / 2}" r="5" fill="${ph.color}" stroke="var(--cs-card)" stroke-width="1.5"/>
+      <text x="${z1}" y="${by + 23}" text-anchor="middle" class="t-ax">0</text>
+      <text x="${z2}" y="${by + 23}" text-anchor="middle" class="t-ax">1</text>
+      <text x="${cx}" y="233" text-anchor="middle" class="t-val">${xTxt}</text>
+    `;
+  }
+
+  function formatX(x) {
+    if (!Number.isFinite(x)) return '—';
+    if (x < -1) return '−100';
+    if (x > 1.5) return '100';
+    return x.toFixed(4);
+  }
+
+  CoolSolve.onData(() => {
+    const T1 = val('T_1'), p1 = val('p_1') / 1e3, v1 = val('v_1'), x1 = val('x_1');
+    const T2 = val('T_2'), p2 = val('P_2') / 1e3, v2 = val('v_2'), x2 = val('x_2');
+    const T3 = val('T_3'), p3 = val('p_3') / 1e3, x3 = val('x_3');
+
+    $('phaseSvg').innerHTML =
+      drawStateCard(8, 'State 1', '(T₁, p₁)', x1, 11) +
+      drawStateCard(194, 'State 2', '(T₂, v₂)', x2, 37) +
+      drawStateCard(380, 'State 3', '(p₃, x₃)', x3, 73);
+
+    const rows = [
+      { id: '1', given: 'T₁, p₁', T: fmt(T1, 2), p: fmt(p1, 1), v: fmtV(v1), x: formatX(x1), ph: classify(x1), calc: ['v', 'x'] },
+      { id: '2', given: 'T₂, v₂', T: fmt(T2, 2), p: fmt(p2, 1), v: fmtV(v2), x: formatX(x2), ph: classify(x2), calc: ['p', 'x'] },
+      { id: '3', given: 'p₃, x₃', T: fmt(T3, 2), p: fmt(p3, 1), v: '—', x: formatX(x3), ph: classify(x3), calc: ['T'] }
+    ];
+
+    $('stateRows').innerHTML = rows.map(r => `
+      <tr>
+        <td><strong>${r.id}</strong></td>
+        <td>${r.given}</td>
+        <td class="${r.calc.includes('T') ? 'calc' : ''}">${r.T}</td>
+        <td class="${r.calc.includes('p') ? 'calc' : ''}">${r.p}</td>
+        <td class="${r.calc.includes('v') ? 'calc' : ''}">${r.v}</td>
+        <td class="${r.calc.includes('x') ? 'calc' : ''}">${r.x}</td>
+        <td><span class="badge" style="background:${r.ph.color}">${r.ph.short}</span></td>
+      </tr>`).join('');
+
+    const s1 = classify(x1).label.toLowerCase();
+    const s2 = classify(x2).label.toLowerCase();
+    const s3 = classify(x3).label.toLowerCase();
+    $('stateSummary').innerHTML =
+      `<strong>Current solve:</strong> state 1 is ${s1} (<code>v₁ = ${fmtV(v1)} m³/kg</code>); state 2 is ${s2} (<code>P₂ = ${fmt(p2, 1)} kPa</code>); state 3 is ${s3} (<code>T₃ = ${fmt(T3, 2)} °C</code>).`;
+  });
+</script>
+</body>
+</html>
