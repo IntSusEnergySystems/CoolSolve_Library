@@ -161,11 +161,6 @@ function drawEnergyBar(hfg, qEvap, qSens, qPump, hfgExact) {
     g.push(`<text x="${sensTextX.toFixed(1)}" y="48" text-anchor="middle" style="fill:#fff;font-weight:600">${fmt(pctSn, 1)}%</text>`);
   }
 
-  // Exact derivative marker drawn as a crisp triangle pointer above the bar so it never cuts text
-  const xEx = x0 + Math.min(wMax, Math.max(0, hfgExact / ref * wMax));
-  g.push(`<path d="M${xEx.toFixed(1)} 29 L${(xEx - 5).toFixed(1)} 22 H${(xEx + 5).toFixed(1)} Z" fill="var(--cs-cycle)"/>`);
-  g.push(`<text x="${(xEx - 8).toFixed(1)}" y="24" text-anchor="end" style="fill:var(--cs-cycle);font-weight:600;font-size:12px">exact Δh_fg</text>`);
-
   // Legend below bar
   g.push(`<rect x="${x0}" y="74" width="11" height="11" rx="2" fill="#2563eb"/>`);
   g.push(`<text x="${x0 + 16}" y="84">q_evap: <tspan class="nr-b">${fmt(qEvap / 1e3, 1)}</tspan> kJ/kg</text>`);
@@ -176,8 +171,7 @@ function drawEnergyBar(hfg, qEvap, qSens, qPump, hfgExact) {
   g.push(`<rect x="${x0 + 340}" y="74" width="11" height="11" rx="2" fill="#dc2626"/>`);
   g.push(`<text x="${x0 + 356}" y="84">v_fΔP: <tspan class="nr-b">${fmt(qPump / 1e3, 2)}</tspan> kJ/kg (${fmt(pctPm, 2)}%)</text>`);
 
-  g.push(`<path d="M${x0} 102 L${x0 + 10} 102 L${x0 + 5} 109 Z" fill="var(--cs-cycle)"/>`);
-  g.push(`<text x="${x0 + 16}" y="108" class="nr-m">Exact dP/dT (^0.5): Δh_fg = ${fmt(hfgExact / 1e3, 1)} kJ/kg, q_evap = ${fmt((hfgExact - qSens - qPump) / 1e3, 1)} kJ/kg</text>`);
+  g.push(`<text x="${x0}" y="108" class="nr-m">Original EES typo (missing ^0.5): Δh_fg = ${fmt(hfgExact / 1e3, 1)} kJ/kg, q_evap = ${fmt((hfgExact - qSens - qPump) / 1e3, 1)} kJ/kg</text>`);
 
   $('energy-bar').innerHTML = g.join('');
 }
@@ -247,12 +241,12 @@ CoolSolve.onData(() => {
     return (dPdT * TK * (vgi - vf)) / 1e3;
   };
 
-  const dPdTExact1 = P1 * dlnPdTExact(T1, a2, a3, a4, Tc);
-  const hfgExact1 = dPdTExact1 * T1 * (vg - vf);
-  const hDiffPct = 100 * (hfg1 - hfgExact1) / hfgExact1;
+  const dPdTOrig1 = P1 * dlnPdTModel(T1, a2, a3, a4, Tc);
+  const hfgOrig1 = dPdTOrig1 * T1 * (vg - vf);
+  const hDiffPct = 100 * (hfgOrig1 - hfg1) / hfg1;
 
-  const mPts = CSL.fn(hfgModelFn, -40, hMaxT, 90);
-  const ePts = CSL.fn(hfgExactFn, -40, hMaxT, 90);
+  const mPts = CSL.fn(hfgExactFn, -40, hMaxT, 90);
+  const ePts = CSL.fn(hfgModelFn, -40, hMaxT, 90);
   const hVals = mPts.concat(ePts).map((p) => p[1]).filter(Number.isFinite);
   const hLo = Math.floor((Math.min(...hVals) - 6) / 10) * 10;
   const hHi = Math.ceil((Math.max(...hVals) + 12) / 10) * 10;
@@ -268,8 +262,8 @@ CoolSolve.onData(() => {
       { x: T4C, label: 'T₄ = 35 °C' },
     ],
     series: [
-      { name: 'Model eq. (missing ^0.5)', pts: mPts, color: 'var(--cs-s0)', width: 2.3 },
-      { name: 'Exact dP/dT (^0.5)', pts: ePts, color: 'var(--cs-cycle)', dash: true, width: 2 },
+      { name: 'Model eq. (exact dP/dT)', pts: mPts, color: 'var(--cs-s0)', width: 2.3 },
+      { name: 'Original EES (no ^0.5)', pts: ePts, color: 'var(--cs-cycle)', dash: true, width: 2 },
     ],
     marks: [
       { x: T1C, y: hfg1 / 1e3, label: `1: ${fmt(hfg1 / 1e3, 1)} kJ/kg`, color: 'var(--cs-s0)' },
@@ -277,21 +271,21 @@ CoolSolve.onData(() => {
   });
 
   $('hfg-note').innerHTML =
-    `<span class="nr-warn">Model derivative note:</span> line 44 omits <code>^0.5</code> on <code>(1 − T₁/T_crit)</code>. ` +
-    `At −10 °C, model gives <strong>${fmt(dPdT1, 1)} Pa/K</strong> (${fmt(hfg1 / 1e3, 1)} kJ/kg) vs exact analytic <strong>${fmt(dPdTExact1, 1)} Pa/K</strong> (${fmt(hfgExact1 / 1e3, 1)} kJ/kg, ${hDiffPct >= 0 ? '+' : ''}${fmt(hDiffPct, 1)}%). Ideal-gas v<sub>g</sub> = RT/P holds best far below T<sub>crit</sub>.`;
+    `Exact derivative uses <code>(1 − T₁/T_crit)^0.5</code> (fixed 2027-01-02). ` +
+    `At −10 °C, model gives <strong>${fmt(dPdT1, 1)} Pa/K</strong> (${fmt(hfg1 / 1e3, 1)} kJ/kg); original EES omitted <code>^0.5</code> (${fmt(dPdTOrig1, 1)} Pa/K, ${fmt(hfgOrig1 / 1e3, 1)} kJ/kg, ${hDiffPct >= 0 ? '+' : ''}${fmt(hDiffPct, 1)}%). Ideal-gas v<sub>g</sub> = RT/P holds best far below T<sub>crit</sub>.`;
 
   // Energy split bar & summary table
   const qSens = cf * (T4 - T1);
   const qPump = vf * (P4 - P1);
-  drawEnergyBar(hfg1, qEvap, qSens, qPump, hfgExact1);
+  drawEnergyBar(hfg1, qEvap, qSens, qPump, hfgOrig1);
 
   $('summary-tbl').innerHTML =
     `<tr><td>P₁ at T₁ = −10 °C (263.15 K)</td><td><strong>${fmt(P1 / 1e3, 2)} kPa</strong></td><td class="nr-left">${fmt(P1 / 1e5, 4)} bar</td></tr>` +
     `<tr><td>P₄ at T₄ = 35 °C (308.15 K)</td><td><strong>${fmt(P4 / 1e3, 2)} kPa</strong></td><td class="nr-left">${fmt(P4 / 1e5, 4)} bar</td></tr>` +
     `<tr><td>v<sub>g</sub> sat. vapour (−10 °C)</td><td><strong>${fmt(vg, 4)} m³/kg</strong></td><td class="nr-left">R = ${fmt(R, 2)} J/kg-K</td></tr>` +
-    `<tr><td>dP<sub>sat</sub>/dT at T₁ (model)</td><td><strong>${fmt(dPdT1, 1)} Pa/K</strong></td><td class="nr-left">exact: ${fmt(dPdTExact1, 1)} Pa/K</td></tr>` +
-    `<tr><td>Δh<sub>fg,1</sub> latent heat</td><td><strong>${fmt(hfg1 / 1e3, 2)} kJ/kg</strong></td><td class="nr-left">exact: ${fmt(hfgExact1 / 1e3, 2)} kJ/kg</td></tr>` +
-    `<tr><td>q<sub>evap</sub> = Q̇<sub>evap</sub>/ṁ</td><td><strong>${fmt(qEvap / 1e3, 2)} kJ/kg</strong></td><td class="nr-left">exact: ${fmt((hfgExact1 - qSens - qPump) / 1e3, 2)} kJ/kg</td></tr>`;
+    `<tr><td>dP<sub>sat</sub>/dT at T₁ (model)</td><td><strong>${fmt(dPdT1, 1)} Pa/K</strong></td><td class="nr-left">orig. EES: ${fmt(dPdTOrig1, 1)} Pa/K</td></tr>` +
+    `<tr><td>Δh<sub>fg,1</sub> latent heat</td><td><strong>${fmt(hfg1 / 1e3, 2)} kJ/kg</strong></td><td class="nr-left">orig. EES: ${fmt(hfgOrig1 / 1e3, 2)} kJ/kg</td></tr>` +
+    `<tr><td>q<sub>evap</sub> = Q̇<sub>evap</sub>/ṁ</td><td><strong>${fmt(qEvap / 1e3, 2)} kJ/kg</strong></td><td class="nr-left">orig. EES: ${fmt((hfgOrig1 - qSens - qPump) / 1e3, 2)} kJ/kg</td></tr>`;
 
   $('balance-note').innerHTML =
     `v<sub>f</sub> = ${fmt(vf * 1e3, 2)} L/kg (fixed). Liquid cooling c<sub>f</sub>(T₄ − T₁) = ${fmt(qSens / 1e3, 2)} kJ/kg; pump term v<sub>f</sub>(P₄ − P₁) = ${fmt(qPump, 1)} J/kg.`;

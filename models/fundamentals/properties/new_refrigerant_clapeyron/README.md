@@ -39,8 +39,9 @@ transfer per unit mass between −10 °C and 35 °C.
 - Clapeyron relation at state 1: $dP_{sat}/dT = D h_{fg}/(T\,(v_g - v_f))$
   with `v_g = R*T_1/P_1` the ideal-gas specific volume of the saturated vapour
   (`R = R#/MW`) and `v_f` the liquid specific volume;
-  $dP_{sat}/dT = -a_2/T^2 + a_3 - 1.5\,a_4\,(1 - T/T_{crit})/T_{crit}$ is the
-  derivative of the fit itself.
+  $(dP_{sat}/dT)/P_{sat} = -a_2/T^2 + a_3 - 1.5\,a_4\,(1 - T/T_{crit})^{0.5}/T_{crit}$
+  is the exact derivative of the fit (the original EES file omitted the `^0.5`
+  exponent; corrected 2027-01-02).
 - Evaporator heat transfer per unit mass:
   `Q_dot_evap\m_dot = Dh_fg_1 - c_f*(T_4 - T_1) - v_f*(P_4 - P_1)`
   (liquid cooled from `T_4` to `T_1` and pumped from `P_1` to `P_4`, per unit
@@ -51,9 +52,9 @@ transfer per unit mass between −10 °C and 35 °C.
 | `MW` molecular weight | 117 kg/kgmol | `P_4` saturation pressure at 35 °C | 111 926 Pa |
 | `P_crit` critical pressure | 4250 kPa | `P_1` saturation pressure at −10 °C | 17 401 Pa |
 | `T_crit` critical temperature | 477 K | `v_g` saturated-vapour volume | 1.0747 m³/kg |
-| `c_f` liquid specific heat | 1050 J/kg-K | `dPsatdT_1` Clapeyron derivative | 924.4 Pa/K |
-| `v_f` liquid specific volume | 0.00077 m³/kg | `Dh_fg_1` latent heat | 261 237 J/kg |
-| `a1`…`a4` fit constants | see file | `Q_dot_evap\m_dot` | 213 914 J/kg |
+| `c_f` liquid specific heat | 1050 J/kg-K | `dPsatdT_1` Clapeyron derivative | 864.1 Pa/K |
+| `v_f` liquid specific volume | 0.00077 m³/kg | `Dh_fg_1` latent heat | 244 202 J/kg |
+| `a1`…`a4` fit constants | see file | `Q_dot_evap\m_dot` | 196 880 J/kg |
 | `T_cond` / `T_evap` | 35 / −10 °C (308.15 / 263.15 K) | | |
 
 ## How to run
@@ -69,8 +70,8 @@ temperatures.
 ## Results
 
 The saturation pressure of the fitted fluid falls from 1.12 bar at 35 °C to
-0.174 bar at −10 °C (ratio 6.4); the Clapeyron latent heat, 261.2 kJ/kg,
-exceeds the evaporator duty per unit mass, 213.9 kJ/kg, by the enthalpy
+0.174 bar at −10 °C (ratio 6.4); the Clapeyron latent heat, 244.2 kJ/kg,
+exceeds the evaporator duty per unit mass, 196.9 kJ/kg, by the enthalpy
 difference of the liquid between the two states: c_f*(T_4−T_1) = 47.25 kJ/kg
 (sensible cooling from 35 °C to −10 °C) plus v_f*(P_4−P_1) = 0.07 kJ/kg
 (pressure term of the incompressible liquid).
@@ -137,6 +138,7 @@ the stored solution used for the verification was extracted from the binary
   curated guesses → 0. Score 0 → **level 1** (the inventory guessed 2; the
   model is a one-page explicit exercise).
 - **2027-01-02 — dashboard** `dashboards/main.html`: vapour-pressure curve P_sat(T) on a log axis with states 1, 4 and critical point, Clapeyron latent heat curve comparing the model derivative against the exact analytic derivative, evaporator energy split bar, state summary table, and sliders for MW, T_crit and c_f. The model is unchanged. Needs a CoolSolve newer than 0.6.
+- **2027-01-02 — bug fix**: added the missing `^0.5` exponent in the Clapeyron derivative `dPsatdT_1/P_1 = -a2/T_1^2+a3-1.5*a4*(1-T_1/T_crit)^0.5/T_crit` (the original Klein & Nellis EES file omitted `^0.5` when differentiating `(1-T/T_crit)^1.5`). Re-solved with CoolSolve 0.6.0 (47 iterations): `dPsatdT_1` 924.43 → 864.15 Pa/K (matches central finite difference to 9.3e-8 Pa/K), `Dh_fg_1` 261.24 → 244.20 kJ/kg, `Q_dot_evap\m_dot` 213.91 → 196.88 kJ/kg. Updated `.sol`, README, and dashboard.
 
 ## Limitations and CoolSolve gaps
 

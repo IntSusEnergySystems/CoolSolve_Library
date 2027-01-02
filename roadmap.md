@@ -117,7 +117,7 @@ The run was interrupted by a usage limit on 2026-12-27; continued model-by-model
 - [x] `CSL-0219`, `CSL-0263`: 1300 J/kg-K in the exchanger and `cpbar` in the chamber: the balance of the gas is open by 1.2 to 1.3 %. To state.
   **2026-12-28**: stated.
 - [x] `CSL-0146`: no check of the pinch: it converges with crossed temperatures (-60 K). Add an output.
-- [ ] `CSL-0446` (*checked*, found in B11): line 44 of `new_refrigerant_clapeyron.eescode` omits `^0.5` on `(1-T_1/T_crit)` in `dPsatdT_1/P_1 = -a2/T_1^2+a3-1.5*a4*(1-T_1/T_crit)/T_crit` (matches original Klein & Nellis stored EES solution): `dPsatdT_1` 924.4 vs exact 864.1 Pa/K (+7.0%), `Dh_fg_1` 261.2 vs 244.2 kJ/kg, `q_evap` 213.9 vs 196.9 kJ/kg. Also `P_sat(T_crit)` = 44.47 vs stated `P_crit` = 42.50 bar (+4.6%).
+- [x] `CSL-0446` (*checked*, found in B11): line 44 of `new_refrigerant_clapeyron.eescode` omitted `^0.5` on `(1-T_1/T_crit)` in `dPsatdT_1/P_1 = -a2/T_1^2+a3-1.5*a4*(1-T_1/T_crit)/T_crit` (matches original Klein & Nellis stored EES solution). **2027-01-02**: added `^0.5` (`dPsatdT_1` 924.43 -> 864.15 Pa/K, central FD agrees to 9.3e-8; `Dh_fg_1` 261.24 -> 244.20 kJ/kg; `Q_dot_evap\m_dot` 213.91 -> 196.88 kJ/kg); re-solved `.sol`, README, and dashboard updated. (Textbook fit itself still gives `P_sat(T_crit)` = 44.47 vs stated `P_crit` = 42.50 bar.)
   **2026-12-28**: outputs `DELTAT_pinch` (47.3 K) and `DELTAT_cold` (132.3 K).
 - [x] `CSL-0331`: `M_dot_O2 = 0.3*M_dot_oxydant` should use `y_O2_oxydant`.
   **2026-12-28**: mass fractions used; same results.
