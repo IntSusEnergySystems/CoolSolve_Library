@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="coolsolve-dashboard" content="1">
+  <title>Carnot engine driving a Carnot refrigerator</title>
+  <style>
+    .cer-svg { width: 100%; height: auto; display: block; }
+    #scheme text, #balances text { font-family: system-ui, sans-serif; font-size: 12.5px; fill: var(--cs-fg); }
+    #scheme .muted, #balances .muted { fill: var(--cs-muted); font-size: 12px; }
+    #scheme .title, #balances .title { font-weight: 600; font-size: 13px; }
+    #scheme .big { font-weight: 700; font-size: 15px; }
+    #scheme .hot { fill: #dc2626; font-weight: 600; }
+    #scheme .eng-out { fill: #f97316; font-weight: 600; }
+    #scheme .ref-out { fill: #ea580c; font-weight: 600; }
+    #scheme .cold { fill: #2563eb; font-weight: 600; }
+    #scheme .work { fill: #9333ea; font-weight: 600; }
+    #balances .bar-in { fill: #fff; font-weight: 600; font-size: 12px; }
+    .cer-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+    .cer-presets { margin-top: 8px; flex-wrap: wrap; }
+    .cer-note { margin: 8px 0 0; font-size: 12.5px; color: var(--cs-muted); line-height: 1.45; }
+    table.cer-tbl { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 12.5px; }
+    .cer-tbl th, .cer-tbl td { text-align: right; padding: 5px 6px; border-bottom: 1px solid var(--cs-line); }
+    .cer-tbl th { color: var(--cs-muted); font-weight: 600; font-size: 12px; }
+    .cer-tbl th:first-child, .cer-tbl td:first-child { text-align: left; }
+    .cer-tbl tr:last-child td { border-bottom: 0; }
+    .cer-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+  </style>
+</head>
+<body>
+<cs-dashboard autosolve="false"></cs-dashboard>
+
+<header class="cs-header">
+  <h1>Carnot engine driving a Carnot refrigerator</h1>
+  <cs-status></cs-status>
+</header>
+
+<main class="cs-page">
+
+  <section class="cs-card cs-two-thirds">
+    <h2>Three temperature levels &amp; scaled heat flows (per W = 1)</h2>
+    <svg id="scheme" class="cer-svg" viewBox="0 0 640 424" role="img" aria-label="Carnot heat engine between hot reservoir T_hot and ambient T_amb driving a Carnot refrigerator between cold space T_ref and ambient T_amb, with arrows scaled to energy ratios">
+      <defs>
+        <marker id="arrAxis" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0 1L10 5L0 9Z" fill="var(--cs-muted)"/>
+        </marker>
+      </defs>
+
+      <!-- Vertical temperature axis -->
+      <path d="M36 402V20" stroke="var(--cs-muted)" stroke-width="1.5" marker-end="url(#arrAxis)"/>
+      <text x="36" y="13" text-anchor="middle" class="muted" style="font-weight:600">T</text>
+      <text x="19" y="212" text-anchor="middle" transform="rotate(-90 19 212)" class="muted">not to scale</text>
+      <path d="M36 35H68M36 212H68M36 389H68" stroke="var(--cs-muted)" stroke-width="1.5" stroke-dasharray="3 3"/>
+
+      <!-- Hot reservoir -->
+      <rect x="68" y="14" width="554" height="42" rx="8" fill="#dc2626" fill-opacity="0.12" stroke="#dc2626" stroke-width="2"/>
+      <text x="84" y="39" class="title">Hot reservoir <tspan class="muted">(T_hot = T_C_eng)</tspan></text>
+      <text id="lbl-hot" x="606" y="39" text-anchor="end" class="hot">200 °C · 473.15 K</text>
+
+      <!-- Ambient reservoir -->
+      <rect x="68" y="191" width="554" height="42" rx="8" fill="#f97316" fill-opacity="0.12" stroke="#f97316" stroke-width="2"/>
+      <text x="84" y="216" class="title">Ambient <tspan class="muted">(T_amb)</tspan></text>
+      <text id="lbl-amb" x="606" y="216" text-anchor="end" class="ref-out">30 °C · 303.15 K</text>
+
+      <!-- Cold space -->
+      <rect x="68" y="368" width="554" height="42" rx="8" fill="#2563eb" fill-opacity="0.12" stroke="#2563eb" stroke-width="2"/>
+      <text x="84" y="393" class="title">Cold space <tspan class="muted">(T_ref = T_F_ref)</tspan></text>
+      <text id="lbl-ref" x="606" y="393" text-anchor="end" class="cold">−30 °C · 243.15 K</text>
+
+      <!-- Shaft crossing bridge over Ambient reservoir -->
+      <rect x="304" y="187" width="32" height="50" fill="var(--cs-card)"/>
+      <path d="M304 191V233M336 191V233" stroke="#f97316" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.7"/>
+
+      <!-- Scaled heat & work arrows (populated dynamically) -->
+      <g id="flow-arrows"></g>
+
+      <!-- Carnot engine circle -->
+      <circle cx="198" cy="123.5" r="40" fill="var(--cs-card)" stroke="var(--cs-fg)" stroke-width="2.2"/>
+      <text x="198" y="118" text-anchor="middle" class="title">Engine</text>
+      <text id="lbl-eta" x="198" y="136" text-anchor="middle" class="muted">η = 35.9%</text>
+
+      <!-- Carnot refrigerator circle -->
+      <circle cx="442" cy="300.5" r="40" fill="var(--cs-card)" stroke="var(--cs-fg)" stroke-width="2.2"/>
+      <text x="442" y="295" text-anchor="middle" class="title">Refrig.</text>
+      <text id="lbl-cop" x="442" y="313" text-anchor="middle" class="muted">COP 4.05</text>
+
+      <!-- Arrow labels (placed cleanly outside max arrow width) -->
+      <text x="166" y="69" text-anchor="end" class="muted">Q_C_eng / W</text>
+      <text id="val-qce" x="166" y="83" text-anchor="end" class="hot">2.78</text>
+
+      <text x="166" y="172" text-anchor="end" class="muted">Q_F_eng / W</text>
+      <text id="val-qfe" x="166" y="186" text-anchor="end" class="eng-out">1.78</text>
+
+      <text x="279" y="109" text-anchor="middle" class="work">W = 1</text>
+      <text x="279" y="143" text-anchor="middle" class="muted">shaft</text>
+
+      <text x="474" y="246" text-anchor="start" class="muted">Q_C_ref / W</text>
+      <text id="val-qcr" x="474" y="260" text-anchor="start" class="ref-out">5.05</text>
+
+      <text x="474" y="349" text-anchor="start" class="muted">Q_F_ref / W</text>
+      <text id="val-qfr" x="474" y="363" text-anchor="start" class="cold">4.05</text>
+
+      <!-- Engine-zone temperature span & model output -->
+      <path d="M594 60V187M588 60H600M588 187H600" stroke="var(--cs-muted)" stroke-width="1.3"/>
+      <rect x="568" y="113" width="52" height="22" rx="4" fill="var(--cs-card)" stroke="var(--cs-line)"/>
+      <text id="lbl-dte" x="594" y="128" text-anchor="middle" class="muted">170 K</text>
+
+      <text x="380" y="106" class="muted">Model output (heat ratio)</text>
+      <text id="lbl-rq" x="380" y="127" class="big">Rapport_Q = 0.687</text>
+      <text x="380" y="145" class="muted">= Q_C_eng / Q_F_ref = 1/(η·COP)</text>
+
+      <!-- Refrigerator-zone temperature span & overall cooling ratio -->
+      <path d="M90 237V364M84 237H96M84 364H96" stroke="var(--cs-muted)" stroke-width="1.3"/>
+      <rect x="64" y="290" width="52" height="22" rx="4" fill="var(--cs-card)" stroke="var(--cs-line)"/>
+      <text id="lbl-dtr" x="90" y="305" text-anchor="middle" class="muted">60 K</text>
+
+      <text x="142" y="284" class="muted">Overall cooling ratio</text>
+      <text id="lbl-copsys" x="142" y="305" class="big">η·COP = 1.46</text>
+      <text x="142" y="323" class="muted">= Q_F_ref / Q_C_eng</text>
+    </svg>
+    <p class="cer-note">
+      All heat and work arrows share one linear width scale (largest flow = 30 px). Both machines exchange heat with the ambient at <code>T_amb</code> (<code>T_F_eng = T_C_ref = T_amb</code>); the insulated shaft passes the ambient level with zero heat loss.
+    </p>
+  </section>
+
+  <section class="cs-card cs-third">
+    <h2>Results &amp; inputs</h2>
+    <div class="cs-kpis cer-kpis">
+      <cs-value name="Rapport_Q" label="Heat ratio Rapport_Q" decimals="3"></cs-value>
+      <cs-value name="eta" label="Engine efficiency η" unit="%" decimals="1"></cs-value>
+      <cs-value name="COP" label="Refrigerator COP" decimals="2"></cs-value>
+      <cs-value expr="eta*COP" label="Overall η·COP" decimals="2"></cs-value>
+    </div>
+
+    <div class="cs-inputs" style="margin-top:16px">
+      <cs-input name="T_hot" label="Hot reservoir T_hot" min="60" max="500" step="10"></cs-input>
+      <cs-input name="T_amb" label="Ambient T_amb" min="5" max="45" step="1"></cs-input>
+      <cs-input name="T_ref" label="Cold space T_ref" min="-60" max="-5" step="1"></cs-input>
+    </div>
+
+    <div class="cs-buttons" style="margin-top:14px">
+      <cs-button action="solve"></cs-button>
+      <cs-button action="reset-inputs"></cs-button>
+    </div>
+    <div class="cs-buttons cer-presets">
+      <button data-cs-set="T_hot = 400; T_amb = 30; T_ref = -30" data-cs-action="solve">High-T source</button>
+      <button data-cs-set="T_hot = 200; T_amb = 30; T_ref = -55" data-cs-action="solve">Cryogenic</button>
+      <button data-cs-set="T_hot = 200; T_amb = 15; T_ref = -15" data-cs-action="solve">Mild ambient</button>
+    </div>
+
+    <p class="cer-note" style="margin-top:12px">
+      Power level is unset; flows are normalized per unit shaft work (<code>W_eng = W_ref = W</code>). Bounds keep <code>T_hot &gt; T_amb &gt; T_ref</code> (min ΔT: 15 K / 10 K).
+    </p>
+
+    <table class="cer-tbl" aria-label="Reservoir summary">
+      <thead><tr><th>Reservoir</th><th>T [K]</th><th>Q / W</th></tr></thead>
+      <tbody>
+        <tr><td><span class="cer-dot" style="background:#dc2626"></span>Hot (<code>T_C_eng</code>)</td><td id="tb-th">473.15</td><td id="tb-qh">−2.78</td></tr>
+        <tr><td><span class="cer-dot" style="background:#f97316"></span>Amb. (<code>T_F_eng, T_C_ref</code>)</td><td id="tb-ta">303.15</td><td id="tb-qa">+6.84</td></tr>
+        <tr><td><span class="cer-dot" style="background:#2563eb"></span>Cold (<code>T_F_ref</code>)</td><td id="tb-tr">243.15</td><td id="tb-qr">−4.05</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Energy &amp; entropy balances (per W = 1)</h2>
+    <svg id="balances" class="cer-svg" viewBox="0 0 540 248" role="img" aria-label="Stacked horizontal bars comparing First Law energy balance and Second Law reversible entropy balance across the three reservoirs">
+      <g id="bal-content"></g>
+    </svg>
+    <p class="cer-note">
+      Top: First Law closes exactly (<code>Q_C_eng + Q_F_ref = Q_amb</code>). Bottom: reversible entropy balance (<code>S_gen = 0</code>), where the vertical dashed divider shows each machine balances its own entropy exchange (K⁻¹, per <code>W = 1</code>).
+    </p>
+  </section>
+
+  <section class="cs-card cs-half">
+    <h2>Overall ratio Q_F_ref / Q_C_eng vs. T_hot</h2>
+    <div id="curve-copsys"></div>
+    <p class="cer-note">
+      At fixed <code>T_amb</code> and <code>T_ref</code>, raising <code>T_hot</code> gives diminishing gains in <code>η·COP</code>, approaching the Carnot refrigerator limit <code>COP</code> as <code>T_hot → ∞</code> (dashed line).
+    </p>
+  </section>
+
+</main>
+<script src="coolsolve-dashboard.js"></script>
+<script data-csl="draw">
+/* csl-draw 2fbaf8cafe: minified copy of templates/dashboard/csl-draw.js, see docs/dashboards.md */
+const CSL={colors:["var(--cs-s0)","var(--cs-cycle)","#9333ea","var(--cs-ok)"],v:(n,k=1)=>CoolSolve.value(n)*k,arr(n,a,b,k=1,o=0){const r=[];for(let i=a;i<=b;i++)r.push(CoolSolve.value(`${n}[${i}]`)*k+o);return r},zip:(x,y)=>x.map((v,i)=>[v,y[i]]),fn:(f,a,b,n=80)=>Array.from({length:n+1},(_,i)=>{const x=a+(b-a)*i/n;return[x,f(x)]}),num:v=>isFinite(v)?v===0?"0":Math.abs(v)>=1e5||Math.abs(v)<.001?v.toExponential(2):String(+v.toPrecision(4)):"–",tick:(t,l)=>l&&(t>9e4||t<9e-4)?"10"+String(Math.round(Math.log10(t))).replace(/./g,c=>"⁻⁰¹²³⁴⁵⁶⁷⁸⁹"["-0123456789".indexOf(c)]):CSL.num(t),ticks(a,b,n){const r=(b-a)/n,p=10**Math.floor(Math.log10(r)),s=[1,2,2.5,5,10].find(m=>m*p>=r*.999)*p,t=[];for(let v=Math.ceil(a/s-1e-9)*s;v<=b+s*1e-9;v+=s)t.push(+v.toPrecision(10));return t},chart(id,o){const el=document.getElementById(id),W=o.width||560,H=o.height||300,C=CSL.colors,S=o.series.map((s,i)=>({...s,color:s.color||C[i%4],pts:s.pts.filter(p=>isFinite(p[0])&&isFinite(p[1]))})),M=(o.marks||[]).filter(m=>isFinite(m.x)&&isFinite(m.y)),all=S.flatMap(s=>s.pts).concat(M.map(m=>[m.x,m.y]));if(!all.length){el.innerHTML='<p class="cs-muted">Solve the model to see this chart.</p>';return}const lim=(k,ax)=>{const v=all.map(p=>p[k]).filter(u=>!ax.log||u>0),r=ax.range||[];let a=r[0]??Math.min(...v),b=r[1]??Math.max(...v);if(ax.log)return[Math.log10(a),Math.log10(b)>Math.log10(a)?Math.log10(b):Math.log10(a)+1];const d=b-a||Math.abs(b)||1;return k&&r[0]==null&&(a=a>=0&&a<.25*d?0:a-.06*d),k&&r[1]==null&&(b+=.08*d),b>a?[a,b]:[a-d/2,a+d/2]},X=o.x||{},Y=o.y||{},[x0,x1]=lim(0,X),[y0,y1]=lim(1,Y),tk=(a,b,l,n)=>l?Array.from({length:Math.floor(b+1e-9)-Math.ceil(a-1e-9)+1},(_,i)=>10**(Math.ceil(a-1e-9)+i)):CSL.ticks(a,b,n),tx=tk(x0,x1,X.log,7),ty=tk(y0,y1,Y.log,5),N=S.filter(s=>s.name),lg=N.length>1?20:4,L=28+7*Math.max(...ty.map(t=>CSL.tick(t,Y.log).length))+4,R=18,T=lg+6,B=40,px=v=>L+((X.log?Math.log10(v):v)-x0)/(x1-x0)*(W-L-R),py=v=>H-B-((Y.log?Math.log10(v):v)-y0)/(y1-y0)*(H-T-B),f=v=>v.toFixed(1),clip=`${id}-c`,esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");let g=`<defs><clipPath id="${clip}"><rect x="${L-6}" y="${T-6}" width="${W-L-R+12}" height="${H-T-B+12}"/></clipPath></defs>`;for(const b of o.bands||[]){const a=px(b.from),c=px(b.to);g+=`<rect x="${f(Math.min(a,c))}" y="${T}" width="${f(Math.abs(c-a))}" height="${H-T-B}" fill="${b.color||"var(--cs-muted)"}" opacity=".12"/><text class="cs-tick" x="${f((a+c)/2)}" y="${T+13}" text-anchor="middle">${esc(b.label||"")}</text>`}for(const t of tx)g+=`<path class="cs-grid" d="M${f(px(t))} ${T}V${H-B}"/><text class="cs-tick" x="${f(px(t))}" y="${H-B+15}" text-anchor="middle">${CSL.tick(t,X.log)}</text>`;for(const t of ty)g+=`<path class="cs-grid" d="M${L} ${f(py(t))}H${W-R}"/><text class="cs-tick" x="${L-6}" y="${f(py(t)+4)}" text-anchor="end">${CSL.tick(t,Y.log)}</text>`;g+=`<path class="cs-frame" d="M${L} ${T}V${H-B}H${W-R}"/><text class="cs-axis" x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle">${esc(X.label||"")}</text><text class="cs-axis" transform="translate(15 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle">${esc(Y.label||"")}</text><g clip-path="url(#${clip})">`;for(const h of o.hlines||[])g+=`<path d="M${L} ${f(py(h.y))}H${W-R}" stroke="var(--cs-muted)" stroke-dasharray="5 4"/><text class="cs-tick" x="${W-R-4}" y="${f(py(h.y)-5)}" text-anchor="end">${esc(h.label||"")}</text>`;for(const h of o.vlines||[])g+=`<path d="M${f(px(h.x))} ${T}V${H-B}" stroke="var(--cs-muted)" stroke-dasharray="5 4"/><text class="cs-tick" x="${f(px(h.x)+5)}" y="${T+13}">${esc(h.label||"")}</text>`;for(const s of S)s.line!==!1&&(g+=`<path fill="none" stroke="${s.color}" stroke-width="${s.width||2}" stroke-linejoin="round" ${s.dash?'stroke-dasharray="6 4"':""} d="${s.pts.map((p,i)=>i&&s.step?`H${f(px(p[0]))}V${f(py(p[1]))}`:`${i?"L":"M"}${f(px(p[0]))} ${f(py(p[1]))}`).join("")}"/>`),s.dots&&(g+=s.pts.map(p=>`<circle cx="${f(px(p[0]))}" cy="${f(py(p[1]))}" r="4" fill="${s.color}" stroke="var(--cs-card)" stroke-width="1.5"/>`).join(""));g+="</g>";const dots=S.filter(s=>s.line!==!1).flatMap(s=>s.pts.slice(1).flatMap((p,i)=>{const q=s.pts[i],n=Math.min(60,Math.ceil(Math.abs(px(p[0])-px(q[0]))/4)+1);return Array.from({length:n},(_,k)=>[px(q[0])+(px(p[0])-px(q[0]))*k/n,py(q[1])+(py(p[1])-py(q[1]))*k/n])})).concat(M.map(m=>[px(m.x),py(m.y)]),(o.hlines||[]).flatMap(h=>CSL.fn(()=>py(h.y),L,W,99)));for(const m of M){const t=String(m.label||""),w=6.8*t.length,cx=px(m.x),cy=py(m.y),c=[[10,-8],[-10-w,-8],[10,18],[-10-w,18],[-w/2,-13],[-w/2,23]].map(([a,b],i)=>{const l=cx+a,y=cy+b;return[dots.filter(p=>p[0]>l-3&&p[0]<l+w+3&&p[1]>y-13&&p[1]<y+4).length+(l<L+2||l+w>W||y-12<T||y>H-B-2?1e3:0)+i/10,l,y]}).sort((a,b)=>a[0]-b[0])[0];g+=`<circle cx="${f(cx)}" cy="${f(cy)}" r="5.5" fill="${m.color||"var(--cs-fg)"}" stroke="var(--cs-card)" stroke-width="2"/><text class="cs-axis" x="${f(c[1]+w/2)}" y="${f(c[2])}" text-anchor="middle">${esc(t)}</text>`,dots.push([c[1]+w/4,c[2]-5],[c[1]+w/2,c[2]-5],[c[1]+3*w/4,c[2]-5])}if(N.length>1){let u=L;for(const s of N)g+=`<path d="M${u} 11h18" stroke="${s.color}" stroke-width="3" ${s.dash?'stroke-dasharray="6 4"':""}/><text class="cs-axis" x="${u+23}" y="15">${esc(s.name)}</text>`,u+=40+6.4*s.name.length}el.innerHTML=`<svg class="cs-plot-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.title||Y.label||"")}">${g}<path class="cs-cursor-line" d=""/><g></g><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/></svg>`;const svg=el.firstChild,box=svg.lastChild,tip=box.previousSibling,cur=tip.previousSibling;return box.onpointerleave=()=>{tip.innerHTML="",cur.setAttribute("d","")},box.onpointermove=e=>{const q=svg.getBoundingClientRect(),mx=(e.clientX-q.left)*W/q.width,hit=S.filter(s=>s.pts.length).map(s=>[s,s.pts.reduce((a,p)=>Math.abs(px(p[0])-mx)<Math.abs(px(a[0])-mx)?p:a)]),cx=px(hit[0][1][0]),rows=[`${X.label||"x"}: ${CSL.num(hit[0][1][0])}`,...hit.map(([s,p])=>`${s.name||Y.label||"y"}: ${CSL.num(p[1])}`)],w=14+6.3*Math.max(...rows.map(r=>r.length)),bx=cx+w+12>W?cx-w-8:cx+8;cur.setAttribute("d",`M${f(cx)} ${T}V${H-B}`),tip.innerHTML=`<rect x="${f(bx)}" y="${T+4}" width="${f(w)}" height="${rows.length*15+8}" rx="5" fill="var(--cs-card)" stroke="var(--cs-line)"/>`+rows.map((r,i)=>`<text class="cs-axis" x="${f(bx+7)}" y="${T+19+15*i}">${esc(r)}</text>`).join("")+hit.map(([s,p])=>`<circle cx="${f(px(p[0]))}" cy="${f(py(p[1]))}" r="4" fill="${s.color}"/>`).join("")},{svg,px,py}},trail(ref,pts,n=pts.length,color="var(--cs-cycle)"){const s=document.querySelector(`cs-plot[ref="${ref}"] svg.cs-diagram`),b=s&&s.querySelector(".cp-background");if(!b)return;const a=k=>+b.getAttribute(k),at=(z,v,p,w)=>{const[l,h]=s.getAttribute(`data-${z}-limits`).split(" ").map(Number);return p+w*(s.getAttribute(`data-${z}-log`)==="1"?Math.log(v/l)/Math.log(h/l):(v-l)/(h-l))},d=P=>P.length?"M"+P.map(([x,y])=>`${at("x",x,a("x"),a("width")).toFixed(1)} ${at("y",y,a("y")+a("height"),-a("height")).toFixed(1)}`).join("L"):"";let g=s.querySelector(".csl-trail");g||((s.querySelector(".cs-diagram-overlay")||s.lastChild).insertAdjacentHTML("beforebegin",`<g class="csl-trail" fill="none" stroke="${color}" stroke-width="3"><path opacity=".3"/><path/><circle r="6.5" fill="${color}" stroke="#fff" stroke-width="2"/></g>`),g=s.querySelector(".csl-trail"));const c=d(pts.slice(0,n)),e=(n?c:"M-9 -9").split(/[ML ]/).slice(-2);g.children[0].setAttribute("d",d(pts)),g.children[1].setAttribute("d",c),g.children[2].setAttribute("cx",e[0]),g.children[2].setAttribute("cy",e[1])}};
+</script>
+<script>
+  CoolSolve.onData(() => {
+    const T_hot = CSL.v('T_hot'), T_amb = CSL.v('T_amb'), T_ref = CSL.v('T_ref');
+    const eta = CSL.v('eta'), COP = CSL.v('COP'), Rq = CSL.v('Rapport_Q');
+    if (![T_hot, T_amb, T_ref, eta, COP, Rq].every(isFinite) || eta <= 0 || COP <= 0) return;
+
+    const K0 = 273.15;
+    const Th = T_hot + K0, Ta = T_amb + K0, Tr = T_ref + K0;
+    const QcE = 1 / eta, QfE = QcE - 1, QfR = COP, QcR = COP + 1, Qamb = QcE + QfR;
+    const copSys = eta * COP;
+    const $ = (id) => document.getElementById(id);
+    const fmtT = (c, k) => `${(c < 0 ? '−' + Math.abs(c).toFixed(0) : c.toFixed(0))} °C · ${k.toFixed(2)} K`;
+
+    $('lbl-hot').textContent = fmtT(T_hot, Th);
+    $('lbl-amb').textContent = fmtT(T_amb, Ta);
+    $('lbl-ref').textContent = fmtT(T_ref, Tr);
+    $('lbl-eta').textContent = `η = ${(eta * 100).toFixed(1)}%`;
+    $('lbl-cop').textContent = `COP ${COP.toFixed(2)}`;
+    $('val-qce').textContent = QcE.toFixed(2);
+    $('val-qfe').textContent = QfE.toFixed(2);
+    $('val-qcr').textContent = QcR.toFixed(2);
+    $('val-qfr').textContent = QfR.toFixed(2);
+    $('lbl-dte').textContent = `${(T_hot - T_amb).toFixed(0)} K`;
+    $('lbl-dtr').textContent = `${(T_amb - T_ref).toFixed(0)} K`;
+    $('lbl-rq').textContent = `Rapport_Q = ${Rq.toFixed(3)}`;
+    $('lbl-copsys').textContent = `η·COP = ${copSys.toFixed(2)}`;
+    $('tb-th').textContent = Th.toFixed(2); $('tb-qh').textContent = `−${QcE.toFixed(2)}`;
+    $('tb-ta').textContent = Ta.toFixed(2); $('tb-qa').textContent = `+${Qamb.toFixed(2)}`;
+    $('tb-tr').textContent = Tr.toFixed(2); $('tb-qr').textContent = `−${QfR.toFixed(2)}`;
+
+    // Scaled vertical arrows (linear scale: largest heat arrow = 30 px)
+    const maxQ = Math.max(QcE, QcR, 1), sc = 30 / maxQ;
+    const aw = (q) => Math.max(2.5, q * sc);
+    const vArrow = (x, y1, y2, w, color) => {
+      const dir = y2 > y1 ? 1 : -1, hl = 9, hw = w / 2 + 4.5, yb = y2 - dir * hl;
+      return `<polygon points="${(x - w / 2).toFixed(1)},${y1.toFixed(1)} ${(x + w / 2).toFixed(1)},${y1.toFixed(1)} ${(x + w / 2).toFixed(1)},${yb.toFixed(1)} ${(x + hw).toFixed(1)},${yb.toFixed(1)} ${x.toFixed(1)},${y2.toFixed(1)} ${(x - hw).toFixed(1)},${yb.toFixed(1)} ${(x - w / 2).toFixed(1)},${yb.toFixed(1)}" fill="${color}"/>`;
+    };
+    const ww = aw(1), hl = 9, hw = ww / 2 + 4.5;
+    const shaft = `<path d="M238 123.5H320V300.5H${(402 - hl + 1).toFixed(1)}" fill="none" stroke="#9333ea" stroke-width="${ww.toFixed(1)}" stroke-linejoin="round"/>`
+      + `<polygon points="${(402 - hl).toFixed(1)},${(300.5 - hw).toFixed(1)} 402,300.5 ${(402 - hl).toFixed(1)},${(300.5 + hw).toFixed(1)}" fill="#9333ea"/>`;
+    $('flow-arrows').innerHTML =
+      vArrow(198, 56, 83.5, aw(QcE), '#dc2626') +
+      vArrow(198, 163.5, 191, aw(QfE), '#f97316') +
+      vArrow(442, 260.5, 233, aw(QcR), '#ea580c') +
+      vArrow(442, 368, 340.5, aw(QfR), '#2563eb') +
+      shaft;
+
+    // Stacked energy & entropy balance bars
+    const X0 = 108, BW = 414, BH = 26;
+    const seg = (x, y, w, c, txt) =>
+      `<rect x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="${BH}" fill="${c}"/>`
+      + (w >= 54 ? `<text x="${(x + w / 2).toFixed(1)}" y="${y + 17}" text-anchor="middle" class="bar-in">${txt}</text>` : '');
+    const wQcE = BW * QcE / Qamb, wQfR = BW * QfR / Qamb;
+    const wQfE = BW * QfE / Qamb, wQcR = BW * QcR / Qamb;
+
+    const dSh = QcE / Th, dSr = QfR / Tr, dSaE = QfE / Ta, dSaR = QcR / Ta, dSt = dSh + dSr;
+    const wSh = BW * dSh / dSt, wSr = BW * dSr / dSt;
+    const wSaE = BW * dSaE / dSt, wSaR = BW * dSaR / dSt;
+
+    $('bal-content').innerHTML =
+      `<text x="12" y="20" class="title">First Law — Energy balance</text>`
+      + `<text x="${X0 + BW}" y="20" text-anchor="end" class="muted">total = ${Qamb.toFixed(2)} (per W = 1)</text>`
+      + `<text x="${X0 - 8}" y="47" text-anchor="end" class="muted">Absorbed</text>`
+      + seg(X0, 30, wQcE, '#dc2626', `Q_C_eng ${QcE.toFixed(2)}`)
+      + seg(X0 + wQcE, 30, wQfR, '#2563eb', `Q_F_ref ${QfR.toFixed(2)}`)
+      + `<text x="${X0 - 8}" y="81" text-anchor="end" class="muted">Rejected</text>`
+      + seg(X0, 64, wQfE, '#f97316', `Q_F_eng ${QfE.toFixed(2)}`)
+      + seg(X0 + wQfE, 64, wQcR, '#ea580c', `Q_C_ref ${QcR.toFixed(2)}`)
+      + `<text x="${X0}" y="108" class="muted">Q_C_eng (${QcE.toFixed(2)}) + Q_F_ref (${QfR.toFixed(2)}) = Q_amb (${Qamb.toFixed(2)})</text>`
+      + `<line x1="12" y1="124" x2="522" y2="124" stroke="var(--cs-line)"/>`
+      + `<text x="12" y="146" class="title">Second Law — Entropy balance (reversible)</text>`
+      + `<text x="${X0 + BW}" y="146" text-anchor="end" class="muted">|ΔS| = ${dSt.toFixed(4)} K⁻¹</text>`
+      + `<text x="${X0 - 8}" y="173" text-anchor="end" class="muted">Sources (−)</text>`
+      + seg(X0, 156, wSh, '#dc2626', `eng ${dSh.toFixed(4)}`)
+      + seg(X0 + wSh, 156, wSr, '#2563eb', `ref ${dSr.toFixed(4)}`)
+      + `<text x="${X0 - 8}" y="207" text-anchor="end" class="muted">Ambient (+)</text>`
+      + seg(X0, 190, wSaE, '#f97316', `eng ${dSaE.toFixed(4)}`)
+      + seg(X0 + wSaE, 190, wSaR, '#ea580c', `ref ${dSaR.toFixed(4)}`)
+      + `<line x1="${(X0 + wSh).toFixed(1)}" y1="152" x2="${(X0 + wSh).toFixed(1)}" y2="220" stroke="var(--cs-fg)" stroke-width="1.4" stroke-dasharray="3 3"/>`
+      + `<text x="${X0}" y="236" class="muted">eng: ${dSh.toFixed(4)} = ${dSaE.toFixed(4)} · ref: ${dSr.toFixed(4)} = ${dSaR.toFixed(4)} K⁻¹</text>`;
+
+    // Curve: overall Q_F_ref / Q_C_eng = eta * COP vs T_hot
+    const fSys = (t) => (1 - Ta / (t + K0)) * COP;
+    CSL.chart('curve-copsys', {
+      width: 520, height: 248,
+      x: { label: 'Hot reservoir T_hot [°C]', range: [60, 500] },
+      y: { label: 'η·COP = Q_F_ref / Q_C_eng [-]', range: [0, +(COP * 1.12).toPrecision(3)] },
+      series: [{ name: 'η·COP', pts: CSL.fn(fSys, 60, 500, 90) }],
+      hlines: [{ y: COP, label: `limit COP = ${COP.toFixed(2)} (η → 1)` }],
+      marks: [{ x: T_hot, y: copSys, label: copSys.toFixed(2) }]
+    });
+  });
+</script>
+</body>
+</html>

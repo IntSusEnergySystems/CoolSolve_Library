@@ -168,6 +168,7 @@ Source: `~/Nextcloud/thermo_models/thermodynamique appliquee/2022-2023/R4/R04_E5
   - `Rapport_Q = 1/(eta*COP)` is unchanged
   - No pressure. No energy term in an equation, so nothing is scaled from kJ to J
 - **Level**: equations 10 → 0 (< 50); largest block 1 → 0 (≤ 5); no procedure, function, array or `DUPLICATE` → 0; two Carnot ratios, not a multi-zone or discretised model and not three coupled components → 0; no calibration, off-design or dynamics → 0; explicit assignments, 0 iterations from the default guesses, no `coolsolve.conf` → 0. Score 0 → level 1.
+- **2027-01-02 — dashboard** `dashboards/main.html`: three-level Carnot engine and refrigerator schematic with proportionally scaled heat and work arrows, First and Second Law balance bars, overall cooling ratio curve against `T_hot`, KPIs, presets, and sliders for `T_hot`, `T_amb`, and `T_ref`. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 
