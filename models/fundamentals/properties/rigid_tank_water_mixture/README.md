@@ -127,6 +127,7 @@ Source file (EES 10.836, comments in French), collection of S. Quoilin:
 - **Level**: 12 equations (0) + largest block 1 (0) + no functions/arrays (0)
   + no multi-zone (0) + no calibration/dynamics (0) + no curated guesses (0)
   = 0 → level 1.
+- **2027-01-02 — dashboard** `dashboards/main.html`: rigid tank with liquid-vapour level split, volume vs. mass bars, specific-volume cubes, phase breakdown table, pressure/mass/volume sliders with presets, and Water T-s diagram showing liquid, mixture and vapour states on the saturation tie line. The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 

@@ -163,3 +163,6 @@ correct go to `roadmap.md` §1 once checked.
 - CSL-0047: two cylinders to scale, p(V) with shaded work (path injected into the CSL chart). Model: equations right; README sign text wrong ("negative: work received by the gas... it expands and pushes"): the gas expands and DELIVERS 403 kJ; W_b = -integral p dV is the work received, negative.
 - CSL-0285: four cylinders to scale, three p-V curves, work and heat bars. Model: no equation error; README out of date (says cp 521.5 J/kg-K, gamma 1.6695, W_s 19708 J, T_f_s 342.3 C; the current .sol has 520.33, 1.6667, 19625 J, 341.15 C, i.e. equal to EES); its "work increases adiabatic < polytropic < isothermal" holds at 6 bar but reverses near p_f = 20 bar.
 - CSL-0393: piston before/after with its load, p-V with two shaded works, work bars (atmosphere / piston / not recovered). Sliders P_1 >= 250 kPa so that P_2 > P_atm (m_p > 0). Model: no error.
+
+## B10 (in progress)
+- CSL-0044: rigid tank with true-scale liquid/vapour levels (magnified liquid strip at low level), volume vs. mass bars, specific-volume cubes, phase table, 3 sliders + 4 presets, Water T-s diagram (`liq`/`mix`/`vap` tie line); 13.2 kB, no errors; dark-mode `T-s` plot stays white and `2: mix` sits near `1: liq` at low `x`.

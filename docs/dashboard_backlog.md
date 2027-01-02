@@ -136,7 +136,7 @@ A small exercise deserves a small page: a drawing, two or three results, two sli
 - [x] `CSL-0047` nonideal_gas_isothermal_work · **E** · piston before and after, p-V curve with the work shaded, equation of the model
 - [x] `CSL-0285` argon_piston_compression · **E** · piston; p-V curves adiabatic, isothermal, polytropic from the same start, three works as bars
 - [x] `CSL-0393` reversible_irreversible_piston_work · **E** · piston; p-V path reversible and irreversible, two shaded works
-- [ ] `CSL-0044` rigid_tank_water_mixture · **E** · tank with liquid level from the volumes, p-h or T-s diagram of water with the state
+- [x] `CSL-0044` rigid_tank_water_mixture · **E** · tank with liquid level from the volumes, p-h or T-s diagram of water with the state
 - [ ] `CSL-0225` co2_tank_ideal_gas · **E** · tank with a pressure gauge, real and ideal mass as two bars
 - [ ] `CSL-0237` air_isentropic_compression_cp · **K** · T-s sketch or two bars: outlet temperature with constant and variable cp
 - [ ] `CSL-0238` r134a_two_states · **K** · p-h diagram of R134a with the three states and a table

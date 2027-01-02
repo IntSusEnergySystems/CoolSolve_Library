@@ -15,7 +15,7 @@ pictures, sends corrections back and commits. State: `waiting`, `running`, `done
 | B07 | done | Engines | 0151 0188 0244 0273 0274 0278 0279 0403 | 2026-12-28 |
 | B08 | done | Engines; Combustion | 0178 0185 0206 0275 0276 0277 0331 0046 | 2026-12-28 |
 | B09 | done | Combustion; Pistons and properties | 0139 0150 0264 0366 0376 0047 0285 0393 | 2026-12-28 |
-| B10 | waiting | Pistons and properties | 0044 0225 0237 0238 0241 0365 0399 0418 |  |
+| B10 | running | Pistons and properties | 0044 0225 0237 0238 0241 0365 0399 0418 | 2027-01-02 |
 | B11 | waiting | Pistons and properties; Second law | 0429 0446 0355 0045 0056 0057 0186 0193 |  |
 | B12 | waiting | Second law | 0197 0350 0359 0400 0405 0410 0449 |  |
 | B13 | waiting | Steady flow; Tanks | 0010 0169 0242 0247 0270 0455 0351 |  |
