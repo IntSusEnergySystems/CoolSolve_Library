@@ -150,7 +150,7 @@ A small exercise deserves a small page: a drawing, two or three results, two sli
 - [ ] `CSL-0121` heat_transfer_fluid_properties · **H** · cp, density, viscosity of the oils against temperature
 - [ ] `CSL-0132` r1233zd_thermal_conductivity · **H** · conductivity against temperature or density with the critical region
 - [ ] `CSL-0317` pseudo_critical_properties · **H** · pseudo-critical temperature against pressure for the fluids
-- [ ] `CSL-0355` nitrogen_van_der_waals · **K** · p-v isotherms of the van der Waals equation, solved state marked
+- [x] `CSL-0355` nitrogen_van_der_waals · **K** · p-v isotherms of the van der Waals equation, solved state marked
 
 ### Second law
 

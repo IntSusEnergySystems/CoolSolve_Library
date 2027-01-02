@@ -136,6 +136,7 @@ variables.
 - **Level**: equations 17 < 50 → 0; largest block 1 ≤ 5 → 0; no
   functions/arrays → 0; no multi-zone → 0; no semi-empirical physics → 0; no
   curated guesses → 0; score 0 → level 1.
+- **2027-01-02 — dashboard** `dashboards/main.html`: reduced van der Waals p–v isotherms (`T_r` = 0.85 loop, 1.00 critical, 1.50 supercritical, and active `T_r`) with solved vdW, built-in N₂, ideal-gas, and critical-point markers, `v`/`Z` comparison bars, table, signed error meter, nitrogen constants, and `P_r`/`T_r` sliders (`T_r ≥ 1.00`). The model is unchanged. Needs a CoolSolve newer than 0.6.
 
 ## Limitations and CoolSolve gaps
 
