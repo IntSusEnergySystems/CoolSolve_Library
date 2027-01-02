@@ -5,10 +5,12 @@ the EES language**, documented, verified and ready to run in
 [CoolSolve](https://github.com/CoolProp/CoolSolve) — the open-source,
 EES-compatible equation solver built on [CoolProp](https://github.com/CoolProp/CoolProp).
 
-> **Status:** the library is being bootstrapped. The methodology, structure and
-> tooling are in place and the first model is in; models are added one by one
-> following the [roadmap](roadmap.md). Open the dashboard
-> [`library.html`](library.html) to browse the current content.
+**[Browse the library online](https://coolsolve.squoilin.eu/library/)**: more than 400 models, each with a page that
+shows its equations, its results and its sources, and more than 140 with an
+[interactive dashboard](https://coolsolve.squoilin.eu/library/dashboards/). Any model opens in CoolSolve in the browser.
+
+> **Status:** models are added one by one following the [roadmap](roadmap.md). The dashboard
+> [`library.html`](library.html) lists the content of this checkout, without network access.
 
 ## Why this library
 
@@ -147,7 +149,8 @@ The `model.json` of each model folder is the single source of truth.
 - [`library.html`](library.html), the **dashboard** (open it in a browser, it
   works from disk; CoolSolve serves the same page at `/library/` and then adds
   an *Open in CoolSolve* button — and one per variant file — to every model, and
-  shows the README in its documentation viewer). Its landing page, *Explore*, follows the taxonomy and the
+  a link to its page, `/library/models/<category>/<name>/`, with the README, the
+  dashboard and the code). Its landing page, *Explore*, follows the taxonomy and the
   `models/` folders: one section per category, one card per subcategory with its
   models, and links to the table. The other views are sortable and filterable
   tables of the models (ID, title, category, kind, level, status, fluids, size,

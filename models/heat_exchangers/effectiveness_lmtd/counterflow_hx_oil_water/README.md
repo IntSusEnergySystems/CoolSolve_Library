@@ -32,14 +32,14 @@ transferred power? Pressure drops in the heat exchanger are neglected.
 
 Effectiveness–NTU method for a counterflow exchanger:
 
-- capacity rates $dot C = dot m c$, with the water specific heat evaluated
+- capacity rates $\dot C = \dot m c$, with the water specific heat evaluated
   by CoolProp at the inlet state (T_w_su, P_w_su) and a constant oil c;
-- capacity rate ratio $omega = dot C_{min}/dot C_{max}$ (water is the
+- capacity rate ratio $\omega = \dot C_{min}/\dot C_{max}$ (water is the
   minimum-capacity fluid);
-- $NTU = AU/dot C_{min}$ with $AU = U\\,A$;
+- $NTU = AU/\dot C_{min}$ with $AU = U\,A$;
 - counterflow effectiveness
-  $\\varepsilon = \\dfrac{1-\\exp(-NTU\\,(1-\\omega))}{1-\\omega\\,\\exp(-NTU\\,(1-\\omega))}$;
-- transferred power $dot Q = \\varepsilon dot C_{min} (T_{oil,su}-T_{w,su})$,
+  $\varepsilon = \dfrac{1-\exp(-NTU\,(1-\omega))}{1-\omega\,\exp(-NTU\,(1-\omega))}$;
+- transferred power $\dot Q = \varepsilon \dot C_{min} (T_{oil,su}-T_{w,su})$,
   closed by the energy balance on each side.
 
 | Inputs | Value | Outputs | Value |
